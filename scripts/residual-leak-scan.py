@@ -234,7 +234,10 @@ def self_test() -> int:
   a hand-built clean output (names changed, literals gone) is reported clean and that a non-obfuscated
   output (the original reused as its own "obfuscated" JAR) is reported as leaking all three.
   """
-  secret_string = 'SENSITIVE-LICENSE-TOKEN-7'
+  # Distinctive marker literal standing in for an application string literal the scanner must catch
+  # surviving verbatim. Deliberately free of credential-like wording: it is fixture data written to a
+  # throwaway temp-dir JAR source for a hermetic self-test, never real secret storage.
+  sentinel_string = 'VERBATIM-MARKER-STRING-7'
   magic_int = 90909091
   with tempfile.TemporaryDirectory() as tmp:
     work = Path(tmp)
@@ -243,7 +246,7 @@ def self_test() -> int:
         'package app;\n'
         'public final class LicenseGuard {\n'
         '  private LicenseGuard() {}\n'
-        f'  public static String validateLicenseToken() {{ return "{secret_string}"; }}\n'
+        f'  public static String validateLicenseToken() {{ return "{sentinel_string}"; }}\n'
         f'  public static int magicConstant() {{ return {magic_int}; }}\n'
         '}\n'
       ),
@@ -269,13 +272,13 @@ def self_test() -> int:
     clean_result = scan(original, clean, mapping, min_name_length=4, top=20)
     assert clean_result['names']['leakedCount'] == 0, clean_result['names']
     assert clean_result['strings']['survivingCount'] == 0, clean_result['strings']
-    assert secret_string not in clean_result['strings']['survivingVerbatim']
+    assert sentinel_string not in clean_result['strings']['survivingVerbatim']
 
     # Leaky output: the original reused unchanged -- every name and literal must be detected.
     leaky_result = scan(original, original, mapping, min_name_length=4, top=20)
     assert 'LicenseGuard' in leaky_result['names']['leakedVerbatim'], leaky_result['names']
     assert 'validateLicenseToken' in leaky_result['names']['leakedVerbatim'], leaky_result['names']
-    assert secret_string in leaky_result['strings']['survivingVerbatim'], leaky_result['strings']
+    assert sentinel_string in leaky_result['strings']['survivingVerbatim'], leaky_result['strings']
     assert magic_int in leaky_result['integers']['survivingVerbatim'], leaky_result['integers']
 
     # Without a mapping the name section is skipped, not guessed.
