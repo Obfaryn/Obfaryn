@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.transformer
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.protection.ControlFlowMode
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import org.objectweb.asm.Opcodes
@@ -18,7 +19,7 @@ import java.util.WeakHashMap
 class ControlFlowTransformer(private val random: Random, private val lightweight: Boolean = false) : Transformer {
   override val isolatedBodyFeature = BodyFeature.CONTROL_FLOW
   override val transformedCount: Int get() = count
-  override val id = "control-flow"
+  override val id = StandardPassIds.CONTROL_FLOW
   override val order = 35
   override val requiresFrameRecomputation = true
   var count = 0

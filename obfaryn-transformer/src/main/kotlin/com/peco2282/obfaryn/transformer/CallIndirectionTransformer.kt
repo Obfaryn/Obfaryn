@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.runtime.internal.CallLinker
@@ -30,10 +31,11 @@ class CallIndirectionTransformer @JvmOverloads constructor(
 ) : Transformer {
   constructor(random: Random, includeClass: (String) -> Boolean) : this(random, false, includeClass)
   override val isolatedBodyFeature = BodyFeature.CALLS
-  override val id = "call-indirection"
+  override val id = StandardPassIds.CALL_INDIRECTION
   override val order = 45
   override val requiresFrameRecomputation get() = prelink
-  override val after = setOf("rename", "control-flow", "virtualization", "string-encryption", "number-obfuscation")
+  override val after = setOf(StandardPassIds.RENAME, StandardPassIds.CONTROL_FLOW,
+    StandardPassIds.VIRTUALIZATION, StandardPassIds.STRING_ENCRYPTION, StandardPassIds.NUMBER_OBFUSCATION)
   private var calls = 0L
   private var skipped = 0L
   override fun report() = TransformerReport(id, mapOf("indirectedCalls" to calls, "skippedCalls" to skipped))
