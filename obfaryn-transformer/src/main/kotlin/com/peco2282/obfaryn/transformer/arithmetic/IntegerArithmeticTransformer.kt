@@ -15,7 +15,7 @@ class IntegerArithmeticTransformer @JvmOverloads constructor(
   init { require(maxOperationsPerMethod >= 0) }
   override val isolatedBodyFeature = BodyFeature.INTEGER_ARITHMETIC
   override val transformedCount: Int get() = count
-  override val id = "integer-arithmetic"
+  override val id = StandardPassIds.INTEGER_ARITHMETIC
   override val order = 32
   override val requiresFrameRecomputation = true
   var count = 0

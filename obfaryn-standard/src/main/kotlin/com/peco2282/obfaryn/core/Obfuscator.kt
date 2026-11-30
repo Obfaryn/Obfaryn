@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.core
 
 import com.peco2282.obfaryn.api.assembly.*
 import com.peco2282.obfaryn.api.transformer.MappingFormat
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.MappingSource
 import com.peco2282.obfaryn.api.transformer.RenamingTransformer
 import com.peco2282.obfaryn.core.mapping.MappingDigest
@@ -281,7 +282,7 @@ class Obfuscator(
     config.transformationReport?.let { TransformationReportWriter.write(it, transformerReports) }
     warnings += transformerReports.flatMap { it.warnings }
     processors.forEach { it.beforeWrite(context) }
-    if (virtualizationRequested && count("virtualization") == 0)
+    if (virtualizationRequested && count(StandardPassIds.VIRTUALIZATION) == 0)
       warnings += if (virtualizationAnalysis.selected == 0) "No methods virtualized: selectors matched no non-excluded methods"
         else "No methods virtualized: selectors matched ${virtualizationAnalysis.selected} methods, but none were eligible"
     appliedPlatformExtensions.cleanup()
@@ -309,11 +310,11 @@ class Obfuscator(
     }
     return ObfuscationResult(
       classesLoaded, resourcesLoaded, platform.id,
-      count("string-encryption"), count("number-obfuscation"),
+      count(StandardPassIds.STRING_ENCRYPTION), count(StandardPassIds.NUMBER_OBFUSCATION),
       renamer?.classMapping?.size ?: 0, renamer?.methodMapping?.size ?: 0, renamer?.fieldMapping?.size ?: 0,
       output, mappingOutput, warnings,
       if (config.dryRun) mappingText else null,
-      count("control-flow"), count("virtualization"), virtualizationAnalysis, transformerReports
+      count(StandardPassIds.CONTROL_FLOW), count(StandardPassIds.VIRTUALIZATION), virtualizationAnalysis, transformerReports
     )
   }
 }

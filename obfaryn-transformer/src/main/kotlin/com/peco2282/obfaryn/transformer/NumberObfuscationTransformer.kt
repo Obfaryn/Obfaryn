@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.transformer
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.transformer.NumberObfuscationSite
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.NumberObfuscationSelector
 import com.peco2282.obfaryn.api.transformer.NumberObfuscationStrategy
 import com.peco2282.obfaryn.api.transformer.Transformer
@@ -18,7 +19,7 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.NUMBERS
   override val transformedCount: Int get() = count
-  override val id = "number-obfuscation"
+  override val id = StandardPassIds.NUMBER_OBFUSCATION
   override val order = 30
   var count = 0
     private set

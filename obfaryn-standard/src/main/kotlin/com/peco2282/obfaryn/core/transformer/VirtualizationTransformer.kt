@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.core.transformer
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Opcodes
@@ -32,7 +33,7 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
   private val selectors = patterns.map { Regex(it) }
   private val exclusions = exclusions.map { Regex(it) }
   override val transformedCount: Int get() = count
-  override val id = "virtualization"
+  override val id = StandardPassIds.VIRTUALIZATION
   override val requiresFrameRecomputation = true
   override val order = 5
   var count = 0

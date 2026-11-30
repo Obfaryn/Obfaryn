@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.core.rename
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.api.transformer.MappingFormat
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.MappingSource
 import com.peco2282.obfaryn.api.transformer.NameMapping
 import com.peco2282.obfaryn.api.transformer.NamePreservation
@@ -36,7 +37,7 @@ typealias MemberKey = ApiMemberKey
  * behavior cannot safely survive relocation. Mapping tables retain original identities.
  */
 class RenameTransformer(private val config: ObfuscationConfig, private val keep: KeepRules) : RenamingTransformer {
-  override val id = "rename"
+  override val id = StandardPassIds.RENAME
   override val order = 40
   override val classMapping = linkedMapOf<String, String>()
   override val methodMapping = linkedMapOf<MemberKey, String>()

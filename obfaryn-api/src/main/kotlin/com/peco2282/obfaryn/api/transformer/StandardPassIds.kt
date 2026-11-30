@@ -1,0 +1,45 @@
+package com.peco2282.obfaryn.api.transformer
+
+/**
+ * The well-known [Transformer.id]s of the standard recipe's passes — the public vocabulary that
+ * forms their ordering/dependency contract.
+ *
+ * These IDs are referenced by string from several modules (a pass's [Transformer.after] /
+ * [Transformer.requires], the standard Obfuscator's report lookups, the transformer builder's
+ * duplicate-registration guards) and by external recipes and platform providers that order their
+ * own passes relative to the standard pipeline (for example `after = setOf(StandardPassIds.RENAME)`).
+ * A raw string literal in any of those places is a silent mis-ordering waiting for a typo; naming
+ * the contract here gives one source of truth that a reference can be checked against.
+ *
+ * Only IDs that are part of this cross-module contract belong here. Passes private to one module,
+ * tests, examples, user-supplied custom passes and dynamically generated IDs keep their own local
+ * identifiers and are intentionally absent.
+ */
+object StandardPassIds {
+  /** Class/member/package renaming. Most body passes run [Transformer.after] this. */
+  const val RENAME = "rename"
+
+  /** Control-flow flattening/dispatch. */
+  const val CONTROL_FLOW = "control-flow"
+
+  /** Method-body virtualization. */
+  const val VIRTUALIZATION = "virtualization"
+
+  /** String-literal encryption. */
+  const val STRING_ENCRYPTION = "string-encryption"
+
+  /** Integer/number-literal obfuscation. */
+  const val NUMBER_OBFUSCATION = "number-obfuscation"
+
+  /** Integer arithmetic obfuscation. */
+  const val INTEGER_ARITHMETIC = "integer-arithmetic"
+
+  /** Constant-field inlining/obfuscation. */
+  const val CONSTANT_FIELDS = "constant-fields"
+
+  /** Call-site indirection. [PRELINK_RUNTIME] requires it. */
+  const val CALL_INDIRECTION = "call-indirection"
+
+  /** Optional prelink API injection; [Transformer.requires] [CALL_INDIRECTION]. */
+  const val PRELINK_RUNTIME = "prelink-runtime"
+}

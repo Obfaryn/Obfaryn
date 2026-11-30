@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.api.protection.BodyFeature
@@ -21,7 +22,7 @@ class ConstantFieldTransformer(
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.CONSTANT_FIELDS
   override val transformedCount: Int get() = count
-  override val id = "constant-fields"
+  override val id = StandardPassIds.CONSTANT_FIELDS
   override val order = 15
 
   var count = 0

@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.transformer.linkage
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.runtime.ProtectionRuntime
@@ -10,9 +11,9 @@ import org.objectweb.asm.tree.ClassNode
 
 /** Ensures the explicit prelink API exists even if every application class was excluded. */
 class PrelinkRuntimeTransformer : Transformer {
-  override val id = "prelink-runtime"
+  override val id = StandardPassIds.PRELINK_RUNTIME
   override val order = 46
-  override val requires = setOf("call-indirection")
+  override val requires = setOf(StandardPassIds.CALL_INDIRECTION)
   private var inserted = false
   override fun transform(context: ObfuscationContext) { inserted = inject(context) }
   override fun report() = TransformerReport(id, mapOf("runtimeClassesInjected" to if (inserted) 1L else 0L))

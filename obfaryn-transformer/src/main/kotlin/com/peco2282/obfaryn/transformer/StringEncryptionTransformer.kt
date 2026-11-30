@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.Transformer
 import org.objectweb.asm.Opcodes
@@ -15,7 +16,7 @@ class StringEncryptionTransformer(
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.STRINGS
   override val transformedCount: Int get() = count
-  override val id = "string-encryption"
+  override val id = StandardPassIds.STRING_ENCRYPTION
   override val order = 20
   var count = 0
     private set

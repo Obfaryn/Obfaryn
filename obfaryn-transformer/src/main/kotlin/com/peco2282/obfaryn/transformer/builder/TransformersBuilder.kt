@@ -1,5 +1,6 @@
 package com.peco2282.obfaryn.transformer.builder
 
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.NumberObfuscationStrategy
 import com.peco2282.obfaryn.api.transformer.NumberObfuscationSelector
@@ -37,14 +38,14 @@ fun transformers(builder: TransformersBuilder.() -> Unit): List<Transformer> =
 class TransformersBuilder {
   /** Bounded modular integer expressions; application scope comes from the execution context. */
   fun integerArithmetic(random: Random = KotlinRandom.asJavaRandom(), maxOperationsPerMethod: Int = 16) = apply {
-    require(transformers.none { it.id == "integer-arithmetic" }) { "integerArithmetic is already configured" }
+    require(transformers.none { it.id == StandardPassIds.INTEGER_ARITHMETIC }) { "integerArithmetic is already configured" }
     transformers.add(IntegerArithmeticTransformer(random, maxOperationsPerMethod))
   }
 
   /** Final-name linkage conversion; default scope is the host's application classes. */
   fun callIndirection(random: Random = KotlinRandom.asJavaRandom(), prelink: Boolean = false,
     includeClass: ((String) -> Boolean)? = null) = apply {
-    require(transformers.none { it.id == "call-indirection" }) { "callIndirection is already configured" }
+    require(transformers.none { it.id == StandardPassIds.CALL_INDIRECTION }) { "callIndirection is already configured" }
     transformers.add(CallIndirectionTransformer(random, prelink, includeClass))
   }
 
@@ -61,7 +62,7 @@ class TransformersBuilder {
    * @throws IllegalArgumentException If a string encryption transformer is already configured.
    */
   fun string(configure: StringBuilder.() -> Unit = {}): TransformersBuilder = apply {
-    require(transformers.none { it.id == "string-encryption" }) { "string is already configured" }
+    require(transformers.none { it.id == StandardPassIds.STRING_ENCRYPTION }) { "string is already configured" }
     val options = DefaultStringBuilder().apply(configure)
     val transformer = StringEncryptionTransformer(options.random, options.codec)
     transformers.add(transformer)
@@ -78,7 +79,7 @@ class TransformersBuilder {
    * @throws IllegalArgumentException If a number obfuscation transformer is already configured.
    */
   fun number(configure: NumberBuilder.() -> Unit = {}): TransformersBuilder = apply {
-    require(transformers.none { it.id == "number-obfuscation" }) { "number is already configured" }
+    require(transformers.none { it.id == StandardPassIds.NUMBER_OBFUSCATION }) { "number is already configured" }
     val options = DefaultNumberBuilder().apply(configure)
     val transformer = NumberObfuscationTransformer(options.random, options.strategy, options.selector)
     transformers.add(transformer)
@@ -147,7 +148,7 @@ class TransformersBuilder {
     val numbers = transformers.any { constantOptions[it]?.second == true }
     return buildList {
       if (strings || numbers) {
-        require(transformers.none { it.id == "constant-fields" }) {
+        require(transformers.none { it.id == StandardPassIds.CONSTANT_FIELDS }) {
           "constant-fields is generated automatically; disable includeConstantFields to supply it manually"
         }
         add(ConstantFieldTransformer(strings = strings, numbers = numbers))
