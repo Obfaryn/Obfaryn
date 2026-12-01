@@ -307,7 +307,8 @@ class Obfuscator(
     if (!config.dryRun) jarWriter.write(
       context, output, config.reproducible, config.verifyOutput || strong,
       config.recomputeFrames || controlFlow || virtualizationRequested ||
-        orderedPipeline.any { it.requiresFrameRecomputation }, config.classpath
+        orderedPipeline.any { it.requiresFrameRecomputation }, config.classpath,
+      nonStandardTransformerIds = orderedPipeline.map { it.id }.filter { it !in StandardPassIds.all },
     )
     if (!config.dryRun) processors.forEach { it.afterWrite(output) }
     val renameExecuted = renamer != null
