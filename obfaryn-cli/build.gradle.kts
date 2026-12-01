@@ -11,6 +11,9 @@ repositories {
 dependencies {
   implementation(project(":obfaryn-standard"))
   implementation(libs.picocli)
+  // `abi-diff` reads the public surface of two output JARs directly; ASM is implementation-scoped
+  // in core/standard, so the CLI needs its own dependency to parse class files.
+  implementation(libs.asm)
   testImplementation(project(":examples:custom-extension"))
   testImplementation(platform(libs.junit5.bom))
   testImplementation(libs.junit.jupiter)
