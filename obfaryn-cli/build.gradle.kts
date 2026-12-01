@@ -29,6 +29,8 @@ tasks.named<Tar>("distTar") {
 
 tasks.jar {
   manifest.attributes["Main-Class"] = "com.peco2282.obfaryn.cli.MainKt"
+  // Surfaced by `obfaryn --version`; read from the sealed jar's manifest at runtime.
+  manifest.attributes["Implementation-Version"] = project.version.toString()
 }
 
 tasks.test {
