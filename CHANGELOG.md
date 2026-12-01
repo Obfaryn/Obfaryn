@@ -12,6 +12,14 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Changed
+
+- Output verification failures now distinguish an unresolved type (a dependency missing from
+  `--classpath`, surfaced during frame computation — not invalid output) from genuinely invalid
+  emitted bytecode. Both name the offending class; the former points to `--classpath`, and both
+  list the run's active non-standard transformer passes as the likely source so extension authors
+  know where to look.
+
 ## [1.3.0]
 
 ### Added

@@ -40,6 +40,10 @@ class JarWriter {
     verifyOutput: Boolean = false,
     recomputeFrames: Boolean = false,
     classpath: List<Path> = emptyList(),
+    // Non-standard transformer pass IDs active in this run (extension/platform/custom passes).
+    // Mentioned in a verification-failure message so a developer knows which passes could have
+    // produced an invalid class; empty for a pure standard-recipe run.
+    nonStandardTransformerIds: List<String> = emptyList(),
   ) {
     output.parent?.let {
       Files.createDirectories(it)
@@ -55,6 +59,7 @@ class JarWriter {
           verifyOutput = verifyOutput,
           recomputeFrames = recomputeFrames,
           hierarchy = hierarchy,
+          nonStandardTransformerIds = nonStandardTransformerIds,
         )
 
         writeResources(
@@ -90,6 +95,7 @@ class JarWriter {
     verifyOutput: Boolean,
     recomputeFrames: Boolean,
     hierarchy: ClassHierarchyResolver,
+    nonStandardTransformerIds: List<String>,
   ) {
     (if (reproducible) context.classes.values.sortedBy { it.name } else context.classes.values).forEach { classNode ->
       val writer = object : ClassWriter(if (recomputeFrames) COMPUTE_FRAMES or COMPUTE_MAXS else COMPUTE_MAXS) {
@@ -99,7 +105,7 @@ class JarWriter {
       try {
         if (verifyOutput) classNode.accept(CheckClassAdapter(writer, true)) else classNode.accept(writer)
       } catch (cause: Exception) {
-        throw IllegalStateException("Failed writing class ${classNode.name} (frame computation: $recomputeFrames)", cause)
+        throw IllegalStateException(writeFailureMessage(classNode.name, recomputeFrames, cause, nonStandardTransformerIds), cause)
       }
 
       val entry = JarEntry(
@@ -111,6 +117,50 @@ class JarWriter {
       output.write(writer.toByteArray())
       output.closeEntry()
     }
+  }
+
+  /**
+   * Builds a verification/write-failure message that distinguishes a missing dependency (an
+   * unresolved type during frame computation — an environmental classpath gap, not invalid output)
+   * from genuinely invalid emitted bytecode, names the offending class, and lists the active
+   * non-standard passes that could be responsible so extension authors know where to look.
+   */
+  private fun writeFailureMessage(
+    className: String, recomputeFrames: Boolean, cause: Throwable, nonStandardTransformerIds: List<String>,
+  ): String {
+    val unresolved = unresolvedDependency(cause)
+    val suspects = nonStandardTransformerIds.distinct().sorted()
+    val extensions = when {
+      suspects.isEmpty() -> ""
+      else -> " Active non-standard passes that may have produced it: $suspects."
+    }
+    val detail = cause.message?.let { ": $it" } ?: ""
+    return if (unresolved != null) {
+      "Could not verify class $className: a referenced type ($unresolved) is not on the classpath. " +
+        "This is usually a missing --classpath dependency, not invalid bytecode; add the JAR that " +
+        "provides it to --classpath, or omit --verify-output if you cannot supply it.$extensions"
+    } else {
+      "Class $className failed bytecode verification (frame computation: $recomputeFrames)$detail. " +
+        "The emitted bytecode is invalid.$extensions"
+    }
+  }
+
+  /**
+   * The unresolved type name if [cause]'s chain is a missing-dependency failure (the hierarchy
+   * resolver could not find a class, or a class load failed), else null — i.e. a real invalidity.
+   */
+  private fun unresolvedDependency(cause: Throwable): String? {
+    val marker = Regex("Cannot resolve class hierarchy for ([^;\\s]+)")
+    var current: Throwable? = cause
+    while (current != null) {
+      when (current) {
+        is ClassNotFoundException, is NoClassDefFoundError, is TypeNotPresentException ->
+          return current.message ?: current.javaClass.simpleName
+      }
+      current.message?.let { marker.find(it) }?.let { return it.groupValues[1] }
+      current = current.cause
+    }
+    return null
   }
 
   private fun writeResources(
