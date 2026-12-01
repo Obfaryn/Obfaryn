@@ -42,4 +42,14 @@ object StandardPassIds {
 
   /** Optional prelink API injection; [Transformer.requires] [CALL_INDIRECTION]. */
   const val PRELINK_RUNTIME = "prelink-runtime"
+
+  /**
+   * Every standard pass ID above. A [Transformer] whose [Transformer.id] is absent from this set is
+   * a non-standard pass — supplied by an external recipe, a platform provider or a custom pass — so
+   * this is the one place to tell "the standard recipe" apart from extensions by id.
+   */
+  val all: Set<String> = setOf(
+    RENAME, CONTROL_FLOW, VIRTUALIZATION, STRING_ENCRYPTION, NUMBER_OBFUSCATION,
+    INTEGER_ARITHMETIC, CONSTANT_FIELDS, CALL_INDIRECTION, PRELINK_RUNTIME,
+  )
 }
