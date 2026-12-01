@@ -135,7 +135,11 @@ internal fun cliCommandLine(): CommandLine = CommandLine(RootCommand()).apply {
 }
 
 internal class Version: CommandLine.IVersionProvider {
-  override fun getVersion(): Array<out String> = arrayOf("1.0.0")
+  // Read from the running jar's manifest (Implementation-Version, set by the build) rather than a
+  // hard-coded literal, so the reported version tracks the actual build. Falls back when the classes
+  // are not loaded from a jar with that attribute (e.g. a test or IDE run).
+  override fun getVersion(): Array<out String> =
+    arrayOf("obfaryn " + (Version::class.java.`package`?.implementationVersion ?: "(dev)"))
 }
 
 @Command(
@@ -148,7 +152,7 @@ internal class Version: CommandLine.IVersionProvider {
     "Add --stacktrace to print the full cause chain and stack trace on failure, instead of just " +
       "the one-line error; like --preset, it is consumed before parsing, not an ordinary option."],
   versionProvider = Version::class,
-  subcommands = [ObfuscateCommand::class, AssembleCommand::class, DeobfuscateCommand::class, ListExtensionsCommand::class, ListPresetsCommand::class, CompletionCommand::class],
+  subcommands = [ObfuscateCommand::class, AssembleCommand::class, DeobfuscateCommand::class, DiagnoseCommand::class, ListExtensionsCommand::class, ListPresetsCommand::class, CompletionCommand::class],
 )
 internal class RootCommand : Callable<Int> {
   @Mixin var obfuscation = ObfuscateCommand()
