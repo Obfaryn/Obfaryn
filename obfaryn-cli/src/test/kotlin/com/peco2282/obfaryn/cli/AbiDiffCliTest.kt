@@ -1,0 +1,100 @@
+package com.peco2282.obfaryn.cli
+
+import org.junit.jupiter.api.Assertions.*
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.PrintWriter
+import java.io.StringWriter
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.jar.JarEntry
+import java.util.jar.JarOutputStream
+import javax.tools.ToolProvider
+import kotlin.io.path.writeText
+
+class AbiDiffCliTest {
+  @TempDir lateinit var dir: Path
+
+  private fun run(vararg args: String): Pair<Int, String> {
+    val out = StringWriter()
+    val status = runCli(arrayOf(*args), PrintWriter(out, true), PrintWriter(StringWriter(), true))
+    return status to out.toString()
+  }
+
+  /** Compiles a single-class source and packs it into [jarName], returning the jar path. */
+  private fun jarOf(jarName: String, source: String): Path {
+    val label = jarName.removeSuffix(".jar")
+    val srcDir = dir.resolve("$label-src/api")
+    Files.createDirectories(srcDir)
+    srcDir.resolve("Api.java").writeText(source)
+    val classes = dir.resolve("$label-classes")
+    Files.createDirectories(classes)
+    assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null,
+      "--release", "8", "-d", classes.toString(), srcDir.resolve("Api.java").toString()))
+    val jar = dir.resolve(jarName)
+    JarOutputStream(Files.newOutputStream(jar)).use { out ->
+      out.putNextEntry(JarEntry("api/Api.class"))
+      out.write(Files.readAllBytes(classes.resolve("api/Api.class")))
+      out.closeEntry()
+    }
+    return jar
+  }
+
+  private val base = "package api;\n" +
+    "public class Api {\n" +
+    "  public int keep(int x) { return x + 1; }\n" +
+    "  public String drop() { return \"g\"; }\n" +
+    "  private int hidden() { return 0; }\n" +
+    "}\n"
+
+  @Test fun reportsRemovedPublicMemberAsBreaking() {
+    val old = jarOf("old.jar", base)
+    val new = jarOf("new.jar", "package api;\n" +
+      "public class Api {\n" +
+      "  public int keep(int x) { return x + 1; }\n" +
+      "  public long extra() { return 2L; }\n" +
+      "}\n")
+    val (status, text) = run("abi-diff", "--old", old.toString(), new.toString())
+    assertEquals(1, status, text) // breaking -> non-zero exit for CI gating
+    assertTrue(text.contains("BREAKING"), text)
+    assertTrue(Regex("(?s)Removed.*drop").containsMatchIn(text), text)
+    // The private method was never part of the surface, so dropping its sibling must not flag it.
+    assertFalse(text.contains("hidden"), text)
+    // The new public method is reported as a compatible addition, not a break.
+    assertTrue(Regex("(?s)Added.*extra").containsMatchIn(text), text)
+  }
+
+  @Test fun detectsAChangedDescriptorAsBreaking() {
+    val old = jarOf("old2.jar", base)
+    val new = jarOf("new2.jar", "package api;\n" +
+      "public class Api {\n" +
+      "  public int keep(long x) { return (int) x; }\n" + // keep(int) -> keep(long)
+      "  public String drop() { return \"g\"; }\n" +
+      "}\n")
+    val (status, text) = run("abi-diff", "--old", old.toString(), new.toString())
+    assertEquals(1, status, text)
+    assertTrue(text.contains("Changed signature"), text)
+    assertTrue(Regex("""keep\s*:\s*\(I\)I\s*->\s*\(J\)I""").containsMatchIn(text), text)
+  }
+
+  @Test fun identicalSurfaceIsCompatible() {
+    val old = jarOf("same-a.jar", base)
+    val new = jarOf("same-b.jar", base)
+    val (status, text) = run("abi-diff", "--old", old.toString(), new.toString())
+    assertEquals(0, status, text)
+    assertTrue(text.contains("No public API changes"), text)
+  }
+
+  @Test fun emitsJsonWithBreakingFlag() {
+    val old = jarOf("j-old.jar", base)
+    val new = jarOf("j-new.jar", "package api;\n" +
+      "public class Api {\n" +
+      "  public int keep(int x) { return x + 1; }\n" +
+      "}\n")
+    val (status, text) = run("abi-diff", "--old", old.toString(), "--json", new.toString())
+    assertEquals(1, status, text)
+    assertTrue(text.trimStart().startsWith("{"), text)
+    assertTrue(text.contains("\"breaking\":true"), text)
+    assertTrue(text.contains("\"name\":\"drop\""), text)
+  }
+}
