@@ -41,9 +41,17 @@ jobs:
           build-mode: ${{ matrix.build-mode }}
       # Build only the compiled sources CodeQL needs to trace; skip tests/platform
       # subprojects to keep this job focused and fast. See AGENTS.md: JDK 21, Gradle wrapper.
+      # CodeQL's build tracer adds significant CPU/memory overhead on top of the Kotlin
+      # compiler's own IR lowering, which already runs multiple module compiles in parallel.
+      # On the standard GitHub-hosted runner (7 GB RAM) that combination OOMs the Kotlin
+      # compile daemon ("GC overhead limit exceeded"), so cap parallelism and give the
+      # Kotlin daemon and Gradle client explicit, generous heaps.
       - name: Build (java-kotlin)
         if: matrix.language == 'java-kotlin'
-        run: ./gradlew classes -x test
+        run: >
+          ./gradlew classes -x test --no-daemon --max-workers=1
+          -Dorg.gradle.jvmargs=-Xmx2g
+          -Dkotlin.daemon.jvm.options=-Xmx4g
       - uses: github/codeql-action/analyze@bf58c2ac1f8060aa73f1225f461c80391348076a # v4
         with:
           category: "/language:${{ matrix.language }}"
