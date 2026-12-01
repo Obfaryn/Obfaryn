@@ -156,11 +156,18 @@ class Obfuscator(
         }
       }
     }
+    // (service file, names it pins) so a later, application-scoped pass can warn which of these
+    // names renaming must preserve -- evidence a build author can act on when a rename-shaped break
+    // traces back to a ServiceLoader lookup.
+    val serviceRegistrations = mutableListOf<Pair<String, List<String>>>()
     for ((path, resource) in context.resources) {
       if (path.startsWith("META-INF/services/")) {
-        keep.keepClassNameAndPublicMembers(path.removePrefix("META-INF/services/"))
-        resource.data.toString(Charsets.UTF_8).lineSequence().map { it.substringBefore('#').trim() }
-          .filter { it.isNotEmpty() }.forEach(keep::keepClassNameAndPublicMembers)
+        val iface = path.removePrefix("META-INF/services/")
+        keep.keepClassNameAndPublicMembers(iface)
+        val impls = resource.data.toString(Charsets.UTF_8).lineSequence().map { it.substringBefore('#').trim() }
+          .filter { it.isNotEmpty() }.toList()
+        impls.forEach(keep::keepClassNameAndPublicMembers)
+        serviceRegistrations += path to (listOf(iface) + impls)
       }
     }
     val applicationRoots = (entrypoints.mapNotNull { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) } +
@@ -235,6 +242,17 @@ class Obfuscator(
     }
     val signatures = context.resources.keys.filter { Regex("(?i)^META-INF/[^/]+\\.(SF|RSA|DSA|EC)$").matches(it) }
     if (signatures.isNotEmpty()) warnings += "Removed invalid JAR signatures: ${signatures.joinToString()}"
+    // Evidence-bearing diagnostic for the resource-based reference the renamer must honour: a service
+    // file names its provider classes by string, so they are kept. Warn only for APPLICATION classes
+    // actually in this archive (a fat JAR's bundled-library services are not actionable and would be
+    // noise), naming the source file, the pinned targets and the lever to let them rename.
+    for ((path, names) in serviceRegistrations) {
+      val pinned = names.map { it.replace('.', '/') }
+        .filter { internal -> context.classes.containsKey(internal) && applicationRoots.any { internal.startsWith("$it/") } }
+      if (pinned.isNotEmpty()) warnings +=
+        "Service registration $path pins ${pinned.sorted()} (kept so ServiceLoader still resolves them); " +
+          "exclude the resource to let them rename."
+    }
     val random = Random(config.seed ?: SecureRandom().nextLong())
     context.transformationInputs = object : TransformationInputs {
       override fun isApplicationClass(internalName: String) =

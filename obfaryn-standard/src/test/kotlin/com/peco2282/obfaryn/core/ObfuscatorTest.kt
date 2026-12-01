@@ -159,6 +159,32 @@ class ObfuscatorTest {
     }
   }
 
+  @Test fun serviceRegistrationEmitsActionableWarningForApplicationProviders() {
+    val sourceRoot = dir.resolve("svc-src/svc")
+    Files.createDirectories(sourceRoot)
+    sourceRoot.resolve("Service.java").writeText("package svc; public interface Service { String name(); }")
+    sourceRoot.resolve("Provider.java").writeText("package svc; public class Provider implements Service { public String name() { return \"p\"; } }")
+    val classes = dir.resolve("svc-classes")
+    Files.createDirectories(classes)
+    val sources = Files.list(sourceRoot).use { it.map(Path::toString).unmodifiableList() }
+    assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "17", "-d", classes.toString(), *sources.toTypedArray()))
+    val input = dir.resolve("svc.jar")
+    JarOutputStream(Files.newOutputStream(input)).use { jar ->
+      Files.list(classes.resolve("svc")).use { files -> files.forEach { file ->
+        jar.putNextEntry(JarEntry("svc/${file.fileName}")); jar.write(Files.readAllBytes(file)); jar.closeEntry()
+      } }
+      jar.putNextEntry(JarEntry("META-INF/services/svc.Service"))
+      jar.write("svc.Provider\n".toByteArray()); jar.closeEntry()
+    }
+    val output = dir.resolve("svc-out.jar")
+    val result = Obfuscator(ObfuscationConfig(seed = 7, applicationPackages = listOf("svc"))).obfuscate(input, output)
+    // The diagnostic names the source file, the pinned application provider, and the lever.
+    val warning = result.warnings.singleOrNull { it.startsWith("Service registration META-INF/services/svc.Service") }
+    assertTrue(warning != null, result.warnings.toString())
+    assertTrue("svc/Provider" in warning!!, warning)
+    assertTrue("exclude the resource" in warning, warning)
+  }
+
   @Test fun kotlinJarRunsAfterTransformation() {
     val root = Paths.get(requireNotNull(javaClass.classLoader.getResource("fixture")).toURI())
     val input = dir.resolve("kotlin.jar")
