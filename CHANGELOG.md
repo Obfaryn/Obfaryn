@@ -12,8 +12,26 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.3.0]
+
+### Added
+
+- `diagnose` CLI command joins a build's rename mapping and transformation report to explain, for
+  one original or obfuscated class/method, which reporting passes touched it, how (applied /
+  rejected-rolled-back / skipped) and why, with a bisect hint. `--jar` verifies the mapping's
+  provenance against the output so a mismatched build is caught; `--json` emits machine output.
+- `abi-diff` CLI command compares the public/protected surface of a previous output JAR and the
+  current one and reports members a consumer compiled against the previous JAR would lose — a
+  rename, a dropped or hidden member, or a changed JVM descriptor — as breaking, and additions as
+  compatible. Exits non-zero on any break for CI gating; `--json` emits machine output.
+- Obfuscation warns when a `META-INF/services` registration pins an application provider class
+  (kept unrenamed so `ServiceLoader` still resolves it), naming the resource, the pinned class and
+  how to let it rename (exclude the resource).
+
 ### Fixed
 
+- `obfaryn --version` reports the built version from the jar manifest instead of a hard-coded
+  `1.0.0`.
 - `forge` platform provider also recognizes `@SubscribeEvent` under
   `net.minecraftforge.eventbus.api.listener`, where `net.minecraftforge:eventbus` 7.x relocated it
   from `net.minecraftforge.eventbus.api`. Mods built against eventbus 7.x previously had their
