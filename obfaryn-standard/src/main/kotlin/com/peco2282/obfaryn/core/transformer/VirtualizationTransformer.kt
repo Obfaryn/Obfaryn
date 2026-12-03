@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.core.transformer
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
+import com.peco2282.obfaryn.api.transformer.TransformerReport
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
@@ -28,7 +29,10 @@ import java.nio.file.Path
 class VirtualizationTransformer(patterns: List<String>, private val random: Random, private val runtimeGroupSize: Int = 8,
   private val mode: VirtualizationSelectionMode = VirtualizationSelectionMode.STRICT,
   private val classpath: List<Path> = emptyList(), exclusions: List<String> = emptyList(),
-  private val exactExclusions: Map<String, String> = emptyMap()) : Transformer {
+  private val exactExclusions: Map<String, String> = emptyMap(),
+  // The constant-pool string limit an encoded VM program must fit in. Fixed at the JVM's 65535 in
+  // production; lowered only by tests to exercise the over-size handling without huge fixtures.
+  private val maxEncodedProgramChars: Int = 65535) : Transformer {
   init { require(runtimeGroupSize > 0) { "Virtualization runtime group size must be positive" } }
   private val selectors = patterns.map { Regex(it) }
   private val exclusions = exclusions.map { Regex(it) }
@@ -39,7 +43,21 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
   var count = 0
     private set
 
+  // Advisory diagnostics for the most recent transform(): methods that passed eligibility analysis
+  // but whose compiled VM program exceeded the constant-pool string limit, so were left un-virtualized.
+  private var lastWarnings: List<String> = emptyList()
+  private var lastOversize = 0
+
+  override fun report(): TransformerReport = TransformerReport(
+    id,
+    metrics = if (lastOversize > 0) mapOf("oversizeSkipped" to lastOversize.toLong()) else emptyMap(),
+    warnings = lastWarnings,
+  )
+
   override fun transform(context: ObfuscationContext) {
+    lastWarnings = emptyList()
+    lastOversize = 0
+    val oversize = mutableListOf<String>()
     val analysis = VirtualizationAnalyzer(selectors.map { it.pattern }, exclusions.map { it.pattern }, exactExclusions)
       .analyze(context.classes.values)
     analysis.requireEligible(mode)
@@ -73,7 +91,12 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
         val bytes = ByteBuffer.allocate(program.size * 4)
         program.forEach { bytes.putInt(it) }
         val encoded = Base64.getEncoder().encodeToString(bytes.array())
-        require(encoded.length <= 65535) { "Virtualization program too large: ${owner.name}.${method.name}${method.desc}" }
+        // The encoded program is a constant-pool string, capped at 65535 chars. A method that
+        // overflows it cannot be virtualized; record why and skip it rather than aborting the run.
+        if (encoded.length > maxEncodedProgramChars) {
+          oversize += "${owner.name}.${method.name}${method.desc} (encoded program ${encoded.length} chars > $maxEncodedProgramChars)"
+          continue
+        }
         val body = InsnList()
         val original = method.instructions.toArray().filter { it.opcode >= 0 }
         var guard = 0
@@ -155,6 +178,20 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
         }
         replacements.add(method to body)
       }
+    }
+    if (oversize.isNotEmpty()) {
+      val detail = oversize.sorted()
+      // STRICT promised to virtualize every selected eligible method; an un-encodable one is a real
+      // failure, but report it clearly instead of as a bare require(). ELIGIBLE skips and reports it.
+      if (mode == VirtualizationSelectionMode.STRICT) throw IllegalStateException(
+        "Virtualization cannot encode ${detail.size} selected method(s) within the $maxEncodedProgramChars-char " +
+          "program limit: $detail. Narrow the selection to exclude them, split the method(s), or use " +
+          "--virtualization-mode eligible to skip over-large methods.")
+      lastOversize = detail.size
+      lastWarnings = listOf(
+        "Virtualization skipped ${detail.size} eligible method(s) whose encoded program exceeds the " +
+          "$maxEncodedProgramChars-char limit: $detail. They keep their original bytecode; exclude them from " +
+          "selection or split them to avoid this.")
     }
     bridgeMethods.forEach { (owner, method) -> owner.methods.add(method) }
     helpers.forEach(context::putClass)

@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.core
 
 import com.peco2282.obfaryn.core.context.ObfuscationContext
 import com.peco2282.obfaryn.core.transformer.VirtualizationTransformer
+import com.peco2282.obfaryn.core.transformer.VirtualizationSelectionMode
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -39,6 +40,31 @@ class VirtualizationTest {
     val node = ClassNode()
     ClassReader(Files.readAllBytes(dir.resolve("Calc.class"))).accept(node, 0)
     return ObfuscationContext(linkedMapOf(node.name to node), linkedMapOf())
+  }
+
+  @Test fun oversizeProgramIsSkippedWithWarningInEligibleMode() {
+    val context = fixture()
+    val loopBody = context.classes.getValue("Calc").methods.single { it.name == "loop" }.instructions
+    // A tiny program-size cap forces the eligible method's encoded program to overflow.
+    val transformer = VirtualizationTransformer(listOf("Calc\\.loop\\(I\\)I"), Random(1), 8,
+      VirtualizationSelectionMode.ELIGIBLE, maxEncodedProgramChars = 1)
+    transformer.transform(context)
+    assertEquals(0, transformer.count) // nothing virtualized
+    assertSame(loopBody, context.classes.getValue("Calc").methods.single { it.name == "loop" }.instructions)
+    val report = transformer.report()
+    assertEquals(1L, report.metrics["oversizeSkipped"])
+    assertTrue(report.warnings.any { "exceeds" in it && "Calc.loop" in it }, report.warnings.toString())
+  }
+
+  @Test fun oversizeProgramFailsClearlyInStrictMode() {
+    val context = fixture()
+    val transformer = VirtualizationTransformer(listOf("Calc\\.loop\\(I\\)I"), Random(1),
+      maxEncodedProgramChars = 1) // STRICT by default
+    val error = assertThrows(IllegalStateException::class.java) { transformer.transform(context) }
+    assertTrue("program limit" in error.message!!, error.message!!)
+    assertTrue("Calc.loop" in error.message!!, error.message!!)
+    assertEquals(1, context.classes.size) // no helper/bridges emitted before the clean failure
+    assertEquals(0, transformer.count)
   }
 
   @Test fun encodedProgramsExecuteWithoutKotlinRuntime() {
