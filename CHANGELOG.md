@@ -12,6 +12,15 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Experimental opt-in `--experimental-reflection-scan` (core `ObfuscationConfig.experimentalReflectionScan`)
+  warns when a `Class.forName` / `ClassLoader.loadClass` name is built dynamically (not a clean
+  literal) yet carries a constant application-package fragment — a dynamic reference that renamed
+  classes will not match at runtime. It is a heuristic with possible false positives, so it is off
+  by default and keeps nothing automatically; the advisory points to an explicit keep or a renaming
+  exclusion for the affected classes.
+
 ### Changed
 
 - Output verification failures now distinguish an unresolved type (a dependency missing from

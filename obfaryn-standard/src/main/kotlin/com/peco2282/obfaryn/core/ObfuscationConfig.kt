@@ -119,6 +119,12 @@ data class ObfuscationConfig(
   val stripGenericSignatures: Boolean = false,
   val stripMethodParameters: Boolean = true,
   val verifyOutput: Boolean = false,
+  /**
+   * Opt-in, experimental: also warn (without keeping anything) when a `Class.forName` /
+   * `ClassLoader.loadClass` name is built dynamically yet carries a constant application-package
+   * fragment. A heuristic with possible false positives; off by default.
+   */
+  val experimentalReflectionScan: Boolean = false,
   val dryRun: Boolean = false,
   val classpath: List<Path> = emptyList(),
   val recomputeFrames: Boolean = false,

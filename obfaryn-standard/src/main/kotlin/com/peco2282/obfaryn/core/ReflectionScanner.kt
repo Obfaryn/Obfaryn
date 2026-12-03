@@ -22,7 +22,26 @@ internal object ReflectionScanner {
   /** Finders whose target is resolved virtually, so overriding declarations up the hierarchy must stay too. */
   private val LOOKUP_VIRTUAL_FINDERS = setOf("findVirtual", "findGetter", "findSetter")
 
-  fun scan(context: ObfuscationContext, keep: KeepRules): List<String> {
+  /** A dotted/internal class name with no dynamic parts. */
+  private val CONSTANT_CLASS_NAME = Regex("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*")
+
+  /**
+   * Scans for reflection whose names must be protected.
+   *
+   * @param applicationRoots Internal package prefixes of the application's own classes, used only by
+   *   the experimental dynamic scan to decide whether a non-constant reflective name looks like it
+   *   targets application code.
+   * @param experimentalDynamicScan Opt-in: also emit an advisory (no automatic keep) when a
+   *   `Class.forName`/`ClassLoader.loadClass` argument is built dynamically (not a clean literal) yet
+   *   carries a constant fragment matching an application package. This is a heuristic with possible
+   *   false positives, so it is off by default and never keeps anything on its own.
+   */
+  fun scan(
+    context: ObfuscationContext,
+    keep: KeepRules,
+    applicationRoots: List<String> = emptyList(),
+    experimentalDynamicScan: Boolean = false,
+  ): List<String> {
     val warnings = linkedSetOf<String>()
     for (node in context.classes.values) for (method in node.methods) {
       val frames by lazy {
@@ -42,9 +61,16 @@ internal object ReflectionScanner {
         when {
           (insn.owner == "java/lang/Class" && insn.name == "forName" && insn.desc.startsWith("(Ljava/lang/String;")) ||
             (insn.owner == "java/lang/ClassLoader" && insn.name == "loadClass" && insn.desc.startsWith("(Ljava/lang/String;")) -> {
-            if (value != null && value.matches(Regex("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*"))) {
+            if (value != null && value.matches(CONSTANT_CLASS_NAME)) {
               keep.keepClass(value)
               warnings += "Possible reflective class reference: $value at $location (class kept)"
+            } else if (experimentalDynamicScan) {
+              dynamicApplicationPrefix(insn, applicationRoots)?.let { prefix ->
+                warnings += "Possible dynamic reflective class reference near $location: a non-constant " +
+                  "class name is built from the application prefix '$prefix'. Renamed classes under it will " +
+                  "not match at runtime; add an explicit keep for the affected classes or exclude them from " +
+                  "renaming. (experimental diagnostic; nothing kept automatically)"
+              }
             }
           }
           insn.owner == "java/lang/Class" && insn.name in setOf("getMethod", "getDeclaredMethod", "getField", "getDeclaredField") -> {
@@ -127,5 +153,34 @@ internal object ReflectionScanner {
       }
     }
     return warnings.toList()
+  }
+
+  /**
+   * The first constant string in a bounded straight-line window before [call] that looks like it
+   * names (or prefixes) an application package — the signal that a dynamically built reflective name
+   * targets the obfuscated application. Returns null when none matches or there are no app roots.
+   *
+   * Walks back through intervening calls (a `StringBuilder.append` chain, say) so a `"com.app." + x`
+   * concatenation is seen, but stops at a prior reflective resolution to keep the window local.
+   */
+  private fun dynamicApplicationPrefix(call: AbstractInsnNode, applicationRoots: List<String>): String? {
+    if (applicationRoots.isEmpty()) return null
+    var cursor: AbstractInsnNode? = call.previous
+    var steps = 0
+    while (cursor != null && steps < 48) {
+      if (cursor is MethodInsnNode &&
+        ((cursor.owner == "java/lang/Class" && cursor.name == "forName") ||
+          (cursor.owner == "java/lang/ClassLoader" && cursor.name == "loadClass"))) break
+      val literal = (cursor as? LdcInsnNode)?.cst as? String
+      if (!literal.isNullOrEmpty()) {
+        val normalized = literal.replace('.', '/')
+        if (applicationRoots.any { root ->
+            normalized == root || normalized.startsWith("$root/") || "$root/".startsWith(normalized)
+          }) return literal
+      }
+      cursor = cursor.previous
+      steps++
+    }
+    return null
   }
 }
