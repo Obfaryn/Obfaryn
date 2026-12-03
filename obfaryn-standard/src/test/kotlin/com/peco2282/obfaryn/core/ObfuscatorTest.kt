@@ -185,6 +185,40 @@ class ObfuscatorTest {
     assertTrue("exclude the resource" in warning, warning)
   }
 
+  @Test fun experimentalReflectionScanFlagsDynamicApplicationClassNames() {
+    val src = dir.resolve("dyn-src/app/Dyn.java")
+    Files.createDirectories(src.parent)
+    src.writeText("package app;\n" +
+      "public class Dyn {\n" +
+      "  public Class<?> appClass(String s) throws Exception { return Class.forName(\"app.plugin.\" + s); }\n" +
+      "  public Class<?> jdkClass(String s) throws Exception { return Class.forName(\"java.util.\" + s); }\n" +
+      "}\n")
+    val classes = dir.resolve("dyn-classes")
+    Files.createDirectories(classes)
+    assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null, "--release", "8", "-d", classes.toString(), src.toString()))
+    fun buildJar(name: String): Path {
+      val jar = dir.resolve(name)
+      JarOutputStream(Files.newOutputStream(jar)).use { out ->
+        out.putNextEntry(JarEntry("app/Dyn.class")); out.write(Files.readAllBytes(classes.resolve("app/Dyn.class"))); out.closeEntry()
+      }
+      return jar
+    }
+
+    // Flag on: the application-prefixed dynamic reference is flagged; the JDK-prefixed one is not.
+    val on = Obfuscator(ObfuscationConfig(seed = 3, applicationPackages = listOf("app"), experimentalReflectionScan = true))
+      .obfuscate(buildJar("dyn-on.jar"), dir.resolve("dyn-on-out.jar"))
+    val flagged = on.warnings.filter { "dynamic reflective class reference" in it }
+    assertEquals(1, flagged.size, on.warnings.toString())
+    assertTrue("app.plugin." in flagged.single(), flagged.single())
+    assertTrue("experimental" in flagged.single(), flagged.single())
+    assertFalse(on.warnings.any { "java.util." in it }, on.warnings.toString())
+
+    // Flag off (default): no dynamic-reflection advisory at all.
+    val off = Obfuscator(ObfuscationConfig(seed = 3, applicationPackages = listOf("app")))
+      .obfuscate(buildJar("dyn-off.jar"), dir.resolve("dyn-off-out.jar"))
+    assertFalse(off.warnings.any { "dynamic reflective class reference" in it }, off.warnings.toString())
+  }
+
   @Test fun kotlinJarRunsAfterTransformation() {
     val root = Paths.get(requireNotNull(javaClass.classLoader.getResource("fixture")).toURI())
     val input = dir.resolve("kotlin.jar")

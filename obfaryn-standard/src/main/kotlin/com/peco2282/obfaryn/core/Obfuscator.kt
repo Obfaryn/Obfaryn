@@ -214,7 +214,8 @@ class Obfuscator(
     require((config.integrityPrivateKey == null) == (config.integrityPublicKey == null)) {
       "Both integrityPrivateKey and integrityPublicKey are required"
     }
-    val warnings = ReflectionScanner.scan(context, keep).toMutableList()
+    val warnings = ReflectionScanner.scan(
+      context, keep, applicationRoots, config.experimentalReflectionScan).toMutableList()
     if (virtualizationRequested) warnings += virtualizationWarnings
     val stripAllMetadata = config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP
     val versionedClasses = context.resources.filterKeys { Regex("META-INF/versions/[0-9]+/.+\\.class").matches(it) }

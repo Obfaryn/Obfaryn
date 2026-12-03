@@ -288,6 +288,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var applicationPackages = mutableListOf<String>()
   @Option(names = ["--verify-output"], description = ["Validate emitted classes with ASM."])
   var verifyOutput = false
+  @Option(names = ["--experimental-reflection-scan"], description = ["Experimental: also warn when a Class.forName/loadClass name is built dynamically but carries an application-package prefix. Heuristic; keeps nothing automatically."])
+  var experimentalReflectionScan = false
   @Option(names = ["--dry-run"], description = ["Transform in memory without writing output or mapping."])
   var dryRun = false
   @Option(names = ["--keep-debug-info"], description = ["Preserve source names, line numbers, and local variable debug data."])
@@ -308,7 +310,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       renameClasses = !noRename && !noRenameClasses, renameMethods = !noRename && !noRenameMethods,
       renameFields = !noRename && !noRenameFields,
       seed = seed, platform = platform, additionalPlatforms = additionalPlatforms.toList(), platformOptions = platformOptions.associate { it.key to it.value }, keep = keep,
-      verifyOutput = verifyOutput, dryRun = dryRun,
+      verifyOutput = verifyOutput, experimentalReflectionScan = experimentalReflectionScan, dryRun = dryRun,
       stripGenericSignatures = stripGenericSignatures, stripMethodParameters = !keepMethodParameters,
       classpath = classpath, appliedMappings = appliedMappings, recomputeFrames = recomputeFrames,
       excludeClasses = excludeClasses, excludeResources = excludeResources, excludeRenaming = excludeRenaming,
