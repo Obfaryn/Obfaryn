@@ -41,6 +41,33 @@ class AssemblyMechanicsTest {
   private fun context(vararg nodes: ClassNode) =
     ObfuscationContext(nodes.associateByTo(linkedMapOf()) { it.name }, linkedMapOf())
 
+  /** A class with a genuinely invalid method body (IADD on two references), for verification tests. */
+  private fun invalidClassNode(name: String): ClassNode {
+    val cw = ClassWriter(0)
+    cw.visit(V1_8, ACC_PUBLIC, name, null, "java/lang/Object", null)
+    cw.visitMethod(ACC_PUBLIC or ACC_STATIC, "bad", "()V", null, null).apply {
+      visitCode(); visitInsn(ACONST_NULL); visitInsn(ACONST_NULL); visitInsn(IADD)
+      visitInsn(POP); visitInsn(RETURN); visitMaxs(2, 0); visitEnd()
+    }
+    cw.visitEnd()
+    return ClassNode().also { ClassReader(cw.toByteArray()).accept(it, 0) }
+  }
+
+  @Test fun splitterVerificationFailureNamesClassAndSuspectExtensionPass(@TempDir dir: Path) {
+    val bad = invalidClassNode("app/Bad")
+    val union = ObfuscationContext(linkedMapOf("app/Bad" to bad), linkedMapOf())
+    val splitter = ArtifactSplitter(union, mapOf("app/Bad" to "app"), emptyMap(), emptyMap())
+    val error = assertThrows(IllegalStateException::class.java) {
+      splitter.write("app", emptyMap(), null, dir.resolve("app.jar"), reproducible = true,
+        verifyOutput = true, recomputeFrames = false, classpath = emptyList(),
+        nonStandardTransformerIds = listOf("ext-pass"))
+    }
+    val message = error.message!!
+    assertTrue("app/Bad" in message, message)
+    assertTrue("failed bytecode verification" in message, message)
+    assertTrue("ext-pass" in message, message) // the multi-artifact path now names the suspect pass too
+  }
+
   @Test fun unionSharesNodesExcludesModuleInfoAndRecordsOrigins() {
     val foo = classNode("api/Foo")
     val bar = classNode("app/Bar")
