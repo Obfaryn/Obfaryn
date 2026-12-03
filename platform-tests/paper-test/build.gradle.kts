@@ -50,7 +50,7 @@ configurations.all {
     "com.google.guava:guava:33.7.2-jre",
     "org.apache.logging.log4j:log4j-api:2.25.5",
     "org.codehaus.plexus:plexus-utils:3.6.1",
-    "org.apache.commons:commons-lang3:3.18.0",
+    "org.apache.commons:commons-lang3:3.22.0",
   )
 }
 
