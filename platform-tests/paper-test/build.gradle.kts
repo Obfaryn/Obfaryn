@@ -47,7 +47,7 @@ val paperPlatformClasspath = configurations.create("paperPlatformClasspath") { i
 // versions here is safe without needing a newer, MockBukkit-incompatible paper-api.
 configurations.all {
   resolutionStrategy.force(
-    "com.google.guava:guava:33.7.2-jre",
+    "com.google.guava:guava:33.8.0-jre",
     "org.apache.logging.log4j:log4j-api:2.25.5",
     "org.codehaus.plexus:plexus-utils:3.6.1",
     "org.apache.commons:commons-lang3:3.18.0",
