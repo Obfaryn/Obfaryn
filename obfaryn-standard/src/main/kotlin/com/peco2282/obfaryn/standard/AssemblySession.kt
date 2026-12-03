@@ -7,6 +7,7 @@ import com.peco2282.obfaryn.api.assembly.AssemblyResult
 import com.peco2282.obfaryn.api.assembly.OutputProcessor
 import com.peco2282.obfaryn.api.assembly.PlatformPackages
 import com.peco2282.obfaryn.api.transformer.RenamingTransformer
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.TransformationInputs
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
@@ -157,6 +158,9 @@ class AssemblySession(
         module.config.verifyOutput,
         frameRecompute.getValue(module.stableId),
         externalClasspath,
+        // So a verification failure can name the extension passes that ran on this artifact, matching
+        // the single-artifact path; the global rename pass is standard and excluded.
+        reports.getValue(module.stableId).map { it.id }.filter { it !in StandardPassIds.all },
       )
       // Match single-artifact write ordering: output processors see the finished JAR after it lands.
       outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }

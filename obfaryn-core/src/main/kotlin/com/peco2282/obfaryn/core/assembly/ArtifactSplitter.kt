@@ -57,6 +57,7 @@ class ArtifactSplitter(
     verifyOutput: Boolean,
     recomputeFrames: Boolean,
     classpath: List<Path>,
+    nonStandardTransformerIds: List<String> = emptyList(),
   ) {
     val classes = LinkedHashMap(classesFor(artifactId))
     if (moduleInfo != null) {
@@ -65,6 +66,6 @@ class ArtifactSplitter(
       classes[remapped.name] = remapped
     }
     val context = ObfuscationContext(classes, LinkedHashMap(resources))
-    jarWriter.write(context, output, reproducible, verifyOutput, recomputeFrames, classpath)
+    jarWriter.write(context, output, reproducible, verifyOutput, recomputeFrames, classpath, nonStandardTransformerIds)
   }
 }

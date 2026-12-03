@@ -32,7 +32,8 @@ changes made after the latest such tag.
   `--classpath`, surfaced during frame computation — not invalid output) from genuinely invalid
   emitted bytecode. Both name the offending class; the former points to `--classpath`, and both
   list the run's active non-standard transformer passes as the likely source so extension authors
-  know where to look.
+  know where to look. The multi-artifact assembly path reports the same suspect passes as the
+  single-artifact path.
 
 ## [1.3.0]
 
