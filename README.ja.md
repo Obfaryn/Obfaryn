@@ -291,7 +291,8 @@ source ./obfaryn-completion.zsh
 | `--mapping path` | マッピングファイルの出力パスを指定。既定では名前変更時に入力/出力 JAR の隣に `*.mapping.txt` を生成。 |
 | `--report path` | 変換件数と警告を JSON 形式で出力。 |
 | `--dry-run` | JAR やマッピングを書き込まずに、計画された件数とマッピングのみを確認。 |
-| `--verify-output` | ASM の `CheckClassAdapter` を使用して出力クラスを検証。 |
+| `--verify-output` | ASM の `CheckClassAdapter` を使用して出力クラスを検証。失敗時は `--classpath` に無い型(環境側の欠落で、依存を案内)と、真に不正なバイトコードを区別し、対象クラスと実行中の非標準パスを名指しする。 |
+| `--experimental-reflection-scan` | オプトインのヒューリスティック: `Class.forName`/`ClassLoader.loadClass` の名前が動的に組み立てられつつアプリのパッケージ接頭辞を含む場合にも警告する。既定で無効、単独では何も keep しない——対象クラスには明示的な `--keep` か除外を追加する。 |
 | `--classpath dependency.jar` | 外部依存関係を追加（複数指定可能）。 |
 | `--apply-mapping file` | 別途難読化した成果物のマッピングを再適用し、その成果物への参照を配布済みの名前に合わせる（複数指定可能）。対象成果物は `--classpath` にも必要。[配布済み成果物のマッピング再適用](#配布済み成果物のマッピング再適用)を参照。 |
 | `--recompute-frames` | StackMap フレームを再計算。 |
@@ -309,6 +310,22 @@ obfaryn deobfuscate-stacktrace --mapping output.mapping.txt stacktrace.txt
 ```
 
 クラス名および一意に識別可能なメソッド名を復元できます。削除された行番号は復元できません。
+
+### 診断
+
+2つの読み取り専用サブコマンドが、ビルドの成果物を再難読化なしに実用的な答えへ変えます。
+
+`diagnose` はビルドのマッピングと `--transformation-report` を突き合わせ、ある元名または難読化後の名前のクラス/メソッドについて、どの報告対象パスがどう触れたか(`applied`/`rejected`/`skipped`)と理由を、二分探索のヒント付きで説明します。これにより、配布 JAR のクラッシュから得た名前が「どの設定を絞って再検証するか」に変わり、保護を広く無効化して切り分ける必要がなくなります。`--jar` はマッピングの provenance を出力と照合してビルド違いを検出し、`--json` で機械可読出力になります。
+
+```shell
+obfaryn diagnose --transformation-report report.json --mapping output.mapping.txt --jar output.jar com.example.App#handle
+```
+
+`abi-diff` は前回と今回の出力 JAR の public/protected 表面を比較し、旧 JAR に対してコンパイルした利用者が解決できなくなるメンバー(リネーム・削除・可視性低下・JVM ディスクリプタ変更)を破壊的、追加を互換として報告します。破壊があれば CI ゲート用に非ゼロ終了し、`--json` で機械可読出力になります。
+
+```shell
+obfaryn abi-diff --old previous-obfuscated.jar current-obfuscated.jar
+```
 
 ### 成果物横断アセンブリ（experimental）
 

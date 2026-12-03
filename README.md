@@ -256,7 +256,8 @@ Keep the generated file and source it from `.bashrc` / `.zshrc` for subsequent s
 | `--mapping path` | Set the mapping path. By default, renaming creates `*.mapping.txt` beside the output JAR. |
 | `--report path` | Write transformation counts and warnings as JSON. |
 | `--dry-run` | Show planned counts and mapping without writing a JAR or mapping. |
-| `--verify-output` | Validate written classes with ASM `CheckClassAdapter`. |
+| `--verify-output` | Validate written classes with ASM `CheckClassAdapter`. A failure distinguishes a type missing from `--classpath` (an environmental gap, pointing you to the dependency) from genuinely invalid bytecode, naming the class and any active non-standard passes. |
+| `--experimental-reflection-scan` | Opt-in heuristic: also warn when a `Class.forName`/`ClassLoader.loadClass` name is built dynamically but carries a constant application-package prefix. Off by default; keeps nothing automatically — add an explicit `--keep` or exclusion for the affected classes. |
 | `--classpath dependency.jar` | Add an external dependency; repeat as needed. |
 | `--apply-mapping file` | Re-apply a separately-obfuscated artifact's mapping so references to it match its shipped names; repeat as needed. That artifact must also be on `--classpath`. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping). |
 | `--recompute-frames` | Recalculate StackMap frames. |
@@ -274,6 +275,22 @@ obfaryn deobfuscate-stacktrace --mapping output.mapping.txt stacktrace.txt
 ```
 
 Class names and unambiguous method names can be restored. Removed line numbers cannot.
+
+### Diagnostics
+
+Two read-only subcommands turn a build's artifacts into actionable answers without re-running obfuscation.
+
+`diagnose` joins a build's mapping and `--transformation-report` to explain, for one original or obfuscated class/method, which reporting passes touched it, how (`applied` / `rejected` / `skipped`) and why, with a bisect hint — so a name recovered from a crash in a shipped JAR becomes "which setting to narrow and re-verify" instead of broadly disabling protections. `--jar` checks the mapping's provenance against the output so a mismatched build is caught; `--json` emits machine output.
+
+```shell
+obfaryn diagnose --transformation-report report.json --mapping output.mapping.txt --jar output.jar com.example.App#handle
+```
+
+`abi-diff` compares the public/protected surface of a previous output JAR and the current one, reporting members a consumer compiled against the previous JAR would no longer resolve — a rename, a dropped or hidden member, or a changed JVM descriptor — as breaking, and additions as compatible. It exits non-zero on any break for CI gating; `--json` emits machine output.
+
+```shell
+obfaryn abi-diff --old previous-obfuscated.jar current-obfuscated.jar
+```
 
 ### Cross-artifact assembly (experimental)
 
