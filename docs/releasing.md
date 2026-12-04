@@ -32,6 +32,7 @@ python3 scripts/verify-apply-mapping.py
 python3 scripts/verify-springboot-extension.py
 python3 scripts/verify-mc-mod-extension.py
 python3 scripts/verify-jpms-module.py
+python3 scripts/verify-api-compatibility.py  # networked; SPI break vs the last release fails here
 python3 scripts/report-summary.py --self-test
 python3 scripts/residual-leak-scan.py --self-test
 ```
