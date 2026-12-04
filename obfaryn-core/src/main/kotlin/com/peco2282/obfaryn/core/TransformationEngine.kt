@@ -120,8 +120,9 @@ class TransformationEngine(private val options: EngineOptions = EngineOptions())
     processors.forEach { it.beforeWrite(context) }
     applied.cleanup()
     if (!options.dryRun) {
+      val nonStandardTransformerIds = passes.map { it.id }.filterNot { it in StandardPassIds.all }
       JarWriter().write(context, output, options.reproducible, options.verifyOutput,
-        passes.any { it.requiresFrameRecomputation }, options.classpath)
+        passes.any { it.requiresFrameRecomputation }, options.classpath, nonStandardTransformerIds)
       processors.forEach { it.afterWrite(output) }
     }
     return EngineResult(output, selected.map { it.id }, reports,

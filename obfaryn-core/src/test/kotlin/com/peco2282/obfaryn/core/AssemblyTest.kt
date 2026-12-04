@@ -165,6 +165,37 @@ class AssemblyTest {
     TransformationEngine().transform(input(), dir.resolve("names.jar"), listOf(inspect, lateRules))
   }
 
+  @Test fun `output verification names the extension pass that emitted invalid bytecode`() {
+    // A non-standard (extension) pass appends a method whose body is genuinely invalid: IADD on two
+    // references. The engine must classify this as invalid bytecode (not a missing dependency) and,
+    // because the responsible pass id is not in StandardPassIds.all, name it so an extension author
+    // knows which of their passes to look at. This exercises the full extension path end to end;
+    // JarWriterTest only checks the message builder in isolation.
+    val recipe = TransformationPackage { _, registry ->
+      registry.add(object : Transformer {
+        override val id = "acme-badpass"
+        override fun transform(context: ObfuscationContext) {
+          val owner = context.classes.getValue("example/Main")
+          owner.methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "broken", "()V", null, null).apply {
+            instructions.add(InsnNode(Opcodes.ACONST_NULL))
+            instructions.add(InsnNode(Opcodes.ACONST_NULL))
+            instructions.add(InsnNode(Opcodes.IADD))
+            instructions.add(InsnNode(Opcodes.POP))
+            instructions.add(InsnNode(Opcodes.RETURN))
+          })
+        }
+      })
+    }
+    val error = assertThrows(IllegalStateException::class.java) {
+      TransformationEngine().transform(input(), dir.resolve("broken.jar"), listOf(recipe))
+    }
+    val message = error.message!!
+    assertTrue("failed bytecode verification" in message, message)
+    assertTrue("example/Main" in message, message)
+    assertTrue("acme-badpass" in message, message) // the extension pass is named as a suspect
+    assertFalse("not on the classpath" in message, message) // not mislabeled as a missing dependency
+  }
+
   @Test fun `package inputs cannot be overwritten and rejection preserves existing destination`() {
     val output = dir.resolve("secret.key")
     Files.write(output, byteArrayOf(1, 2, 3))
