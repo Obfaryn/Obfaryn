@@ -59,3 +59,9 @@ Portal after reviewing it. If the automatic run is ever missed, `publish.yml` ca
 by hand through its `workflow_dispatch` with the tag. Local preparation, tests and archive creation
 do not publish artifacts. Never replace a previously released artifact with different bytes under
 the same version.
+
+After the deployment is released on Central, confirm the artifacts are actually resolvable with
+`python3 scripts/verify-published-artifacts.py` (optionally `--version <tag>`). It resolves the
+published coordinates — including `obfaryn-transformer`, which a consumer such as Obfaryn-Pro
+depends on — from Maven Central and loads them, so a release whose artifacts are missing or not yet
+propagated is caught before a downstream build fails on it.
