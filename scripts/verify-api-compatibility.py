@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Guard the public extension SPI against accidental breaking changes between releases.
+
+External recipes, platform providers and the paid tier compile against Obfaryn's SPI modules
+(obfaryn-api, obfaryn-annotations, obfaryn-transformer). A rename, dropped member, reduced
+visibility or changed descriptor in any of them silently breaks every such consumer at their next
+build. This downloads each module's baseline (a released version) from Maven Central, builds the
+current working tree's jar of the same module, and runs `obfaryn abi-diff` between them; a breaking
+change in any module fails the check (non-zero exit), for use as a pre-release / CI gate.
+
+`abi-diff` compares the raw public/protected, non-synthetic surface, which for these un-obfuscated
+library jars is exactly their source-visible API. Added members are reported but are not breaking.
+
+This is a NETWORKED check and it builds the project. Requires JDK 21 and Python 3.
+
+Usage:
+  scripts/verify-api-compatibility.py [--baseline X.Y.Z] [--repo URL]... [--json]
+
+  --baseline  Released version to compare against (default: the latest `v*` git tag).
+  --repo      Maven base URL to try before Maven Central when fetching the baseline; repeatable.
+  --json      Pass through to abi-diff for machine-readable per-module output.
+"""
+import argparse
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+GROUP_PATH = "com/peco2282/obfaryn"
+CENTRAL = "https://repo1.maven.org/maven2"
+# The SPI a downstream consumer (external provider / Obfaryn-Pro) compiles against.
+MODULES = ["obfaryn-api", "obfaryn-annotations", "obfaryn-transformer"]
+# Stamp the working-tree build with a distinctive version so its jar is unambiguous even when
+# build/libs holds leftovers from many past versions (abi-diff ignores the version in the name).
+CURRENT_VERSION = "abidiff-working-tree"
+LAUNCHER = ROOT / "obfaryn-cli/build/install/obfaryn/bin" / ("obfaryn.bat" if sys.platform.startswith("win") else "obfaryn")
+
+
+def run(args, cwd=None):
+    result = subprocess.run(list(map(str, args)), cwd=cwd, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"Command failed: {args}\n{result.stdout}{result.stderr}")
+    return result.stdout
+
+
+def latest_tag_version() -> str:
+    tags = run(["git", "-C", ROOT, "tag", "--list", "v*", "--sort=-v:refname"]).splitlines()
+    if not tags:
+        raise SystemExit("No v* git tag found; pass --baseline explicitly.")
+    return tags[0].strip().lstrip("v")
+
+
+def download_baseline(module: str, version: str, repos, into: Path) -> Path:
+    name = f"{module}-{version}.jar"
+    dest = into / name
+    errors = []
+    for base in [r.rstrip("/") for r in repos] + [CENTRAL]:
+        url = f"{base}/{GROUP_PATH}/{module}/{version}/{name}"
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response:
+                dest.write_bytes(response.read())
+            return dest
+        except (urllib.error.URLError, urllib.error.HTTPError) as error:
+            errors.append(f"{url} -> {error}")
+    raise SystemExit(f"Could not fetch baseline {name}:\n  " + "\n  ".join(errors))
+
+
+def built_jar(module: str) -> Path:
+    jar = ROOT / module / "build" / "libs" / f"{module}-{CURRENT_VERSION}.jar"
+    if not jar.is_file():
+        raise RuntimeError(f"Expected built jar {jar}; did the :{module}:jar task run?")
+    return jar
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--baseline", default=None)
+    parser.add_argument("--repo", action="append", default=[], metavar="URL")
+    parser.add_argument("--json", action="store_true")
+    args = parser.parse_args()
+    baseline = args.baseline or latest_tag_version()
+
+    gradlew = ROOT / ("gradlew.bat" if sys.platform.startswith("win") else "gradlew")
+    build_tasks = [f":{m}:jar" for m in MODULES] + [":obfaryn-cli:installDist"]
+    run([gradlew, *build_tasks, f"-PreleaseVersion={CURRENT_VERSION}", "-q"], cwd=ROOT)
+
+    breaking = []
+    with tempfile.TemporaryDirectory(prefix="obfaryn-api-baseline-") as temp:
+        into = Path(temp)
+        for module in MODULES:
+            old = download_baseline(module, baseline, args.repo, into)
+            current = built_jar(module)
+            cmd = [LAUNCHER, "abi-diff", "--old", old, current]
+            if args.json:
+                cmd.append("--json")
+            result = subprocess.run(list(map(str, cmd)), capture_output=True, text=True)
+            label = f"{module}: {baseline} -> working tree"
+            print(f"=== {label} ===")
+            print(result.stdout.strip() or "(no differences)")
+            if result.returncode:
+                breaking.append(module)
+            elif result.stderr.strip():
+                raise RuntimeError(f"abi-diff failed for {module}:\n{result.stderr}")
+
+    if breaking:
+        print(f"\nBreaking SPI change(s) vs {baseline} in: {', '.join(breaking)}", file=sys.stderr)
+        return 1
+    print(f"\nNo breaking SPI changes vs {baseline} in {', '.join(MODULES)}.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
