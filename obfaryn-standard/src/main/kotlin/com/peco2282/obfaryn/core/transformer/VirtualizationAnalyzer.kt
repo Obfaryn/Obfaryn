@@ -29,6 +29,13 @@ enum class VirtualizationRejectionCode {
   UNSUPPORTED_CONSTANT, CONSTRUCTOR_INVOCATION, INVALID_PROGRAM
 }
 
+/**
+ * A selected, eligible method that the virtualization transform could not apply at build time,
+ * so it kept its original bytecode. Distinct from a [VirtualizationRejection], which is decided
+ * during pre-transform eligibility analysis; a skip is only known after encoding.
+ */
+data class VirtualizationSkip(val identity: String, val code: String, val detail: String)
+
 data class VirtualizationRejection(
   val reason: VirtualizationRejectionReason,
   val detail: String,
@@ -86,7 +93,11 @@ data class VirtualizationMethodAnalysis(
 data class VirtualizationAnalysisReport(
   val methods: List<VirtualizationMethodAnalysis>,
   val classesAnalyzed: Int = methods.mapNotNull { it.owner }.distinct().size,
+  // Methods the transform could not apply after encoding (empty until the transform runs); see
+  // [VirtualizationSkip]. Pre-transform analysis leaves this empty.
+  val skipped: List<VirtualizationSkip> = emptyList(),
 ) {
+  val skippedCount: Int get() = skipped.size
   val schemaVersion: Int get() = 2
   val methodsAnalyzed: Int get() = methods.size
   val rejectionSummary: Map<VirtualizationRejectionCode, Int> get() = methods.flatMap { it.rejections }
@@ -141,7 +152,10 @@ data class VirtualizationAnalysisReport(
     return "{\"schemaVersion\":$schemaVersion,\"classesAnalyzed\":$classesAnalyzed,\"methodsAnalyzed\":$methodsAnalyzed," +
       "\"rejectionSummary\":${rejectionSummary.entries.joinToString(",", "{", "}") { "${quote(it.key.name)}:${it.value}" }}," +
       "\"total\":$total,\"selected\":$selected,\"unselected\":$unselected,\"eligible\":$eligible,\"rejected\":$rejected," +
-      "\"excludedByPolicy\":$excludedByPolicy," +
+      "\"excludedByPolicy\":$excludedByPolicy,\"skippedCount\":$skippedCount," +
+      "\"skipped\":${skipped.joinToString(",", "[", "]") { skip ->
+        "{\"identity\":${quote(skip.identity)},\"code\":${quote(skip.code)},\"detail\":${quote(skip.detail)}}"
+      }}," +
       "\"instructionCount\":$instructionCount,\"fieldCount\":$fieldCount,\"invokeCount\":$invokeCount," +
       "\"fields\":${strings(fields)},\"invokes\":${strings(invokes)},\"references\":${strings(references)},\"types\":${strings(types)}," +
       "\"opcodes\":${opcodes.entries.joinToString(",", "{", "}") { entry -> "${quote(entry.key.toString())}:${entry.value}" }}," +

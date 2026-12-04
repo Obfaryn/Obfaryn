@@ -163,6 +163,21 @@ class VirtualizationPhase1Test {
     assertFalse(good.hasInvokeDynamic)
   }
 
+  @Test fun reportSerializesBuildTimeSkips() {
+    val owner = fixture()
+    val base = VirtualizationAnalyzer(listOf("Calc\\..*")).analyze(listOf(owner))
+    assertEquals(0, base.skippedCount)
+    assertTrue(base.toJson().contains("\"skippedCount\":0"))
+    assertTrue(base.toJson().contains("\"skipped\":[]"))
+    val withSkip = base.copy(skipped = listOf(
+      VirtualizationSkip("Calc.good()I", "OVERSIZE_PROGRAM", "encoded program 70000 chars exceeds 65535-char limit")))
+    val json = withSkip.toJson()
+    assertEquals(1, withSkip.skippedCount)
+    assertTrue(json.contains("\"skippedCount\":1"), json)
+    assertTrue(json.contains("\"identity\":\"Calc.good()I\""), json)
+    assertTrue(json.contains("\"code\":\"OVERSIZE_PROGRAM\""), json)
+  }
+
   @Test fun strictTransformerLeavesEntireContextAndMethodsUnchanged() {
     val owner = fixture()
     val context = ObfuscationContext(linkedMapOf(owner.name to owner), linkedMapOf())

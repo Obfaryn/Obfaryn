@@ -54,6 +54,10 @@ class VirtualizationTest {
     val report = transformer.report()
     assertEquals(1L, report.metrics["oversizeSkipped"])
     assertTrue(report.warnings.any { "exceeds" in it && "Calc.loop" in it }, report.warnings.toString())
+    val skip = transformer.oversizeSkips.single()
+    assertEquals("Calc.loop(I)I", skip.identity)
+    assertEquals("OVERSIZE_PROGRAM", skip.code)
+    assertTrue("exceeds" in skip.detail, skip.detail)
   }
 
   @Test fun oversizeProgramFailsClearlyInStrictMode() {

@@ -299,6 +299,14 @@ class Obfuscator(
     val mappingText = renamer?.mappingText().orEmpty()
     fun count(id: String) = (transformerReports.firstOrNull { it.id == id }?.metrics?.get("transformed") ?: 0L).toInt()
     config.transformationReport?.let { TransformationReportWriter.write(it, transformerReports) }
+    // Rewrite the virtualization report once the transform is done so build-time skips (methods that
+    // passed eligibility but whose encoded program overflowed the constant-pool limit) appear in the
+    // JSON, not only in the transformer warnings. The pre-transform write above still covers analyze
+    // -only runs and a strict-mode abort.
+    val virtualizationSkips = orderedPipeline.filterIsInstance<VirtualizationTransformer>()
+      .singleOrNull()?.oversizeSkips.orEmpty()
+    if (reportPath != null && virtualizationSkips.isNotEmpty())
+      virtualizationAnalysis.copy(skipped = virtualizationSkips).write(reportPath)
     warnings += transformerReports.flatMap { it.warnings }
     processors.forEach { it.beforeWrite(context) }
     if (virtualizationRequested && count(StandardPassIds.VIRTUALIZATION) == 0)

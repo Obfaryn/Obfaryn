@@ -27,7 +27,10 @@ changes made after the latest such tag.
   program overflows the 65535-char constant-pool limit. In `--virtualization-mode eligible` it skips
   that method (keeping its original bytecode) and reports it as a warning with an `oversizeSkipped`
   metric; in strict mode it still fails, but with an actionable message naming the methods and the
-  limit instead of a bare internal error.
+  limit instead of a bare internal error. These build-time skips now also appear in the
+  virtualization JSON report (`--virtualization-report`) as a `skipped` array (each with
+  `identity`, `code` `OVERSIZE_PROGRAM` and `detail`) plus a `skippedCount`, so the report reflects
+  what was actually virtualized, not only pre-transform eligibility.
 - Output verification failures now distinguish an unresolved type (a dependency missing from
   `--classpath`, surfaced during frame computation — not invalid output) from genuinely invalid
   emitted bytecode. Both name the offending class; the former points to `--classpath`, and both

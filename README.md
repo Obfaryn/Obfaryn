@@ -715,7 +715,7 @@ obfaryn input.jar --virtualize-method 'com/example/.*' --virtualization-analyze-
 
 Reports contain original symbols; treat them as build information rather than public artifacts.
 
-The JSON report includes schema version 2, analyzed/selected/eligible/rejected counts, policy exclusions, per-method reasons with instruction positions, opcode and reference summaries, estimated VM instruction counts, and bridge counts. Labels, frames, and line-number nodes are excluded from instruction counts. Selection matching no methods and selection yielding no eligible methods are reported separately.
+The JSON report includes schema version 2, analyzed/selected/eligible/rejected counts, policy exclusions, per-method reasons with instruction positions, opcode and reference summaries, estimated VM instruction counts, and bridge counts. When a run (not analyze-only) virtualizes methods, it also carries a `skipped` array and `skippedCount` for selected, eligible methods the transform could not apply after encoding — currently only `OVERSIZE_PROGRAM`, a method whose encoded VM program overflowed the constant-pool string limit (`eligible` mode keeps its original bytecode) — so the report reflects what was actually virtualized, not only pre-transform eligibility. Labels, frames, and line-number nodes are excluded from instruction counts. Selection matching no methods and selection yielding no eligible methods are reported separately.
 
 ## Offline JAR integrity verification
 
