@@ -47,6 +47,11 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
   // but whose compiled VM program exceeded the constant-pool string limit, so were left un-virtualized.
   private var lastWarnings: List<String> = emptyList()
   private var lastOversize = 0
+  private var lastSkips: List<VirtualizationSkip> = emptyList()
+
+  // Structured record of the most recent transform()'s build-time skips, so callers (e.g. the
+  // Obfuscator writing the virtualization JSON report) can surface them alongside the analysis.
+  val oversizeSkips: List<VirtualizationSkip> get() = lastSkips
 
   override fun report(): TransformerReport = TransformerReport(
     id,
@@ -57,7 +62,8 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
   override fun transform(context: ObfuscationContext) {
     lastWarnings = emptyList()
     lastOversize = 0
-    val oversize = mutableListOf<String>()
+    lastSkips = emptyList()
+    val oversize = mutableListOf<VirtualizationSkip>()
     val analysis = VirtualizationAnalyzer(selectors.map { it.pattern }, exclusions.map { it.pattern }, exactExclusions)
       .analyze(context.classes.values)
     analysis.requireEligible(mode)
@@ -94,7 +100,8 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
         // The encoded program is a constant-pool string, capped at 65535 chars. A method that
         // overflows it cannot be virtualized; record why and skip it rather than aborting the run.
         if (encoded.length > maxEncodedProgramChars) {
-          oversize += "${owner.name}.${method.name}${method.desc} (encoded program ${encoded.length} chars > $maxEncodedProgramChars)"
+          oversize += VirtualizationSkip("${owner.name}.${method.name}${method.desc}", "OVERSIZE_PROGRAM",
+            "encoded program ${encoded.length} chars exceeds $maxEncodedProgramChars-char constant-pool string limit")
           continue
         }
         val body = InsnList()
@@ -180,7 +187,8 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
       }
     }
     if (oversize.isNotEmpty()) {
-      val detail = oversize.sorted()
+      val sorted = oversize.sortedBy { it.identity }
+      val detail = sorted.map { "${it.identity} (${it.detail})" }
       // STRICT promised to virtualize every selected eligible method; an un-encodable one is a real
       // failure, but report it clearly instead of as a bare require(). ELIGIBLE skips and reports it.
       if (mode == VirtualizationSelectionMode.STRICT) throw IllegalStateException(
@@ -188,6 +196,7 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
           "program limit: $detail. Narrow the selection to exclude them, split the method(s), or use " +
           "--virtualization-mode eligible to skip over-large methods.")
       lastOversize = detail.size
+      lastSkips = sorted
       lastWarnings = listOf(
         "Virtualization skipped ${detail.size} eligible method(s) whose encoded program exceeds the " +
           "$maxEncodedProgramChars-char limit: $detail. They keep their original bytecode; exclude them from " +
