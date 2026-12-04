@@ -4,9 +4,13 @@ name: Publish to Maven Central
 # nmcp aggregation task configured in settings.gradle.kts. Publishing is USER_MANAGED, so this
 # workflow only *uploads* a deployment; release it afterwards from https://central.sonatype.com/.
 #
-# Runs when a GitHub Release is published (its tag drives the version), or on demand for an
-# existing tag. It is intentionally separate from release.yml, which attaches the CLI distribution
-# to the GitHub Release — the two run independently for the same tag.
+# Runs after the "Release CLI" workflow finishes for a tag, or on demand for an existing tag. It
+# chains off that workflow's completion via `workflow_run` rather than a `release: published`
+# event, because release.yml creates the GitHub Release with the default GITHUB_TOKEN, and events
+# raised by GITHUB_TOKEN do not trigger further workflow runs — so a `release: published` trigger
+# would silently never fire. `workflow_run` is delivered even for GITHUB_TOKEN-triggered runs, so
+# no personal access token is needed. It stays separate from release.yml (which attaches the CLI
+# distribution to the Release); the two run independently for the same tag.
 #
 # Required repository secrets:
 #   CENTRAL_USERNAME / CENTRAL_PASSWORD  Central Portal user *token* (not your login password).
@@ -14,8 +18,9 @@ name: Publish to Maven Central
 #   SIGNING_PASSWORD                     Passphrase for that key.
 
 on:
-  release:
-    types: [published]
+  workflow_run:
+    workflows: ["Release CLI"]
+    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -26,16 +31,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: publish-${{ inputs.tag || github.event.release.tag_name }}
+  group: publish-${{ inputs.tag || github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    # Manual dispatch always runs. A workflow_run start only publishes when the Release CLI run
+    # succeeded and was for a tag (head_branch is the tag's short name, e.g. v1.3.0), so a branch
+    # build or a failed release never uploads a deployment.
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       startsWith(github.event.workflow_run.head_branch, 'v'))
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ inputs.tag || github.event.release.tag_name }}
+          ref: ${{ inputs.tag || github.event.workflow_run.head_branch }}
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
@@ -44,7 +56,7 @@ jobs:
       - name: Resolve release version from tag
         id: version
         run: |
-          ref='${{ inputs.tag || github.event.release.tag_name }}'
+          ref='${{ inputs.tag || github.event.workflow_run.head_branch }}'
           version="${ref#v}"
           case "$version" in
             *[Ss][Nn][Aa][Pp][Ss][Hh][Oo][Tt]*)

@@ -50,7 +50,12 @@ tag pushes trigger `.github/workflows/release.yml`, which publishes the CLI arch
 Changelog section. The new workflow requires the tagged checkout to contain `scripts/release-notes.py`.
 Rebuilding an older tag that predates the script requires its original release workflow.
 
-Publishing the GitHub Release triggers the separate Maven Central workflow. It uploads a signed
-`USER_MANAGED` deployment; complete that deployment in the Central Portal after reviewing it.
-Local preparation, tests and archive creation do not publish artifacts. Never replace a previously
-released artifact with different bytes under the same version.
+When `release.yml` finishes successfully for the tag, the separate Maven Central workflow
+(`.github/workflows/publish.yml`) runs automatically: it chains off that completion with a
+`workflow_run` trigger, because `release.yml` creates the GitHub Release with the default
+`GITHUB_TOKEN` and GITHUB_TOKEN-raised events (including `release: published`) do not start further
+workflows. It uploads a signed `USER_MANAGED` deployment; complete that deployment in the Central
+Portal after reviewing it. If the automatic run is ever missed, `publish.yml` can still be started
+by hand through its `workflow_dispatch` with the tag. Local preparation, tests and archive creation
+do not publish artifacts. Never replace a previously released artifact with different bytes under
+the same version.
