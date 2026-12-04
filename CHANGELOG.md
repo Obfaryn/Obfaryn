@@ -43,8 +43,9 @@ changes made after the latest such tag.
   `--classpath`, surfaced during frame computation — not invalid output) from genuinely invalid
   emitted bytecode. Both name the offending class; the former points to `--classpath`, and both
   list the run's active non-standard transformer passes as the likely source so extension authors
-  know where to look. The multi-artifact assembly path reports the same suspect passes as the
-  single-artifact path.
+  know where to look. All write paths report the same suspect passes: the standard `Obfuscator`
+  (single- and multi-artifact) and the standard-free `TransformationEngine` that an API-only
+  external recipe drives directly.
 
 ## [1.3.0]
 

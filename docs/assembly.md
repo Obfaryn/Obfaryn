@@ -135,6 +135,15 @@ One explicit, narrow exception extends the contract set above: `obfaryn-transfor
 
 A recipe that needs runtime support in the output (a loader, a decoder, an integrity or linkage helper) embeds its own self-contained classes through `context.putClass`, compiled only against the public API or the recipe's own sources, and takes responsibility for their names and exclusions. It does not depend on the `obfaryn-runtime` module or reuse its types as a shared library: that module is the optional prelink API an *application* compiles against (see [protection controls](protection.md)), not an internal toolkit for recipes, and its internals are not part of the contract set above. Keeping injected runtime classes independent of in-tree implementation modules is what lets an out-of-tree recipe evolve its own protection without tracking core/standard internals, and keeps each output archive self-contained.
 
+### How output-verification failures are reported to extension authors
+
+When output verification is enabled (the default), the host checks each emitted class and, on failure, throws with a message that separates two unrelated causes so an extension author does not chase the wrong one:
+
+- **Missing dependency** — a referenced type is not on the classpath, so frame computation cannot resolve a supertype. The message says the type is *not on the classpath* and points at `--classpath` (or omitting verification). This is an environmental gap, not a defect in the emitted bytecode, and is **not** attributed to any pass.
+- **Invalid bytecode** — the class genuinely fails the data-flow verifier. The message says the class *failed bytecode verification* and names the offending class.
+
+In both cases the message then lists the **active non-standard passes** — every registered pass whose `Transformer.id` is absent from `StandardPassIds.all`, so exactly the extension, platform and custom passes — as the suspects that could have produced the class. A pure standard-recipe run lists none. This is why a custom pass should give itself a descriptive, stable `id`: that id is what the author sees in the failure and uses to locate the pass. The `AssemblyTest` "output verification names the extension pass that emitted invalid bytecode" regression exercises this through the full engine path.
+
 ## Validation
 
 With JDK 21:
