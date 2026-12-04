@@ -57,6 +57,30 @@ class DiagnoseCliTest {
     assertTrue(text.contains("re-verify"), text)
   }
 
+  @Test fun diagnoseSuggestsSpecificLeversForAnAppliedPass() {
+    val (out, report, mapping) = obfuscatedBuild()
+    val (status, text) = run("diagnose", "--transformation-report", report.toString(),
+      "--mapping", mapping.toString(), "--jar", out.toString(), "app.A#foo")
+    assertEquals(0, status, text)
+    // Step 2: the generic hint is replaced by per-finding provenance and a concrete lever naming
+    // the pass's own exclusion option, scoped to the queried class as an anchored regex.
+    assertTrue(text.contains("Suggested levers"), text)
+    assertTrue(text.contains("--disable-feature control-flow='^app/A$'"), text)
+    assertTrue(text.contains("--control-flow-mode none"), text)
+    assertTrue(text.contains("re-verify"), text)
+  }
+
+  @Test fun diagnoseEmitsLeverSuggestionsInJson() {
+    val (out, report, mapping) = obfuscatedBuild()
+    val (status, text) = run("diagnose", "--transformation-report", report.toString(),
+      "--mapping", mapping.toString(), "--jar", out.toString(), "--json", "app.A#foo")
+    assertEquals(0, status, text)
+    assertTrue(text.contains("\"suggestions\":["), text)
+    assertTrue(text.contains("\"pass\":\"control-flow\""), text)
+    assertTrue(text.contains("\"levers\":["), text)
+    assertTrue(text.contains("--disable-feature control-flow="), text)
+  }
+
   @Test fun diagnoseAcceptsAnObfuscatedMethodNameAndEmitsJson() {
     val (_, report, mapping) = obfuscatedBuild()
     // Recover foo's obfuscated name from the mapping, then query by it.

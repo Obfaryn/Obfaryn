@@ -315,7 +315,7 @@ obfaryn deobfuscate-stacktrace --mapping output.mapping.txt stacktrace.txt
 
 2つの読み取り専用サブコマンドが、ビルドの成果物を再難読化なしに実用的な答えへ変えます。
 
-`diagnose` はビルドのマッピングと `--transformation-report` を突き合わせ、ある元名または難読化後の名前のクラス/メソッドについて、どの報告対象パスがどう触れたか(`applied`/`rejected`/`skipped`)と理由を、二分探索のヒント付きで説明します。これにより、配布 JAR のクラッシュから得た名前が「どの設定を絞って再検証するか」に変わり、保護を広く無効化して切り分ける必要がなくなります。`--jar` はマッピングの provenance を出力と照合してビルド違いを検出し、`--json` で機械可読出力になります。
+`diagnose` はビルドのマッピングと `--transformation-report` を突き合わせ、ある元名または難読化後の名前のクラス/メソッドについて、どの報告対象パスがどう触れたか(`applied`/`rejected`/`skipped`)と理由を説明します。これにより、配布 JAR のクラッシュから得た名前が「どの設定を絞って再検証するか」に変わり、保護を広く無効化して切り分ける必要がなくなります。さらに各検出結果について、その決定の provenance（`applied` のパスは難読化後に出た不具合の有力な容疑、予算で `rejected` になったパスはメソッドを元のバイトコードに巻き戻しているため原因ではない、等）と、変更すべき具体的なレバー（そのパス自身の `--disable-feature`／`--exclude-virtualization` をクラスにアンカー付き正規表現で絞ったもの、`--control-flow-mode none`、該当する予算レバー、スキップ要因のアノテーション/機能ポリシーの解除）を提示します。`--jar` はマッピングの provenance を出力と照合してビルド違いを検出し、`--json` では `suggestions` 配列を含む機械可読出力になります。
 
 ```shell
 obfaryn diagnose --transformation-report report.json --mapping output.mapping.txt --jar output.jar com.example.App#handle

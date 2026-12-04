@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.cli
 
 import com.peco2282.obfaryn.api.transformer.MappingFormat
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.core.mapping.Mapping
 import com.peco2282.obfaryn.core.mapping.MappingDigest
 import picocli.CommandLine
@@ -98,16 +99,125 @@ internal class DiagnoseCommand : Callable<Int> {
       }.map { Hit(passId, it) }
     }
 
+    val rows = hits.map { it.pass to it.row }
+    val suggestions = buildSuggestions(originalClass, rows)
     val out = spec.commandLine().out
-    if (json) out.println(renderJson(originalClass, mappingModel, hits.map { it.pass to it.row }))
-    else renderText(out, originalClass, classQuery, methodQuery, mappingModel, hits.map { it.pass to it.row })
+    if (json) out.println(renderJson(originalClass, mappingModel, rows, suggestions))
+    else renderText(out, originalClass, classQuery, methodQuery, mappingModel, rows, suggestions)
     out.flush()
     return 0
   }
 
+  /**
+   * A single actionable recommendation for one (pass, status, reason) finding: the provenance of
+   * that decision in plain words, and the specific levers that change it. Deduplicated across a
+   * class's overloads so the output names each distinct decision once.
+   */
+  internal data class Suggestion(
+    val pass: String, val status: String, val reason: String,
+    val provenance: String, val levers: List<String>,
+  )
+
+  /** Collapses a reason string to the category that selects advice (dropping any `:identity` tail). */
+  private fun reasonCategory(reason: String): String = when {
+    reason.startsWith("class-rollback") -> "class-rollback"
+    reason.startsWith("budget:input-") -> reason           // input-instructions / input-branches
+    reason.startsWith("budget:") -> reason.split(':').take(2).joinToString(":")
+    else -> reason                                         // feature-policy:x, annotation:X, etc. kept whole
+  }
+
+  /** Anchored, metachar-escaped regex for an internal name, as the CLI's `--exclude-*` options expect. */
+  private fun pattern(name: String): String =
+    "^" + name.replace(Regex("""[\\.\[\](){}+*?^$|]""")) { "\\" + it.value } + "$"
+
+  private fun featureToken(pass: String): String? = when (pass) {
+    StandardPassIds.STRING_ENCRYPTION -> "strings"
+    StandardPassIds.NUMBER_OBFUSCATION -> "numbers"
+    StandardPassIds.CONTROL_FLOW -> "control-flow"
+    StandardPassIds.CALL_INDIRECTION -> "calls"
+    StandardPassIds.INTEGER_ARITHMETIC -> "integer-arithmetic"
+    StandardPassIds.CONSTANT_FIELDS -> "constant-fields"
+    else -> null
+  }
+
+  private fun buildSuggestions(originalClass: String, hits: List<Pair<String, Map<String, Any?>>>): List<Suggestion> {
+    val classPat = pattern(originalClass)
+    val seen = LinkedHashSet<String>()
+    val result = mutableListOf<Suggestion>()
+    for ((pass, row) in hits) {
+      val status = row["status"] as? String ?: continue
+      val reason = reasonCategory(row["reason"] as? String ?: "")
+      if (!seen.add("$pass|$status|$reason")) continue
+      result += suggestionFor(pass, status, reason, classPat, row["method"] as? String)
+    }
+    return result
+  }
+
+  private fun suggestionFor(pass: String, status: String, reason: String, classPat: String, methodId: String?): Suggestion {
+    val token = featureToken(pass)
+    val standard = pass in StandardPassIds.all
+    val excludeClass = "--exclude-class '$classPat' (removes this class from every pass)"
+    fun s(provenance: String, vararg levers: String) = Suggestion(pass, status, reason, provenance, levers.toList())
+
+    if (pass == StandardPassIds.VIRTUALIZATION) {
+      val methodPat = methodId?.let(::pattern) ?: classPat
+      return when (status) {
+        "applied" -> s("Virtualized this method — a prime suspect if a fault appeared only after obfuscation.",
+          "--exclude-virtualization '$methodPat' (keep this method as plain bytecode)",
+          "@NoVirtualize or @HotPath on the method",
+          "--virtualization-mode eligible (skip unsupported shapes instead of failing)")
+        "rejected" -> s("Selected but rolled back, so it kept its original bytecode — not a cause of a transform-introduced fault.",
+          "if you want it virtualized, raise the relevant budget or split the method")
+        else -> s("Not virtualized (${reason.ifEmpty { "ineligible or excluded" }}); it keeps its original bytecode.",
+          "already excluded — no change needed unless you intended it to be virtualized")
+      }
+    }
+    if (pass == StandardPassIds.PRELINK_RUNTIME) return when (status) {
+      "applied" -> s("Prelink linkage was injected for this site.",
+        "drop --prelink-calls (and --call-indirection if nothing else needs it)")
+      else -> s("Prelink did not apply here (${reason.ifEmpty { "not a prelink site" }}).",
+        "no change needed")
+    }
+    if (!standard) return when (status) {
+      "applied" -> s("Transformed by a NON-STANDARD pass (an external recipe or platform provider).",
+        "see that recipe's own exclusion options", excludeClass)
+      else -> s("A non-standard pass did not apply here (${reason.ifEmpty { "—" }}).", excludeClass)
+    }
+
+    // Standard body-feature passes (string/number/control-flow/calls/integer/constant-fields).
+    return when (status) {
+      "applied" -> {
+        val levers = buildList {
+          if (token != null) add("--disable-feature $token='$classPat' (spare just this class)")
+          if (pass == StandardPassIds.CONTROL_FLOW) add("--control-flow-mode none (disable control flow globally)")
+          add(excludeClass)
+        }
+        s("Transformed this method — a suspect if the fault appeared after obfuscation.", *levers.toTypedArray())
+      }
+      "rejected" -> s(
+        "Rolled back to the ORIGINAL bytecode for this class and pass because of a size/budget limit " +
+          "($reason) — so this pass is NOT the source of a transform-introduced fault here.",
+        "to let it apply: raise --max-growth-percent / --growth-allowance-instructions, or a per-method " +
+          "@PerformanceBudget / protectionRules budget")
+      else -> when {
+        reason.startsWith("annotation:") -> s("Skipped by $reason; the method keeps its original bytecode.",
+          "remove that annotation to let the pass run")
+        reason.startsWith("feature-policy:") -> {
+          val property = reason.substringAfter(':')
+          s("Skipped because the '$property' feature is disabled for it (a config flag, a protectionRules entry, or a @Protection annotation).",
+            "enable it: drop the disabling --disable-feature${token?.let { " $it" } ?: ""}=… / rule, or @Protection($property = ENABLED)")
+        }
+        reason.startsWith("budget:input-") -> s("Skipped: the method exceeds an INPUT budget ($reason) before transformation.",
+          "raise the input budget via @PerformanceBudget(maxInputInstructions/maxInputBranches) or a protectionRules budget (growth/output levers do not affect input limits)")
+        else -> s("Skipped: ${reason.ifEmpty { "nothing eligible or an unsupported shape" }} — nothing to change here.",
+          "no actionable lever for this method")
+      }
+    }
+  }
+
   private fun renderText(
     out: java.io.PrintWriter, originalClass: String, classQuery: String, methodQuery: String?,
-    mapping: Mapping?, hits: List<Pair<String, Map<String, Any?>>>,
+    mapping: Mapping?, hits: List<Pair<String, Map<String, Any?>>>, suggestions: List<Suggestion>,
   ) {
     val obfClass = mapping?.obfuscatedClassOf(originalClass)
     out.println("Class (original): $originalClass" + (obfClass?.let { "   (obfuscated: $it)" } ?: ""))
@@ -143,12 +253,18 @@ internal class DiagnoseCommand : Callable<Int> {
       }
     }
     out.println()
-    out.println("To bisect: re-run with the suspected pass narrowed to this class/scope (e.g. its " +
-      "exclude option, or controlFlowMode=NONE for a control-flow break) and re-verify the same input.")
+    out.println("Suggested levers (which setting to change, and why):")
+    for (s in suggestions.sortedWith(compareBy({ it.pass }, { it.status }))) {
+      out.println("  %-20s %-9s %s".format(s.pass, s.status, s.provenance))
+      for (lever in s.levers) out.println("      - $lever")
+    }
+    out.println()
+    out.println("After changing a lever, re-run the SAME input and re-verify the output before shipping.")
   }
 
   private fun renderJson(
     originalClass: String, mapping: Mapping?, hits: List<Pair<String, Map<String, Any?>>>,
+    suggestions: List<Suggestion>,
   ): String {
     fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
     val obfClass = mapping?.obfuscatedClassOf(originalClass)
@@ -165,7 +281,14 @@ internal class DiagnoseCommand : Callable<Int> {
       )
       fields.joinToString(",", "{", "}") { "${q(it.first)}:${it.second}" }
     }
-    return "{${q("class")}:${q(originalClass)},${q("obfuscatedClass")}:${obfClass?.let(::q) ?: "null"},${q("records")}:$passesJson}"
+    val suggestionsJson = suggestions.sortedWith(compareBy({ it.pass }, { it.status })).joinToString(",", "[", "]") { s ->
+      val leversJson = s.levers.joinToString(",", "[", "]", transform = ::q)
+      listOf("pass" to q(s.pass), "status" to q(s.status), "reason" to q(s.reason),
+        "provenance" to q(s.provenance), "levers" to leversJson)
+        .joinToString(",", "{", "}") { "${q(it.first)}:${it.second}" }
+    }
+    return "{${q("class")}:${q(originalClass)},${q("obfuscatedClass")}:${obfClass?.let(::q) ?: "null"}," +
+      "${q("records")}:$passesJson,${q("suggestions")}:$suggestionsJson}"
   }
 
   /** owner/name split of a `owner/Internal.name desc` identity; null if it has no '.' separator. */
