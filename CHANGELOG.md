@@ -23,6 +23,14 @@ changes made after the latest such tag.
 
 ### Changed
 
+- `obfaryn diagnose` now ends with per-finding **provenance and specific levers** instead of a
+  single generic bisect hint. For each pass that touched the queried method it states what the
+  recorded status means (e.g. an `applied` pass is a suspect for a post-obfuscation fault; a
+  budget `rejected` pass rolled the method back to its original bytecode and so is not the cause)
+  and names the exact setting to change — the pass's own `--disable-feature`/`--exclude-virtualization`
+  option scoped to the class as an anchored regex, `--control-flow-mode none`, the relevant budget
+  lever, or removing the annotation/feature-policy that skipped it. `--json` gains a `suggestions`
+  array (`pass`, `status`, `reason`, `provenance`, `levers`).
 - Virtualization no longer aborts the whole run when a selected, eligible method's encoded VM
   program overflows the 65535-char constant-pool limit. In `--virtualization-mode eligible` it skips
   that method (keeping its original bytecode) and reports it as a warning with an `oversizeSkipped`
