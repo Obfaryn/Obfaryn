@@ -14,6 +14,17 @@ changes made after the latest such tag.
 
 ### Added
 
+- A **protection-strength evaluation framework** that weighs a candidate strength feature's measured
+  cost against the recovery cost it imposes on an analyst, so features are justified by evidence
+  rather than apparent complexity. It adds a methodology guide
+  ([docs/strength-evaluation.md](docs/strength-evaluation.md), [日本語](docs/strength-evaluation.ja.md))
+  and a reusable evaluation-record template under `docs/experiments/`, plus two scripts:
+  `scripts/strength-cost-card.py` composes a feature's cost axis (steady-state, cold-start,
+  allocation, output size, engine-process cost) into one provenance-tagged card from the existing
+  `scripts/performance/` `results.json` files — running no benchmark and emitting no composite score —
+  and `scripts/strength-evaluation-check.py` is a pre-merge/CI gate (exit 0/1, like `abi-diff`) that
+  verifies a feature's evaluation record exists and every required section is filled. `run.py` now
+  reports cold-start as its own ratio and records per-case output JAR size (results `schemaVersion` 3).
 - Experimental opt-in `--experimental-reflection-scan` (core `ObfuscationConfig.experimentalReflectionScan`)
   warns when a `Class.forName` / `ClassLoader.loadClass` name is built dynamically (not a clean
   literal) yet carries a constant application-package fragment — a dynamic reference that renamed

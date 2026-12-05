@@ -80,14 +80,22 @@ def main():
             print(key, fork, sample, flush=True)
     medians = {key: {field: (values[0][field] if field in ('checksum', 'checksumBits', 'prelinkedSites') else statistics.median(v[field] for v in values)) for field in values[0]} for key, values in results.items()}
     if len({v['checksumBits'] for values in results.values() for v in values}) != 1: raise RuntimeError('Workload behavior changed')
-    ratios = {key: {field: value[field]/medians['original'][field] for field in ['p50Ns', 'p95Ns', 'p99Ns']} for key, value in medians.items()}
-    report = {'schemaVersion': 2, 'java': execute(['java', '-version']).strip(), 'host': platform.platform(),
+    # coldNs is a build's first-call latency (one MethodHandle link + class init + app work, per
+    # TickBenchmark); reported as its own ratio, not folded into the warm percentiles, because a
+    # linked invokedynamic site's steady-state cost and its one-time cold-link cost are different
+    # axes -- see docs/strength-evaluation.md and the --prelink-calls note in docs/performance.md.
+    ratios = {key: {field: value[field]/medians['original'][field] for field in ['coldNs', 'p50Ns', 'p95Ns', 'p99Ns']} for key, value in medians.items()}
+    # Output-size cost, measured on the same build as the latency numbers so size and speed travel
+    # together for one feature. Each case's on-disk JAR bytes and its ratio to the original input.
+    sizeBytes = {key: cases[key].stat().st_size for key in cases}
+    sizeRatios = {key: round(sizeBytes[key]/sizeBytes['original'], 4) for key in cases} if sizeBytes.get('original') else {}
+    report = {'schemaVersion': 3, 'java': execute(['java', '-version']).strip(), 'host': platform.platform(),
               **environment.collect(ROOT),
               'workloadSha256': hashlib.sha256((HERE/'TickWorkload.java').read_bytes()).hexdigest(), 'synthetic': True, 'entities': args.entities, 'warmupTicks': args.warmup,
               'measuredTicks': args.ticks, 'minimumWarmupMs': args.warmup_ms, 'measurements': args.forks,
-              'forks': results, 'medians': medians, 'ratios': ratios}
+              'forks': results, 'medians': medians, 'ratios': ratios, 'sizeBytes': sizeBytes, 'sizeRatios': sizeRatios}
     (out/'results.json').write_text(json.dumps(report, indent=2)+'\n')
-    print(json.dumps({'medians': medians, 'ratios': ratios}, indent=2))
+    print(json.dumps({'medians': medians, 'ratios': ratios, 'sizeBytes': sizeBytes, 'sizeRatios': sizeRatios}, indent=2))
     if args.max_p99_ratio is not None and ratios['protected']['p99Ns'] > args.max_p99_ratio: raise SystemExit('p99 regression gate failed')
     if args.max_extra_bytes_per_tick is not None:
         if medians['original']['allocatedBytesPerTick'] < 0: raise SystemExit('Allocation measurement unavailable')
