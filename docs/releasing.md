@@ -35,6 +35,9 @@ python3 scripts/verify-jpms-module.py
 python3 scripts/verify-api-compatibility.py  # networked; SPI break vs the last release fails here
 python3 scripts/report-summary.py --self-test
 python3 scripts/residual-leak-scan.py --self-test
+python3 scripts/strength-cost-card.py --self-test
+python3 scripts/strength-evaluation-check.py --self-test
+python3 -m unittest discover -s scripts/tests -p 'test_strength*.py'
 ```
 
 Run these scripts with JDK 21 on `PATH`. Verify the generated distribution filenames and inspect

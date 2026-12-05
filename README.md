@@ -25,6 +25,7 @@ Choose the shortest path for what you want to do:
 | Configure policies, budgets, or prelinking | [Protection controls](docs/protection.md) |
 | Build an extension or custom recipe | [Assembly guide](docs/assembly.md) |
 | Measure runtime or build-time cost | [Performance measurement](docs/performance.md) |
+| Evaluate a new strength feature before shipping it | [Protection-strength evaluation](docs/strength-evaluation.md) |
 
 > [!IMPORTANT]
 > Obfuscation changes representation, not trust boundaries. Keep secrets and authorization decisions outside distributed client code. Start with the default profile, verify the transformed JAR, and enable expensive protections only for methods that need them.
@@ -738,7 +739,7 @@ Environments that transform JARs after Obfaryn writes them must sign the final d
 - Retained Kotlin metadata is rewritten for supported formats; unsupported metadata fails before output. Test reflection and metadata-dependent frameworks in the target runtime.
 - Reflection protection uses resolved declaring classes rather than global member-name matches. Unresolved reflective member targets produce a warning and require explicit keep rules. Names stored in configuration may also require explicit keep rules. Paper/manifest entrypoints and ServiceLoader names receive built-in protection.
 - Multi-release JAR versioned classes are retained only when Obfaryn can rule out references to renamed application packages; otherwise processing fails.
-- VM support covers selected bytecode patterns, not every JVM instruction. VM hardening, performance budgets, and resistance evaluation remain future work.
+- VM support covers selected bytecode patterns, not every JVM instruction. VM hardening and performance budgets remain future work. Resistance is not asserted from apparent complexity: a candidate strength feature is evaluated for recovery cost against measured runtime/size cost before shipping, and the honest limits of each evaluation are recorded. See [Protection-strength evaluation](docs/strength-evaluation.md).
 - Integrity protection detects changes according to its signed manifest; a self-contained JAR cannot guarantee that modification or reverse engineering is impossible.
 - A `module-info.class` present in the input has its `exports`/`opens`/concealed-package entries rewritten under `--flatten-packages`, matching where application classes actually relocate; `uses`, `provides` and the module's main class already follow renamed classes independently of flattening. `requires` directives and the module's own declared name are never rewritten, by design. A minimal named-module case is covered by a repeatable regression that runs the obfuscated module on the module path — its rewritten `provides`/`uses`/`exports` must still resolve for a `ServiceLoader` provider to load and run — but broader module-path scenarios are not separately validated.
 
