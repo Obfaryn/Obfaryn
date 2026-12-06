@@ -6,6 +6,8 @@ import com.peco2282.obfaryn.api.assembly.AssemblyContext
 import com.peco2282.obfaryn.api.assembly.AssemblyResult
 import com.peco2282.obfaryn.api.assembly.OutputProcessor
 import com.peco2282.obfaryn.api.assembly.PlatformPackages
+import com.peco2282.obfaryn.api.transformer.MappingFormat
+import com.peco2282.obfaryn.api.transformer.MappingSource
 import com.peco2282.obfaryn.api.transformer.RenamingTransformer
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.TransformationInputs
@@ -28,6 +30,8 @@ import com.peco2282.obfaryn.core.io.ArtifactPaths
 import com.peco2282.obfaryn.core.jar.JarReader
 import com.peco2282.obfaryn.core.keep.KeepNamePreservation
 import com.peco2282.obfaryn.core.keep.KeepRules
+import com.peco2282.obfaryn.core.mapping.MappingDigest
+import com.peco2282.obfaryn.core.protection.TransformationReportWriter
 import com.peco2282.obfaryn.core.platform.CompositePlatform
 import com.peco2282.obfaryn.core.platform.PlatformExtensionApplier
 import com.peco2282.obfaryn.core.platform.Platforms
@@ -191,7 +195,16 @@ class AssemblySession(
       outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }
     }
 
-    return AssemblyRun(modules.associate { it.stableId to it.output }, renamer.mappingText(), reports,
+    // Provenance (gap closed): stamp the single cross-artifact mapping with one MappingSource per
+    // output artifact (identifier = stableId, digest of the written JAR), mirroring the single-artifact
+    // path's MappingSource(output, digest). One mapping covers N outputs, so a later apply-mapping run
+    // can detect being pointed at a stale build of any one artifact. An empty mapping anchors nothing.
+    val rawMapping = renamer.mappingText()
+    val mappingText = if (rawMapping.isEmpty()) rawMapping else MappingFormat.render(
+      MappingFormat.parse(rawMapping).let { model ->
+        model.copy(sources = model.sources + modules.map { MappingSource(it.stableId, MappingDigest.of(it.output)) })
+      })
+    return AssemblyRun(modules.associate { it.stableId to it.output }, mappingText, reports,
       warnings.mapValues { it.value.toList() })
   }
 
@@ -312,6 +325,10 @@ class AssemblySession(
     reports[module.stableId] = moduleReports
     moduleWarnings += moduleReports.flatMap { it.warnings }
     warnings[module.stableId] = moduleWarnings
+    // Per-module transformation report (gap closed): the single path writes config.transformationReport,
+    // so honor each artifact's own. These are this artifact's BODY passes; the global rename is one
+    // whole-program pass and is not part of any single artifact's report.
+    config.transformationReport?.let { TransformationReportWriter.write(it, moduleReports) }
     processors.forEach { it.beforeWrite(context) }
     outputProcessors[module.stableId] = processors.toList()
     applied.cleanup()

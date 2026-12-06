@@ -135,6 +135,42 @@ class AssemblyParityTest {
     assertFalse("other" in methods) { "an unannotated method should have been renamed: $methods" }
   }
 
+  @Test fun theMappingCarriesOneProvenanceSourcePerOutputArtifact(@TempDir dir: Path) {
+    val apiIn = jar(dir.resolve("api.jar"), mapOf("api/Greeter.class" to classFile("api/Greeter") { greet(this) }))
+    val appIn = jar(dir.resolve("app.jar"), mapOf("app/Main.class" to classFile("app/Main")))
+    val apiOut = dir.resolve("api-out.jar"); val appOut = dir.resolve("app-out.jar")
+
+    val result = AssemblySession(
+      modules = listOf(
+        AssemblyModule("api", apiIn, apiOut, ObfuscationConfig(applicationPackages = listOf("api"),
+          platform = "generic", stringEncryption = false, numberObfuscation = false)),
+        AssemblyModule("app", appIn, appOut, ObfuscationConfig(applicationPackages = listOf("app"),
+          platform = "generic", stringEncryption = false, numberObfuscation = false)),
+      ), renameConfig = rename,
+    ).run()
+
+    // One `# source <stableId> <digest>` line per output, so a later apply-mapping run can detect a
+    // stale build of either artifact (parity with the single-artifact path's MappingSource stamp).
+    val sources = result.mapping.lineSequence().filter { it.startsWith("# source ") }.toList()
+    assertTrue(sources.any { it.startsWith("# source api ") }, "missing api provenance: $sources")
+    assertTrue(sources.any { it.startsWith("# source app ") }, "missing app provenance: $sources")
+  }
+
+  @Test fun eachModulesTransformationReportIsWritten(@TempDir dir: Path) {
+    val input = jar(dir.resolve("in.jar"), mapOf("app/Main.class" to classFile("app/Main") { intMethod("work") }))
+    val out = dir.resolve("out.jar")
+    val report = dir.resolve("app-report.json")
+    AssemblySession(
+      modules = listOf(AssemblyModule("app", input, out,
+        ObfuscationConfig(applicationPackages = listOf("app"), platform = "generic",
+          stringEncryption = false, numberObfuscation = false, transformationReport = report))),
+      renameConfig = rename,
+    ).run()
+
+    assertTrue(Files.isRegularFile(report)) { "the module's transformationReport must be written" }
+    assertTrue(String(Files.readAllBytes(report)).trimStart().startsWith("{")) { "report should be JSON" }
+  }
+
   @Test fun warningsChannelCarriesServiceAndResourceDiagnostics(@TempDir dir: Path) {
     val input = jar(dir.resolve("in.jar"), mapOf(
       "app/Main.class" to classFile("app/Main"),          // renamed; named in plugin.yml -> resource warning
