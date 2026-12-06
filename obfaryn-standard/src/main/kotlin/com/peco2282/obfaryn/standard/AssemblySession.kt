@@ -11,9 +11,11 @@ import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.TransformationInputs
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
+import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
 import com.peco2282.obfaryn.core.ReflectionScanner
+import com.peco2282.obfaryn.core.ResourceReferenceScanner
 import com.peco2282.obfaryn.core.TransformationPackages
 import com.peco2282.obfaryn.core.TransformerPipeline
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
@@ -65,6 +67,7 @@ private class AssemblyRun(
   override val outputs: Map<String, Path>,
   override val mapping: String,
   override val reports: Map<String, List<TransformerReport>>,
+  override val warnings: Map<String, List<String>>,
 ) : AssemblyResult
 
 /**
@@ -141,14 +144,36 @@ class AssemblySession(
         unionContext.originalMethodIdentities[owner.name + "." + method.name + method.desc]
           ?: (owner.name + "." + method.name + method.desc)
     }
+    // Rename-scope parity with the single path: unless the session strips Kotlin metadata, keep every
+    // class outside the application roots (bundled libraries) from being renamed, so the assembly path
+    // does not rename non-application classes a single `obfuscate` would leave untouched.
+    val stripAllMetadata = renameConfig.stripKotlinMetadata || renameConfig.kotlinMetadataMode == KotlinMetadataMode.STRIP
+    if (rootList.isNotEmpty() && !stripAllMetadata) {
+      for (node in unionContext.classes.values) {
+        val original = unionContext.originalClassNames[node.name] ?: node.name
+        if (rootList.none { original.startsWith("$it/") }) keep.keepClass(node.name)
+      }
+    }
     val renamer = RenameTransformer(
       renameConfig.copy(classpath = externalClasspath, applicationPackages = rootList), keep)
-    PipelineExecutor().execute(unionContext, listOf(renamer))
+    val renameReports = PipelineExecutor().execute(unionContext, listOf(renamer))
+    // The whole-program rename's own diagnostics (not discarded): they concern every artifact, so
+    // attach them to each artifact's warnings. Near-always empty for an assembly (no apply-mapping).
+    val renameWarnings = renamer.warnings + renameReports.flatMap { it.warnings }
 
     // Phase C: split the renamed union back out and write one JAR per artifact.
+    // Renamed application classes (original -> new) across the whole program, for the per-artifact
+    // resource-reference diagnostic below (parity with the single-artifact path).
+    val renamedApplicationClasses = renamer.classMapping
+      .filter { (original, renamed) -> original != renamed && rootList.any { original.startsWith("$it/") } }
     val splitter = ArtifactSplitter(unionContext, union.origins, renamer.classMapping, renamer.packageMapping)
     for (module in modules) {
       val context = contexts.getValue(module.stableId)
+      // Warn when a renamed application class's original name survives in this artifact's retained
+      // resources (config/descriptor/kotlin-reflect-by-name), then fold in the global rename warnings.
+      warnings.getValue(module.stableId) += ResourceReferenceScanner.scan(
+        context.resources.mapValues { it.value.data }, renamedApplicationClasses)
+      warnings.getValue(module.stableId) += renameWarnings
       splitter.write(
         module.stableId,
         context.resources,
@@ -166,7 +191,8 @@ class AssemblySession(
       outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }
     }
 
-    return AssemblyRun(modules.associate { it.stableId to it.output }, renamer.mappingText(), reports)
+    return AssemblyRun(modules.associate { it.stableId to it.output }, renamer.mappingText(), reports,
+      warnings.mapValues { it.value.toList() })
   }
 
   /** Runs one artifact's platform setup and body passes (never the renamer), returning its app roots. */
@@ -197,10 +223,14 @@ class AssemblySession(
         }
       }
     }
+    val serviceRegistrations = mutableListOf<Pair<String, List<String>>>()
     for ((path, resource) in context.resources) if (path.startsWith("META-INF/services/")) {
-      keep.keepClassNameAndPublicMembers(path.removePrefix("META-INF/services/"))
-      resource.data.toString(Charsets.UTF_8).lineSequence().map { it.substringBefore('#').trim() }
-        .filter { it.isNotEmpty() }.forEach(keep::keepClassNameAndPublicMembers)
+      val iface = path.removePrefix("META-INF/services/")
+      keep.keepClassNameAndPublicMembers(iface)
+      val impls = resource.data.toString(Charsets.UTF_8).lineSequence().map { it.substringBefore('#').trim() }
+        .filter { it.isNotEmpty() }.toList()
+      impls.forEach(keep::keepClassNameAndPublicMembers)
+      serviceRegistrations += path to (listOf(iface) + impls)
     }
     val roots = (entrypoints.mapNotNull { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) } +
       config.applicationPackages.map { it.replace('.', '/').trimEnd('/') }).filter(String::isNotEmpty).distinct()
@@ -218,6 +248,24 @@ class AssemblySession(
 
     val excludedClasses = linkedSetOf<String>()
     val excludedResources = linkedSetOf<String>()
+    // Keep-rule parity with single-artifact `obfuscate`: @NoObfuscation classes/members, the regex
+    // class/rename/resource exclusions must reach the shared keep set and this artifact's body
+    // exclusions, or the assembly path would rename or transform what a single run preserves.
+    val classExclusions = config.excludeClasses.map(::Regex)
+    val renameExclusions = config.excludeRenaming.map(::Regex)
+    val resourceExclusions = config.excludeResources.map(::Regex)
+    for (owner in context.classes.values) {
+      if (ObfuscationAnnotationPolicy.noObfuscation(owner) || classExclusions.any { it.matches(owner.name) })
+        excludedClasses += owner.name
+      owner.methods.filter(ObfuscationAnnotationPolicy::noObfuscation)
+        .forEach { keep.keepMethod(owner.name, it.name, it.desc) }
+      owner.fields.filter(ObfuscationAnnotationPolicy::noObfuscation)
+        .forEach { keep.keepField(owner.name, it.name) }
+    }
+    excludedClasses.forEach(keep::keepClass)
+    context.classes.keys.filter { name -> renameExclusions.any { it.matches(name) } }.forEach(keep::keepClass)
+    context.resources.keys.filter { name -> resourceExclusions.any { it.matches(name) } }
+      .forEach { excludedResources += it; keep.keepResource(it) }
     val processors = mutableListOf<OutputProcessor>()
     val assembly = object : AssemblyContext {
       override val input = module.input
@@ -247,9 +295,23 @@ class AssemblySession(
     packages.forEach { it.configure(assembly, registry) }
     platform.extensions().filterIsInstance<PlatformPackages>()
       .flatMap { it.packages(context, options) }.forEach { it.configure(assembly, registry) }
-    ReflectionScanner.scan(context, keep)
+    // Full reflection scan (application roots + the experimental dynamic scan flag), matching the
+    // single path; the warnings it returns are surfaced, not discarded.
+    val moduleWarnings = ReflectionScanner.scan(context, keep, roots, config.experimentalReflectionScan).toMutableList()
+    // Application-scoped service-registration diagnostic, as in the single path: a service file keeps
+    // its provider classes by string, so warn which application classes renaming had to preserve.
+    for ((path, names) in serviceRegistrations) {
+      val pinned = names.map { it.replace('.', '/') }
+        .filter { internal -> context.classes.containsKey(internal) && roots.any { internal.startsWith("$it/") } }
+      if (pinned.isNotEmpty()) moduleWarnings +=
+        "Service registration $path pins ${pinned.sorted()} (kept so ServiceLoader still resolves them); " +
+          "exclude the resource to let them rename."
+    }
     val bodyPasses: List<Transformer> = registry.ordered().filterNot { it is RenamingTransformer }
-    reports[module.stableId] = PipelineExecutor().execute(context, bodyPasses, excludedClasses, excludedResources, detailed = true)
+    val moduleReports = PipelineExecutor().execute(context, bodyPasses, excludedClasses, excludedResources, detailed = true)
+    reports[module.stableId] = moduleReports
+    moduleWarnings += moduleReports.flatMap { it.warnings }
+    warnings[module.stableId] = moduleWarnings
     processors.forEach { it.beforeWrite(context) }
     outputProcessors[module.stableId] = processors.toList()
     applied.cleanup()
@@ -259,4 +321,5 @@ class AssemblySession(
 
   private val frameRecompute = LinkedHashMap<String, Boolean>()
   private val outputProcessors = LinkedHashMap<String, List<OutputProcessor>>()
+  private val warnings = LinkedHashMap<String, MutableList<String>>()
 }

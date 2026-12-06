@@ -262,13 +262,23 @@ Phase C (子/ローカル): union の改名クラスを出自で分割 ＋ 各�
 - **リネーマーは全体でちょうど1つ**: Phase A のパイプラインは rename 0個、Phase B が1個。
 - **budget はクラス単位 commit**（Phase A）。rename はグローバル構造パスで body budget 外。
 - **アノテーション方針**（`@NoObfuscation` 等）はノードに同行し、グローバル rename 時に尊重される。
+  クラス単位に加え、**メソッド/フィールド単位の `@NoObfuscation`** も Phase A で共有 keep に結線される
+  （単一アーティファクト経路と同等）。
+- **keep 解決の単一経路同等**: 正規表現の除外（`excludeClasses`/`excludeRenaming`/`excludeResources`）と、
+  アプリルート外（バンドルされたライブラリ）クラスを rename から外す規則（メタデータ strip 時を除く）は、
+  単一アーティファクト `obfuscate` と同じく共有 keep へ結線される。結線しないとアセンブリ経路だけが
+  単一実行なら保持するクラス/メンバを改名してしまう。
+- **診断チャネル**: `AssemblyResult.warnings` が成果物単位で reflection スキャン・kept サービス登録・
+  保持 resource 中に生き残った元クラス名（`ResourceReferenceScanner`）・全体 rename パス自身の警告を返す
+  （単一経路の `ObfuscationResult.warnings` に対応）。
 - **classpath**: 兄弟の対象 jar は全体ビューに入るため classpath から外す。外部依存のみ read-only classpath。
 
 ### 8.3 既知の制約（ドキュメント必須）
 
 - **ヘルパー名衝突**: body系がモジュール間で同名ヘルパーを生成し得る。モジュール namespace 化 or union 構築時の衝突拒否で回避（§12-2 で方式を決定）。
-- **kept外クラスを指す resource**: keep していない内部クラス名を独自設定ファイルが参照する場合、改名で壊れる → **keep の明示**を要求。
+- **kept外クラスを指す resource**: keep していない内部クラス名を独自設定ファイルが参照する場合、改名で壊れる → **keep の明示**を要求。改名されたアプリクラスの元名が保持 resource に残る場合は `ResourceReferenceScanner` が `AssemblyResult.warnings` に該当 resource とクラスを名指しで警告する（警告のみ、自動 keep はしない）。
 - **非原子性**: 複数 jar 書き出しは単一トランザクションではない。途中失敗で一部 jar のみ出力され得る。
+- **provenance / レポート（未実装）**: 単一経路が付与する mapping の `MappingSource`/`MappingDigest`（1 マッピング・N 出力でどう付与するかは設計判断が残る）と、`config.transformationReport` の書き出し（アセンブリでは body パスのみでグローバル rename を含まないため意味づけに注意）はアセンブリ経路では未対応。`AssemblyResult.mapping` は現状 digest provenance を含まない。
 
 ---
 

@@ -22,4 +22,13 @@ interface AssemblyResult {
 
   /** The transformation reports produced for each artifact, keyed by [AssemblyArtifact.stableId]. */
   val reports: Map<String, List<TransformerReport>>
+
+  /**
+   * Compatibility and policy diagnostics produced per artifact, keyed by [AssemblyArtifact.stableId]
+   * — the cross-artifact counterpart of a single-artifact run's `ObfuscationResult.warnings`
+   * (reflection-scan advisories, kept service registrations, surviving original names in resources,
+   * and the whole-program rename pass's own warnings). Defaults to empty so existing consumers and
+   * implementers are unaffected.
+   */
+  val warnings: Map<String, List<String>> get() = emptyMap()
 }

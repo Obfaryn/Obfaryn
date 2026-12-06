@@ -44,6 +44,16 @@ changes made after the latest such tag.
 
 ### Changed
 
+- The cross-artifact **assembly path (`AssemblySession`) now resolves keep rules exactly as
+  single-artifact `obfuscate` does**, closing silent divergences: method/field `@NoObfuscation` keeps,
+  the `excludeClasses`/`excludeRenaming`/`excludeResources` regexes, and keeping non-application
+  (bundled-library) classes out of the global rename unless Kotlin metadata is being stripped. It also
+  runs the full reflection scan (application roots + the experimental dynamic-scan flag) instead of
+  the degraded form. `AssemblyResult` gains a per-artifact `warnings` channel (defaulted, so existing
+  consumers are unaffected) carrying the reflection-scan advisories, kept-service-registration
+  diagnostics, the resource-reference warning above, and the whole-program rename pass's own warnings
+  — the counterpart of `ObfuscationResult.warnings`. (Multi-output mapping-digest provenance and
+  per-module transformation-report writing remain unimplemented; see docs/multi-artifact-assembly.md.)
 - `obfaryn diagnose` now ends with per-finding **provenance and specific levers** instead of a
   single generic bisect hint. For each pass that touched the queried method it states what the
   recorded status means (e.g. an `applied` pass is a suspect for a post-obfuscation fault; a
