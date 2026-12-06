@@ -25,6 +25,7 @@ def _load(name):
 
 run = _load('run')
 virt = _load('virtualization')
+enc = _load('encryption')
 
 
 def _tick(cold, p50, bits, prelink_ns=0, sites=0):
@@ -87,6 +88,28 @@ class VmAggregationTest(unittest.TestCase):
         archive.writestr('bench/V0.class', b'')
         archive.writestr('META-INF/MANIFEST.MF', b'Manifest-Version: 1.0\n')
       self.assertEqual(2, virt.class_entries(jar))
+
+
+class EncryptionAggregationTest(unittest.TestCase):
+  def test_builtin_self_test_passes(self):
+    self.assertEqual(0, enc.self_test())
+
+  def test_ratios_are_against_plain_and_exclude_the_baseline(self):
+    results = {'text': {
+      'plain': [_vm(500, 10, 7), _vm(540, 12, 7)],
+      'encrypted': [_vm(3000, 300, 7), _vm(3200, 320, 7)],
+      'hotpath': [_vm(520, 11, 7), _vm(560, 13, 7)],
+    }}
+    _, ratios = enc.aggregate(results, ['text'])
+    self.assertEqual(310 / 11, ratios['text']['encrypted']['p50Ns'])  # per-call decode cost
+    self.assertEqual(3100 / 520, ratios['text']['encrypted']['coldNs'])
+    self.assertNotIn('plain', ratios['text'])  # the baseline is not divided by itself
+    self.assertAlmostEqual(12 / 11, ratios['text']['hotpath']['p50Ns'])  # @HotPath control tracks plain
+
+  def test_behavior_divergence_is_a_hard_failure(self):
+    results = {'text': {'plain': [_vm(500, 10, 1)], 'encrypted': [_vm(3000, 300, 2)]}}
+    with self.assertRaises(RuntimeError):
+      enc.aggregate(results, ['text'])
 
 
 if __name__ == '__main__':

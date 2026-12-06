@@ -122,6 +122,7 @@ def main():
     parser.add_argument('--warmup-ms', type=int, default=1000)
     parser.add_argument('--max-p99-ratio', type=float, help='Optional local performance gate, sensitive to host noise')
     parser.add_argument('--max-extra-bytes-per-tick', type=float, help='Optional local allocation gate')
+    parser.add_argument('--max-size-ratio', type=float, help='Optional local output-size gate (protected/original JAR bytes)')
     parser.add_argument('--output', type=Path, default=ROOT/'build/performance')
     parser.add_argument('--self-test', action='store_true', help='check the aggregation without a JVM/Gradle build and exit')
     args = parser.parse_args()
@@ -179,6 +180,9 @@ def main():
     (out/'results.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({'medians': medians, 'ratios': ratios, 'sizeBytes': sizeBytes, 'sizeRatios': sizeRatios, 'prelink': prelink}, indent=2))
     if args.max_p99_ratio is not None and ratios['protected']['p99Ns'] > args.max_p99_ratio: raise SystemExit('p99 regression gate failed')
+    # Output-size regression gate (opt-in). Output size is far less host-sensitive than latency, so
+    # this is a more reliable CI gate than the timing ones; it uses the size already measured above.
+    if args.max_size_ratio is not None and sizeRatios.get('protected', 0) > args.max_size_ratio: raise SystemExit('output-size regression gate failed')
     if args.max_extra_bytes_per_tick is not None:
         if medians['original']['allocatedBytesPerTick'] < 0: raise SystemExit('Allocation measurement unavailable')
         if medians['protected']['allocatedBytesPerTick']-medians['original']['allocatedBytesPerTick'] > args.max_extra_bytes_per_tick:
