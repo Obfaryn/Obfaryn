@@ -173,6 +173,36 @@ paths well on JDK 21, so neither change was kept. Use the benchmark on a fixed, 
 re-evaluate before adopting any interpreter micro-optimization, and keep `@HotPath`/explicit
 exclusion as the supported way to keep latency-critical methods out of virtualization entirely.
 
+## String/number encryption steady-state — `scripts/performance/encryption.py`
+
+Isolates the per-call cost of string and number obfuscation. Each measured `bench.Crypto` method
+returns a single literal, so the warm per-call delta is the decode work the transform adds on **every
+call** — it is not cached, so the cost does not amortize away (unlike a one-time link). Three variants
+are compared with everything else (control flow, renaming, constant-field extraction) disabled:
+`plain` (encryption off), `encrypted` (string + number obfuscation on), and `hotpath` (the class
+annotated `@HotPath`, the supported way to keep a method out of body obfuscation — the control group,
+which should track `plain`). `EncryptionBenchmark.java` reports warm p50/p95/p99, cold first call and
+per-call allocation, and a checksum that must match across variants (behavioural-equivalence guard);
+the `encryptedOverPlain` ratios (and the `hotpath` ratio) include `coldNs`. Writes
+`build/performance-encryption/results.json`. `--max-p99-ratio` is an optional local gate for a fixed,
+quiet host. The aggregation is covered by `python3 scripts/performance/encryption.py --self-test`.
+
+**Budget guidance.** Because the decode runs on every call, string/number encryption is a
+per-occurrence cost that does not amortize: keep it off the hottest paths. Annotate a latency-critical
+method or class with `@HotPath` (the control group above), or exclude it, and rely on the per-method
+budgets (`--max-added-instructions`, `--max-growth-percent`) to bound the rest. Treat the measured
+`encryptedOverPlain` p50 as the per-call tax when deciding where the transform is worth it; a tight
+loop that returns an encrypted constant pays it on each iteration, a cold initialization path pays it
+once.
+
+## Output size — `scripts/performance/run.py --max-size-ratio`
+
+`run.py` records each case's output JAR size and its ratio to the original input (`sizeBytes`,
+`sizeRatios`), on the same build as the latency numbers. Output size is far less host-sensitive than
+latency, so `--max-size-ratio <r>` is a more reliable CI/local gate than the timing gates: it fails
+when the `protected` build's JAR exceeds `r`× the original. Structural budgets already bound per-class
+growth during transformation; this gate catches a whole-artifact size regression after the fact.
+
 ### Re-measurement and allocation breakdown (current code, JDK 21 Temurin, same host)
 
 Re-running `virtualization.py` on the current code (`--forks 2 --warmup 50000 --measured 50000`)
