@@ -59,8 +59,11 @@ changes made after the latest such tag.
   the degraded form. `AssemblyResult` gains a per-artifact `warnings` channel (defaulted, so existing
   consumers are unaffected) carrying the reflection-scan advisories, kept-service-registration
   diagnostics, the resource-reference warning above, and the whole-program rename pass's own warnings
-  — the counterpart of `ObfuscationResult.warnings`. (Multi-output mapping-digest provenance and
-  per-module transformation-report writing remain unimplemented; see docs/multi-artifact-assembly.md.)
+  — the counterpart of `ObfuscationResult.warnings`. The single cross-artifact mapping now also
+  carries one `MappingSource` per output artifact (identifier = `stableId`, digest of that JAR), so a
+  later apply-mapping run can detect a stale build of any one artifact, and each module's
+  `config.transformationReport` is written (that artifact's body passes; the global rename is one
+  whole-program pass, not part of any single artifact's report).
 - `obfaryn diagnose` now ends with per-finding **provenance and specific levers** instead of a
   single generic bisect hint. For each pass that touched the queried method it states what the
   recorded status means (e.g. an `applied` pass is a suspect for a post-obfuscation fault; a
