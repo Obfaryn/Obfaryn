@@ -308,6 +308,14 @@ class Obfuscator(
     if (reportPath != null && virtualizationSkips.isNotEmpty())
       virtualizationAnalysis.copy(skipped = virtualizationSkips).write(reportPath)
     warnings += transformerReports.flatMap { it.warnings }
+    // A renamed application class whose original name survives in a retained config/descriptor
+    // resource is a dangling reference the keep machinery above does not cover; warn so the author
+    // can add a keep rule. Scoped to application classes that actually changed name.
+    val renamedApplicationClasses = (renamer?.classMapping ?: emptyMap())
+      .filter { (original, renamed) -> original != renamed && applicationRoots.any { original.startsWith("$it/") } }
+    warnings += ResourceReferenceScanner.scan(
+      context.resources.filterKeys { it !in excludedResources }.mapValues { it.value.data },
+      renamedApplicationClasses)
     processors.forEach { it.beforeWrite(context) }
     if (virtualizationRequested && count(StandardPassIds.VIRTUALIZATION) == 0)
       warnings += if (virtualizationAnalysis.selected == 0) "No methods virtualized: selectors matched no non-excluded methods"
