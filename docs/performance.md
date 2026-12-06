@@ -100,6 +100,15 @@ integer arithmetic), and compares `original`, `protected`, `prepared` (prelinked
 latency percentiles, per-tick allocation, and a bit-identical checksum across variants. Writes
 `build/performance/results.json`. Optional local gates: `--max-p99-ratio`, `--max-extra-bytes-per-tick`.
 
+When the build has a prelinked case, the results carry a derived `prelink` block: the resolved site
+count, the up-front `prelinkNs` and its per-site cost, and the prelinked build's first-call latency
+against the un-prelinked `protected` build and against plain bytecode. Prelink **front-loads**
+`invokedynamic` site resolution — it spends that time up front so the first real call pays less
+first-use link cost; it is bounded by site count (chunked by the generator), and it does **not**
+remove the link/JIT cost or change steady-state latency. The block is absent when no prelink data was
+measured, so an unmeasured cost is never implied. The aggregation that produces medians, ratios and
+this block is covered by `python3 scripts/performance/run.py --self-test` (no JVM/Gradle build).
+
 ## Virtualization dispatch — `scripts/performance/virtualization.py`
 
 Isolates the interpreter cost of method virtualization. Both jars run through the engine with every
@@ -116,8 +125,25 @@ left as plain bytecode in the other. Three targets are measured:
 
 `VmBenchmark.java` reports cold first call, warm p50/p95/p99, per-call thread allocation, and a
 checksum that must match between the original and virtualized jars (behavioral equivalence guard).
-Writes `build/performance-vm/results.json`. `--max-p99-ratio` is an optional local gate for a fixed,
-quiet host only.
+The `virtualOverOriginal` ratios include `coldNs` alongside the warm percentiles: a virtualized
+method's first call (interpreter classload + link) is a distinct axis from its steady-state dispatch,
+the same separation `run.py` makes. Writes `build/performance-vm/results.json`. `--max-p99-ratio` is
+an optional local gate for a fixed, quiet host only.
+
+#### `runtimeGroupSize` sweep
+
+`--virtualization-runtime-group-size N` chunks the virtualized methods into `ceil(methods / N)`
+specialized interpreter classes, so a smaller group size means more, smaller interpreter classes and
+a larger one means fewer, larger ones shared across methods. Pass `--runtime-group-size N`
+(repeatable) to sweep the knob: for each size the script builds a virtual variant and records, in a
+`groupSizeSweep` entry, the output JAR size, the number of added runtime classes (virtual minus
+original `.class` entries), and the per-method cold/warm figures. This isolates the knob's
+**structural** cost — output size and first-call classload — from steady-state dispatch, which should
+stay ~flat across sizes since each method's interpreter logic is unchanged. With the three-method
+fixture, sizes `1`/`2`/`≥3` split into `3`/`2`/`1` interpreter groups. The sweep is opt-in; the
+default run uses the engine default group size and keeps the existing `virtualOverOriginal` shape
+that `strength-cost-card.py` reads. The aggregation and group-count arithmetic are covered by
+`python3 scripts/performance/virtualization.py --self-test` (no JVM/Gradle build).
 
 ### Measured characterization (JDK 21 Temurin, Linux x86-64, shared host)
 

@@ -100,6 +100,15 @@ Java 8 の tick ワークロードをコンパイルし、変換（strong 保護
 アロケーション、各変種で一致するチェックサムを報告し、`build/performance/results.json` を出力します。
 任意のローカルゲート: `--max-p99-ratio`、`--max-extra-bytes-per-tick`。
 
+prelink 済みのケースがあるビルドでは、結果に導出項目 `prelink` が含まれます: 解決したサイト数、
+事前にかかった `prelinkNs` とサイトあたりコスト、prelink 済みビルドの初回呼び出しレイテンシを
+未 prelink の `protected` ビルドおよび素のバイトコードと比較した比です。prelink は `invokedynamic`
+サイト解決を**前倒し**します — 事前に時間を使い初回の実呼び出しのリンクコストを下げるもので、サイト
+数で上限が決まり(ジェネレータがチャンク化)、リンク/JIT コストを**なくすものではなく**、定常状態の
+レイテンシも変えません。prelink を計測しなかった場合このブロックは出力されず、未計測のコストを
+示唆しません。medians・比・このブロックを生成する集計は `python3 scripts/performance/run.py --self-test`
+(JVM/Gradle ビルド不要)でカバーされます。
+
 ## 仮想化ディスパッチ — `scripts/performance/virtualization.py`
 
 メソッド仮想化のインタプリタコストを切り分けます。両方の JAR を通常パスをすべて無効にしてエンジンに
@@ -114,8 +123,24 @@ Java 8 の tick ワークロードをコンパイルし、変換（strong 保護
 
 `VmBenchmark.java` はコールド初回、ウォーム p50/p95/p99、呼び出しあたりのスレッドアロケーション、
 そして元 JAR と仮想化 JAR で一致しなければならないチェックサム（振る舞い等価性のガード）を報告し、
-`build/performance-vm/results.json` を出力します。`--max-p99-ratio` は固定で静かなホスト専用の任意
-ローカルゲートです。
+`build/performance-vm/results.json` を出力します。`virtualOverOriginal` の比にはウォーム百分位に加えて
+`coldNs` も含まれます: 仮想化メソッドの初回呼び出し(インタプリタのクラスロード＋リンク)は定常状態の
+ディスパッチとは別の軸であり、`run.py` と同じ切り分けです。`--max-p99-ratio` は固定で静かなホスト専用
+の任意ローカルゲートです。
+
+#### `runtimeGroupSize` スイープ
+
+`--virtualization-runtime-group-size N` は仮想化メソッドを `ceil(methods / N)` 個の専用インタプリタ
+クラスにチャンク化します。グループサイズが小さいほどインタプリタクラスは多く小さくなり、大きいほど
+少数の大きなクラスをメソッド間で共有します。`--runtime-group-size N`(繰り返し可)でこのノブをスイープ
+でき、各サイズで仮想化変種をビルドし、`groupSizeSweep` エントリに出力 JAR サイズ、追加されたランタイム
+クラス数(仮想 − 元の `.class` エントリ数)、メソッドごとのコールド/ウォーム値を記録します。これにより
+ノブの**構造的**コスト(出力サイズと初回クラスロード)を、定常状態のディスパッチ(各メソッドの
+インタプリタロジックは不変なのでサイズ間でほぼ一定のはず)から切り分けます。3 メソッドのフィクスチャ
+では、サイズ `1`/`2`/`≥3` が `3`/`2`/`1` 個のインタプリタグループに分かれます。スイープは任意で、
+既定の実行はエンジン既定のグループサイズを使い、`strength-cost-card.py` が読む既存の
+`virtualOverOriginal` 形状を保ちます。集計とグループ数計算は `python3 scripts/performance/virtualization.py --self-test`
+(JVM/Gradle ビルド不要)でカバーされます。
 
 ### 計測による特性（JDK 21 Temurin, Linux x86-64, 共有ホスト）
 
