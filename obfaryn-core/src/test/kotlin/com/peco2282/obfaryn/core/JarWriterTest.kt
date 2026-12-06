@@ -46,6 +46,34 @@ class JarWriterTest {
     }
   }
 
+  @Test fun outputIsCompressedAndRemainsByteStable() {
+    val node = ClassNode().apply {
+      version = Opcodes.V1_8; access = Opcodes.ACC_PUBLIC
+      name = "sample/Big"; superName = "java/lang/Object"
+    }
+    // A highly compressible resource, so BEST_COMPRESSION clearly beats the stored size.
+    val payload = "ABCDEFGH".repeat(4096).toByteArray()
+    val context = ObfuscationContext(linkedMapOf(node.name to node),
+      linkedMapOf("data/blob.txt" to ResourceEntry("data/blob.txt", payload)))
+
+    val a = dir.resolve("a.jar"); val b = dir.resolve("b.jar")
+    JarWriter().write(context, a)
+    JarWriter().write(context, b)
+
+    JarFile(a.toFile()).use { jar ->
+      val entry = jar.getJarEntry("data/blob.txt")
+      assertEquals(java.util.zip.ZipEntry.DEFLATED, entry.method) { "entry must be deflated" }
+      assertTrue(entry.compressedSize in 1 until payload.size.toLong()) {
+        "compressed ${entry.compressedSize} should be well under ${payload.size}"
+      }
+      assertTrue(jar.getInputStream(entry).readBytes().contentEquals(payload)) { "content must round-trip" }
+    }
+    // Reproducible writes stay byte-identical under the higher compression level.
+    assertTrue(java.nio.file.Files.readAllBytes(a).contentEquals(java.nio.file.Files.readAllBytes(b))) {
+      "reproducible output must be deterministic"
+    }
+  }
+
   private fun classWith(method: MethodNode): ObfuscationContext {
     val node = ClassNode().apply {
       version = Opcodes.V1_8; access = Opcodes.ACC_PUBLIC

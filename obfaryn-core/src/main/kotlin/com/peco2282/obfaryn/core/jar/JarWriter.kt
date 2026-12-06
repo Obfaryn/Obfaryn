@@ -7,6 +7,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.jar.JarEntry
 import java.util.jar.JarOutputStream
+import java.util.zip.Deflater
 
 
 /**
@@ -51,6 +52,13 @@ class JarWriter {
 
     ClassHierarchyResolver(context, if (recomputeFrames) classpath else emptyList()).use { hierarchy -> Files.newOutputStream(output).use { fileOutput ->
       JarOutputStream(fileOutput).use { jarOutput ->
+        // Maximum (still deterministic) deflate: a pure output-size reduction over the JDK default
+        // level (6) with no effect on class semantics or on reproducibility — same input, same bytes.
+        // The bulk of a protected archive's size growth is added bytecode (helper methods/fields,
+        // injected runtime classes, constant-extraction and control-flow passes), which the structural
+        // budgets bound per class; compressing the output harder is the one size lever that is safe to
+        // apply unconditionally. See docs/performance.md and `run.py --max-size-ratio`.
+        jarOutput.setLevel(Deflater.BEST_COMPRESSION)
         writeDirectories(context, jarOutput, reproducible)
         writeClasses(
           context = context,
