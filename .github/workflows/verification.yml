@@ -40,7 +40,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
-      - run: python3 -m unittest discover -s scripts/tests -p 'test_release_notes.py'
+      - run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
       - run: ./gradlew test :obfaryn-cli:installDist :platforms:springboot:jar :platforms:mc-mod:jar
       - run: python3 scripts/verify-cli-distribution.py
       - run: python3 scripts/verify-springboot-extension.py
@@ -49,6 +49,22 @@ jobs:
       - run: python3 scripts/verify-jpms-module.py
       - run: python3 scripts/report-summary.py --self-test
       - run: python3 scripts/residual-leak-scan.py --self-test
+      - run: python3 scripts/strength-cost-card.py --self-test
+      - run: python3 scripts/strength-evaluation-check.py --self-test
+      # The strength-evaluation gate (docs/strength-evaluation.md): every committed evaluation record
+      # must be complete. A record declares itself by carrying the template's `<!-- eval:... -->`
+      # markers; a *-evaluation.md with none is a grandfathered/prose doc (e.g. the pre-framework
+      # limited-vm-recovery-evaluation.md) and is skipped. Templates (*-template.md) are not matched
+      # by the record globs, and with no real records this is a no-op (nullglob).
+      - name: Strength-evaluation records are complete
+        run: |
+          shopt -s nullglob
+          status=0
+          for record in docs/experiments/*-evaluation.md docs/experiments/*-evaluation.ja.md; do
+            grep -q '<!-- eval:' "$record" || continue
+            python3 scripts/strength-evaluation-check.py "$record" || status=1
+          done
+          exit $status
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
