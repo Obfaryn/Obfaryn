@@ -32,6 +32,16 @@ changes made after the latest such tag.
   by default and keeps nothing automatically; the advisory points to an explicit keep or a renaming
   exclusion for the affected classes.
 
+- A build warning when a renamed **application** class's original name survives verbatim in a
+  retained text resource (a `plugin.yml`/`bukkit.yml` `main:`, a Spring bean `class=`, a
+  logging-config appender, or a hand-maintained registry a `kotlin-reflect` lookup resolves by the
+  original name). Resources are never class-name-rewritten, so such a reference dangles once the
+  class is renamed; the warning names the resource and class so the author can add a keep rule or
+  exclude the resource. This is one of the keep-rule boundaries
+  [docs/semantic-validation.md](docs/semantic-validation.md) documents. It is scoped to application
+  classes that actually changed name and matches the whole dotted name on identifier boundaries, and
+  it warns rather than keeps — the surviving name may be intentional or a false positive.
+
 ### Changed
 
 - `obfaryn diagnose` now ends with per-finding **provenance and specific levers** instead of a
