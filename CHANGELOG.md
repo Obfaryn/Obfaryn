@@ -44,6 +44,13 @@ changes made after the latest such tag.
 
 ### Changed
 
+- The opt-in `--experimental-reflection-scan` now **follows the `Class.forName`/`ClassLoader.loadClass`
+  name argument's dataflow** instead of scanning a straight-line literal window. It detects a constant
+  application-package fragment whether javac compiled the concatenation to a `StringBuilder` chain
+  (Java 8) or a `makeConcatWithConstants` site (Java 9+, whose constants are bootstrap arguments
+  invisible to a literal scan) or read it from a `static final String`, and it no longer warns on an
+  application-package literal that merely sits near the call without flowing into its argument. Still
+  opt-in and warn-only — nothing is kept automatically.
 - The cross-artifact **assembly path (`AssemblySession`) now resolves keep rules exactly as
   single-artifact `obfuscate` does**, closing silent divergences: method/field `@NoObfuscation` keeps,
   the `excludeClasses`/`excludeRenaming`/`excludeResources` regexes, and keeping non-application

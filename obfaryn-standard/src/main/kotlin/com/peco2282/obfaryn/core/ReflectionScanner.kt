@@ -5,7 +5,11 @@ import com.peco2282.obfaryn.core.keep.KeepRules
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AbstractInsnNode
+import org.objectweb.asm.tree.FieldInsnNode
+import org.objectweb.asm.tree.InvokeDynamicInsnNode
+import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.analysis.Analyzer
+import org.objectweb.asm.tree.analysis.Frame
 import org.objectweb.asm.tree.analysis.SourceInterpreter
 import org.objectweb.asm.tree.analysis.SourceValue
 import org.objectweb.asm.tree.LdcInsnNode
@@ -65,7 +69,7 @@ internal object ReflectionScanner {
               keep.keepClass(value)
               warnings += "Possible reflective class reference: $value at $location (class kept)"
             } else if (experimentalDynamicScan) {
-              dynamicApplicationPrefix(insn, applicationRoots)?.let { prefix ->
+              dynamicApplicationPrefix(insn, frames, method, context, applicationRoots)?.let { prefix ->
                 warnings += "Possible dynamic reflective class reference near $location: a non-constant " +
                   "class name is built from the application prefix '$prefix'. Renamed classes under it will " +
                   "not match at runtime; add an explicit keep for the affected classes or exclude them from " +
@@ -156,31 +160,90 @@ internal object ReflectionScanner {
   }
 
   /**
-   * The first constant string in a bounded straight-line window before [call] that looks like it
+   * A constant string fragment that genuinely **flows into** the [call]'s class-name argument and
    * names (or prefixes) an application package — the signal that a dynamically built reflective name
    * targets the obfuscated application. Returns null when none matches or there are no app roots.
    *
-   * Walks back through intervening calls (a `StringBuilder.append` chain, say) so a `"com.app." + x`
-   * concatenation is seen, but stops at a prior reflective resolution to keep the window local.
+   * Unlike a straight-line window scan, this follows the method's dataflow ([flowingConstants]) so it
+   * sees fragments assembled by a `StringBuilder` chain (Java 8 `"com.app." + x`), by a
+   * `makeConcatWithConstants` recipe (Java 9+ string concat, whose constants live in the bootstrap
+   * arguments rather than as `LDC`s), and read from a `static final String` constant — and it ignores
+   * a nearby literal that does not actually reach the argument, so it both catches more and warns less.
    */
-  private fun dynamicApplicationPrefix(call: AbstractInsnNode, applicationRoots: List<String>): String? {
+  private fun dynamicApplicationPrefix(
+    call: MethodInsnNode, frames: Array<Frame<SourceValue>?>?, method: MethodNode,
+    context: ObfuscationContext, applicationRoots: List<String>,
+  ): String? {
     if (applicationRoots.isEmpty()) return null
-    var cursor: AbstractInsnNode? = call.previous
-    var steps = 0
-    while (cursor != null && steps < 48) {
-      if (cursor is MethodInsnNode &&
-        ((cursor.owner == "java/lang/Class" && cursor.name == "forName") ||
-          (cursor.owner == "java/lang/ClassLoader" && cursor.name == "loadClass"))) break
-      val literal = (cursor as? LdcInsnNode)?.cst as? String
-      if (!literal.isNullOrEmpty()) {
-        val normalized = literal.replace('.', '/')
-        if (applicationRoots.any { root ->
-            normalized == root || normalized.startsWith("$root/") || "$root/".startsWith(normalized)
-          }) return literal
+    return flowingConstants(call, frames, method, context).firstOrNull { literal ->
+      val normalized = literal.replace('.', '/')
+      applicationRoots.any { root ->
+        normalized == root || normalized.startsWith("$root/") || "$root/".startsWith(normalized)
       }
-      cursor = cursor.previous
-      steps++
     }
-    return null
+  }
+
+  /**
+   * The constant string fragments that flow into [call]'s first (class-name) argument, resolved
+   * through the source-dataflow frames: `LDC` strings, the constant arguments of a `StringBuilder`
+   * `append`/`<init>` chain, the literal text and constant bootstrap arguments of a
+   * `makeConcatWithConstants` site, and the value of a referenced `static final String`. Bounded by a
+   * visited set, so a cyclic or deep graph terminates. Best-effort: anything it cannot resolve to a
+   * constant is simply omitted (that part is the genuinely dynamic portion of the name).
+   */
+  private fun flowingConstants(
+    call: MethodInsnNode, frames: Array<Frame<SourceValue>?>?, method: MethodNode, context: ObfuscationContext,
+  ): List<String> {
+    frames ?: return emptyList()
+    fun frameOf(insn: AbstractInsnNode) = frames.getOrNull(method.instructions.indexOf(insn))
+    /** The single constant String feeding the last argument of a StringBuilder/concat call, if any. */
+    fun constantArgument(insn: MethodInsnNode): String? {
+      val frame = frameOf(insn) ?: return null
+      if (frame.stackSize < 1) return null
+      return ((frame.getStack(frame.stackSize - 1).insns.singleOrNull() as? LdcInsnNode)?.cst as? String)
+    }
+    val fragments = mutableListOf<String>()
+    val seen = mutableSetOf<AbstractInsnNode>()
+    fun resolve(producers: Collection<AbstractInsnNode>) {
+      for (source in producers) {
+        if (!seen.add(source)) continue
+        when {
+          source is LdcInsnNode && source.cst is String -> fragments += source.cst as String
+          source is FieldInsnNode && source.opcode == Opcodes.GETSTATIC ->
+            (context.classes[source.owner]?.fields?.firstOrNull { it.name == source.name }?.value as? String)
+              ?.let { fragments += it }
+          source is InvokeDynamicInsnNode && source.name == "makeConcatWithConstants" -> {
+            // Java 9+ string concat: the literal text and constant operands live in the bootstrap
+            // arguments (recipe + \u0002 constants), not as LDCs; the \u0001 holes are the dynamic args.
+            (source.bsmArgs.firstOrNull() as? String)?.split('\u0001', '\u0002')
+              ?.filter { it.isNotEmpty() }?.forEach { fragments += it }
+            source.bsmArgs.drop(1).filterIsInstance<String>().forEach { fragments += it }
+            val frame = frameOf(source) ?: continue
+            val count = Type.getArgumentTypes(source.desc).size
+            for (i in 0 until count) resolve(frame.getStack(frame.stackSize - count + i).insns)
+          }
+          source is MethodInsnNode && source.owner == "java/lang/StringBuilder" && source.name == "toString" -> {
+            // Java 8 string concat: new StringBuilder([const]).append(const).append(x)...toString().
+            // Scan the linear chain back to the NEW, collecting the constant String arg of each
+            // StringBuilder <init>/append (the builder value itself does not flow from these calls).
+            var cursor: AbstractInsnNode? = source.previous
+            var steps = 0
+            while (cursor != null && steps < 256) {
+              if (cursor is org.objectweb.asm.tree.TypeInsnNode &&
+                cursor.opcode == Opcodes.NEW && cursor.desc == "java/lang/StringBuilder") break
+              if (cursor is MethodInsnNode && cursor.owner == "java/lang/StringBuilder" &&
+                (cursor.name == "append" || cursor.name == "<init>")) constantArgument(cursor)?.let { fragments += it }
+              cursor = cursor.previous
+              steps++
+            }
+          }
+        }
+      }
+    }
+    val callFrame = frameOf(call) ?: return emptyList()
+    val callArgs = Type.getArgumentTypes(call.desc).size
+    if (callFrame.stackSize < callArgs) return emptyList()
+    resolve(callFrame.getStack(callFrame.stackSize - callArgs).insns)
+    return fragments
   }
 }
