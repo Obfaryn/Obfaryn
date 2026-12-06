@@ -44,6 +44,10 @@ changes made after the latest such tag.
 
 ### Changed
 
+- Output JARs are written at **maximum deflate compression** (`Deflater.BEST_COMPRESSION`) instead of
+  the JDK default level — a smaller output with no effect on class semantics or reproducible-build
+  byte-stability. See docs/performance.md for which output-size growth is inherent to the transforms
+  (bounded by the structural budgets) versus safely reducible.
 - The opt-in `--experimental-reflection-scan` now **follows the `Class.forName`/`ClassLoader.loadClass`
   name argument's dataflow** instead of scanning a straight-line literal window. It detects a constant
   application-package fragment whether javac compiled the concatenation to a `StringBuilder` chain

@@ -203,6 +203,20 @@ latency, so `--max-size-ratio <r>` is a more reliable CI/local gate than the tim
 when the `protected` build's JAR exceeds `r`× the original. Structural budgets already bound per-class
 growth during transformation; this gate catches a whole-artifact size regression after the fact.
 
+**Where the growth comes from, and what is safe to reduce.** A protected archive is larger than its
+input almost entirely because of *added bytecode*: injected helper methods and fields, extracted
+string/number constant tables, control-flow scaffolding, call-indirection/prelink runtime classes,
+and — when enabled — the virtualization interpreter classes. That growth is inherent to the
+transforms and is bounded per class by the structural budgets (`--max-added-instructions`,
+`--max-growth-percent`, generated-method and class-file limits); shrinking it further means doing less
+obfuscation, which is a protection decision, not a size bug. Two size levers are genuinely free of any
+protection trade-off and are already applied: `--strip-debug-info` (on by default) removes line-number
+and local-variable tables, and the writer now emits the archive at **maximum deflate compression**
+(`Deflater.BEST_COMPRESSION`) — a pure, deterministic size reduction over the JDK default level with
+no effect on class semantics or on reproducible-build byte-stability. Beyond those, treat a size
+increase as expected and use `--max-size-ratio` to catch an *unexpected* jump rather than to chase the
+baseline down.
+
 ### Re-measurement and allocation breakdown (current code, JDK 21 Temurin, same host)
 
 Re-running `virtualization.py` on the current code (`--forks 2 --warmup 50000 --measured 50000`)
