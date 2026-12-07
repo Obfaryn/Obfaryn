@@ -24,6 +24,11 @@ SCHEMA_VERSION = 2
 TRANSLATABLE_SELECTOR = "p.paragraph"
 PROTECTED_SELECTOR = "a, code, pre, .symbol"
 TOKEN_PATTERN = re.compile(r"ZXQOBFARYN(\d+)QXZ")
+# Dokka embeds the full callable signature (e.g. every constructor parameter type) in
+# unresolved-link attributes. It is irrelevant prose-wise, but changes whenever the
+# signature does, so it is excluded from the source hash and restored when building.
+UNRESOLVED_LINK = re.compile(r'data-unresolved-link="([^"]*)"')
+UNRESOLVED_LINK_PLACEHOLDER = 'data-unresolved-link="@"'
 LANGUAGE_STYLESHEET = Path(__file__).with_name("docs-i18n.css")
 HIGH_RISK = re.compile(
     r"\b(must(?:\s+not)?|nullable|non-null|thread-safe|not\s+thread-safe|"
@@ -64,6 +69,20 @@ def source_hash(source: str) -> str:
   return hashlib.sha256(source.encode("utf-8")).hexdigest()
 
 
+def canonicalize_source(source: str) -> tuple[str, list[str]]:
+  """Replace unresolved-link attribute values with a stable placeholder."""
+  links = UNRESOLVED_LINK.findall(source)
+  return UNRESOLVED_LINK.sub(UNRESOLVED_LINK_PLACEHOLDER, source), links
+
+
+def restore_unresolved_links(fragment: str, links: list[str]) -> str:
+  """Put the current build's unresolved-link values back, in document order."""
+  if len(UNRESOLVED_LINK.findall(fragment)) != len(links):
+    return fragment
+  values = iter(links)
+  return UNRESOLVED_LINK.sub(lambda _: f'data-unresolved-link="{next(values)}"', fragment)
+
+
 def html_files(root: Path):
   yield from sorted(root.rglob("*.html"))
 
@@ -94,6 +113,7 @@ def extract(root: Path) -> dict[str, dict]:
     soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
     for index, block in enumerate(soup.select(TRANSLATABLE_SELECTOR)):
       source, protected = protected_source(block)
+      source, links = canonicalize_source(source)
       plain_text = BeautifulSoup(source, "html.parser").get_text(" ", strip=True)
       if not source or not plain_text or plain_text in GENERATED_DOKKA_TEXT:
         continue
@@ -102,6 +122,7 @@ def extract(root: Path) -> dict[str, dict]:
           "source": source,
           "sourceHash": source_hash(source),
           "protectedNodes": protected,
+          "unresolvedLinks": links,
           "highRisk": bool(HIGH_RISK.search(plain_text)),
       }
   return result
@@ -118,6 +139,8 @@ def sync(args: argparse.Namespace) -> int:
       continue
     previous.update(current)
     previous.pop("orphaned", None)
+    if not current.get("unresolvedLinks"):
+      previous.pop("unresolvedLinks", None)
     previous.pop("translation", None)
     previous.pop("status", None)
     previous.pop("engine", None)
@@ -280,7 +303,9 @@ def apply_catalog(page: Path, relative: Path, catalog: dict, translations: dict)
     translated = translations.get("translations", {}).get(value["sourceHash"])
     if not translated or translated.get("status") not in {"machine", "reviewed"}:
       continue
-    fragment = restore_fragment(translated["translation"], value.get("protectedNodes", []))
+    # Restore links before protected nodes: those carry their own untouched attributes.
+    text = restore_unresolved_links(translated["translation"], value.get("unresolvedLinks", []))
+    fragment = restore_fragment(text, value.get("protectedNodes", []))
     replacement = BeautifulSoup(fragment, "html.parser")
     block.clear()
     for child in list(replacement.contents):
