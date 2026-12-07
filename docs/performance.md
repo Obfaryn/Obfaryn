@@ -112,6 +112,14 @@ artifacts) and run it on a quiet host; on a shared runner the warm tolerance has
 why it is a local/manual tool and not a CI gate. `python3 scripts/performance/compare.py --self-test`
 covers the classification and runs in CI.
 
+## Output-size gate — `scripts/performance/size_gate.py`
+
+Sizes are deterministic, so unlike latency they can gate CI. `size_gate.py` builds the tick workload, protects it with
+`run.py`'s options (fixed seed, with and without `--prelink-calls`) and compares the uncompressed class bytes with the
+checked-in `size-baseline.json`; growth beyond `--max-size-regression` (default +2%) fails. Uncompressed entry sizes
+are used so the zlib build does not matter. After an intended size change run `size_gate.py --update` and commit the new
+baseline with the change. It covers this one workload, not every program.
+
 ## Synthetic tick workload — `scripts/performance/run.py`
 
 Compiles a Java 8 tick workload, transforms it (strong protection, control flow, call indirection,

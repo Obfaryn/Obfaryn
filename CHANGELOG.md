@@ -14,6 +14,10 @@ changes made after the latest such tag.
 
 ### Added
 
+- `scripts/performance/size_gate.py` is a deterministic output-size regression gate that runs in CI: it protects the
+  synthetic tick workload (fixed seed, with and without prelink) and fails when uncompressed class bytes grow more than
+  2% beyond `scripts/performance/size-baseline.json`. Rerun with `--update` after an intended change. It covers one
+  workload, not every program.
 - `scripts/verify-paper-live.py` runs an obfuscated probe plugin on a **real Paper server** (downloaded and
   SHA-256 verified; `--accept-eula` is required and is your acceptance of the Mojang EULA) and compares it with
   the unobfuscated plugin: the renamed listener receives a real `ServerLoadEvent`, a scheduler task runs, a

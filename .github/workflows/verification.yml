@@ -55,6 +55,9 @@ jobs:
       - run: python3 scripts/performance/virtualization.py --self-test
       - run: python3 scripts/performance/encryption.py --self-test
       - run: python3 scripts/performance/compare.py --self-test
+      - run: python3 scripts/performance/size_gate.py --self-test
+      # Deterministic output-size gate against scripts/performance/size-baseline.json (no timing).
+      - run: python3 scripts/performance/size_gate.py
       # The strength-evaluation gate (docs/strength-evaluation.md): every committed evaluation record
       # must be complete. A record declares itself by carrying the template's `<!-- eval:... -->`
       # markers; a *-evaluation.md with none is a grandfathered/prose doc (e.g. the pre-framework

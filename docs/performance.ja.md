@@ -112,6 +112,14 @@ Java・OS・CPU・CPU 数が違う場合は警告のみです(比はホスト速
 せざるを得ないため、CI ゲートではなくローカル/手動のツールです。分類は
 `python3 scripts/performance/compare.py --self-test` が検証し、CI で実行されます。
 
+## 出力サイズゲート — `scripts/performance/size_gate.py`
+
+サイズは決定的なので、レイテンシと違い CI のゲートにできます。`size_gate.py` は tick ワークロードを `run.py` と同じ
+オプション(固定シード、`--prelink-calls` あり/なし)で保護し、非圧縮のクラスバイト数をコミット済みの
+`size-baseline.json` と比較します。`--max-size-regression`(既定 +2%)を超えて増えると失敗します。zlib のビルド差を
+避けるため非圧縮のエントリサイズを使います。意図したサイズ変更の後は `size_gate.py --update` を実行し、新しい
+ベースラインを同じ変更でコミットしてください。対象はこの 1 つのワークロードで、すべてのプログラムではありません。
+
 ## 合成 tick ワークロード — `scripts/performance/run.py`
 
 Java 8 の tick ワークロードをコンパイルし、変換（strong 保護、制御フロー、呼び出し間接化、整数演算）
