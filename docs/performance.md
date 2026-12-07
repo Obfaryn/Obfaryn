@@ -139,7 +139,7 @@ this block is covered by `python3 scripts/performance/run.py --self-test` (no JV
 | `hotpath` | 1.3 ms (0.39×) | 1.34 µs (1.02×) | 2.46 µs (0.98×) | 0 B | 756 B |
 
 The `prelink` block for the prepared build resolved 7 `invokedynamic` sites in 30.7 ms up front
-(≈4.4 ms per site, almost all of it the first site; per-site cost is not constant). The prelinked first
+(≈4.4 ms per site on average; the per-site split was not measured). The prelinked first
 tick is then 2.4× faster than the un-prelinked `protected` one (18.8 ms against 44.5 ms), but that
 comparison leaves the up-front time out: prelink plus first tick is ≈49.5 ms against 44.5 ms for
 `protected`, about 11% more. On this fixture prelink therefore **moves** the link cost to the call that
