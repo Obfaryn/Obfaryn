@@ -4,8 +4,10 @@
 This is the live-server check the other Paper tests (MockBukkit, classpath JAR checks) cannot give:
 a downloaded Paper server loads the plugin through its real plugin loader, delivers a real event
 (`ServerLoadEvent`, so no player is needed), runs a real scheduler task, executes a console command
-through the plugin's command executor and reads a bundled config resource. The probe plugin lives
-in `platform-tests/paper-live/plugin`; every behavior it exercises prints an `OBFPROBE ...` marker.
+through the plugin's command executor and reads a bundled config resource. Two probe plugins live
+under `platform-tests/paper-live`: `plugin/` (classic `plugin.yml`: Bukkit command executor, bundled
+config) and `paper-plugin/` (`paper-plugin.yml` with a bootstrapper that registers a Brigadier command
+before the plugin exists). Every behavior they exercise prints an `OBFPROBE ...` marker.
 The obfuscated run must print exactly the same markers as the control run, and the obfuscated JAR
 must really be transformed (renamed classes, no plaintext literal).
 
@@ -19,7 +21,7 @@ Paper version, JVM and this probe only; it is not a compatibility guarantee for 
 
 Usage:
   scripts/verify-paper-live.py --accept-eula [--paper-version 1.21.1] [--java PATH]
-      [--cache-dir DIR] [--timeout SECONDS] [--keep-logs DIR]
+      [--cache-dir DIR] [--timeout SECONDS] [--keep-logs DIR] [--probe plugin-yml|paper-plugin-yml]
 """
 import argparse
 import hashlib
@@ -38,17 +40,48 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CLI = ROOT / 'obfaryn-cli/build/install/obfaryn/bin/obfaryn'
-PROBE = ROOT / 'platform-tests/paper-live/plugin'
+PROBES_ROOT = ROOT / 'platform-tests/paper-live'
 API = 'https://fill.papermc.io/v3/projects/paper/versions/{version}/builds/latest'
-APP_PACKAGE = 'com.peco2282.obfaryn.live'
-SECRET = 'plain-text-literal-12345'
-EXPECTED = [
-    'enabled secret=plain-text-literal-12345 arithmetic=1379',
-    'config message=from-config',
-    'scheduler task ran',
-    'listener received ServerLoadEvent type=STARTUP',
-    'command executor ran label=obfprobe',
-]
+# Each probe is a plugin source tree under platform-tests/paper-live plus what to expect from it.
+PROBES = {
+    # Classic plugin.yml: a Bukkit command executor, config resource, listener and scheduler.
+    'plugin-yml': {
+        'directory': 'plugin',
+        'descriptors': ['plugin.yml', 'config.yml'],
+        'package': 'com.peco2282.obfaryn.live',
+        'main': 'LivePlugin',
+        'renamed': ['LiveListener', 'LiveCommand', 'Secrets'],
+        'secret': 'plain-text-literal-12345',
+        'command': 'obfprobe',
+        'command_marker': 'command executor ran label=obfprobe',
+        'expected': [
+            'enabled secret=plain-text-literal-12345 arithmetic=1379',
+            'config message=from-config',
+            'scheduler task ran',
+            'listener received ServerLoadEvent type=STARTUP',
+            'command executor ran label=obfprobe',
+        ],
+    },
+    # paper-plugin.yml: a bootstrapper (kept by name) registering a Brigadier command in Paper's
+    # bootstrap phase, before the plugin instance exists.
+    'paper-plugin-yml': {
+        'directory': 'paper-plugin',
+        'descriptors': ['paper-plugin.yml'],
+        'package': 'com.peco2282.obfaryn.livepaper',
+        'main': 'LivePaperPlugin',
+        'renamed': ['LiveListener', 'Secrets'],
+        'secret': 'paper-plugin-literal-67890',
+        'command': 'obfbrig',
+        'command_marker': 'brigadier command ran value=4257',
+        'expected': [
+            'bootstrap ran',
+            'paper-plugin enabled secret=paper-plugin-literal-67890 arithmetic=4284',
+            'scheduler task ran',
+            'listener received ServerLoadEvent type=STARTUP',
+            'brigadier command ran value=4257',
+        ],
+    },
+}
 
 
 def run(args, **kwargs):
@@ -104,20 +137,25 @@ def prepare_server(directory, paper_jar, java, accept_eula):
         'simulation-distance=2', 'enable-command-block=false', 'spawn-monsters=false', 'motd=obfaryn-live', '']))
 
 
-def compile_probe(server, java, work):
-    """Compile the probe against the API classes Paper itself patched into versions/ and libraries/."""
+def patch_server(server, java):
+    """Let Paper unpack its patched server and libraries, which the probes compile against."""
     run([java, '-Dpaperclip.patchonly=true', '-jar', 'paper.jar'], cwd=server)
+
+
+def compile_probe(server, java, work, probe):
+    """Compile the probe against the API classes Paper itself patched into versions/ and libraries/."""
     classpath = [str(p) for p in (server / 'versions').rglob('*.jar')] + \
                 [str(p) for p in (server / 'libraries').rglob('*.jar')]
-    classes = work / 'classes'
+    source = PROBES_ROOT / probe['directory']
+    classes = work / f"classes-{probe['directory']}"
     classes.mkdir()
-    sources = [str(p) for p in PROBE.rglob('*.java')]
+    sources = [str(p) for p in source.rglob('*.java')]
     javac = Path(java).parent / 'javac'
     run([javac if javac.exists() else 'javac', '--release', '21', '-cp', ':'.join(classpath),
          '-d', classes, *sources])
-    for descriptor in ('plugin.yml', 'config.yml'):
-        shutil.copy(PROBE / descriptor, classes / descriptor)
-    jar = work / 'probe.jar'
+    for descriptor in probe['descriptors']:
+        shutil.copy(source / descriptor, classes / descriptor)
+    jar = work / f"{probe['directory']}.jar"
     with zipfile.ZipFile(jar, 'w', zipfile.ZIP_DEFLATED) as z:
         for path in sorted(classes.rglob('*')):
             if path.is_file():
@@ -125,17 +163,17 @@ def compile_probe(server, java, work):
     return jar, classpath
 
 
-def obfuscate(jar, classpath, extension, work):
-    out = work / 'probe-obfuscated.jar'
+def obfuscate(jar, classpath, extension, work, probe):
+    out = work / f"{probe['directory']}-obfuscated.jar"
     args = [CLI, jar, '-o', out, '--platform', 'paper', '--extension', extension,
-            '--application-package', APP_PACKAGE, '--protection', 'strong', '--verify-output']
+            '--application-package', probe['package'], '--protection', 'strong', '--verify-output']
     for entry in classpath:
         args += ['--classpath', entry]
     run(args)
     return out
 
 
-def run_server(server, java, plugin_jar, timeout):
+def run_server(server, java, plugin_jar, timeout, probe):
     """Start Paper with exactly one plugin, drive it through the console and return its log lines."""
     plugins = server / 'plugins'
     shutil.rmtree(plugins, ignore_errors=True)
@@ -165,9 +203,9 @@ def run_server(server, java, plugin_jar, timeout):
     try:
         started = wait_for(r'Done \(', timeout)
         if started:
-            process.stdin.write('obfprobe\n')
+            process.stdin.write(probe['command'] + '\n')
             process.stdin.flush()
-            wait_for(r'OBFPROBE command executor ran', 30)
+            wait_for('OBFPROBE ' + re.escape(probe['command_marker']), 30)
         if process.poll() is None:
             process.stdin.write('stop\n')
             process.stdin.flush()
@@ -198,17 +236,17 @@ def problems(lines):
     return [line for line in lines if re.search(r'\[(ERROR|SEVERE)\]|Could not load|Error occurred while enabling', line)]
 
 
-def check_obfuscated(jar):
+def check_obfuscated(jar, probe):
     with zipfile.ZipFile(jar) as z:
         names = z.namelist()
         text = ''.join(z.read(n).decode('latin-1') for n in names if n.endswith('.class'))
-    base = APP_PACKAGE.replace('.', '/')
-    for original in ('LiveListener', 'LiveCommand', 'Secrets'):
+    base = probe['package'].replace('.', '/')
+    for original in probe['renamed']:
         if f'{base}/{original}.class' in names:
             raise RuntimeError(f'{original} was not renamed in the obfuscated JAR')
-    if SECRET in text:
+    if probe['secret'] in text:
         raise RuntimeError('the string literal is still plaintext in the obfuscated JAR')
-    if f'{base}/LivePlugin.class' not in names:
+    if f"{base}/{probe['main']}.class" not in names:
         raise RuntimeError('the plugin main class must keep its name (plugin.yml main)')
 
 
@@ -220,7 +258,9 @@ def main():
     parser.add_argument('--java', default='java')
     parser.add_argument('--cache-dir', type=Path, default=ROOT / 'build/paper-live')
     parser.add_argument('--timeout', type=int, default=240, help='seconds to wait for the server to start')
-    parser.add_argument('--keep-logs', type=Path, help='copy both server logs into this directory')
+    parser.add_argument('--keep-logs', type=Path, help='copy the server logs into this directory')
+    parser.add_argument('--probe', choices=sorted(PROBES), action='append',
+                        help='probe to run (repeatable); default: all')
     args = parser.parse_args()
     if not args.accept_eula:
         raise SystemExit('Starting Paper requires accepting the Mojang EULA; re-run with --accept-eula.')
@@ -232,34 +272,38 @@ def main():
         raise SystemExit('Run :obfaryn-cli:installDist :platforms:paper:jar first')
 
     paper = fetch_paper(args.paper_version, args.cache_dir)
+    failures = []
     with tempfile.TemporaryDirectory(prefix='obfaryn-paper-live-') as temp:
         work = Path(temp)
         server = work / 'server'
         prepare_server(server, paper, args.java, args.accept_eula)
-        probe, classpath = compile_probe(server, args.java, work)
-        obfuscated = obfuscate(probe, classpath, extension, work)
-        check_obfuscated(obfuscated)
-        logs = {}
-        for label, jar in (('control', probe), ('obfuscated', obfuscated)):
-            logs[label] = run_server(server, args.java, jar, args.timeout)
-            print(f'{label}: {len(markers(logs[label]))} markers, {len(problems(logs[label]))} problem lines')
-        if args.keep_logs:
-            args.keep_logs.mkdir(parents=True, exist_ok=True)
+        patch_server(server, args.java)
+        for name in args.probe or sorted(PROBES):
+            probe = PROBES[name]
+            jar, classpath = compile_probe(server, args.java, work, probe)
+            obfuscated = obfuscate(jar, classpath, extension, work, probe)
+            check_obfuscated(obfuscated, probe)
+            logs = {}
+            for label, plugin in (('control', jar), ('obfuscated', obfuscated)):
+                logs[label] = run_server(server, args.java, plugin, args.timeout, probe)
+                print(f'{name} {label}: {len(markers(logs[label]))} markers, '
+                      f'{len(problems(logs[label]))} problem lines')
+            if args.keep_logs:
+                args.keep_logs.mkdir(parents=True, exist_ok=True)
+                for label, lines in logs.items():
+                    (args.keep_logs / f'paper-{name}-{label}.log').write_text('\n'.join(lines) + '\n')
             for label, lines in logs.items():
-                (args.keep_logs / f'paper-{label}.log').write_text('\n'.join(lines) + '\n')
-        failures = []
-        for label, lines in logs.items():
-            found = markers(lines)
-            for expected in EXPECTED:
-                if expected not in found:
-                    failures.append(f'{label}: missing marker "{expected}" (got {found})')
-            for line in problems(lines):
-                failures.append(f'{label}: problem line: {line}')
-        if sorted(markers(logs['control'])) != sorted(markers(logs['obfuscated'])):
-            failures.append('obfuscated markers differ from the control run')
-        if failures:
-            raise SystemExit('\n'.join(failures))
-    print(f'Paper {args.paper_version} live check OK: the obfuscated plugin behaves like the original')
+                found = markers(lines)
+                for expected in probe['expected']:
+                    if expected not in found:
+                        failures.append(f'{name} {label}: missing marker "{expected}" (got {found})')
+                for line in problems(lines):
+                    failures.append(f'{name} {label}: problem line: {line}')
+            if sorted(markers(logs['control'])) != sorted(markers(logs['obfuscated'])):
+                failures.append(f'{name}: obfuscated markers differ from the control run')
+    if failures:
+        raise SystemExit('\n'.join(failures))
+    print(f'Paper {args.paper_version} live check OK: every obfuscated probe behaves like its original')
 
 
 if __name__ == '__main__':
