@@ -4402,9 +4402,9 @@
       "translation": "アセンブリ内の全アーティファクトを統合した、フラットで読み取り専用のZXQOBFARYN0QXZです。",
       "status": "reviewed"
     },
-    "fca8413be7fb0cc07cbea40eb4f2c5ed7b6ea72f71841b344094db0cbcb44953": {
-      "source": "the artifacts' destination JARs, labeled for diagnostics (e.g. the artifact id).",
-      "translation": "診断用のラベル（アーティファクトIDなど）が付いた、各アーティファクトの出力先JARです。",
+    "0a756e5c956da29260ed23a30a274e9b56068e2daa8dbad6e50823790598f233": {
+      "source": "every destination the run writes (JARs, mapping, reports), labeled for diagnostics (e.g. the artifact id).",
+      "translation": "診断用のラベル（アーティファクトIDなど）が付いた、実行が書き出すすべての出力先（JAR・マッピング・レポート）です。",
       "status": "reviewed"
     },
     "fcbd32f9ad03cdc2951d8d0c046d6ffc1d28fb38c81b9b8aff1fedf637c696d5": {

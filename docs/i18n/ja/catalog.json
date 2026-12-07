@@ -6877,8 +6877,8 @@
       "highRisk": true
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-assembly-paths/validate.html#paragraph-1": {
-      "source": "the artifacts' destination JARs, labeled for diagnostics (e.g. the artifact id).",
-      "sourceHash": "fca8413be7fb0cc07cbea40eb4f2c5ed7b6ea72f71841b344094db0cbcb44953",
+      "source": "every destination the run writes (JARs, mapping, reports), labeled for diagnostics (e.g. the artifact id).",
+      "sourceHash": "0a756e5c956da29260ed23a30a274e9b56068e2daa8dbad6e50823790598f233",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -6892,6 +6892,93 @@
       "source": "on the first collision found, or if an output is a directory.",
       "sourceHash": "a29a2319a8774e0c27044e5e63f585e901c46cd5a67bb24469a9497f0cec9fd7",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/commit.html#paragraph-0": {
+      "source": "Publishes every staged file not yet published; may be called again after staging more. On failure everything published so far, by any call, is rolled back first.",
+      "sourceHash": "eb9a201c7ab11c7fae9249db1977b3d344da0c2d01acbeafb25e5233b97e6d33",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/finish.html#paragraph-0": {
+      "source": "Discards backups after a fully successful run.",
+      "sourceHash": "bf420d3d52cbcac3aa415e5b307356825316be52a416b12104b17adcedd21ea1",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-0": {
+      "source": "Stage-then-publish output for several files (JARs, mapping, reports) that must succeed or fail together.",
+      "sourceHash": "824edaab704c811cb2e4aadb675e61aecce8a31ee0bb682dcbcd08777bb94f6c",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-1": {
+      "source": "Each file is first written to a staging file beside its destination (same directory, so the final move stays on one filesystem). Only after every artifact is staged does ZXQOBFARYN0QXZ replace the destinations, moving any existing file aside first. ZXQOBFARYN1QXZ restores the previous files and removes what was published; ZXQOBFARYN2QXZ discards the backups.",
+      "sourceHash": "74f624ac65b2b26da5d3d2f24f0908ae03846b2bc8cfaca34d2ce1181191d9d1",
+      "protectedNodes": [
+        "<a href=\"commit.html\">commit</a>",
+        "<a href=\"rollback.html\">rollback</a>",
+        "<a href=\"finish.html\">finish</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-2": {
+      "source": "This is best-effort crash-free-process atomicity, not a filesystem transaction: each individual replacement is atomic where the filesystem supports it, but the set is not, and a killed process can leave staging or backup files (ZXQOBFARYN0QXZ) behind. It takes no locks.",
+      "sourceHash": "5edf58c85455664514014d503784d388f1449ebeb6c1b6e433f5632d2175796e",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">.obfaryn-*</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-3": {
+      "source": "Publishes every staged file not yet published; may be called again after staging more. On failure everything published so far, by any call, is rolled back first.",
+      "sourceHash": "eb9a201c7ab11c7fae9249db1977b3d344da0c2d01acbeafb25e5233b97e6d33",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-4": {
+      "source": "Discards backups after a fully successful run.",
+      "sourceHash": "bf420d3d52cbcac3aa415e5b307356825316be52a416b12104b17adcedd21ea1",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-5": {
+      "source": "Restores previous destinations and deletes anything this transaction created. Never throws.",
+      "sourceHash": "a6307a5b0fa631c2be5053ed8909068eefc992c7defa88217b9df68e033b0a0a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-6": {
+      "source": "Creates (and remembers) the staging file for ZXQOBFARYN0QXZ; the caller writes the archive there.",
+      "sourceHash": "efa733fef323cfd49d9f48adcaa25502470ad857f9923d8bb39c280b5c073a50",
+      "protectedNodes": [
+        "<a href=\"stage.html\">destination</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/rollback.html#paragraph-0": {
+      "source": "Restores previous destinations and deletes anything this transaction created. Never throws.",
+      "sourceHash": "a6307a5b0fa631c2be5053ed8909068eefc992c7defa88217b9df68e033b0a0a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/stage.html#paragraph-0": {
+      "source": "Creates (and remembers) the staging file for ZXQOBFARYN0QXZ; the caller writes the archive there.",
+      "sourceHash": "efa733fef323cfd49d9f48adcaa25502470ad857f9923d8bb39c280b5c073a50",
+      "protectedNodes": [
+        "<a href=\"stage.html\">destination</a>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/-companion/build.html#paragraph-0": {
@@ -7000,17 +7087,24 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/index.html#paragraph-2": {
+      "source": "Stage-then-publish output for several files (JARs, mapping, reports) that must succeed or fail together.",
+      "sourceHash": "824edaab704c811cb2e4aadb675e61aecce8a31ee0bb682dcbcd08777bb94f6c",
+      "protectedNodes": [],
+      "highRisk": true
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/index.html#paragraph-3": {
       "source": "The single naming universe a cross-artifact rename operates on, plus the ledger that routes each renamed class back to the artifact it came from.",
       "sourceHash": "d69898d5b07484ebcf0d7b1e9a1e0ed4518455b3661f68db4f9c563fb4b6e682",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-core/com.peco2282.obfaryn.core.assembly/index.html#paragraph-3": {
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/index.html#paragraph-4": {
       "source": "A flat, read-only ZXQOBFARYN0QXZ union over every artifact in an assembly.",
       "sourceHash": "fc71fdbecfecf79e532610054198aa7e21b5b9c8670e8abe31b2531cdb9adafe",
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html\">PlatformContext</a>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.context/-obfuscation-context/index.html#paragraph-0": {
@@ -7463,6 +7557,42 @@
       "source": "Streaming, atomically replaced JSON; no serializer dependency in processed applications.",
       "sourceHash": "458edf65e5342a6ab2470e854e233d75255ee0fde2dae3aef6f48676f1898e71",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/index.html#paragraph-1": {
+      "source": "Writes the report at ZXQOBFARYN0QXZ, replacing it atomically.",
+      "sourceHash": "1b0fb167157d8ffc42b3fda8b3b212395cb60d2e73b9cf548aa2698a1908fefb",
+      "protectedNodes": [
+        "<a href=\"write.html\">path</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/index.html#paragraph-2": {
+      "source": "Writes the report content to exactly ZXQOBFARYN0QXZ, for a caller that publishes it itself.",
+      "sourceHash": "297cc2ce99c07b7de004c88464bedb5a9b6d0513582a6403f1dd3c98aa20b10b",
+      "protectedNodes": [
+        "<a href=\"write-content.html\">file</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/write-content.html#paragraph-0": {
+      "source": "Writes the report content to exactly ZXQOBFARYN0QXZ, for a caller that publishes it itself.",
+      "sourceHash": "297cc2ce99c07b7de004c88464bedb5a9b6d0513582a6403f1dd3c98aa20b10b",
+      "protectedNodes": [
+        "<a href=\"write-content.html\">file</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/write.html#paragraph-0": {
+      "source": "Writes the report at ZXQOBFARYN0QXZ, replacing it atomically.",
+      "sourceHash": "1b0fb167157d8ffc42b3fda8b3b212395cb60d2e73b9cf548aa2698a1908fefb",
+      "protectedNodes": [
+        "<a href=\"write.html\">path</a>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.protection/index.html#paragraph-0": {
