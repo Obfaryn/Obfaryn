@@ -309,7 +309,7 @@ obfaryn assemble \
 
 Each `--artifact`/`-a` is `ID=INPUT[=OUTPUT]` (repeatable); the output defaults to `INPUT-obfuscated.jar` beside the input. Renaming is decided once for the whole program through the session options (`--no-rename[-classes|-methods|-fields]`, `--flatten-packages`, `--target-package`, `--application-package`, `--seed`). Each artifact still selects its **own** platform and body passes through `--artifact-args ID=FILE`, an args file using the exact options of `obfuscate` (its renaming options are ignored, since rename is global). Sibling artifacts form the naming universe and are excluded from `--classpath` automatically; list only external dependencies there, and provider JARs with `--extension`. The single mapping defaults to `assembly.mapping.txt` beside the first output.
 
-Two artifacts that define the same internal class name are rejected (one naming universe allows no duplicates). Per-artifact `--call-indirection`/`--prelink-calls` and integrity sealing are rejected, because they must run after the global rename. Writing several JARs is not a single transaction: a mid-run failure can leave only some written.
+Two artifacts that define the same internal class name are rejected (one naming universe allows no duplicates). Per-artifact `--call-indirection`/`--prelink-calls` and integrity sealing are rejected, because they must run after the global rename. Output JARs are staged next to their destinations and published together only after every artifact is written and verified; a failure (including in an output processor) restores the previous files. This is best-effort, not a filesystem lock or crash-proof transaction.
 
 ### Re-applying a shipped artifact's mapping
 
@@ -438,7 +438,7 @@ obfarynAssembly {
 }
 ```
 
-The `obfuscateAssembly` task depends on each listed subproject's `jar` (or `shadowJar`), collects their settings and JARs into one session, and writes one obfuscated JAR per subproject plus a single mapping (default `build/obfaryn/assembly.mapping.txt`). Sibling artifacts form the naming universe and are excluded from the dependency classpath automatically. The task is registered on every project the plugin is applied to but only runs where `artifact(...)` is declared. Duplicate class names across artifacts are rejected; per-artifact `callIndirection`/`prelinkCalls` and integrity sealing are rejected (they must run after the global rename); writing several JARs is not a single transaction. Groovy DSL uses the same block. The existing single-artifact `obfuscateJar` task is unchanged.
+The `obfuscateAssembly` task depends on each listed subproject's `jar` (or `shadowJar`), collects their settings and JARs into one session, and writes one obfuscated JAR per subproject plus a single mapping (default `build/obfaryn/assembly.mapping.txt`). Sibling artifacts form the naming universe and are excluded from the dependency classpath automatically. The task is registered on every project the plugin is applied to but only runs where `artifact(...)` is declared. Duplicate class names across artifacts are rejected; per-artifact `callIndirection`/`prelinkCalls` and integrity sealing are rejected (they must run after the global rename); output JARs are staged and published together, with previous files restored on failure (best-effort, no locking). Groovy DSL uses the same block. The existing single-artifact `obfuscateJar` task is unchanged.
 
 ## Core and platform API
 

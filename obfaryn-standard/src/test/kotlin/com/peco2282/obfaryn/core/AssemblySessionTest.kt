@@ -172,6 +172,65 @@ class AssemblySessionTest {
     assertEquals(listOf(appOut2), RecordingPackageState.afterWrites) { "afterWrite ran once on the finished output" }
   }
 
+  private fun twoModules(dir: Path, apiOut: Path, appOut: Path, packageIds: List<String> = emptyList()): AssemblySession {
+    val apiIn = jar(dir.resolve("api-in.jar"), mapOf("api/Greeter.class" to greeterBytes()))
+    val appIn = jar(dir.resolve("app-in.jar"), mapOf("app/Main.class" to mainBytes()))
+    return AssemblySession(
+      listOf(
+        AssemblyModule("api", apiIn, apiOut, ObfuscationConfig(applicationPackages = listOf("api"), seed = 1),
+          packageIds = packageIds),
+        AssemblyModule("app", appIn, appOut, ObfuscationConfig(applicationPackages = listOf("app"), seed = 2),
+          packageIds = packageIds),
+      ),
+      ObfuscationConfig(renameClasses = true, renameMethods = true, renameFields = true, seed = 7),
+    )
+  }
+
+  private fun leftovers(dir: Path): List<String> =
+    Files.list(dir).use { stream ->
+      stream.map { p -> p.fileName.toString() }.filter { n -> n.startsWith(".obfaryn-") }
+        .collect(java.util.stream.Collectors.toList<String>())
+    }
+
+  @Test fun failedStagingKeepsPreviousOutputsAndLeavesNoTemporaryFiles(@TempDir dir: Path) {
+    val apiOut = dir.resolve("api-out.jar")
+    Files.write(apiOut, "previous api".toByteArray())
+    val blocker = dir.resolve("blocker")
+    Files.write(blocker, "a file, not a directory".toByteArray())
+    // The second destination's parent is a regular file, so staging it fails after the first is staged.
+    assertThrows(Exception::class.java) { twoModules(dir, apiOut, blocker.resolve("app-out.jar")).run() }
+    assertEquals("previous api", String(Files.readAllBytes(apiOut))) { "an existing output must survive a failed run" }
+    assertEquals(emptyList<String>(), leftovers(dir))
+  }
+
+  @Test fun failedAfterWriteRestoresEveryPreviousOutput(@TempDir dir: Path) {
+    RecordingPackageState.reset()
+    val apiOut = dir.resolve("api-out.jar")
+    val appOut = dir.resolve("app-out.jar")
+    Files.write(apiOut, "previous api".toByteArray())
+    RecordingPackageState.failAfterWrite = true
+    try {
+      assertThrows(IllegalStateException::class.java) {
+        twoModules(dir, apiOut, appOut, listOf("test-recorder")).run()
+      }
+    } finally {
+      RecordingPackageState.reset()
+    }
+    assertEquals("previous api", String(Files.readAllBytes(apiOut))) { "published JARs are rolled back to the previous file" }
+    assertFalse(Files.exists(appOut)) { "a destination that did not exist before is removed again" }
+    assertEquals(emptyList<String>(), leftovers(dir))
+  }
+
+  @Test fun successfulRunReplacesPreviousOutputsWithoutLeftovers(@TempDir dir: Path) {
+    val apiOut = dir.resolve("api-out.jar")
+    val appOut = dir.resolve("app-out.jar")
+    Files.write(apiOut, "previous api".toByteArray())
+    twoModules(dir, apiOut, appOut).run()
+    assertTrue(JarFile(apiOut.toFile()).use { it.entries().hasMoreElements() }) { "the previous file was replaced by a JAR" }
+    assertTrue(Files.isRegularFile(appOut))
+    assertEquals(emptyList<String>(), leftovers(dir))
+  }
+
   @Test fun protectInputRejectsOverwritingAnArtifactOutput(@TempDir dir: Path) {
     RecordingPackageState.reset()
     val appIn = jar(dir.resolve("app-in.jar"), mapOf("app/Holder.class" to holderBytes()))
