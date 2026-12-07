@@ -88,8 +88,8 @@ Call indirection and prelink show no measurable overhead at this scale — expec
 `invokedynamic` call site is linked (prelink forces this up front; call indirection links lazily on
 first call) a steady-state call is an ordinary `MethodHandle` invocation, not meaningfully different
 from the direct call it replaced. String encryption's decode cost (Base64 decode + a per-byte XOR
-loop) does not amortize away, since it is not cached: each call to the obfuscated method re-runs
-it. A longer, multi-fork run (`-f 3 -wi 5 -i 10`, no explicit `-w`/`-r`, ~15–20 minutes) is needed
+loop) is paid once per literal: the decoded `String` is cached in a per-class slot after the first
+call (see "String/number encryption steady-state" below for the measured first-call versus warm cost). A longer, multi-fork run (`-f 3 -wi 5 -i 10`, no explicit `-w`/`-r`, ~15–20 minutes) is needed
 before treating any of these as more than a smoke-test-scale sanity check; this was not run here.
 
 ## Synthetic tick workload — `scripts/performance/run.py`
@@ -177,7 +177,7 @@ exclusion as the supported way to keep latency-critical methods out of virtualiz
 
 Isolates the per-call cost of string and number obfuscation. Each measured `bench.Crypto` method
 returns a single literal, so the warm per-call delta is the decode work the transform adds on **every
-call** — it is not cached, so the cost does not amortize away (unlike a one-time link). Three variants
+call**, so any cost that is not amortized shows up directly (unlike a one-time link). Three variants
 are compared with everything else (control flow, renaming, constant-field extraction) disabled:
 `plain` (encryption off), `encrypted` (string + number obfuscation on), and `hotpath` (the class
 annotated `@HotPath`, the supported way to keep a method out of body obfuscation — the control group,
@@ -187,13 +187,33 @@ the `encryptedOverPlain` ratios (and the `hotpath` ratio) include `coldNs`. Writ
 `build/performance-encryption/results.json`. `--max-p99-ratio` is an optional local gate for a fixed,
 quiet host. The aggregation is covered by `python3 scripts/performance/encryption.py --self-test`.
 
-**Budget guidance.** Because the decode runs on every call, string/number encryption is a
-per-occurrence cost that does not amortize: keep it off the hottest paths. Annotate a latency-critical
+**Measured (JDK 25 Temurin, Linux x86-64, 6 CPUs, shared host; 3 forks, `text`/`number` literal, current code).**
+The warm per-call figures are indistinguishable from `plain`; the per-call timer resolution on this host is
+tens of nanoseconds, so deltas below that cannot be seen. What is visible is the first call.
+
+| Method | Variant | cold first call | warm p50 | warm p99 | alloc/call |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `text` | plain | 0.20 ms | 61 ns | 341 ns | 0 B |
+| `text` | encrypted | 1.78 ms (≈9×) | 61 ns | 390 ns | 0 B |
+| `text` | `@HotPath` | 0.18 ms | 70 ns | 391 ns | 0 B |
+| `number` | plain | 1.19 ms | 70 ns | 361 ns | 16 B |
+| `number` | encrypted | 1.26 ms | 70 ns | 391 ns | 16 B |
+| `number` | `@HotPath` | 0.97 ms | 50 ns | 341 ns | 16 B |
+
+Output size for the one-class fixture: 543 B plain, 2,017 B encrypted, 625 B `@HotPath` (decoder and cache
+scaffolding, a fixed cost of the transform). Zero allocation per call confirms the string path serves the
+cached `String` after the first call. The `number` figures carry a 16 B boxing allocation in every variant
+(harness artifact), and the arithmetic decode shows no measurable cost here, probably because HotSpot
+folds it. Caveats: one tiny fixture, one host, a harness that times single calls, so this cannot rule out
+a small per-call cost in larger methods or interpreter/C1-only code; treat it as "no steady-state tax found
+at this resolution", not as "free".
+
+**Budget guidance.** The cost to budget for is the first use of each literal (decode plus cache fill, and
+class initialization of the generated scaffolding), not a steady per-call tax: expect it on startup and
+cold paths. Warm calls were not measurably slower. Where first-call latency matters, annotate a latency-critical
 method or class with `@HotPath` (the control group above), or exclude it, and rely on the per-method
-budgets (`--max-added-instructions`, `--max-growth-percent`) to bound the rest. Treat the measured
-`encryptedOverPlain` p50 as the per-call tax when deciding where the transform is worth it; a tight
-loop that returns an encrypted constant pays it on each iteration, a cold initialization path pays it
-once.
+budgets (`--max-added-instructions`, `--max-growth-percent`) to bound the rest. Use `encryptedOverPlain.coldNs` to judge the
+first-use cost for your own literals; the warm `p50` ratio was ≈1.0 here.
 
 ## Output size — `scripts/performance/run.py --max-size-ratio`
 
