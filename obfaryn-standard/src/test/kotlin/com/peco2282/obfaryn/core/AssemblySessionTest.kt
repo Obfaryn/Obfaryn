@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.core
 import com.peco2282.obfaryn.standard.AssemblyModule
 import com.peco2282.obfaryn.standard.AssemblySession
 import com.peco2282.obfaryn.standard.RecordingPackageState
+import com.peco2282.obfaryn.core.transformer.VirtualizationSelectionMode
 import kotlin.metadata.jvm.KotlinModuleMetadata
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -422,5 +423,25 @@ class AssemblySessionTest {
     assertTrue(result.warnings.getValue("app").any { it.contains("Removed invalid JAR signatures: META-INF/APP.SF") }) {
       result.warnings.toString()
     }
+  }
+  private fun virtualizingSession(dir: Path, mode: VirtualizationSelectionMode) = AssemblySession(
+    modules = listOf(AssemblyModule("app", jar(dir.resolve("app-in.jar"), mapOf("app/Holder.class" to holderBytes())),
+      dir.resolve("app-out.jar"), ObfuscationConfig(applicationPackages = listOf("app"),
+        virtualizeMethods = listOf("app/Holder\\.<init>.*"), virtualizationSelectionMode = mode, seed = 1))),
+    renameConfig = ObfuscationConfig(renameClasses = true, seed = 7),
+  )
+
+  @Test fun ineligibleSelectedMethodIsReportedAsAWarningInEligibleMode(@TempDir dir: Path) {
+    val result = virtualizingSession(dir, VirtualizationSelectionMode.ELIGIBLE).run()
+    assertTrue(result.warnings.getValue("app").any { it.startsWith("Skipped: Cannot virtualize app/Holder.<init>") }) {
+      result.warnings.toString()
+    }
+  }
+
+  @Test fun ineligibleSelectedMethodAbortsInStrictModeNamingTheArtifact(@TempDir dir: Path) {
+    val failure = assertThrows(IllegalArgumentException::class.java) {
+      virtualizingSession(dir, VirtualizationSelectionMode.STRICT).run()
+    }
+    assertTrue(failure.message!!.startsWith("Artifact 'app': Cannot virtualize app/Holder.<init>")) { failure.message!! }
   }
 }

@@ -16,6 +16,8 @@ import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.MultiReleaseGuard
+import com.peco2282.obfaryn.core.ProtectionLevel
+import com.peco2282.obfaryn.core.transformer.VirtualizationAnalyzer
 import com.peco2282.obfaryn.core.RunChecks
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
@@ -357,7 +359,19 @@ class AssemblySession(
     // Honor per-artifact package selection, as single-artifact `obfuscate` does: opt out of the
     // standard recipe and/or add provider packages. Any renamer they register is dropped below, since
     // renaming is global. The standard package keeps the shared keep set (preparedKeep = keep).
-    val packages = (if (module.noDefaultPackage) emptyList() else listOf(StandardPackage(config, keep, null))) +
+    // Virtualization eligibility, analysed once here as `obfuscate` does so STRICT aborts, ELIGIBLE reports
+    // each skipped method as a warning, and the standard package reuses the answer.
+    val strong = config.protectionLevel == ProtectionLevel.STRONG
+    val virtualizationAnalysis = VirtualizationAnalyzer(config.virtualizeMethods, config.excludeVirtualization,
+      keep.virtualizationExclusions()).analyze(context.classes.values.filter { node ->
+      node.name !in excludedClasses && !(strong && roots.none { node.name.startsWith("$it/") }) })
+    val virtualizationWarnings = try {
+      virtualizationAnalysis.requireEligible(config.virtualizationSelectionMode)
+    } catch (failure: IllegalArgumentException) {
+      throw IllegalArgumentException("Artifact '${module.stableId}': ${failure.message}", failure)
+    }
+    val virtualizationRequested = virtualizationAnalysis.selected > 0
+    val packages = (if (module.noDefaultPackage) emptyList() else listOf(StandardPackage(config, keep, virtualizationRequested))) +
       TransformationPackages.select(module.packageIds, options)
     try {
       packages.forEach { it.configure(assembly, registry) }
@@ -379,6 +393,7 @@ class AssemblySession(
         "Service registration $path pins ${pinned.sorted()} (kept so ServiceLoader still resolves them); " +
           "exclude the resource to let them rename."
     }
+    if (virtualizationRequested) moduleWarnings += virtualizationWarnings
     val bodyPasses: List<Transformer> = registry.ordered().filterNot { it is RenamingTransformer }
     val moduleReports = PipelineExecutor().execute(context, bodyPasses, excludedClasses, excludedResources, detailed = true)
     reports[module.stableId] = moduleReports

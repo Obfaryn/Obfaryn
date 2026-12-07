@@ -61,6 +61,7 @@ changes made after the latest such tag.
 
 ### Fixed
 
+- A cross-artifact assembly now reports, per artifact, the methods that a virtualization selector matched but that cannot be virtualized (`Skipped: Cannot virtualize …`) in `ELIGIBLE` mode, and names the artifact when `STRICT` mode aborts. Before, the skipped methods were silently dropped from the diagnostics.
 - A cross-artifact assembly now rejects an invalid `flattenPackages`/`targetPackage` combination before any work, and reports the removed-invalid-JAR-signature and `STRIP` Kotlin-metadata warnings per artifact, as a single-artifact run does. The checks are shared with the single-artifact path.
 - A cross-artifact assembly now refuses a Multi-Release JAR whose versioned classes could refer to a class that the whole program renames, exactly as a single-artifact run does. Before, the versioned classes were copied unchanged and failed at run time. The check is shared with the single-artifact path and names the offending artifact.
 - A cross-artifact assembly now rewrites each artifact's Kotlin `*.kotlin_module` file with the global rename. Before, the file kept the
