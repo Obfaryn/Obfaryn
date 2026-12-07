@@ -5,7 +5,7 @@ import java.util.Properties
 
 plugins {
   id("java")
-  kotlin("jvm") version "2.4.21" apply false
+  kotlin("jvm") version "2.5.0" apply false
   id("org.jetbrains.dokka")
 }
 
