@@ -14,6 +14,12 @@ changes made after the latest such tag.
 
 ### Added
 
+- `scripts/verify-paper-live.py` runs an obfuscated probe plugin on a **real Paper server** (downloaded and
+  SHA-256 verified; `--accept-eula` is required and is your acceptance of the Mojang EULA) and compares it with
+  the unobfuscated plugin: the renamed listener receives a real `ServerLoadEvent`, a scheduler task runs, a
+  console command reaches the plugin's executor, the bundled config is read and string/number results match.
+  Verified on Paper 1.21.1 and 1.21.11 with JDK 21. It uses one probe plugin and no player, so it is not a
+  general compatibility guarantee, and it is a manual check, not part of CI.
 - `scripts/performance/compare.py` compares two benchmark `results.json` files (`run.py`,
   `virtualization.py`, `encryption.py`) across commits using host-normalized ratios and deterministic
   sizes only, and exits non-zero when a ratio or size rises beyond its tolerance (exit 2 when the runs are

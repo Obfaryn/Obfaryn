@@ -1,0 +1,7 @@
+name: ObfarynLiveProbe
+version: "1.0"
+main: com.peco2282.obfaryn.live.LivePlugin
+api-version: "1.21"
+commands:
+  obfprobe:
+    description: Prints a marker line so a live-server check can see the command executor ran.
