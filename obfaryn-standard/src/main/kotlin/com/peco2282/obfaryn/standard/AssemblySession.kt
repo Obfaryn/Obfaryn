@@ -15,6 +15,7 @@ import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.core.KotlinMetadataMode
+import com.peco2282.obfaryn.core.MultiReleaseGuard
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
 import com.peco2282.obfaryn.core.ReflectionScanner
@@ -155,6 +156,17 @@ class AssemblySession(
     }
     unionContext.namePreservation = KeepNamePreservation(keep)
     val rootList = roots.toList()
+    // Multi-Release safety, as in the single path but against the roots of the whole program: a versioned
+    // class in one artifact may refer to a class another artifact renames.
+    val stripMetadata = renameConfig.stripKotlinMetadata || renameConfig.kotlinMetadataMode == KotlinMetadataMode.STRIP
+    for (module in modules) {
+      val note = try {
+        MultiReleaseGuard.check(contexts.getValue(module.stableId).resources, rootList, stripMetadata)
+      } catch (failure: IllegalArgumentException) {
+        throw IllegalArgumentException("Artifact '${module.stableId}': ${failure.message}", failure)
+      }
+      warnings.getValue(module.stableId) += note
+    }
     unionContext.transformationInputs = object : TransformationInputs {
       override fun isApplicationClass(internalName: String) =
         rootList.any { (unionContext.originalClassNames[internalName] ?: internalName).startsWith("$it/") }

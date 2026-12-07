@@ -221,20 +221,7 @@ class Obfuscator(
       context, keep, applicationRoots, config.experimentalReflectionScan).toMutableList()
     if (virtualizationRequested) warnings += virtualizationWarnings
     val stripAllMetadata = config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP
-    val versionedClasses = context.resources.filterKeys { Regex("META-INF/versions/[0-9]+/.+\\.class").matches(it) }
-    if (versionedClasses.isNotEmpty()) {
-      require(applicationRoots.isNotEmpty() && !stripAllMetadata) {
-        "Multi-Release JAR requires an application package root and AUTO/PRESERVE Kotlin Metadata mode"
-      }
-      for ((path, resource) in versionedClasses) {
-        val name = ClassReader(resource.data).className
-        val raw = resource.data.toString(Charsets.ISO_8859_1)
-        require(applicationRoots.none { name.startsWith("$it/") || raw.contains("$it/") }) {
-          "Versioned class $path may refer to renamed application classes; refusing unsafe transformation"
-        }
-      }
-      warnings += "Preserved ${versionedClasses.size} Multi-Release class entries without modification"
-    }
+    warnings += MultiReleaseGuard.check(context.resources, applicationRoots, stripAllMetadata)
     if (applicationRoots.isNotEmpty() && !stripAllMetadata) {
       for (node in context.classes.values) {
         if (applicationRoots.none { node.name.startsWith("$it/") }) keep.keepClass(node.name)

@@ -330,4 +330,33 @@ class AssemblySessionTest {
     assertTrue(facade in parts) { "kotlin_module lists the renamed facade $facade, found $parts" }
     assertFalse("fixture/relocation/ModelKt" in parts)
   }
+  @Test fun versionedClassReferringToAnotherArtifactsRenamedClassIsRefused(@TempDir dir: Path) {
+    val apiIn = jar(dir.resolve("api-in.jar"), mapOf("api/Greeter.class" to greeterBytes()))
+    // app's Main is placed under META-INF/versions/9: it is preserved verbatim and names api/Greeter.
+    val appIn = jar(dir.resolve("app-in.jar"), mapOf(
+      "app/Holder.class" to holderBytes(), "META-INF/versions/9/app/Main.class" to mainBytes()))
+    val failure = assertThrows(IllegalArgumentException::class.java) {
+      AssemblySession(
+        modules = listOf(
+          AssemblyModule("api", apiIn, dir.resolve("api-out.jar"), ObfuscationConfig(applicationPackages = listOf("api"), seed = 1)),
+          AssemblyModule("app", appIn, dir.resolve("app-out.jar"), ObfuscationConfig(applicationPackages = listOf("app"), seed = 2)),
+        ),
+        renameConfig = ObfuscationConfig(renameClasses = true, renameMethods = true, renameFields = true, seed = 7),
+      ).run()
+    }
+    assertTrue(failure.message!!.contains("app") && failure.message!!.contains("Multi-Release") ||
+      failure.message!!.contains("Versioned class")) { failure.message!! }
+    assertFalse(Files.exists(dir.resolve("api-out.jar"))) { "a refused run publishes nothing" }
+  }
+
+  @Test fun versionedClassesAreAcceptedWhenTheyAvoidEveryApplicationRoot(@TempDir dir: Path) {
+    val apiIn = jar(dir.resolve("api-in.jar"), mapOf("api/Greeter.class" to greeterBytes(),
+      "META-INF/versions/9/other/Plain.class" to ClassWriter(0).apply {
+        visit(V9, ACC_PUBLIC, "other/Plain", null, "java/lang/Object", null); visitEnd() }.toByteArray()))
+    val result = AssemblySession(
+      modules = listOf(AssemblyModule("api", apiIn, dir.resolve("api-out.jar"), ObfuscationConfig(applicationPackages = listOf("api"), seed = 1))),
+      renameConfig = ObfuscationConfig(renameClasses = true, seed = 7),
+    ).run()
+    assertTrue(result.warnings.getValue("api").any { it.contains("Multi-Release") }) { result.warnings.toString() }
+  }
 }
