@@ -8,10 +8,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/peco2282/Obfaryn?color=brightgreen" alt="License: MPL-2.0"></a>
   <img src="https://img.shields.io/badge/Java-8%2B-ED8B00?logo=openjdk&logoColor=white" alt="Java 8+ (library & CLI bytecode)">
   <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.1 (language level)">
-  <a href="https://peco2282.github.io/Obfaryn/"><img src="https://img.shields.io/badge/API%20docs-Dokka-025997" alt="API docs"></a>
+  <a href="https://peco2282.github.io/Obfaryn/api/"><img src="https://img.shields.io/badge/API%20docs-Dokka-025997" alt="API docs"></a>
 </p>
 
-[日本語](README.ja.md) · [API docs](https://peco2282.github.io/Obfaryn/)
+[日本語](README.ja.md) · [API docs](https://peco2282.github.io/Obfaryn/api/)
 
 An ASM-based obfuscator for Kotlin/JVM and Java JARs: string/number literal encryption, class/method/field renaming, optional control-flow and call-indirection protection, VM-style method virtualization, and offline integrity sealing. Releases are published to [Maven Central](https://central.sonatype.com/namespace/com.peco2282.obfaryn).
 

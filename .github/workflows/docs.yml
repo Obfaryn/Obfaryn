@@ -62,10 +62,19 @@ jobs:
           python scripts/docs-i18n/docs_i18n.py verify
           --english build/dokka/html
           --localized build/docs-pages/ja
+      - name: Assemble the published site (landing at root, API docs under /api/)
+        run: |
+          rm -rf build/site
+          mkdir -p build/site
+          # The obfaryn.com landing page, its CNAME and .nojekyll live at the Pages root.
+          cp -R site/. build/site/
+          # The Dokka English + localized API docs move under /api/ (served at obfaryn.com/api/).
+          mkdir -p build/site/api
+          cp -R build/docs-pages/. build/site/api/
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
-          path: build/docs-pages
+          path: build/site
 
   deploy:
     needs: build
