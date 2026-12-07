@@ -375,8 +375,8 @@ obfarynAssembly {
 
 - モジュール個別設定での **`callIndirection` / `prelinkCalls`** は非対応（グローバル rename 後に走る必要があるため、セッション生成時に拒否）。
 - モジュール個別設定での **integrity 署名** は非対応（書き出しが分割・非原子のため、拒否）。
-- **`*.kotlin_module` リソース**の改名は未対応。クラス埋め込み `@Metadata` は Phase B でノードと共に書換わる（§5.3）。
-- 複数 jar 書き出しは**非原子**（§8.3）。
+- **`*.kotlin_module` リソース**は、成果物ごとの名前空間付きパスで union に載せて Phase B のグローバル rename に追従させ、書換え後のバイト列を元のパスで各成果物へ戻す。クラス埋め込み `@Metadata` は Phase B でノードと共に書換わる（§5.3）。
+- 複数 jar・マッピング・レポートの書き出しは、ステージング後にまとめて公開するトランザクションで行う（ベストエフォート、ロックなし。§8.3 の「非原子」は旧仕様）。
 - CLI（`assemble`）でも per-artifact の `callIndirection`/`prelinkCalls`/integrity は（セッションと同様に）拒否される。
 
 ---

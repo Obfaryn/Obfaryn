@@ -13,6 +13,7 @@ import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.TransformationInputs
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
+import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
@@ -144,6 +145,14 @@ class AssemblySession(
     // Phase B: one rename over the union of every artifact's post-body classes.
     val union = ProgramUnion.build(modules.map { it.stableId to contexts.getValue(it.stableId) })
     val unionContext = union.context
+    // Kotlin module files list a module's package facades by class name, so they must follow the global
+    // rename. They are the one resource kind the union carries, under a per-artifact namespaced path so
+    // equal paths from different artifacts cannot collide; the rewritten bytes are copied back below.
+    val kotlinModules = modules.flatMap { module ->
+      contexts.getValue(module.stableId).resources.filterKeys { it.endsWith(".kotlin_module") }.map { (path, entry) ->
+        Triple(module.stableId, path, "${module.stableId}!/$path".also { unionContext.putResource(ResourceEntry(it, entry.data)) })
+      }
+    }
     unionContext.namePreservation = KeepNamePreservation(keep)
     val rootList = roots.toList()
     unionContext.transformationInputs = object : TransformationInputs {
@@ -169,6 +178,10 @@ class AssemblySession(
     // The whole-program rename's own diagnostics (not discarded): they concern every artifact, so
     // attach them to each artifact's warnings. Near-always empty for an assembly (no apply-mapping).
     val renameWarnings = renamer.warnings + renameReports.flatMap { it.warnings }
+
+    for ((id, path, unionPath) in kotlinModules) {
+      unionContext.resources[unionPath]?.let { contexts.getValue(id).putResource(ResourceEntry(path, it.data)) }
+    }
 
     // Phase C: split the renamed union back out and write one JAR per artifact.
     // Renamed application classes (original -> new) across the whole program, for the per-artifact

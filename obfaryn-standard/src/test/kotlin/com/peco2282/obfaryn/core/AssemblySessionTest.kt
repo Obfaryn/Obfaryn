@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.core
 import com.peco2282.obfaryn.standard.AssemblyModule
 import com.peco2282.obfaryn.standard.AssemblySession
 import com.peco2282.obfaryn.standard.RecordingPackageState
+import kotlin.metadata.jvm.KotlinModuleMetadata
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -298,5 +299,35 @@ class AssemblySessionTest {
       )).run()
     }
     assertTrue(failure.message!!.contains("api/Greeter"))
+  }
+  @Test fun kotlinModuleFileFollowsTheGlobalRenameOfItsArtifact(@TempDir dir: Path) {
+    val names = listOf("Model", "Model\$Nested", "Model\$Nested\$Deep", "Model\$Inner", "Model\$Snapshot",
+      "Model\$Companion", "NamedCompanion", "NamedCompanion\$Child", "NamedCompanion\$a",
+      "Leaf", "Outcome", "Outcome\$Success",
+      "ModelKt", "Operations", "Operations__FirstKt", "Operations__SecondKt")
+      .map { "fixture/relocation/$it" }
+    val modulePath = "META-INF/com.peco2282.obfaryn_obfaryn-standard_test.kotlin_module"
+    fun resource(path: String) = javaClass.classLoader.getResourceAsStream(path)!!.use { it.readBytes() }
+    val ktIn = jar(dir.resolve("kt-in.jar"),
+      names.associate { "$it.class" to resource("$it.class") } + (modulePath to resource(modulePath)))
+    val apiIn = jar(dir.resolve("api-in.jar"), mapOf("api/Greeter.class" to greeterBytes()))
+    val ktOut = dir.resolve("kt-out.jar")
+
+    val result = AssemblySession(
+      modules = listOf(
+        AssemblyModule("kt", ktIn, ktOut, ObfuscationConfig(
+          applicationPackages = listOf("fixture"), stringEncryption = false, numberObfuscation = false, seed = 1)),
+        AssemblyModule("api", apiIn, dir.resolve("api-out.jar"), ObfuscationConfig(
+          applicationPackages = listOf("api"), stringEncryption = false, numberObfuscation = false, seed = 2)),
+      ),
+      renameConfig = ObfuscationConfig(renameClasses = true, renameMethods = false, renameFields = false, seed = 7),
+    ).run()
+
+    val facade = classNewName(result.mapping, "fixture/relocation/ModelKt")
+    assertNotEquals("fixture/relocation/ModelKt", facade)
+    val written = JarFile(ktOut.toFile()).use { jar -> jar.getInputStream(jar.getJarEntry(modulePath)).readBytes() }
+    val parts = KotlinModuleMetadata.read(written).kmModule.packageParts.values.flatMap { it.fileFacades }
+    assertTrue(facade in parts) { "kotlin_module lists the renamed facade $facade, found $parts" }
+    assertFalse("fixture/relocation/ModelKt" in parts)
   }
 }

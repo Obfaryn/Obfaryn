@@ -57,6 +57,11 @@ changes made after the latest such tag.
   classes that actually changed name and matches the whole dotted name on identifier boundaries, and
   it warns rather than keeps — the surviving name may be intentional or a false positive.
 
+### Fixed
+
+- A cross-artifact assembly now rewrites each artifact's Kotlin `*.kotlin_module` file with the global rename. Before, the file kept the
+  original package-facade class names, so Kotlin consumers and `kotlin-reflect` could not find top-level declarations of a renamed artifact.
+
 ### Changed
 
 - **Single-artifact `obfuscate` now stages its JAR and mapping too.** The output JAR is written and
