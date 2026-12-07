@@ -6898,21 +6898,18 @@
       "source": "Publishes every staged file not yet published; may be called again after staging more. On failure everything published so far, by any call, is rolled back first.",
       "sourceHash": "eb9a201c7ab11c7fae9249db1977b3d344da0c2d01acbeafb25e5233b97e6d33",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/finish.html#paragraph-0": {
       "source": "Discards backups after a fully successful run.",
       "sourceHash": "bf420d3d52cbcac3aa415e5b307356825316be52a416b12104b17adcedd21ea1",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-0": {
       "source": "Stage-then-publish output for several files (JARs, mapping, reports) that must succeed or fail together.",
       "sourceHash": "824edaab704c811cb2e4aadb675e61aecce8a31ee0bb682dcbcd08777bb94f6c",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-1": {
@@ -6923,7 +6920,6 @@
         "<a href=\"rollback.html\">rollback</a>",
         "<a href=\"finish.html\">finish</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-2": {
@@ -6932,28 +6928,24 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">.obfaryn-*</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-3": {
       "source": "Publishes every staged file not yet published; may be called again after staging more. On failure everything published so far, by any call, is rolled back first.",
       "sourceHash": "eb9a201c7ab11c7fae9249db1977b3d344da0c2d01acbeafb25e5233b97e6d33",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-4": {
       "source": "Discards backups after a fully successful run.",
       "sourceHash": "bf420d3d52cbcac3aa415e5b307356825316be52a416b12104b17adcedd21ea1",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-5": {
       "source": "Restores previous destinations and deletes anything this transaction created. Never throws.",
       "sourceHash": "a6307a5b0fa631c2be5053ed8909068eefc992c7defa88217b9df68e033b0a0a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/index.html#paragraph-6": {
@@ -6962,14 +6954,12 @@
       "protectedNodes": [
         "<a href=\"stage.html\">destination</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/rollback.html#paragraph-0": {
       "source": "Restores previous destinations and deletes anything this transaction created. Never throws.",
       "sourceHash": "a6307a5b0fa631c2be5053ed8909068eefc992c7defa88217b9df68e033b0a0a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-output-transaction/stage.html#paragraph-0": {
@@ -6978,7 +6968,6 @@
       "protectedNodes": [
         "<a href=\"stage.html\">destination</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/-companion/build.html#paragraph-0": {
@@ -7104,7 +7093,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html\">PlatformContext</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.context/-obfuscation-context/index.html#paragraph-0": {
@@ -7565,7 +7553,6 @@
       "protectedNodes": [
         "<a href=\"write.html\">path</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/index.html#paragraph-2": {
@@ -7574,7 +7561,6 @@
       "protectedNodes": [
         "<a href=\"write-content.html\">file</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/write-content.html#paragraph-0": {
@@ -7583,7 +7569,6 @@
       "protectedNodes": [
         "<a href=\"write-content.html\">file</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.protection/-transformation-report-writer/write.html#paragraph-0": {
@@ -7592,7 +7577,6 @@
       "protectedNodes": [
         "<a href=\"write.html\">path</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.protection/index.html#paragraph-0": {
@@ -10176,11 +10160,12 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscator/obfuscate.html#paragraph-3": {
-      "source": "If ZXQOBFARYN0QXZ is omitted, a sibling ZXQOBFARYN1QXZ is written only when the built-in renamer ran and produced changes. An explicit mapping destination is written even when its contents are empty. Output, integrity sealing, and mapping writes are not a single atomic operation: a failure can leave a partial JAR or a JAR without its mapping.",
-      "sourceHash": "3327f9e03dae48e538bde993a3ad2432e2854e54e1213adce7fe12ca9002ef0f",
+      "source": "If ZXQOBFARYN0QXZ is omitted, a sibling ZXQOBFARYN1QXZ is written only when the built-in renamer ran and produced changes. An explicit mapping destination is written even when its contents are empty. The JAR (including integrity sealing) and the mapping are staged and published together: a failure restores any previous output and mapping rather than leaving a partial JAR or a JAR without its mapping. This is best-effort (no locking); a killed process can leave ZXQOBFARYN2QXZ temporary files. Transformation and virtualization reports are written before this step and are not part of it.",
+      "sourceHash": "c113c3f4da1660c3cc40aa29e5bf1a4f58e953797e1bad016385b962bafc9666",
       "protectedNodes": [
         "<a href=\"obfuscate.html\">mapping</a>",
-        "<code class=\"lang-kotlin\">&lt;output-name&gt;.mapping.txt</code>"
+        "<code class=\"lang-kotlin\">&lt;output-name&gt;.mapping.txt</code>",
+        "<code class=\"lang-kotlin\">.obfaryn-*</code>"
       ],
       "highRisk": false
     },

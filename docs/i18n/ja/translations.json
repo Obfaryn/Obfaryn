@@ -887,11 +887,6 @@
       "translation": "デフォルトのメソッド実装を通じて、メソッド本体、メタデータ、定数フィールドの変換を許可します。対象選択、keepルール、または変換パスのバイトコード安全要件を上書きするものではありません。",
       "status": "reviewed"
     },
-    "3327f9e03dae48e538bde993a3ad2432e2854e54e1213adce7fe12ca9002ef0f": {
-      "source": "If ZXQOBFARYN0QXZ is omitted, a sibling ZXQOBFARYN1QXZ is written only when the built-in renamer ran and produced changes. An explicit mapping destination is written even when its contents are empty. Output, integrity sealing, and mapping writes are not a single atomic operation: a failure can leave a partial JAR or a JAR without its mapping.",
-      "translation": "ZXQOBFARYN0QXZを省略した場合、組み込みの名前変更処理が実行され、実際に変更を生成したときだけ、同じ場所にZXQOBFARYN1QXZを書き込みます。マッピングの出力先を明示した場合は、内容が空でも書き込みます。出力、整合性の封印、マッピングの書き込みは単一のアトミック操作ではありません。失敗すると、不完全なJARまたはマッピングのないJARが残る可能性があります。",
-      "status": "reviewed"
-    },
     "333c8a96f7d6281fcf561a47171032a8932661b509cec32817faf30b5899deb4": {
       "source": "If path, configuration, or policy validation fails.",
       "translation": "パス、設定、またはポリシーの検証に失敗した場合。",
@@ -4475,6 +4470,211 @@
     "ffed9728e84bebffac47ea45c380f98a239522b190e6ce9d6d6ca90c7d13126e": {
       "source": "An immutable list of configured ZXQOBFARYN0QXZ instances.",
       "translation": "設定済みのZXQOBFARYN0QXZインスタンスを格納する不変リストです。",
+      "status": "reviewed"
+    },
+    "6574268150b4aab0bd4395dabe96ebd3f2e7c8719363c844269e060152fa916c": {
+      "source": "Returns an immutable ZXQOBFARYN0QXZ list containing the constants of this enum type, in the order they're declared.",
+      "translation": "この列挙型の定数を、宣言された順に含む不変の ZXQOBFARYN0QXZ リストを返します。",
+      "status": "reviewed"
+    },
+    "49872b197a64155a3747e1d58caa94eca4a0daa980467fd43b6a94201c11d8d8": {
+      "source": "This method may be used to iterate over the enum entries.",
+      "translation": "このメソッドは、列挙エントリを反復処理するために使えます。",
+      "status": "reviewed"
+    },
+    "f08ff9d933080d1919937eeaa4e1c0a60a67114f69a6a784cad9415e90af73b3": {
+      "source": "Returns the enum constant of this type with the specified name. The string must match exactly an identifier used to declare an enum constant in this type. (Extraneous whitespace characters are not permitted.)",
+      "translation": "指定された名前を持つ、この型の列挙定数を返します。文字列は、この型で列挙定数を宣言するときに使った識別子と完全に一致しなければなりません(余分な空白文字は使えません)。",
+      "status": "reviewed"
+    },
+    "8dabb0208c3502911c8ace85ba3b2c28688bd0e918b8d57014f3948c2a2bebdf": {
+      "source": "Returns an array containing the constants of this enum type, in the order they're declared.",
+      "translation": "この列挙型の定数を、宣言された順に含む配列を返します。",
+      "status": "reviewed"
+    },
+    "a51723ac105da2fc826628261f53e57178060293a7e9560e7aca0f9c11eb204e": {
+      "source": "if this enum type has no constant with the specified name",
+      "translation": "この列挙型に、指定された名前の定数がない場合",
+      "status": "reviewed"
+    },
+    "383fa462974320a5a602f8e37cf3968cbf7159dedf352117c0905c2194a3905d": {
+      "source": "This method may be used to iterate over the constants.",
+      "translation": "このメソッドは、定数を反復処理するために使えます。",
+      "status": "reviewed"
+    },
+    "9c913a17018d73bc900b2f148fa637d91433d8e29a41611498196832ae8389e7": {
+      "source": "The function returns a new instance of the array on every call. The array could be mutated, so working with it may also require defensive copying. Consider using ZXQOBFARYN0QXZ property as a more efficient alternative returning an immutable list of enum entries.",
+      "translation": "この関数は、呼び出しのたびに新しい配列インスタンスを返します。配列は変更される可能性があるため、扱う際には防御的コピーが必要になることもあります。列挙エントリの不変リストを返す、より効率的な代替として ZXQOBFARYN0QXZ プロパティの利用を検討してください。",
+      "status": "reviewed"
+    },
+    "f55996fc2e27c44f0d485fe3a3082d85a84ccaf384b5bd4d87d55a2ff9120ac5": {
+      "source": "Compatibility and policy diagnostics produced per artifact, keyed by ZXQOBFARYN0QXZ — the cross-artifact counterpart of a single-artifact run's ZXQOBFARYN1QXZ (reflection-scan advisories, kept service registrations, surviving original names in resources, and the whole-program rename pass's own warnings). Defaults to empty so existing consumers and implementers are unaffected.",
+      "translation": "アーティファクトごとに生成される互換性とポリシーの診断情報で、ZXQOBFARYN0QXZ をキーとします。単一アーティファクト実行の ZXQOBFARYN1QXZ に相当する、アーティファクト横断版です(リフレクションスキャンの注意、保持されたサービス登録、リソースに残った元の名前、全体プログラムの名前変更パス自身の警告)。既定は空なので、既存の利用側と実装側には影響しません。",
+      "status": "reviewed"
+    },
+    "afe843cc7c9feed666c01503f32cc977e872d734458219abe106e8d0d37f39f6": {
+      "source": "Call-site indirection. ZXQOBFARYN0QXZ requires it.",
+      "translation": "呼び出し箇所の間接化です。ZXQOBFARYN0QXZ がこれを必要とします。",
+      "status": "reviewed"
+    },
+    "392fd9775689f60a6a6f6969e81c916aa8eda234190f9a6e0311dce5f258b8cd": {
+      "source": "Constant-field inlining/obfuscation.",
+      "translation": "定数フィールドのインライン化・難読化です。",
+      "status": "reviewed"
+    },
+    "1b824977fae3fd8b41b40f39413845fb776fdba38b09250c4950ffe45f80c962": {
+      "source": "Control-flow flattening/dispatch.",
+      "translation": "制御フローのフラット化・ディスパッチです。",
+      "status": "reviewed"
+    },
+    "317d2cf45b6f1b28cfcc7bf539bfbbfc01be6314e4b3f256431baf42897f4ddc": {
+      "source": "Integer arithmetic obfuscation.",
+      "translation": "整数演算の難読化です。",
+      "status": "reviewed"
+    },
+    "a796895d7304b2f762460d837e06ce1d23635181f9269534514beb57e350b845": {
+      "source": "Integer/number-literal obfuscation.",
+      "translation": "整数・数値リテラルの難読化です。",
+      "status": "reviewed"
+    },
+    "335b9939bd699e4a9d43d0de50f9a60ee7b9237093e0cc205e4ef69aff5b54d8": {
+      "source": "Optional prelink API injection; ZXQOBFARYN0QXZ ZXQOBFARYN1QXZ.",
+      "translation": "任意のプリリンク API 注入です。ZXQOBFARYN0QXZ ZXQOBFARYN1QXZ。",
+      "status": "reviewed"
+    },
+    "8cf3b234bbb7cb61e987c489e58818aed5ebab48d2aa6f4dac467de982ec0833": {
+      "source": "Class/member/package renaming. Most body passes run ZXQOBFARYN0QXZ this.",
+      "translation": "クラス・メンバー・パッケージの名前変更です。ほとんどの本体パスは、これより ZXQOBFARYN0QXZ 実行されます。",
+      "status": "reviewed"
+    },
+    "7e008eeb8f2d55da6a57c0898f86491c8c74ef9d72b0dbc4ff26c67626fd740c": {
+      "source": "String-literal encryption.",
+      "translation": "文字列リテラルの暗号化です。",
+      "status": "reviewed"
+    },
+    "f75997dd92c6276d7f23958a6552016974463f6061a0d43d0cd418cd89c27661": {
+      "source": "Method-body virtualization.",
+      "translation": "メソッド本体の仮想化です。",
+      "status": "reviewed"
+    },
+    "34c013ccfd893c2be4251830f89687cdcf7a1deefdf0237989ade2efcce34a76": {
+      "source": "Every standard pass ID above. A ZXQOBFARYN0QXZ whose ZXQOBFARYN1QXZ is absent from this set is a non-standard pass — supplied by an external recipe, a platform provider or a custom pass — so this is the one place to tell \"the standard recipe\" apart from extensions by id.",
+      "translation": "上記のすべての標準パス ID です。ZXQOBFARYN0QXZ のうち ZXQOBFARYN1QXZ がこの集合にないものは、外部レシピ・プラットフォームプロバイダ・独自パスが提供する非標準パスです。したがって、ID で「標準レシピ」と拡張を区別できる唯一の場所です。",
+      "status": "reviewed"
+    },
+    "009f620d0a280c2d5957994913e276054382521fa36a1bf854d40585599646aa": {
+      "source": "The well-known ZXQOBFARYN0QXZs of the standard recipe's passes — the public vocabulary that forms their ordering/dependency contract.",
+      "translation": "標準レシピの各パスのよく知られた ZXQOBFARYN0QXZ です。パスの順序・依存の契約を成す公開語彙です。",
+      "status": "reviewed"
+    },
+    "d275469661dde93cbb7fcb823ee0c5b6d00f6a4899e82c1eebac59af1b231073": {
+      "source": "These IDs are referenced by string from several modules (a pass's ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ, the standard Obfuscator's report lookups, the transformer builder's duplicate-registration guards) and by external recipes and platform providers that order their own passes relative to the standard pipeline (for example ZXQOBFARYN2QXZ). A raw string literal in any of those places is a silent mis-ordering waiting for a typo; naming the contract here gives one source of truth that a reference can be checked against.",
+      "translation": "これらの ID は、複数のモジュール(パスの ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ、標準 Obfuscator のレポート参照、トランスフォーマービルダーの重複登録ガード)から文字列で参照されます。標準パイプラインを基準に自前のパスを並べる外部レシピやプラットフォームプロバイダ(例: ZXQOBFARYN2QXZ)からも参照されます。これらの箇所に生の文字列リテラルがあると、タイプミスによる順序の誤りに気づけません。ここで契約に名前を付けることで、参照を照合できる唯一の情報源になります。",
+      "status": "reviewed"
+    },
+    "0403fc8a2bea4fdfe8691a6a03a6eed2e27f67964b14c87d6d3b597da02e645c": {
+      "source": "Only IDs that are part of this cross-module contract belong here. Passes private to one module, tests, examples, user-supplied custom passes and dynamically generated IDs keep their own local identifiers and are intentionally absent.",
+      "translation": "ここに置くのは、モジュール横断の契約に含まれる ID だけです。単一モジュール内に閉じたパス、テスト、サンプル、利用者が提供する独自パス、動的に生成される ID は、それぞれ独自の ID を持ち、意図的にここに含めません。",
+      "status": "reviewed"
+    },
+    "b35cd2f04da2076ea6ee40637df8f43e15f7f083279c58485e9f7446224eb5ee": {
+      "source": "ZXQOBFARYN0QXZ cannot coexist with ZXQOBFARYN1QXZ; ZXQOBFARYN2QXZ cannot coexist with ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, or ZXQOBFARYN5QXZ on the same node. Owner/member combinations are not conflicts here and are resolved by queries such as ZXQOBFARYN6QXZ.",
+      "translation": "ZXQOBFARYN0QXZ は ZXQOBFARYN1QXZ と共存できません。ZXQOBFARYN2QXZ も、同じノード上で ZXQOBFARYN3QXZ・ZXQOBFARYN4QXZ・ZXQOBFARYN5QXZ と共存できません。所有者とメンバーの組み合わせはここでは競合として扱わず、ZXQOBFARYN6QXZ のようなクエリで解決されます。",
+      "status": "reviewed"
+    },
+    "eb9a201c7ab11c7fae9249db1977b3d344da0c2d01acbeafb25e5233b97e6d33": {
+      "source": "Publishes every staged file not yet published; may be called again after staging more. On failure everything published so far, by any call, is rolled back first.",
+      "translation": "まだ公開していないステージング済みのファイルをすべて公開します。さらにステージングしてから再度呼び出せます。失敗した場合は、どの呼び出しで公開したものも含め、それまでに公開したすべてをまず元に戻します。",
+      "status": "reviewed"
+    },
+    "bf420d3d52cbcac3aa415e5b307356825316be52a416b12104b17adcedd21ea1": {
+      "source": "Discards backups after a fully successful run.",
+      "translation": "実行が完全に成功した後で、バックアップを破棄します。",
+      "status": "reviewed"
+    },
+    "824edaab704c811cb2e4aadb675e61aecce8a31ee0bb682dcbcd08777bb94f6c": {
+      "source": "Stage-then-publish output for several files (JARs, mapping, reports) that must succeed or fail together.",
+      "translation": "成功も失敗も一緒でなければならない複数のファイル(JAR・マッピング・レポート)を、ステージングしてから公開する出力方式です。",
+      "status": "reviewed"
+    },
+    "74f624ac65b2b26da5d3d2f24f0908ae03846b2bc8cfaca34d2ce1181191d9d1": {
+      "source": "Each file is first written to a staging file beside its destination (same directory, so the final move stays on one filesystem). Only after every artifact is staged does ZXQOBFARYN0QXZ replace the destinations, moving any existing file aside first. ZXQOBFARYN1QXZ restores the previous files and removes what was published; ZXQOBFARYN2QXZ discards the backups.",
+      "translation": "各ファイルは、まず出力先と同じディレクトリ(最後の移動が同一ファイルシステム内で完結するため)にあるステージングファイルへ書き込まれます。すべてのアーティファクトのステージングが済んでから、ZXQOBFARYN0QXZ が出力先を置き換え、既存のファイルは先に退避します。ZXQOBFARYN1QXZ は以前のファイルを復元し、公開済みのものを削除します。ZXQOBFARYN2QXZ はバックアップを破棄します。",
+      "status": "reviewed"
+    },
+    "5edf58c85455664514014d503784d388f1449ebeb6c1b6e433f5632d2175796e": {
+      "source": "This is best-effort crash-free-process atomicity, not a filesystem transaction: each individual replacement is atomic where the filesystem supports it, but the set is not, and a killed process can leave staging or backup files (ZXQOBFARYN0QXZ) behind. It takes no locks.",
+      "translation": "これは、プロセスがクラッシュしない前提での、ベストエフォートのアトミック性であり、ファイルシステムのトランザクションではありません。個々の置き換えはファイルシステムが対応していればアトミックですが、集合全体はそうではなく、プロセスが強制終了されるとステージングファイルやバックアップファイル(ZXQOBFARYN0QXZ)が残ることがあります。ロックは取りません。",
+      "status": "reviewed"
+    },
+    "a6307a5b0fa631c2be5053ed8909068eefc992c7defa88217b9df68e033b0a0a": {
+      "source": "Restores previous destinations and deletes anything this transaction created. Never throws.",
+      "translation": "以前の出力先を復元し、このトランザクションが作成したものをすべて削除します。例外は投げません。",
+      "status": "reviewed"
+    },
+    "efa733fef323cfd49d9f48adcaa25502470ad857f9923d8bb39c280b5c073a50": {
+      "source": "Creates (and remembers) the staging file for ZXQOBFARYN0QXZ; the caller writes the archive there.",
+      "translation": "ZXQOBFARYN0QXZ 用のステージングファイルを作成して記憶します。呼び出し側がそこにアーカイブを書き込みます。",
+      "status": "reviewed"
+    },
+    "1b0fb167157d8ffc42b3fda8b3b212395cb60d2e73b9cf548aa2698a1908fefb": {
+      "source": "Writes the report at ZXQOBFARYN0QXZ, replacing it atomically.",
+      "translation": "レポートを ZXQOBFARYN0QXZ に書き込み、アトミックに置き換えます。",
+      "status": "reviewed"
+    },
+    "297cc2ce99c07b7de004c88464bedb5a9b6d0513582a6403f1dd3c98aa20b10b": {
+      "source": "Writes the report content to exactly ZXQOBFARYN0QXZ, for a caller that publishes it itself.",
+      "translation": "レポートの内容を、自分で公開する呼び出し側のために、ちょうど ZXQOBFARYN0QXZ に書き込みます。",
+      "status": "reviewed"
+    },
+    "e7bab6fc776dc760c908ec707387bf619854f4e87effbab0e906159306957d71": {
+      "source": "A selected, eligible method that the virtualization transform could not apply at build time, so it kept its original bytecode. Distinct from a ZXQOBFARYN0QXZ, which is decided during pre-transform eligibility analysis; a skip is only known after encoding.",
+      "translation": "選択済みで適格だったものの、ビルド時に仮想化変換を適用できず、元のバイトコードのまま残ったメソッドです。変換前の適格性分析で決まる ZXQOBFARYN0QXZ とは別物で、スキップはエンコード後にしか分かりません。",
+      "status": "reviewed"
+    },
+    "89210e976522c22eb3d11818e8d076af221c258a3e1dda62e76b4843e7bbb75b": {
+      "source": "Opt-in, experimental: also warn (without keeping anything) when a ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ name is built dynamically yet carries a constant application-package fragment. A heuristic with possible false positives; off by default.",
+      "translation": "オプトインの実験的機能です。ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ の名前が動的に組み立てられていても、定数のアプリケーションパッケージ断片を含む場合に、何も保持せずに警告します。誤検出の可能性があるヒューリスティックで、既定ではオフです。",
+      "status": "reviewed"
+    },
+    "c113c3f4da1660c3cc40aa29e5bf1a4f58e953797e1bad016385b962bafc9666": {
+      "source": "If ZXQOBFARYN0QXZ is omitted, a sibling ZXQOBFARYN1QXZ is written only when the built-in renamer ran and produced changes. An explicit mapping destination is written even when its contents are empty. The JAR (including integrity sealing) and the mapping are staged and published together: a failure restores any previous output and mapping rather than leaving a partial JAR or a JAR without its mapping. This is best-effort (no locking); a killed process can leave ZXQOBFARYN2QXZ temporary files. Transformation and virtualization reports are written before this step and are not part of it.",
+      "translation": "ZXQOBFARYN0QXZ を省略した場合、組み込みの名前変更処理が実行され、実際に変更を生成したときだけ、同じ場所にZXQOBFARYN1QXZを書き込みます。マッピングの出力先を明示した場合は、内容が空でも書き込みます。JAR(整合性の封印を含む)とマッピングはステージングされて一緒に公開されます。失敗しても、不完全な JAR やマッピングのない JAR が残るのではなく、以前の出力とマッピングが復元されます。これはベストエフォートで(ロックは取りません)、プロセスが強制終了されると ZXQOBFARYN2QXZ の一時ファイルが残ることがあります。変換レポートと仮想化レポートはこの手順の前に書き込まれ、対象に含まれません。",
+      "status": "reviewed"
+    },
+    "a9a32844d9f5b6240873c3466c3dbd7436afe11b11d67e8e9705307a401c31c3": {
+      "source": "Warns when a renamed application class's <strong>original</strong> name survives verbatim in a retained text resource.",
+      "translation": "名前を変更したアプリケーションクラスの<strong>元の</strong>名前が、保持されたテキストリソースにそのまま残っている場合に警告します。",
+      "status": "reviewed"
+    },
+    "6b6ca8f8f584a9fb7f6c9e9bf3ab58c1779d3cadfdd6841347d3d696af3ad04b": {
+      "source": "Resources are never class-name-rewritten and never string-encrypted, so a configuration or descriptor that names an application class by string -- a ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ ZXQOBFARYN2QXZ, a Spring bean ZXQOBFARYN3QXZ, a logging-config appender, a DI descriptor, or a hand-maintained registry that a ZXQOBFARYN4QXZ lookup resolves by the class's original declared name -- still spells the original name after that class is renamed, so the reference dangles at runtime. The existing keep machinery only covers ZXQOBFARYN5QXZ, the JAR manifest entrypoints and literal ZXQOBFARYN6QXZ/ZXQOBFARYN7QXZ bytecode (see <span data-unresolved-link=\"@\">ReflectionScanner</span>); a generic config file is one of the boundaries docs/semantic-validation.md calls out as still requiring an explicit keep rule. This turns that silent, documented boundary into an actionable diagnostic.",
+      "translation": "リソースは、クラス名の書き換えも文字列暗号化もされません。そのため、アプリケーションクラスを文字列で名指しする設定やディスクリプタ(ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ の ZXQOBFARYN2QXZ、Spring の Bean の ZXQOBFARYN3QXZ、ログ設定のアペンダー、DI ディスクリプタ、ZXQOBFARYN4QXZ の検索がクラスの元の宣言名で解決する手書きのレジストリなど)は、そのクラスの名前変更後も元の名前のままで、実行時に参照がぶら下がります。既存の保持の仕組みが対象とするのは、ZXQOBFARYN5QXZ、JAR マニフェストのエントリポイント、リテラルの ZXQOBFARYN6QXZ/ZXQOBFARYN7QXZ のバイトコードだけです(<span data-unresolved-link=\"@\">ReflectionScanner</span>を参照)。一般の設定ファイルは、docs/semantic-validation.md が明示的な保持ルールを依然として必要とする境界として挙げているものの 1 つです。これは、その黙った既知の境界を、対応できる診断に変えます。",
+      "status": "reviewed"
+    },
+    "0256d28e691c1d84a51ae06aff9e5ddc877711c99248854130784f70b6d908fe": {
+      "source": "It is <strong>warn-only</strong>: the fix is a keep rule or a resource exclusion, a choice only the build author can make (the surviving name may be intentional, or a false positive in prose), so this never keeps or rewrites anything on its own. It is scoped to <strong>application</strong> classes that were <strong>actually renamed</strong> and matches the exact dotted fully-qualified name on identifier boundaries, so a kept class, an unrenamed dependency or a longer name that merely ends with the same text does not fire.",
+      "translation": "これは<strong>警告のみ</strong>です。対処は保持ルールかリソースの除外ですが、これはビルドの作者だけが決められる選択です(残っている名前が意図的な場合や、文章中の誤検出である場合があります)。そのため、何かを自動で保持したり書き換えたりはしません。対象は、<strong>実際に名前が変更された</strong><strong>アプリケーション</strong>クラスに限られ、識別子の境界で完全修飾名のドット区切りの文字列が正確に一致する場合だけ照合します。保持されたクラス、名前変更されていない依存、同じ文字列で終わるだけの長い名前では警告しません。",
+      "status": "reviewed"
+    },
+    "ecc42f484f53b7e9e6bcaf409a0f2904254645a47a3e235161e4262b2b29a6c1": {
+      "source": "one warning per resource that names a renamed application class by its original name.",
+      "translation": "元の名前で名前変更後のアプリケーションクラスを指しているリソースごとに、警告を 1 件出します。",
+      "status": "reviewed"
+    },
+    "103d0c4f87e58ca1f588955d2575e829ec9ce87876aedbd996581418990f54d0": {
+      "source": "the retained (non-excluded) resource entries, by path, as raw bytes.",
+      "translation": "保持された(除外されていない)リソースエントリを、パス単位で、生のバイト列として返します。",
+      "status": "reviewed"
+    },
+    "9e2fc7de64355bade09e2c83344912e326a555d235c23b1d6a2c1b7a9824f799": {
+      "source": "original internal name -&gt; new internal name, for application classes whose name changed.",
+      "translation": "名前が変わったアプリケーションクラスについての、元の内部名 -&gt; 新しい内部名です。",
+      "status": "reviewed"
+    },
+    "53fe04f26da22b571aeb0bac6eb8deb3bed2ce758591b86943aad6107ce7c3a6": {
+      "source": "ZXQOBFARYN0QXZ moved package between eventbus releases: ZXQOBFARYN1QXZ (eventbus up to 6.x) and ZXQOBFARYN2QXZ (eventbus 7.x+). Both are recognized so mods built against either still have their event handlers excluded correctly.",
+      "translation": "ZXQOBFARYN0QXZ は eventbus のリリース間でパッケージが移動しました。ZXQOBFARYN1QXZ(eventbus 6.x まで)と ZXQOBFARYN2QXZ(eventbus 7.x 以降)です。どちらも認識されるので、どちらに対してビルドされた mod でも、イベントハンドラが正しく除外されます。",
       "status": "reviewed"
     }
   }
