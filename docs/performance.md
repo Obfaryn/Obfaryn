@@ -157,6 +157,28 @@ Indicative medians over three forks (300k warm calls each); absolute numbers var
 Run-to-run p50 variance on the shared host was ≈ ±9%. The ~40 bytes/call is the boxed interpreter
 return plus the argument array built at the call site.
 
+#### Measured `runtimeGroupSize` sweep (JDK 25 Temurin, Linux x86-64, 6 CPUs, shared host)
+
+One run of `--runtime-group-size 1 --runtime-group-size 2 --runtime-group-size 3` over the three-method
+fixture (three forks per variant; the original, un-virtualized jar is 658 B):
+
+| Group size | interpreter groups | output JAR | added runtime classes | `hot` p50 | `hot` cold | `tiny` p50 | `branch` p50 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 3 | 18,757 B | 3 | 11.9 µs | 6.3 ms | 140 ns | 5.55 µs |
+| 2 | 2 | 13,418 B | 2 | 15.2 µs | 5.2 ms | 150 ns | 5.54 µs |
+| 3 | 1 | 8,369 B | 1 | 15.3 µs | 5.7 ms | 140 ns | 5.60 µs |
+
+Size behaves as expected: each additional interpreter group adds about 5 KB (≈5.0–5.3 KB here), so group
+size is a direct output-size lever. The first call (`coldNs`, interpreter classload and link) did not
+grow with the number of groups (5–6 ms for `hot`, 3.1–3.6 ms for `tiny`), because only the groups a
+method actually uses are loaded; the differences are within what this host's noise allows. Steady-state
+dispatch is flat for `tiny` and `branch`, but `hot` was about 28% faster at size 1 (11.9 µs against
+15.2–15.3 µs) in this run. That is larger than the ±9% run-to-run variance noted above, so it may be real
+(a smaller, per-method interpreter class is likelier to keep the JIT's type profile and inlining
+specific to one method), but a single sweep on a shared host with a three-method fixture does not
+establish it; repeat it before choosing a group size for speed. Use it for size: smaller groups cost
+about 5 KB each, larger groups save that and, on this evidence, may cost some hot-loop speed.
+
 ### Optimization notes
 
 Virtualization deliberately trades execution speed for analysis resistance, so the interpreter's
