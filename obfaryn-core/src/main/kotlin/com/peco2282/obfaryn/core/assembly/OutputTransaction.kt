@@ -7,9 +7,9 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 
 /**
- * Stage-then-publish output for several artifacts that must succeed or fail together.
+ * Stage-then-publish output for several files (JARs, mapping, reports) that must succeed or fail together.
  *
- * Each artifact is first written to a staging file beside its destination (same directory, so the
+ * Each file is first written to a staging file beside its destination (same directory, so the
  * final move stays on one filesystem). Only after every artifact is staged does [commit] replace the
  * destinations, moving any existing file aside first. [rollback] restores the previous files and
  * removes what was published; [finish] discards the backups.
@@ -18,7 +18,7 @@ import java.nio.file.StandardCopyOption
  * replacement is atomic where the filesystem supports it, but the set is not, and a killed process
  * can leave staging or backup files (`.obfaryn-*`) behind. It takes no locks.
  */
-class OutputTransaction(private val destinations: List<Path>) {
+class OutputTransaction {
   private class Entry(val destination: Path, val staged: Path) {
     var backup: Path? = null
     var published = false
@@ -28,7 +28,6 @@ class OutputTransaction(private val destinations: List<Path>) {
 
   /** Creates (and remembers) the staging file for [destination]; the caller writes the archive there. */
   fun stage(destination: Path): Path {
-    require(destination in destinations) { "Not a destination of this transaction: $destination" }
     return entries.getOrPut(destination) {
       val parent = destination.toAbsolutePath().parent
       Files.createDirectories(parent)
@@ -36,10 +35,13 @@ class OutputTransaction(private val destinations: List<Path>) {
     }.staged
   }
 
-  /** Publishes every staged file. On failure the already-published ones are rolled back first. */
+  /**
+   * Publishes every staged file not yet published; may be called again after staging more. On
+   * failure everything published so far, by any call, is rolled back first.
+   */
   fun commit() {
     try {
-      for (entry in entries.values) {
+      for (entry in entries.values.filter { !it.published }) {
         if (Files.exists(entry.destination, java.nio.file.LinkOption.NOFOLLOW_LINKS)) {
           val backup = Files.createTempFile(entry.destination.toAbsolutePath().parent, ".obfaryn-", ".backup")
           Files.move(entry.destination, backup, StandardCopyOption.REPLACE_EXISTING)

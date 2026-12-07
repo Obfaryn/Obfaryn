@@ -100,14 +100,12 @@ internal fun runAssembly(root: Project, assembly: ObfarynAssemblyExtension) {
   val platformFiles = assembly.artifacts.flatMap { artifact ->
     artifact.configurations.findByName("obfarynPlatform")?.files?.map { it.toURI().toURL() }.orEmpty()
   }.distinct()
-  val result = withExtensionClassLoader(platformFiles, ObfarynPlugin::class.java.classLoader) {
-    AssemblySession(modules, renameConfig).run()
-  }
-
   val mappingPath = assembly.mapping?.let(root::file)?.toPath()
     ?: root.layout.buildDirectory.file("obfaryn/assembly.mapping.txt").get().asFile.toPath()
-  mappingPath.parent?.let(Files::createDirectories)
-  Files.write(mappingPath, result.mapping.toByteArray())
+  // The mapping is published together with the JARs and reports, so a failed run leaves none of it.
+  val result = withExtensionClassLoader(platformFiles, ObfarynPlugin::class.java.classLoader) {
+    AssemblySession(modules, renameConfig, mappingPath).run()
+  }
 
   root.logger.lifecycle("Obfaryn assembly: ${result.outputs.size} artifacts in one naming universe; mapping: $mappingPath")
   result.outputs.forEach { (id, path) -> root.logger.lifecycle("Obfaryn assembly: $id -> $path") }

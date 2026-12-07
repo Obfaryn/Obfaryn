@@ -103,6 +103,8 @@ private class AssemblyRun(
 class AssemblySession(
   private val modules: List<AssemblyModule>,
   private val renameConfig: ObfuscationConfig = ObfuscationConfig(),
+  /** Where the cross-artifact mapping is published with the JARs and reports, or null to only return it. */
+  private val mappingOutput: Path? = null,
 ) {
   init {
     require(modules.isNotEmpty()) { "An assembly needs at least one artifact" }
@@ -125,7 +127,9 @@ class AssemblySession(
     // Phase 0: validate the whole destination set and read every artifact before any body work.
     for (module in modules) require(Files.isRegularFile(module.input)) { "Input JAR does not exist: ${module.input}" }
     val keyPaths = modules.flatMap { listOfNotNull(it.config.integrityPrivateKey, it.config.integrityPublicKey) }
-    AssemblyPaths.validate(modules.map { it.stableId to it.output },
+    val reportDestinations = modules.mapNotNull { m -> m.config.transformationReport?.let { "${m.stableId} report" to it } }
+    AssemblyPaths.validate(
+      modules.map { it.stableId to it.output } + reportDestinations + listOfNotNull(mappingOutput?.let { "mapping" to it }),
       modules.map { it.input } + externalClasspath + keyPaths)
     val contexts = modules.associate { it.stableId to JarReader().read(it.input) }
     val wholeView = WholeProgramView.of(contexts.values)
@@ -174,7 +178,8 @@ class AssemblySession(
     val splitter = ArtifactSplitter(unionContext, union.origins, renamer.classMapping, renamer.packageMapping)
     // All-or-nothing publication: every JAR is staged and verified first, then the destinations are
     // replaced together; any later failure (including afterWrite) restores the previous files.
-    val transaction = OutputTransaction(modules.map { it.output })
+    val transaction = OutputTransaction()
+    var mappingText = ""
     try {
       for (module in modules) {
         val context = contexts.getValue(module.stableId)
@@ -197,23 +202,32 @@ class AssemblySession(
           reports.getValue(module.stableId).map { it.id }.filter { it !in StandardPassIds.all },
         )
       }
+      for ((module, moduleReports) in pendingReports) {
+        TransformationReportWriter.writeContent(transaction.stage(module.config.transformationReport!!), moduleReports)
+      }
       transaction.commit()
       // Match single-artifact write ordering: output processors see the finished JAR after it lands.
       for (module in modules) outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }
+
+      // Provenance (gap closed): stamp the single cross-artifact mapping with one MappingSource per
+      // output artifact (identifier = stableId, digest of the written JAR), mirroring the single-artifact
+      // path's MappingSource(output, digest). One mapping covers N outputs, so a later apply-mapping run
+      // can detect being pointed at a stale build of any one artifact. An empty mapping anchors nothing.
+      // Computed after afterWrite (which may change a JAR), then published in the same transaction.
+      val rawMapping = renamer.mappingText()
+      mappingText = if (rawMapping.isEmpty()) rawMapping else MappingFormat.render(
+        MappingFormat.parse(rawMapping).let { model ->
+          model.copy(sources = model.sources + modules.map { MappingSource(it.stableId, MappingDigest.of(it.output)) })
+        })
+      mappingOutput?.let {
+        Files.write(transaction.stage(it), mappingText.toByteArray())
+        transaction.commit()
+      }
     } catch (failure: Throwable) {
       transaction.rollback(failure)
       throw failure
     }
 
-    // Provenance (gap closed): stamp the single cross-artifact mapping with one MappingSource per
-    // output artifact (identifier = stableId, digest of the written JAR), mirroring the single-artifact
-    // path's MappingSource(output, digest). One mapping covers N outputs, so a later apply-mapping run
-    // can detect being pointed at a stale build of any one artifact. An empty mapping anchors nothing.
-    val rawMapping = renamer.mappingText()
-    val mappingText = if (rawMapping.isEmpty()) rawMapping else MappingFormat.render(
-      MappingFormat.parse(rawMapping).let { model ->
-        model.copy(sources = model.sources + modules.map { MappingSource(it.stableId, MappingDigest.of(it.output)) })
-      })
     transaction.finish()
     return AssemblyRun(modules.associate { it.stableId to it.output }, mappingText, reports,
       warnings.mapValues { it.value.toList() })
@@ -339,7 +353,8 @@ class AssemblySession(
     // Per-module transformation report (gap closed): the single path writes config.transformationReport,
     // so honor each artifact's own. These are this artifact's BODY passes; the global rename is one
     // whole-program pass and is not part of any single artifact's report.
-    config.transformationReport?.let { TransformationReportWriter.write(it, moduleReports) }
+    // Staged and published with the JARs (see run) so a failed run leaves no report from it behind.
+    if (config.transformationReport != null) pendingReports += module to moduleReports
     processors.forEach { it.beforeWrite(context) }
     outputProcessors[module.stableId] = processors.toList()
     applied.cleanup()
@@ -347,6 +362,7 @@ class AssemblySession(
     return roots
   }
 
+  private val pendingReports = ArrayList<Pair<AssemblyModule, List<TransformerReport>>>()
   private val frameRecompute = LinkedHashMap<String, Boolean>()
   private val outputProcessors = LinkedHashMap<String, List<OutputProcessor>>()
   private val warnings = LinkedHashMap<String, MutableList<String>>()

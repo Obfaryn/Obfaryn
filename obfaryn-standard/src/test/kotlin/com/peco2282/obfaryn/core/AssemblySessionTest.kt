@@ -172,17 +172,21 @@ class AssemblySessionTest {
     assertEquals(listOf(appOut2), RecordingPackageState.afterWrites) { "afterWrite ran once on the finished output" }
   }
 
-  private fun twoModules(dir: Path, apiOut: Path, appOut: Path, packageIds: List<String> = emptyList()): AssemblySession {
+  private fun twoModules(
+    dir: Path, apiOut: Path, appOut: Path, packageIds: List<String> = emptyList(),
+    mapping: Path? = null, apiReport: Path? = null,
+  ): AssemblySession {
     val apiIn = jar(dir.resolve("api-in.jar"), mapOf("api/Greeter.class" to greeterBytes()))
     val appIn = jar(dir.resolve("app-in.jar"), mapOf("app/Main.class" to mainBytes()))
     return AssemblySession(
       listOf(
-        AssemblyModule("api", apiIn, apiOut, ObfuscationConfig(applicationPackages = listOf("api"), seed = 1),
+        AssemblyModule("api", apiIn, apiOut, ObfuscationConfig(applicationPackages = listOf("api"), seed = 1, transformationReport = apiReport),
           packageIds = packageIds),
         AssemblyModule("app", appIn, appOut, ObfuscationConfig(applicationPackages = listOf("app"), seed = 2),
           packageIds = packageIds),
       ),
       ObfuscationConfig(renameClasses = true, renameMethods = true, renameFields = true, seed = 7),
+      mapping,
     )
   }
 
@@ -229,6 +233,44 @@ class AssemblySessionTest {
     assertTrue(JarFile(apiOut.toFile()).use { it.entries().hasMoreElements() }) { "the previous file was replaced by a JAR" }
     assertTrue(Files.isRegularFile(appOut))
     assertEquals(emptyList<String>(), leftovers(dir))
+  }
+
+  @Test fun mappingAndReportArePublishedWithTheJars(@TempDir dir: Path) {
+    val mapping = dir.resolve("out/assembly.mapping.txt")
+    val report = dir.resolve("out/api-report.json")
+    val result = twoModules(dir, dir.resolve("api-out.jar"), dir.resolve("app-out.jar"),
+      mapping = mapping, apiReport = report).run()
+    assertEquals(result.mapping, String(Files.readAllBytes(mapping))) { "the published mapping is the returned one" }
+    assertTrue(Files.isRegularFile(report))
+    assertEquals(emptyList<String>(), leftovers(dir))
+    assertEquals(emptyList<String>(), leftovers(dir.resolve("out")))
+  }
+
+  @Test fun failedRunLeavesNoNewMappingOrReportAndKeepsOldOnes(@TempDir dir: Path) {
+    RecordingPackageState.reset()
+    val mapping = dir.resolve("assembly.mapping.txt")
+    val report = dir.resolve("api-report.json")
+    Files.write(mapping, "old mapping".toByteArray())
+    RecordingPackageState.failAfterWrite = true
+    try {
+      assertThrows(IllegalStateException::class.java) {
+        twoModules(dir, dir.resolve("api-out.jar"), dir.resolve("app-out.jar"), listOf("test-recorder"),
+          mapping, report).run()
+      }
+    } finally {
+      RecordingPackageState.reset()
+    }
+    assertEquals("old mapping", String(Files.readAllBytes(mapping)))
+    assertFalse(Files.exists(report)) { "a report from a failed run is not left behind" }
+    assertFalse(Files.exists(dir.resolve("api-out.jar")))
+    assertEquals(emptyList<String>(), leftovers(dir))
+  }
+
+  @Test fun mappingDestinationMustNotCollideWithAnOutput(@TempDir dir: Path) {
+    val out = dir.resolve("api-out.jar")
+    assertThrows(IllegalArgumentException::class.java) {
+      twoModules(dir, out, dir.resolve("app-out.jar"), mapping = out).run()
+    }
   }
 
   @Test fun protectInputRejectsOverwritingAnArtifactOutput(@TempDir dir: Path) {

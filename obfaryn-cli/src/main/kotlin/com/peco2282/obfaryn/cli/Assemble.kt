@@ -106,14 +106,11 @@ internal class AssembleCommand : Callable<Int> {
       reproducible = !noReproducible, classpath = classpath,
     )
 
+    val mappingPath = mapping ?: modules.first().output.resolveSibling("assembly.mapping.txt")
     val result = withExtensionClassLoader(
       extensionJars.map { it.toUri().toURL() }, Thread.currentThread().contextClassLoader) {
-      AssemblySession(modules, renameConfig).run()
+      AssemblySession(modules, renameConfig, mappingPath).run()
     }
-
-    val mappingPath = mapping ?: modules.first().output.resolveSibling("assembly.mapping.txt")
-    mappingPath.parent?.let(Files::createDirectories)
-    Files.write(mappingPath, result.mapping.toByteArray())
 
     val writer = spec.commandLine().out
     writer.println("Assembled ${result.outputs.size} artifacts in one naming universe")

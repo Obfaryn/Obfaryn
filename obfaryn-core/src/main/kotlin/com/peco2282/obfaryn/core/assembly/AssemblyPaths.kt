@@ -17,19 +17,19 @@ object AssemblyPaths {
   /**
    * Fails unless every path in [outputs] is distinct from the others and from each protected path.
    *
-   * @param outputs the artifacts' destination JARs, labeled for diagnostics (e.g. the artifact id).
+   * @param outputs every destination the run writes (JARs, mapping, reports), labeled for diagnostics (e.g. the artifact id).
    * @param protectedInputs inputs, classpath entries and integrity keys that no output may overwrite.
    * @throws IllegalArgumentException on the first collision found, or if an output is a directory.
    */
   fun validate(outputs: List<Pair<String, Path>>, protectedInputs: List<Path>) {
     for ((index, destination) in outputs.withIndex()) {
       val (label, path) = destination
-      require(!Files.isDirectory(path)) { "Output JAR for $label must not refer to a directory" }
+      require(!Files.isDirectory(path)) { "Output for $label must not refer to a directory" }
       require(protectedInputs.none { ArtifactPaths.sameFile(it, path) }) {
-        "Output JAR for $label must not overwrite an input, classpath entry or integrity key"
+        "Output for $label must not overwrite an input, classpath entry or integrity key"
       }
       require(outputs.take(index).none { ArtifactPaths.sameFile(it.second, path) }) {
-        "Output JAR for $label must not overwrite another artifact's output"
+        "Output for $label must not overwrite another output"
       }
     }
   }

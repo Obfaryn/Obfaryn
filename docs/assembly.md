@@ -123,7 +123,7 @@ Recipes may call `excludeClass`, `excludeResource`, and `protectInput` on `Assem
 
 Output tools register `OutputProcessor` through assembly. `beforeWrite` runs after passes, including on dry runs; `afterWrite` runs only after the JAR has been written. Hooks run in registration order. Integrity sealing is supplied by the standard recipe through this contract. Arbitrary extension code is trusted code; these contracts are not a security sandbox or filesystem lock.
 
-Assembly output is staged: every JAR is written and verified to a `.obfaryn-*.staging` file beside its destination, then all destinations are replaced together (existing files are moved aside first), and `afterWrite` hooks run on the final paths. Any failure restores the previous files and removes new ones. This is best-effort: each replacement is atomic where the filesystem allows, but the set is not, and a killed process can leave `.obfaryn-*` files behind.
+Assembly output is staged: every JAR is written and verified to a `.obfaryn-*.staging` file beside its destination, then all destinations — the JARs, the mapping and each artifact's `transformationReport` — are replaced together (existing files are moved aside first), and `afterWrite` hooks run on the final paths. Any failure restores the previous files and removes new ones. This is best-effort: each replacement is atomic where the filesystem allows, but the set is not, and a killed process can leave `.obfaryn-*` files behind.
 
 ## External provider stability contract
 
