@@ -93,6 +93,25 @@ java -jar obfaryn-benchmarks/build/libs/obfaryn-benchmarks-*-jmh.jar -f 2 -wi 3 
 ークテスト以上の根拠として扱う前に、より長時間・複数フォークの実行(`-f 3 -wi 5 -i 10`、`-w`/`-r` を
 指定しない、概ね15〜20分)が必要です。今回はそれを実施していません。
 
+## コミット間の比較 — `scripts/performance/compare.py`
+
+以降の各節のゲートは 1 回の実行内で変種と対照群を比べるため、複数コミットにまたがる緩やかな劣化は見えません。
+`compare.py BASELINE.json CURRENT.json` は、同じベンチマーク(`run.py`・`virtualization.py`・
+`encryption.py`)の 2 つの `results.json` を、実行間で意味のある量だけで比較します。ホスト正規化済みの
+比(`ratios`・`virtualOverOriginal`・`encryptedOverPlain`)と、決定的なサイズ(`sizeBytes`・
+`addedRuntimeClasses`・`sizeRatios`)です。絶対ナノ秒は比較しません。値が許容を超えて増えると
+回帰と判定します: ウォームの比は `--max-regression`(既定 +25%)、`coldNs` の比は
+`--max-cold-regression`(既定 +100%。初回タイミングははるかにノイジー)、サイズは
+`--max-size-regression`(既定 +2%)。改善は一覧に出ますが失敗にはしません。終了コードは `0`(回帰なし)、
+`1`(回帰あり)、`2`(比較不能: スキーマ・フィクスチャ/ワークロードのハッシュ・ベンチマークが異なる)。
+Java・OS・CPU・CPU 数が違う場合は警告のみです(比はホスト速度を一部しか打ち消さないため、環境が違う
+ときの境界的な結果は判断保留としてください)。
+
+各実行の `results.json` をベースラインとして保存し(Verification ワークフローは既にアーティファクトとして
+アップロードします)、静かなホストで実行してください。共有ランナーではウォームの許容を大きく
+せざるを得ないため、CI ゲートではなくローカル/手動のツールです。分類は
+`python3 scripts/performance/compare.py --self-test` が検証し、CI で実行されます。
+
 ## 合成 tick ワークロード — `scripts/performance/run.py`
 
 Java 8 の tick ワークロードをコンパイルし、変換（strong 保護、制御フロー、呼び出し間接化、整数演算）
