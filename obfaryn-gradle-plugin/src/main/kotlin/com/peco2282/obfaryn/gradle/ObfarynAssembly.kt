@@ -109,4 +109,5 @@ internal fun runAssembly(root: Project, assembly: ObfarynAssemblyExtension) {
 
   root.logger.lifecycle("Obfaryn assembly: ${result.outputs.size} artifacts in one naming universe; mapping: $mappingPath")
   result.outputs.forEach { (id, path) -> root.logger.lifecycle("Obfaryn assembly: $id -> $path") }
+  result.warnings.forEach { (id, messages) -> messages.forEach { root.logger.warn("Obfaryn assembly: [$id] $it") } }
 }

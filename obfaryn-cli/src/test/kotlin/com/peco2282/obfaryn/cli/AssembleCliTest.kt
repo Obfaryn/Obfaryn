@@ -120,6 +120,34 @@ class AssembleCliTest {
     assertFalse(classBytes(appOut).contains(appSecret)) { "app encrypted its string literal (encryption on)" }
   }
 
+  @Test fun assemblePrintsPerArtifactWarningsToStderr(@TempDir dir: Path) {
+    // A config resource still names the API class by its original name after the class is renamed.
+    val apiIn = jar(dir.resolve("api.jar"), mapOf(
+      "api/Greeter.class" to greeterBytes(),
+      "config.txt" to "greeter=api.Greeter\n".toByteArray(),
+    ))
+    val appIn = jar(dir.resolve("app.jar"), mapOf("app/Main.class" to mainBytes()))
+    val apiArgs = dir.resolve("api.args").also { it.writeText("--application-package api") }
+    val appArgs = dir.resolve("app.args").also { it.writeText("--application-package app") }
+    val out = StringWriter()
+    val err = StringWriter()
+    val status = runCli(arrayOf(
+      "assemble",
+      "-a", "api=$apiIn=${dir.resolve("api-out.jar")}",
+      "-a", "app=$appIn=${dir.resolve("app-out.jar")}",
+      "--artifact-args", "api=$apiArgs",
+      "--artifact-args", "app=$appArgs",
+      "--seed", "7",
+      "--mapping", "${dir.resolve("assembly.mapping.txt")}",
+    ), PrintWriter(out), PrintWriter(err))
+    assertEquals(0, status) { "assemble failed: $err" }
+    assertTrue(err.toString().contains("WARNING: [api] Resource config.txt names renamed application class(es)")) {
+      "the resource-reference warning is printed with its artifact id; stderr was: $err"
+    }
+    assertFalse(err.toString().contains("[app]")) { "app has no dangling reference: $err" }
+    assertFalse(out.toString().contains("WARNING")) { "warnings stay off stdout" }
+  }
+
   @Test fun assembleRejectsDuplicateClassAcrossArtifacts(@TempDir dir: Path) {
     val one = jar(dir.resolve("one.jar"), mapOf("api/Greeter.class" to greeterBytes()))
     val two = jar(dir.resolve("two.jar"), mapOf("api/Greeter.class" to greeterBytes()))

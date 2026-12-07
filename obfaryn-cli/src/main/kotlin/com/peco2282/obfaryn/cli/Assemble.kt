@@ -117,6 +117,11 @@ internal class AssembleCommand : Callable<Int> {
     result.outputs.forEach { (id, path) -> writer.println("  $id -> $path") }
     writer.println("Mapping: $mappingPath")
     writer.flush()
+    // Per-artifact diagnostics (e.g. a renamed class's original name surviving in a resource), on
+    // stderr like the single-artifact command so they never mix into the summary above.
+    val err = spec.commandLine().err
+    result.warnings.forEach { (id, messages) -> messages.forEach { err.println("WARNING: [$id] $it") } }
+    err.flush()
     return 0
   }
 }
