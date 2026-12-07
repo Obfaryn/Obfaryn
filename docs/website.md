@@ -1,75 +1,85 @@
 # Project website (obfaryn.com)
 
-The GitHub Pages site for this repository serves two things from one deployment, built by
-[`.github/workflows/docs.yml`](../.github/workflows/docs.yml):
+`obfaryn.com` is **self-hosted on the same nginx server as `peco2282.com`**. It serves the static
+landing page; the Dokka API documentation stays on GitHub Pages and the landing links out to it.
 
-- the landing page at the site root, from [`site/`](../site) (`index.html`, `CNAME`, `.nojekyll`);
-- the Dokka API documentation (English and Japanese) under `/api/`.
+| URL | Content | Hosted on |
+| --- | --- | --- |
+| `https://obfaryn.com/` | Landing page | your nginx server (from [`site/`](../site)) |
+| `https://peco2282.github.io/Obfaryn/api/` | English API docs | GitHub Pages ([`docs.yml`](../.github/workflows/docs.yml)) |
+| `.../Obfaryn/api/ja/` | Japanese API docs | GitHub Pages |
 
-The workflow builds the API docs into `build/docs-pages`, then assembles `build/site` = the `site/`
-root plus `build/docs-pages` copied into `build/site/api/`, and publishes `build/site`. So the
-published URLs are:
+Editing the landing page is just editing [`site/index.html`](../site/index.html), then redeploying
+it with the script below. GitHub Pages also publishes a mirror of the landing at
+`https://peco2282.github.io/Obfaryn/`, but the canonical home is `obfaryn.com`.
 
-| URL | Content |
-| --- | --- |
-| `https://obfaryn.com/` (or `https://peco2282.github.io/Obfaryn/`) | Landing page |
-| `.../api/` | English API docs |
-| `.../api/ja/` | Japanese API docs |
+## Going live on obfaryn.com (self-hosted)
 
-Editing the landing page is just editing `site/index.html`; the next push to `main` redeploys it.
+These one-time steps run on your server and DNS host, the same way `peco2282.com` was set up.
 
-## Going live on obfaryn.com
+### 1. DNS — point obfaryn.com at your server
 
-These steps are one-time and are performed outside the repository (DNS registrar + GitHub settings);
-they are recorded here so the setup is reproducible.
+Add an `A` record (and `AAAA` if you serve IPv6) for `obfaryn.com` → **your server's IP** (the same
+host that answers for `peco2282.com`), plus `www.obfaryn.com` the same way or as a `CNAME` to
+`obfaryn.com`. This is already done if `obfaryn.com` currently resolves to your box — nothing is
+pointed at GitHub.
 
-### 1. Point DNS at GitHub Pages
+### 2. nginx — a server block and a webroot
 
-At the DNS host for `obfaryn.com`, add the apex records for GitHub Pages:
+The webroot is "where the files go": a directory nginx serves for this host.
 
-```
-# apex (obfaryn.com) — A
-185.199.108.153
-185.199.109.153
-185.199.110.153
-185.199.111.153
-# apex (obfaryn.com) — AAAA
-2606:50c0:8000::153
-2606:50c0:8001::153
-2606:50c0:8002::153
-2606:50c0:8003::153
-# www.obfaryn.com — CNAME
-peco2282.github.io.
+```bash
+sudo mkdir -p /var/www/obfaryn.com/html
+# install the sample server block (adjust paths to your distro's convention)
+sudo cp deploy/nginx/obfaryn.com.conf /etc/nginx/sites-available/obfaryn.com.conf
+sudo ln -s /etc/nginx/sites-available/obfaryn.com.conf /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
 ```
 
-If the host supports `ALIAS`/`ANAME` at the apex, an `ALIAS obfaryn.com -> peco2282.github.io` works
-in place of the four A records. These are GitHub's published Pages addresses; re-check them against
-GitHub's "Managing a custom domain" documentation if a connection ever fails.
+The sample block is [`deploy/nginx/obfaryn.com.conf`](../deploy/nginx/obfaryn.com.conf): an HTTP
+vhost that passes the ACME challenge and redirects to HTTPS, and an HTTPS vhost rooted at the
+webroot.
 
-### 2. Set the custom domain on the repository
+### 3. HTTPS — certbot, exactly like peco2282.com
 
-In **Settings → Pages** of `peco2282/Obfaryn`, set the custom domain to `obfaryn.com` and enable
-**Enforce HTTPS** once the certificate is issued. The repository already deploys Pages from GitHub
-Actions (the `docs.yml` workflow), so no source change is needed there. The `site/CNAME` file
-(`obfaryn.com`) ships in the artifact, so the custom domain survives each redeploy.
+```bash
+sudo certbot --nginx -d obfaryn.com -d www.obfaryn.com
+```
 
-A custom domain can be attached to only one GitHub Pages site across all of GitHub; `obfaryn.com` is
-therefore dedicated to this repository's Pages.
+certbot fills the `ssl_certificate*` lines into the server block and installs the auto-renewal
+timer, identically to `peco2282.com`. (If you provision certs by hand with `certbot certonly`
+instead, uncomment and point the `ssl_*` lines in the sample block at your
+`/etc/letsencrypt/live/obfaryn.com/` paths.)
 
-### 3. (Recommended) Verify the domain for your account
+### 4. Deploy the landing page
 
-In **GitHub → Settings → Pages → "Verify a domain"**, add `obfaryn.com` and create the
-`_github-pages-challenge-peco2282.obfaryn.com` TXT record it shows. Verifying prevents anyone else
-from taking over the domain on another GitHub account and is required for some Pages features.
+```bash
+scripts/deploy-site.sh user@your-server /var/www/obfaryn.com/html
+# preview first with --dry-run; SSH_PORT / RSYNC_OPTS match your existing deploy conventions
+```
 
-### Switching README/canonical links to obfaryn.com
+[`scripts/deploy-site.sh`](../scripts/deploy-site.sh) rsyncs `site/` into the webroot. Re-run it
+after editing the landing page. That is the whole publish loop for the site.
 
-Until DNS is live, the READMEs point API-docs links at `https://peco2282.github.io/Obfaryn/api/`,
-which always resolves. After the custom domain serves HTTPS, those links (and the `canonical` in
-`site/index.html`, already set to `https://obfaryn.com/`) can be switched to `https://obfaryn.com/`.
+## Serving the API docs from obfaryn.com too (optional, later)
+
+The API docs are published to GitHub Pages by `docs.yml` and the landing links to them there, so
+nothing is required to keep them working. To host them under `obfaryn.com/api/` as well, build the
+docs into `site/api/` before deploying — run the `docs.yml` build steps locally
+(`./gradlew dokkaGeneratePublicationHtml` then the `scripts/docs-i18n/docs_i18n.py build` into
+`site/api`) — then `deploy-site.sh` will sync them along with the landing. Switch the landing's
+`/api/` links back to relative when you do.
+
+## Alternative: GitHub Pages instead of self-hosting
+
+If you ever prefer GitHub to host obfaryn.com (HTTPS is then automatic, no nginx/certbot): re-add a
+`site/CNAME` file containing `obfaryn.com`, point the apex DNS at GitHub's Pages IPs
+(`185.199.108–111.153`), and set the custom domain under the repository's **Settings → Pages** with
+**Enforce HTTPS**. That path trades the server control (and co-hosting Pro later) for zero TLS
+maintenance.
 
 ## What this is **not**
 
 This is the project's public OSS site only. It does not host the paid Obfaryn-Pro tier, its private
-Maven repository, or any license/distribution endpoint; those are tracked separately and are not
-part of this deployment.
+Maven repository, or any license endpoint. Those can later live on this same server (a separate
+nginx vhost / location), but are tracked separately and are not part of this setup.
