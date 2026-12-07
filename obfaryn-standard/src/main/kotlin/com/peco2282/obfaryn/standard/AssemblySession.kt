@@ -18,6 +18,7 @@ import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.MultiReleaseGuard
 import com.peco2282.obfaryn.core.ProtectionLevel
 import com.peco2282.obfaryn.core.transformer.VirtualizationAnalyzer
+import com.peco2282.obfaryn.core.transformer.VirtualizationTransformer
 import com.peco2282.obfaryn.core.RunChecks
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
@@ -128,12 +129,19 @@ class AssemblySession(
 
   private val externalClasspath = renameConfig.classpath
 
+  /** The artifact's virtualization report path: explicit, or beside the output under strong protection (as in a single run). */
+  private fun virtualizationReportPath(module: AssemblyModule): Path? = module.config.virtualizationReport
+    ?: if (module.config.protectionLevel == ProtectionLevel.STRONG)
+      module.output.resolveSibling(module.output.fileName.toString().removeSuffix(".jar") + ".virtualization.json") else null
+
   fun run(): AssemblyResult {
     RunChecks.requireValidPackageFlattening(renameConfig)
     // Phase 0: validate the whole destination set and read every artifact before any body work.
     for (module in modules) require(Files.isRegularFile(module.input)) { "Input JAR does not exist: ${module.input}" }
     val keyPaths = modules.flatMap { listOfNotNull(it.config.integrityPrivateKey, it.config.integrityPublicKey) }
-    val reportDestinations = modules.mapNotNull { m -> m.config.transformationReport?.let { "${m.stableId} report" to it } }
+    val reportDestinations = modules.flatMap { m -> listOfNotNull(
+      m.config.transformationReport?.let { "${m.stableId} report" to it },
+      virtualizationReportPath(m)?.let { "${m.stableId} virtualization report" to it }) }
     AssemblyPaths.validate(
       modules.map { it.stableId to it.output } + reportDestinations + listOfNotNull(mappingOutput?.let { "mapping" to it }),
       modules.map { it.input } + externalClasspath + keyPaths)
@@ -233,6 +241,7 @@ class AssemblySession(
           reports.getValue(module.stableId).map { it.id }.filter { it !in StandardPassIds.all },
         )
       }
+      for ((module, json) in pendingVirtualizationReports) Files.write(transaction.stage(virtualizationReportPath(module)!!), json.toByteArray())
       for ((module, moduleReports) in pendingReports) {
         TransformationReportWriter.writeContent(transaction.stage(module.config.transformationReport!!), moduleReports)
       }
@@ -397,6 +406,12 @@ class AssemblySession(
     val bodyPasses: List<Transformer> = registry.ordered().filterNot { it is RenamingTransformer }
     val moduleReports = PipelineExecutor().execute(context, bodyPasses, excludedClasses, excludedResources, detailed = true)
     reports[module.stableId] = moduleReports
+    // Virtualization report (as in a single run): the eligibility analysis plus the methods whose encoded
+    // program overflowed at build time. Staged and published with the JARs.
+    if (virtualizationReportPath(module) != null) {
+      val skips = registry.ordered().filterIsInstance<VirtualizationTransformer>().singleOrNull()?.oversizeSkips.orEmpty()
+      pendingVirtualizationReports += module to virtualizationAnalysis.copy(skipped = skips).toJson()
+    }
     moduleWarnings += moduleReports.flatMap { it.warnings }
     warnings[module.stableId] = moduleWarnings
     // Per-module transformation report (gap closed): the single path writes config.transformationReport,
@@ -412,6 +427,7 @@ class AssemblySession(
   }
 
   private val pendingReports = ArrayList<Pair<AssemblyModule, List<TransformerReport>>>()
+  private val pendingVirtualizationReports = ArrayList<Pair<AssemblyModule, String>>()
   private val frameRecompute = LinkedHashMap<String, Boolean>()
   private val outputProcessors = LinkedHashMap<String, List<OutputProcessor>>()
   private val warnings = LinkedHashMap<String, MutableList<String>>()
