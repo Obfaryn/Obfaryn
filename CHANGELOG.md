@@ -53,7 +53,8 @@ changes made after the latest such tag.
   Gradle plugin pass it instead of writing the mapping afterwards.
 - Output JARs are written at **maximum deflate compression** (`Deflater.BEST_COMPRESSION`) instead of
   the JDK default level — a smaller output with no effect on class semantics or reproducible-build
-  byte-stability. See docs/performance.md for which output-size growth is inherent to the transforms
+  byte-stability. Measured gain over level 6 is small (about 0.1–0.2% on the JARs tried, at most tens of
+  milliseconds), so no level option is offered. See docs/performance.md for which output-size growth is inherent to the transforms
   (bounded by the structural budgets) versus safely reducible.
 - The opt-in `--experimental-reflection-scan` now **follows the `Class.forName`/`ClassLoader.loadClass`
   name argument's dataflow** instead of scanning a straight-line literal window. It detects a constant

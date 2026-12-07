@@ -217,6 +217,23 @@ no effect on class semantics or on reproducible-build byte-stability. Beyond tho
 increase as expected and use `--max-size-ratio` to catch an *unexpected* jump rather than to chase the
 baseline down.
 
+The deflate lever is small. Recompressing the same entries at level 6 (JDK default) and level 9
+(JDK 21 Temurin, Linux x86-64, shared host; best of 5 timed in-process runs after 2 warm-up runs, one
+JVM, so indicative only) gave:
+
+| JAR | uncompressed | level 6 | level 9 | size change | compress time (6 → 9) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `asm-tree` (obfuscated) | 68,842 | 37,952 | 37,875 | −0.20% | 4 → 3 ms |
+| `asm-commons` (obfuscated) | 112,469 | 55,905 | 55,826 | −0.14% | 5 → 4 ms |
+| `obfaryn-core` (obfuscated) | 395,419 | 217,063 | 216,855 | −0.10% | 13 → 13 ms |
+| `obfaryn-standard` (obfuscated) | 1,038,631 | 523,398 | 522,672 | −0.14% | 32 → 36 ms |
+| `kotlin-stdlib` (unobfuscated) | 4,657,001 | 1,881,581 | 1,878,178 | −0.18% | 145 → 186 ms |
+
+So maximum compression saves roughly 0.1–0.2% and costs at most tens of milliseconds per JAR on these
+inputs; it is kept because it is free, but it does not move the size ratio, and a configurable level
+would not be worth its surface. Real size reduction has to come from doing less, not from the
+compressor.
+
 ### Re-measurement and allocation breakdown (current code, JDK 21 Temurin, same host)
 
 Re-running `virtualization.py` on the current code (`--forks 2 --warmup 50000 --measured 50000`)
