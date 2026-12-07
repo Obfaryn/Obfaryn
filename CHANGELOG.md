@@ -44,6 +44,10 @@ changes made after the latest such tag.
 
 ### Changed
 
+- `obfaryn assemble` and the Gradle `obfuscateAssembly` task now **print each artifact's diagnostics**
+  (for example a renamed class's original name surviving in a resource, and the whole-program rename's
+  warnings), prefixed with the artifact id (`WARNING: [api] ...` on stderr; Gradle `warn` log). They were
+  already collected in `AssemblyResult.warnings` but never shown.
 - **Assembly output is now staged and published together.** Each artifact JAR is written and verified to a
   temporary file beside its destination; only when all succeed are the destinations replaced, and a
   failure (including in an `OutputProcessor.afterWrite`) restores the previous files and removes new ones,
