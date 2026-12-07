@@ -23,6 +23,7 @@ import com.peco2282.obfaryn.core.TransformerPipeline
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.assembly.ArtifactSplitter
 import com.peco2282.obfaryn.core.assembly.AssemblyPaths
+import com.peco2282.obfaryn.core.assembly.OutputTransaction
 import com.peco2282.obfaryn.core.assembly.ProgramUnion
 import com.peco2282.obfaryn.core.assembly.WholeProgramView
 import com.peco2282.obfaryn.core.context.ObfuscationContext
@@ -171,28 +172,37 @@ class AssemblySession(
     val renamedApplicationClasses = renamer.classMapping
       .filter { (original, renamed) -> original != renamed && rootList.any { original.startsWith("$it/") } }
     val splitter = ArtifactSplitter(unionContext, union.origins, renamer.classMapping, renamer.packageMapping)
-    for (module in modules) {
-      val context = contexts.getValue(module.stableId)
-      // Warn when a renamed application class's original name survives in this artifact's retained
-      // resources (config/descriptor/kotlin-reflect-by-name), then fold in the global rename warnings.
-      warnings.getValue(module.stableId) += ResourceReferenceScanner.scan(
-        context.resources.mapValues { it.value.data }, renamedApplicationClasses)
-      warnings.getValue(module.stableId) += renameWarnings
-      splitter.write(
-        module.stableId,
-        context.resources,
-        context.findClass(ProgramUnion.MODULE_INFO),
-        module.output,
-        renameConfig.reproducible,
-        module.config.verifyOutput,
-        frameRecompute.getValue(module.stableId),
-        externalClasspath,
-        // So a verification failure can name the extension passes that ran on this artifact, matching
-        // the single-artifact path; the global rename pass is standard and excluded.
-        reports.getValue(module.stableId).map { it.id }.filter { it !in StandardPassIds.all },
-      )
+    // All-or-nothing publication: every JAR is staged and verified first, then the destinations are
+    // replaced together; any later failure (including afterWrite) restores the previous files.
+    val transaction = OutputTransaction(modules.map { it.output })
+    try {
+      for (module in modules) {
+        val context = contexts.getValue(module.stableId)
+        // Warn when a renamed application class's original name survives in this artifact's retained
+        // resources (config/descriptor/kotlin-reflect-by-name), then fold in the global rename warnings.
+        warnings.getValue(module.stableId) += ResourceReferenceScanner.scan(
+          context.resources.mapValues { it.value.data }, renamedApplicationClasses)
+        warnings.getValue(module.stableId) += renameWarnings
+        splitter.write(
+          module.stableId,
+          context.resources,
+          context.findClass(ProgramUnion.MODULE_INFO),
+          transaction.stage(module.output),
+          renameConfig.reproducible,
+          module.config.verifyOutput,
+          frameRecompute.getValue(module.stableId),
+          externalClasspath,
+          // So a verification failure can name the extension passes that ran on this artifact, matching
+          // the single-artifact path; the global rename pass is standard and excluded.
+          reports.getValue(module.stableId).map { it.id }.filter { it !in StandardPassIds.all },
+        )
+      }
+      transaction.commit()
       // Match single-artifact write ordering: output processors see the finished JAR after it lands.
-      outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }
+      for (module in modules) outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }
+    } catch (failure: Throwable) {
+      transaction.rollback(failure)
+      throw failure
     }
 
     // Provenance (gap closed): stamp the single cross-artifact mapping with one MappingSource per
@@ -204,6 +214,7 @@ class AssemblySession(
       MappingFormat.parse(rawMapping).let { model ->
         model.copy(sources = model.sources + modules.map { MappingSource(it.stableId, MappingDigest.of(it.output)) })
       })
+    transaction.finish()
     return AssemblyRun(modules.associate { it.stableId to it.output }, mappingText, reports,
       warnings.mapValues { it.value.toList() })
   }

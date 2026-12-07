@@ -21,8 +21,12 @@ object RecordingPackageState {
   /** When non-null, the package calls `protectInput` with this path during configure. */
   var protectInputPath: Path? = null
 
+  /** When true, `afterWrite` throws after recording, to exercise output rollback. */
+  var failAfterWrite = false
+
   fun reset() {
     afterWrites.clear()
+    failAfterWrite = false
     protectInputPath = null
   }
 }
@@ -31,7 +35,10 @@ class RecordingPackage : TransformationPackage {
   override fun configure(context: AssemblyContext, registry: TransformerRegistry) {
     RecordingPackageState.protectInputPath?.let(context::protectInput)
     context.outputProcessor(object : OutputProcessor {
-      override fun afterWrite(output: Path) { RecordingPackageState.afterWrites.add(output) }
+      override fun afterWrite(output: Path) {
+        RecordingPackageState.afterWrites.add(output)
+        check(!RecordingPackageState.failAfterWrite) { "injected afterWrite failure" }
+      }
     })
   }
 }

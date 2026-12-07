@@ -44,6 +44,11 @@ changes made after the latest such tag.
 
 ### Changed
 
+- **Assembly output is now staged and published together.** Each artifact JAR is written and verified to a
+  temporary file beside its destination; only when all succeed are the destinations replaced, and a
+  failure (including in an `OutputProcessor.afterWrite`) restores the previous files and removes new ones,
+  so a mid-run failure no longer leaves a mix of old and new JARs. Best-effort: no locking, and a killed
+  process can leave `.obfaryn-*` temporary files. The mapping and reports are not part of this set.
 - Output JARs are written at **maximum deflate compression** (`Deflater.BEST_COMPRESSION`) instead of
   the JDK default level — a smaller output with no effect on class semantics or reproducible-build
   byte-stability. See docs/performance.md for which output-size growth is inherent to the transforms

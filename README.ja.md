@@ -344,7 +344,7 @@ obfaryn assemble \
 
 各 `--artifact`/`-a` は `ID=INPUT[=OUTPUT]`（繰り返し可）で、出力を省略すると入力の隣に `INPUT-obfuscated.jar` を生成します。改名はセッションオプション（`--no-rename[-classes|-methods|-fields]`、`--flatten-packages`、`--target-package`、`--application-package`、`--seed`）でプログラム全体に対して 1 回だけ決定されます。各成果物は `--artifact-args ID=FILE` によって**自分の** platform と body 系パスを個別に選択します。この引数ファイルは `obfuscate` と同じオプションを使います（改名オプションは無視されます＝改名はプログラム全体）。兄弟成果物は命名宇宙を構成するため `--classpath` から自動で除外されます。`--classpath` には外部依存のみを、プロバイダー JAR は `--extension` で指定してください。単一マッピングは既定で最初の出力の隣の `assembly.mapping.txt` です。
 
-同名の内部クラスを持つ 2 つの成果物は拒否されます（1 つの命名宇宙では重複を許しません）。成果物個別の `--call-indirection`/`--prelink-calls` と integrity 署名は、グローバル改名の後に実行する必要があるため拒否されます。複数 JAR の書き出しは単一トランザクションではなく、途中失敗で一部のみ出力されることがあります。
+同名の内部クラスを持つ 2 つの成果物は拒否されます（1 つの命名宇宙では重複を許しません）。成果物個別の `--call-indirection`/`--prelink-calls` と integrity 署名は、グローバル改名の後に実行する必要があるため拒否されます。出力 JAR は出力先の隣にステージングされ、全成果物の書き出しと検証が終わってからまとめて公開されます。失敗時（出力プロセッサ内を含む）は以前のファイルが復元されます。ベストエフォートであり、ファイルロックやクラッシュ耐性のあるトランザクションではありません。
 
 ### 配布済み成果物のマッピング再適用
 
@@ -473,7 +473,7 @@ obfarynAssembly {
 }
 ```
 
-`obfuscateAssembly` タスクは列挙した各サブプロジェクトの `jar`（または `shadowJar`）に依存し、それらの設定と JAR を 1 つのセッションに集約して、サブプロジェクトごとに難読化 JAR を 1 つと単一マッピング（既定 `build/obfaryn/assembly.mapping.txt`）を書き出します。兄弟成果物は命名宇宙を構成するため依存 classpath から自動で除外されます。タスクはプラグイン適用先すべてに登録されますが、`artifact(...)` を宣言したプロジェクトでのみ実行されます。成果物間の同名クラスは拒否され、成果物個別の `callIndirection`/`prelinkCalls` と integrity 署名は拒否されます（グローバル改名の後に実行する必要があるため）。複数 JAR の書き出しは単一トランザクションではありません。Groovy DSL でも同じブロックが使えます。既存の単一成果物向け `obfuscateJar` タスクは変更ありません。
+`obfuscateAssembly` タスクは列挙した各サブプロジェクトの `jar`（または `shadowJar`）に依存し、それらの設定と JAR を 1 つのセッションに集約して、サブプロジェクトごとに難読化 JAR を 1 つと単一マッピング（既定 `build/obfaryn/assembly.mapping.txt`）を書き出します。兄弟成果物は命名宇宙を構成するため依存 classpath から自動で除外されます。タスクはプラグイン適用先すべてに登録されますが、`artifact(...)` を宣言したプロジェクトでのみ実行されます。成果物間の同名クラスは拒否され、成果物個別の `callIndirection`/`prelinkCalls` と integrity 署名は拒否されます（グローバル改名の後に実行する必要があるため）。出力 JAR はステージングされてまとめて公開され、失敗時は以前のファイルが復元されます（ベストエフォート、ロックなし）。Groovy DSL でも同じブロックが使えます。既存の単一成果物向け `obfuscateJar` タスクは変更ありません。
 
 ## Core および Platform API
 
