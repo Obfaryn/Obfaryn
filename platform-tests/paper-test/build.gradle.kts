@@ -50,7 +50,7 @@ val paperPlatformClasspath = configurations.create("paperPlatformClasspath") { i
 configurations.all {
   resolutionStrategy.force(
     "com.google.guava:guava:33.8.0-jre",
-    "org.apache.logging.log4j:log4j-api:2.25.5",
+    "org.apache.logging.log4j:log4j-api:2.26.1",
     "org.codehaus.plexus:plexus-utils:3.6.1",
     "org.apache.commons:commons-lang3:3.22.0",
   )
