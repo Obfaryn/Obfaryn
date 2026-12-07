@@ -17,6 +17,12 @@ Supported statuses are:
 - `reviewed`: manually checked and protected from automatic replacement;
 - `stale`: the English source changed after translation.
 
+Dokka's `data-unresolved-link` attribute values (full callable signatures) are not part
+of the source hash: `sync` replaces them with `data-unresolved-link="@"` in the stored
+source and records the real values as `unresolvedLinks`, and `build` restores the current
+values into the translated page. Signature changes therefore no longer invalidate a
+translation; keep the `data-unresolved-link="@"` spans in translated text.
+
 Edit `translations.json` to correct a translation. Because translations are keyed by
 the English source hash, repeated KDoc is translated once and reused everywhere. If
 the English text changes, the new hash has no translation and the localized page

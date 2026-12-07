@@ -172,11 +172,6 @@
       "translation": "構築中のプラットフォームメタデータに関連付けるAPIバージョンです。",
       "status": "reviewed"
     },
-    "09208525919a0be852caa1447aa71469cdd8da0edfbb64eb44a7b177d3a1c405": {
-      "source": "The class is stored using its <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode/name/#/PointingToDeclaration/\">ClassNode.name</span> as the lookup key. An existing entry at that key is replaced. Changing a node's name does not itself remove an entry under its old key; use ZXQOBFARYN0QXZ when reindexing a renamed class.",
-      "translation": "クラスは<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode/name/#/PointingToDeclaration/\">ClassNode.name</span>を検索キーとして保存されます。そのキーに既存のエントリがあれば置き換えます。ノード名を変更しても、古いキーのエントリは自動的には削除されません。名前変更済みクラスのキーを更新する場合はZXQOBFARYN0QXZを使用してください。",
-      "status": "reviewed"
-    },
     "09b08e01a1733759e66d83bb0d94d57dc8ca5cd891cacf6acea335333f372f3d": {
       "source": "A read-only map of non-class resources keyed by archive-relative path. Resource byte arrays are mutable; this interface does not guarantee a snapshot of the map.",
       "translation": "アーカイブ相対パスをキーとする、クラス以外のリソースの読み取り専用Mapです。リソースのバイト配列は変更可能です。このインターフェースはMapがスナップショットであることを保証しません。",
@@ -185,6 +180,11 @@
     "09c9a6143179cacf59da747839c2a6a8424a6fa775c2becfca2bbe0e99e7afec": {
       "source": "Pass-facing view hiding excluded entries from class/resource enumeration.",
       "translation": "クラスおよびリソースの列挙から除外対象エントリを隠す、変換パス向けのビューです。",
+      "status": "reviewed"
+    },
+    "0a8a787c1b0b2d2e9fd448c7f4101ef7349e38a4963645fe6e963d8302950dc6": {
+      "source": "ZXQOBFARYN0QXZ presents every artifact's classes as one ZXQOBFARYN1QXZ sharing the original <span data-unresolved-link=\"@\">ClassNode</span> instances (never copies), so the renamer sees one program and rewrites references across artifact boundaries. It carries no resources: resource paths collide between artifacts and are kept local to each one. ZXQOBFARYN2QXZ maps every original internal class name to the id of the artifact that defined it, and is the sole basis for splitting the renamed result back out.",
+      "translation": "ZXQOBFARYN0QXZは、すべてのアーティファクトのクラスを1つのZXQOBFARYN1QXZとして提示します。元の<span data-unresolved-link=\"@\">ClassNode</span>インスタンスを共有し、コピーは一切行いません。これにより、名前変更処理は全体を1つのプログラムとして認識し、アーティファクト境界をまたぐ参照を書き換えます。リソースは含みません。リソースパスはアーティファクト間で衝突するため、それぞれのアーティファクト内に保持されます。ZXQOBFARYN2QXZは、元の各クラス内部名を、そのクラスを定義したアーティファクトのIDへ対応付けます。これは、名前変更後の結果を再分割するための唯一の根拠です。",
       "status": "reviewed"
     },
     "0aec057be97848d6a0db43f0fb170db31071937ab073a26858bc4111e5b355b3": {
@@ -712,11 +712,6 @@
       "translation": "ZXQOBFARYN0QXZ、ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、ZXQOBFARYN3QXZ など、サポートされるサブタイプを実装してください。拡張はポリシーまたは内容を提供し、このSPIは ZXQOBFARYN4QXZ を通じてレシピをサポートします。ソースのコンパイルは拡張実装の責務です。",
       "status": "reviewed"
     },
-    "28eb29d79fe5555e48d3ba8d7a4d21da4a725d086c85c62aa285fde3549c2300": {
-      "source": "The <span data-unresolved-link=\"org.objectweb.asm.tree/MethodNode///PointingToDeclaration/\">MethodNode</span> candidate for body transformation.",
-      "translation": "メソッド本体変換の候補となる<span data-unresolved-link=\"org.objectweb.asm.tree/MethodNode///PointingToDeclaration/\">MethodNode</span>です。",
-      "status": "reviewed"
-    },
     "2910995935001ad136f8e95a188a93dbc6a7f319502dc5f754d40b06c4335b08": {
       "source": "Adds platform-specific annotation mappings, for example for third-party framework annotations. Return this extension from ZXQOBFARYN0QXZ; adding policies does not require adding the mapped annotation classes to Obfaryn's own annotation module. Policies are applied after content contributions, including to contributed classes. Both runtime-visible and runtime-invisible annotations are recognized. Field policies support ZXQOBFARYN1QXZ and ZXQOBFARYN2QXZ; method-body and virtualization actions have no field-level effect.",
       "translation": "サードパーティーフレームワークのアノテーションなど、プラットフォーム固有のアノテーション対応付けを追加します。この拡張はZXQOBFARYN0QXZから返します。ポリシーを追加するために、対応付けるアノテーションクラスをObfaryn自身のアノテーションモジュールへ追加する必要はありません。ポリシーはコンテンツの追加後に、追加されたクラスも含めて適用されます。実行時に可視なアノテーションと不可視なアノテーションの両方が認識されます。フィールドポリシーはZXQOBFARYN1QXZとZXQOBFARYN2QXZをサポートします。メソッド本体および仮想化のアクションはフィールドには作用しません。",
@@ -810,11 +805,6 @@
     "2dec180056bc9faa1e637203721f3bf4c9d8a6c938e9c02ea2488033338ac97a": {
       "source": "Stores opaque bytes at the supplied resource path; nested classes are not transformed.",
       "translation": "指定されたリソースパスへ不透明なバイト列として保存します。内部のクラスは変換されません。",
-      "status": "reviewed"
-    },
-    "2eb6160cdaf1f0c484e14a09e9f9bea7f463ed69ae2271046bdae207a2623adc": {
-      "source": "<span data-unresolved-link=\"com.peco2282.obfaryn.core/Obfuscator/configurePipeline/#/PointingToDeclaration/\">configurePipeline</span> edits the selected passes before <span data-unresolved-link=\"com.peco2282.obfaryn.core/Obfuscator/pipelineConfigurers/#/PointingToDeclaration/\">pipelineConfigurers</span> are applied in list order. Disabling a pass does not disable archive loading, platform setup, or output processing. Platform contributions are applied before annotation validation and keep-rule configuration; the configured ZXQOBFARYN0QXZ callback runs after platform configuration.",
-      "translation": "<span data-unresolved-link=\"com.peco2282.obfaryn.core/Obfuscator/configurePipeline/#/PointingToDeclaration/\">configurePipeline</span>は、<span data-unresolved-link=\"com.peco2282.obfaryn.core/Obfuscator/pipelineConfigurers/#/PointingToDeclaration/\">pipelineConfigurers</span>がリスト順に適用される前に、選択済みの変換パスを編集します。変換パスを無効にしても、アーカイブの読み込み、プラットフォーム設定、出力処理は無効になりません。プラットフォームのコントリビューションは、アノテーション検証およびkeepルール設定の前に適用されます。設定済みのZXQOBFARYN0QXZコールバックは、プラットフォーム設定後に実行されます。",
       "status": "reviewed"
     },
     "2f140d8369c8b748995db050d8a5848e03c9242d25473621e7d2e580dca793d7": {
@@ -1092,11 +1082,6 @@
       "translation": "仮想メソッドはオーバーライドファミリー単位で計画されます。外部APIをオーバーライドするメソッドと、解決できないファミリーは保持されます。パッケージのフラット化では、アクセス制御や相対リソースの動作を移動後も安全に維持できないパッケージを固定します。マッピングテーブルには元の識別子を保持します。",
       "status": "reviewed"
     },
-    "4019ed9ebf74431ee5f2e9027232d85044d5f9056b16c5acdb4816d7b95f0fa8": {
-      "source": "Enumerated maps are filtered snapshots, but their nodes and entries still belong to <span data-unresolved-link=\"com.peco2282.obfaryn.core.transformer/FilteredContext/delegate/#/PointingToDeclaration/\">delegate</span>. Direct lookup, existence checks, and transformation policy are delegated without filtering, allowing a pass to resolve excluded dependencies. Replacing an excluded key is rejected and removing one returns null; other mutations write through. This is a cooperative filtering boundary, not isolation from mutable excluded nodes returned by direct lookup.",
-      "translation": "列挙されるMapはフィルタリング済みのスナップショットですが、そのノードとエントリは引き続き<span data-unresolved-link=\"com.peco2282.obfaryn.core.transformer/FilteredContext/delegate/#/PointingToDeclaration/\">delegate</span>に属します。直接参照、存在確認、変換ポリシーはフィルタリングせず委譲されるため、変換パスは除外された依存関係を解決できます。除外対象キーの置き換えは拒否され、削除するとnullを返します。それ以外の変更は委譲先へ反映されます。これは協調的なフィルタリング境界であり、直接参照で返される変更可能な除外対象ノードを隔離するものではありません。",
-      "status": "reviewed"
-    },
     "403c4caae2bf529ffb7cf9991e3a3fa11dad071ea6de6e23a7eb2981564d799a": {
       "source": "Host-supplied random source; use this rather than global randomness for seeded runs.",
       "translation": "ホストから提供される乱数源です。シード付き実行ではグローバルな乱数ではなく、これを使用してください。",
@@ -1322,11 +1307,6 @@
       "translation": "自己完結型の整合性チェックを追加し、最終的なJARエントリマニフェストへ署名します。",
       "status": "reviewed"
     },
-    "4e48a3f3af4a0e57eb95f55867754e6a5015304aac74b01cea1f9622ff274045": {
-      "source": "Retrieves the <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span> corresponding to the given class ZXQOBFARYN0QXZ.",
-      "translation": "指定されたクラスZXQOBFARYN0QXZに対応する<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>を取得します。",
-      "status": "reviewed"
-    },
     "4e654c4efa2728b75c1c2bb5ebd67d2a8ad5e0354d9efbc62f56aa2ea914b3cc": {
       "source": "Creates and returns a new instance of the platform.",
       "translation": "プラットフォームの新しいインスタンスを作成して返します。",
@@ -1542,6 +1522,11 @@
       "translation": "各アーティファクトのJAR名に付加する文字列です。",
       "status": "reviewed"
     },
+    "59430b6808a0cda4d2ae5419278516be98a9738db9a97d704f4876c739550df9": {
+      "source": "The <span data-unresolved-link=\"@\">MethodNode</span> candidate for body transformation.",
+      "translation": "メソッド本体変換の候補となる<span data-unresolved-link=\"@\">MethodNode</span>です。",
+      "status": "reviewed"
+    },
     "59a3f7b4c8a90288232ed443f65dfbd8ba0015544d6a9518aa166010a69e15ff": {
       "source": "Fresh host registry, potentially already containing selected standard passes.",
       "translation": "ホストの新しいレジストリです。選択された標準変換パスがすでに含まれている場合があります。",
@@ -1655,6 +1640,11 @@
     "5e08f0479641a39b7592556b82d8fc36c05e62c051ec67db114e64e41a4a488d": {
       "source": "Output paths resolve relative to the project, not the shell's working directory.",
       "translation": "出力パスはシェルの作業ディレクトリではなく、プロジェクトを基準に解決されます。",
+      "status": "reviewed"
+    },
+    "5e411d8a9fe690c42f4109e8945c7074ff3dcfb8acf5d10838cfda7c5189fd02": {
+      "source": "The <span data-unresolved-link=\"@\">ClassNode</span> to add or replace.",
+      "translation": "追加または置換する<span data-unresolved-link=\"@\">ClassNode</span>です。",
       "status": "reviewed"
     },
     "5e853747398ffa5401996e42f06e2f987e9ee3145778d64c2bcbc8684267929f": {
@@ -1882,6 +1872,11 @@
       "translation": "Kotlinメタデータを保持または削除するポリシーです。",
       "status": "reviewed"
     },
+    "6b4298ee5e006a19362ea59f06345d47279b096f1635132514fb34911570f7e8": {
+      "source": "The maps are read-only interfaces, not deep immutable snapshots. Their <span data-unresolved-link=\"@\">ClassNode</span> values and resource byte arrays remain mutable. Use the mutation methods to add, replace, or remove entries, and consult ZXQOBFARYN0QXZ before modifying method bodies.",
+      "translation": "Mapは読み取り専用インターフェースですが、深い不変スナップショットではありません。値の<span data-unresolved-link=\"@\">ClassNode</span>とリソースのバイト配列は変更可能なままです。エントリの追加、置換、削除には変更メソッドを使用し、メソッド本体を変更する前にZXQOBFARYN0QXZを参照してください。",
+      "status": "reviewed"
+    },
     "6b46720041a80fb477342cc32c552415280e926efb2015294282ac3bf61b4c55": {
       "source": "Typed numeric expression generation.",
       "translation": "型付きの数値式を生成します。",
@@ -1912,11 +1907,6 @@
       "translation": "親ディレクトリを作成し、既存の出力を切り詰めます。一時アーカイブではなくZXQOBFARYN0QXZへ直接書き込むため、失敗すると不完全な出力が残る可能性があります。クラスとリソースのパス衝突は解決せず、重複エントリを追加した時点で失敗します。署名リソースはZXQOBFARYN1QXZから削除せず、出力アーカイブからのみ除外します。",
       "status": "reviewed"
     },
-    "6c9cf1f4619994e53fe98a5793a65ca3f6d4b36b6e00dbcd45553c69bd2ab582": {
-      "source": "The removed <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>, or ZXQOBFARYN0QXZ if no class with that name was present.",
-      "translation": "削除された<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>です。その名前のクラスが存在しなかった場合はZXQOBFARYN0QXZです。",
-      "status": "reviewed"
-    },
     "6cb577de95bbbad1bbf2e7ec77d933825b391f43a2bc825cc861bb56a2271864": {
       "source": "Shared by every host discovery entry point (CLI ZXQOBFARYN0QXZ, Gradle ZXQOBFARYN1QXZ) so both sections stay in sync as a single implementation.",
       "translation": "すべてのホスト検出エントリーポイント（CLIのZXQOBFARYN0QXZ、GradleのZXQOBFARYN1QXZ）で共有され、両方のセクションを単一の実装として同期させます。",
@@ -1930,11 +1920,6 @@
     "6d08f74c578e3744fd6ddef19d1b9986455130eb0709e70e7bd582f5b5b88752": {
       "source": "Returns replacement bytes for kotlin_module resources only; resource paths remain unchanged.",
       "translation": "kotlin_moduleリソースだけに対する置換後のバイト列を返します。リソースパスは変更されません。",
-      "status": "reviewed"
-    },
-    "6dc5917b589a5acdd0418db6397f01af7a396999f2065659ac725c669d2fdfcb": {
-      "source": "The <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span> if found, or ZXQOBFARYN0QXZ if no class exists with that name.",
-      "translation": "見つかった場合は<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>、その名前のクラスが存在しない場合はZXQOBFARYN0QXZです。",
       "status": "reviewed"
     },
     "6e2ca2132e52362988e712db166b65ed27cef5865deb5234b7fe7e1cd15cc89b": {
@@ -2097,11 +2082,6 @@
       "translation": "所有クラスと名前を手書きする代わりに使用する、実際のフィールドに対応したZXQOBFARYN0QXZです。",
       "status": "reviewed"
     },
-    "74f9843650c18fe4b3518cad2e8a52303b5eb1abf511080e109d3bbe4d6675cb": {
-      "source": "Each ZXQOBFARYN0QXZ returns a fresh <span data-unresolved-link=\"org.objectweb.asm.tree/InsnList///PointingToDeclaration/\">InsnList</span> that computes the original value and leaves exactly one value of that type on the stack, or ZXQOBFARYN1QXZ to keep the literal. Only ZXQOBFARYN2QXZ and ZXQOBFARYN3QXZ are required; the float/double defaults route through them via raw bits. A minimal strategy that hides an int behind one reversible XOR:",
-      "translation": "各ZXQOBFARYN0QXZは、元の値を計算してその型の値を正確に1つだけスタックへ残す、新しい<span data-unresolved-link=\"org.objectweb.asm.tree/InsnList///PointingToDeclaration/\">InsnList</span>を返します。リテラルを維持する場合はZXQOBFARYN1QXZを返します。実装が必要なのはZXQOBFARYN2QXZとZXQOBFARYN3QXZだけです。floatとdoubleのデフォルト実装は、raw bitsを介してこれらへ処理を渡します。次は、可逆なXORを1つ使用してintを隠す最小限のストラテジーです。",
-      "status": "reviewed"
-    },
     "74fce96e4510fe64b43a0ed80f25a6d246b84f1e9db89134a6d8e5faf9684043": {
       "source": "Human-readable listing of every platform and transformation-package provider the host's ServiceLoader currently sees. Call this from inside ZXQOBFARYN0QXZ (or any other classloader scanning a given set of extension JARs) so the listing reflects that classloader's providers; this does not itself load or construct a classloader.",
       "translation": "ホストのServiceLoaderから現在見えている、すべてのプラットフォームおよび変換パッケージプロバイダーを、人が読める形式で列挙します。ZXQOBFARYN0QXZ（または指定した拡張JAR一式を走査する別のクラスローダー）の内部から呼び出すと、そのクラスローダーから見えるプロバイダーが一覧に反映されます。この処理自体はクラスローダーを読み込んだり構築したりしません。",
@@ -2162,11 +2142,6 @@
       "translation": "リソースを格納するシンクを表す関数型インターフェースです。",
       "status": "reviewed"
     },
-    "76fa2dfaa3e6aa8d437d3a4052584f2793f87e0a62ad2468ea1c678fd77546a7": {
-      "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on <span data-unresolved-link=\"com.peco2282.obfaryn.core/ObfuscationConfig//#kotlin.Boolean#kotlin.Boolean#com.peco2282.obfaryn.core.KotlinMetadataMode#kotlin.collections.List[kotlin.String]#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Long?#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.collections.Map[kotlin.String,kotlin.String]#kotlin.collections.List[kotlin.String]#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.collections.List[java.nio.file.Path]#kotlin.Boolean#kotlin.Function1[com.peco2282.obfaryn.api.PlatformConfiguration,kotlin.Unit]?#kotlin.collections.List[kotlin.String]#kotlin.collections.List[kotlin.String]#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.Boolean#kotlin.collections.List[kotlin.String]#kotlin.collections.List[kotlin.String]#java.nio.file.Path?#java.nio.file.Path?#kotlin.Int#com.peco2282.obfaryn.core.transformer.VirtualizationSelectionMode#java.nio.file.Path?#com.peco2282.obfaryn.core.transformer.VirtualizationSelectionMode#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#com.peco2282.obfaryn.api.transformer.StringEncryptionCodec#com.peco2282.obfaryn.api.transformer.NumberObfuscationStrategy#com.peco2282.obfaryn.api.transformer.NumberObfuscationSelector#java.util.Random?#java.util.Random?#com.peco2282.obfaryn.core.ProtectionLevel#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Int#kotlin.Boolean#com.peco2282.obfaryn.api.protection.TransformationBudget#kotlin.collections.List[com.peco2282.obfaryn.api.protection.ProtectionRule]#java.nio.file.Path?#com.peco2282.obfaryn.api.protection.ControlFlowMode#kotlin.collections.List[java.nio.file.Path]/PointingToCallableParameters(21)/\">classpath</span>. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run. See apply-mapping.md.",
-      "translation": "この実行で名前変更を再適用する、以前のマッピングファイル（apply-mapping）です。各ファイルは、以前のアーティファクト（通常は別途配布されるAPI）を難読化したときに生成されたものです。指定されたアーティファクトはこの実行から参照されますが、この実行の一部ではないため、<span data-unresolved-link=\"com.peco2282.obfaryn.core/ObfuscationConfig//#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#com.peco2282.obfaryn.core.KotlinMetadataMode#kotlin.collections.List[kotlin.String]#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Long?#kotlin.String#kotlin.collections.List[kotlin.String]#kotlin.collections.Map[kotlin.String,kotlin.String]#kotlin.collections.List[kotlin.String]#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.collections.List[java.nio.file.Path]#kotlin.Boolean#kotlin.Function1[com.peco2282.obfaryn.api.PlatformConfiguration,kotlin.Unit]?#kotlin.collections.List[kotlin.String]#kotlin.collections.List[kotlin.String]#kotlin.collections.List[kotlin.String]#kotlin.String?#kotlin.Boolean#kotlin.collections.List[kotlin.String]#kotlin.collections.List[kotlin.String]#java.nio.file.Path?#java.nio.file.Path?#kotlin.Int#com.peco2282.obfaryn.core.transformer.VirtualizationSelectionMode#java.nio.file.Path?#com.peco2282.obfaryn.core.transformer.VirtualizationSelectionMode#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#com.peco2282.obfaryn.api.transformer.StringEncryptionCodec#com.peco2282.obfaryn.api.transformer.NumberObfuscationStrategy#com.peco2282.obfaryn.api.transformer.NumberObfuscationSelector#java.util.Random?#java.util.Random?#com.peco2282.obfaryn.core.ProtectionLevel#kotlin.Boolean#kotlin.Boolean#kotlin.Boolean#kotlin.Int#kotlin.Boolean#com.peco2282.obfaryn.api.protection.TransformationBudget#kotlin.collections.List[com.peco2282.obfaryn.api.protection.ProtectionRule]#java.nio.file.Path?#com.peco2282.obfaryn.api.protection.ControlFlowMode#kotlin.collections.List[java.nio.file.Path]/PointingToCallableParameters(21)/\">classpath</span>にも配置する必要があります。それらの名前変更は、この実行が名前を割り当てる前に固定割り当てとして注入されます。これにより、それらのアーティファクトへの参照は実際に割り当てられた名前へ解決され、この実行自身の名前との衝突も回避されます。マッピングが記述するクラスを、この実行の入力にも含めてはいけません。apply-mapping.mdを参照してください。",
-      "status": "reviewed"
-    },
     "77e5f9e55353c7526caa483e36799bdba2d6ef41fe406e8dfba59f0698ddc3c2": {
       "source": "Force this feature on for the annotated declaration.",
       "translation": "アノテーションを付けた宣言では、この機能を強制的に有効にします。",
@@ -2185,6 +2160,11 @@
     "78f8f249514cefa605c1efcd9ef9c56b7598f0e9984acb5cb0865a439c351a36": {
       "source": "Provides platform-specific details such as its unique identifier, display name, implementation version, API compatibility, and a human-readable description. This metadata is integral to identifying and describing the platform in a consistent, user-friendly, and version-aware manner across various implementations.",
       "translation": "一意な識別子、表示名、実装バージョン、API互換性、人が読める説明など、プラットフォーム固有の詳細を提供します。このメタデータは、さまざまな実装でプラットフォームを一貫し、利用者に分かりやすく、バージョンを考慮した形で識別・説明するために不可欠です。",
+      "status": "reviewed"
+    },
+    "795b97ada1f8b152e50162ffb7b41e6393864162fd4ec1514064e825eb3f633e": {
+      "source": "The removed <span data-unresolved-link=\"@\">ClassNode</span>, or ZXQOBFARYN0QXZ if no class with that name was present.",
+      "translation": "削除された<span data-unresolved-link=\"@\">ClassNode</span>です。その名前のクラスが存在しなかった場合はZXQOBFARYN0QXZです。",
       "status": "reviewed"
     },
     "79d992e375dc7b3c9df4f9021ed0b3b3ff98d737f571e95447662f40bb8ab1ea": {
@@ -2320,6 +2300,11 @@
     "81c9c27a31bd7429f5bbfe5b52a40628041dd9d3b7b060c0cec13d25b4d6ab06": {
       "source": "A lambda configuring the ZXQOBFARYN0QXZ.",
       "translation": "ZXQOBFARYN0QXZを設定するラムダです。",
+      "status": "reviewed"
+    },
+    "81ceb7a0c79c9a1ef89d2ca9b6964fddaf0a598ad788023444e0685b8ea9adeb": {
+      "source": "Each ZXQOBFARYN0QXZ returns a fresh <span data-unresolved-link=\"@\">InsnList</span> that computes the original value and leaves exactly one value of that type on the stack, or ZXQOBFARYN1QXZ to keep the literal. Only ZXQOBFARYN2QXZ and ZXQOBFARYN3QXZ are required; the float/double defaults route through them via raw bits. A minimal strategy that hides an int behind one reversible XOR:",
+      "translation": "各ZXQOBFARYN0QXZは、元の値を計算してその型の値を正確に1つだけスタックへ残す、新しい<span data-unresolved-link=\"@\">InsnList</span>を返します。リテラルを維持する場合はZXQOBFARYN1QXZを返します。実装が必要なのはZXQOBFARYN2QXZとZXQOBFARYN3QXZだけです。floatとdoubleのデフォルト実装は、raw bitsを介してこれらへ処理を渡します。次は、可逆なXORを1つ使用してintを隠す最小限のストラテジーです。",
       "status": "reviewed"
     },
     "81f9bdb63fa2ed6120d85113e1750b6c4cbf8fe8e0141305b30ca240f281966f": {
@@ -2582,11 +2567,6 @@
       "translation": "アノテーションを付けた宣言では、制御フロー保護を無効にします。",
       "status": "reviewed"
     },
-    "8ca02cd050aa587c6bfa4ab43189c0747494b68c443a2311aba5f7f3887a9ebc": {
-      "source": "The <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span> to add or replace.",
-      "translation": "追加または置換する<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>です。",
-      "status": "reviewed"
-    },
     "8cd21d023257cb787c54e69fb1cc6cf3b57a6f88a16e7ef70e4632bb26fbd2a1": {
       "source": "Runs before any entry is written to the output archive.",
       "translation": "出力アーカイブへエントリを書き込み始める前に実行されます。",
@@ -2672,14 +2652,14 @@
       "translation": "通常は、リソースを文字列キーで識別し、一括で保存、取得、変更する必要がある場面で使用します。",
       "status": "reviewed"
     },
+    "9431d3f732d31687c1844823c2376a1f69ce345701c40012feb005e8c6d8ca5c": {
+      "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on <span data-unresolved-link=\"@\">classpath</span>. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run. See apply-mapping.md.",
+      "translation": "この実行で名前変更を再適用する、以前のマッピングファイル（apply-mapping）です。各ファイルは、以前のアーティファクト（通常は別途配布されるAPI）を難読化したときに生成されたものです。指定されたアーティファクトはこの実行から参照されますが、この実行の一部ではないため、<span data-unresolved-link=\"@\">classpath</span>にも配置する必要があります。それらの名前変更は、この実行が名前を割り当てる前に固定割り当てとして注入されます。これにより、それらのアーティファクトへの参照は実際に割り当てられた名前へ解決され、この実行自身の名前との衝突も回避されます。マッピングが記述するクラスを、この実行の入力にも含めてはいけません。apply-mapping.mdを参照してください。",
+      "status": "reviewed"
+    },
     "9482a34b83a35f16b6344f5604333b105cbfc3f615647e71a357d4e190061400": {
       "source": "Appends a ZXQOBFARYN0QXZ instance to the pipeline.",
       "translation": "ZXQOBFARYN0QXZインスタンスをパイプラインの末尾へ追加します。",
-      "status": "reviewed"
-    },
-    "9500ff7c25a7e2a51fe9a796c885eb5394ad79d2a98500d688f40d422d09bf95": {
-      "source": "ZXQOBFARYN0QXZ presents every artifact's classes as one ZXQOBFARYN1QXZ sharing the original <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span> instances (never copies), so the renamer sees one program and rewrites references across artifact boundaries. It carries no resources: resource paths collide between artifacts and are kept local to each one. ZXQOBFARYN2QXZ maps every original internal class name to the id of the artifact that defined it, and is the sole basis for splitting the renamed result back out.",
-      "translation": "ZXQOBFARYN0QXZは、すべてのアーティファクトのクラスを1つのZXQOBFARYN1QXZとして提示します。元の<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>インスタンスを共有し、コピーは一切行いません。これにより、名前変更処理は全体を1つのプログラムとして認識し、アーティファクト境界をまたぐ参照を書き換えます。リソースは含みません。リソースパスはアーティファクト間で衝突するため、それぞれのアーティファクト内に保持されます。ZXQOBFARYN2QXZは、元の各クラス内部名を、そのクラスを定義したアーティファクトのIDへ対応付けます。これは、名前変更後の結果を再分割するための唯一の根拠です。",
       "status": "reviewed"
     },
     "956d65ad623713d7a87807272db2d1ed3824327c2ddb3e21ef818682cf456f97": {
@@ -2847,6 +2827,16 @@
       "translation": "JAR/ZIPのバイト列を、エントリーのマージまたはリソースとしての埋め込みによって追加します。出力するアーカイブごとの動作はZXQOBFARYN0QXZで選択します。たとえば、コンパイル済みの補助JARのバイト列がある場合は次のようにします。",
       "status": "reviewed"
     },
+    "a092486c8eb4e79cfc658545ff7956f7e3cc0abc20a04c4ffc04f9cc1c944903": {
+      "source": "The class is stored using its <span data-unresolved-link=\"@\">ClassNode.name</span> as the lookup key. An existing entry at that key is replaced. Changing a node's name does not itself remove an entry under its old key; use ZXQOBFARYN0QXZ when reindexing a renamed class.",
+      "translation": "クラスは<span data-unresolved-link=\"@\">ClassNode.name</span>を検索キーとして保存されます。そのキーに既存のエントリがあれば置き換えます。ノード名を変更しても、古いキーのエントリは自動的には削除されません。名前変更済みクラスのキーを更新する場合はZXQOBFARYN0QXZを使用してください。",
+      "status": "reviewed"
+    },
+    "a104d22e727397aeaa8b677766e9186408ac09274c7ef1e77c6ac1f778d58839": {
+      "source": "The <span data-unresolved-link=\"@\">ClassNode</span> declaring or containing the target method.",
+      "translation": "対象メソッドを宣言または保持する<span data-unresolved-link=\"@\">ClassNode</span>です。",
+      "status": "reviewed"
+    },
     "a11db7e0289c747efc63459b6a5b19fac7ec2f474ddad3a13c8c134a256a313d": {
       "source": "Evaluates the current annotations on each query; it is not a cached eligibility result.",
       "translation": "クエリのたびに現在のアノテーションを評価します。適格性の判定結果をキャッシュするものではありません。",
@@ -2905,11 +2895,6 @@
     "a41953cec69a65c6447bcad4f7496e43c044c1a8ba5aee29e913eae32392b6df": {
       "source": "This class is responsible for defining the detection of a platform and determining both the confidence level and the reasons supporting the detection. The confidence is represented as an integer percentage between 0 and 100, while the reasons are provided as a list of descriptive strings.",
       "translation": "プラットフォームの検出と、信頼度および検出を裏付ける理由を定義します。信頼度は0から100までの整数パーセントで表され、理由は説明文字列のリストとして提供されます。",
-      "status": "reviewed"
-    },
-    "a463b3b531a5d8cba3945f6bfe0b977e251cbb5e3153d15366b307d2bbdbc4e8": {
-      "source": "Runs the JAR transformation pipeline with one immutable <span data-unresolved-link=\"com.peco2282.obfaryn.core/Obfuscator/config/#/PointingToDeclaration/\">config</span>.",
-      "translation": "1つの不変な<span data-unresolved-link=\"com.peco2282.obfaryn.core/Obfuscator/config/#/PointingToDeclaration/\">config</span>を使用して、JAR変換パイプラインを実行します。",
       "status": "reviewed"
     },
     "a4f1a15168e474b8848a76b3a8122535ed6dc7db0f42cfcb694db711eb6b89e8": {
@@ -3207,6 +3192,11 @@
       "translation": "メタデータ除去Transformerを設定し、パイプラインへ追加します。",
       "status": "reviewed"
     },
+    "b29f2c0d5d3cf9759387fff39b91c56c5e80d91966000dcfe3deb9fa4eccb783": {
+      "source": "Retrieves the <span data-unresolved-link=\"@\">ClassNode</span> corresponding to the given class ZXQOBFARYN0QXZ.",
+      "translation": "指定されたクラスZXQOBFARYN0QXZに対応する<span data-unresolved-link=\"@\">ClassNode</span>を取得します。",
+      "status": "reviewed"
+    },
     "b2a20dc50901fd9373246fbccb73f6dc64b2082f75f3f1e9f1d1d52165395b9b": {
       "source": "Remove method parameter-name metadata.",
       "translation": "メソッドのパラメーター名メタデータを削除します。",
@@ -3225,11 +3215,6 @@
     "b2e15bbd5b0044b5c675039a229e40c5519635cb90d4228aa2257177474d8288": {
       "source": "This method identifies the key entrypoints in the execution environment, which can serve as starting points for further analysis or platform-specific processing.",
       "translation": "このメソッドは、実行環境内の主要なエントリーポイントを特定します。これらは、以後の分析やプラットフォーム固有処理の開始点として使用できます。",
-      "status": "reviewed"
-    },
-    "b35b37e0ca07177a881e53742659689c6beb0e69b1b5b11d8b9c8002986efa15": {
-      "source": "The <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span> declaring or containing the target method.",
-      "translation": "対象メソッドを宣言または保持する<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>です。",
       "status": "reviewed"
     },
     "b3685133f3c64c450425361e33aa1fbde282aba83b25efb341abdbce76094b7c": {
@@ -3407,6 +3392,11 @@
       "translation": "複数のアーティファクトを単一の名前空間で難読化し、アーティファクト間の参照を維持します。",
       "status": "reviewed"
     },
+    "c04c775c4d207f58f06884da53d47f247369afc60a0414d7ba1ca06aa61b46fa": {
+      "source": "Selectors and exclusions are full-match regexes against original ZXQOBFARYN0QXZ identities. <span data-unresolved-link=\"@\">exactExclusions</span> carries platform performance-policy reasons.",
+      "translation": "選択パターンと除外パターンは、元のZXQOBFARYN0QXZ識別子に対して完全一致させる正規表現です。<span data-unresolved-link=\"@\">exactExclusions</span>には、プラットフォームのパフォーマンスポリシーによる理由が格納されます。",
+      "status": "reviewed"
+    },
     "c061b0dbe73e030496ede9bde57061b0328d74d8130d2555a03cb48c3d5411d5": {
       "source": "Compatibility follows kotlin-metadata-jvm 2.4.21 readStrict for readable formats from 1.1 onward; formats older than 1.4 are upgraded to 1.4 when written. Unknown formats and opaque plugin payloads are rejected. This does not imply testing every Kotlin compiler version.",
       "translation": "互換性はkotlin-metadata-jvm 2.4.21のreadStrictに従い、1.1以降の読み取り可能な形式を対象とします。1.4より古い形式は、書き込み時に1.4へ更新されます。不明な形式と、解釈できないプラグインペイロードは拒否されます。これは、すべてのKotlinコンパイラーバージョンをテスト済みであることを意味しません。",
@@ -3522,6 +3512,11 @@
       "translation": "このプロパティは、プラットフォームについて追加の文脈や説明を提供し、多くの場合、その特徴、目的、使用方法の概要を含みます。プラットフォームの識別子、表示名、実装バージョン、サポートするAPIバージョンなど、ほかのプロパティの情報を組み合わせ、人が読める説明を構成する場合があります。",
       "status": "reviewed"
     },
+    "c6b6d98fd946c2edf91cd412f7fad79658ab27359bf03803132cfd3db0fdfe18": {
+      "source": "<span data-unresolved-link=\"@\">configurePipeline</span> edits the selected passes before <span data-unresolved-link=\"@\">pipelineConfigurers</span> are applied in list order. Disabling a pass does not disable archive loading, platform setup, or output processing. Platform contributions are applied before annotation validation and keep-rule configuration; the configured ZXQOBFARYN0QXZ callback runs after platform configuration.",
+      "translation": "<span data-unresolved-link=\"@\">configurePipeline</span>は、<span data-unresolved-link=\"@\">pipelineConfigurers</span>がリスト順に適用される前に、選択済みの変換パスを編集します。変換パスを無効にしても、アーカイブの読み込み、プラットフォーム設定、出力処理は無効になりません。プラットフォームのコントリビューションは、アノテーション検証およびkeepルール設定の前に適用されます。設定済みのZXQOBFARYN0QXZコールバックは、プラットフォーム設定後に実行されます。",
+      "status": "reviewed"
+    },
     "c70da98d1c562c119146e520c2daecba6c9e2e7f4e308433fa3ae26a15458288": {
       "source": "The internal binary or dot-separated name of the class that declares the field.",
       "translation": "フィールドを宣言するクラスの、内部バイナリ形式またはドット区切りの名前です。",
@@ -3555,11 +3550,6 @@
     "c871a13d814bf04b00512684675004274080ba4e945d265ad2e5b404b65b463f": {
       "source": "The unique identifier for this transformer.",
       "translation": "このTransformerの一意な識別子です。",
-      "status": "reviewed"
-    },
-    "c87228df557b014b889686c682f11b899db4cd5167cfdad40320c84c63db3555": {
-      "source": "Selectors and exclusions are full-match regexes against original ZXQOBFARYN0QXZ identities. <span data-unresolved-link=\"com.peco2282.obfaryn.core.transformer/VirtualizationAnalyzer/exactExclusions/#/PointingToDeclaration/\">exactExclusions</span> carries platform performance-policy reasons.",
-      "translation": "選択パターンと除外パターンは、元のZXQOBFARYN0QXZ識別子に対して完全一致させる正規表現です。<span data-unresolved-link=\"com.peco2282.obfaryn.core.transformer/VirtualizationAnalyzer/exactExclusions/#/PointingToDeclaration/\">exactExclusions</span>には、プラットフォームのパフォーマンスポリシーによる理由が格納されます。",
       "status": "reviewed"
     },
     "c897996842538e312958c673c553e086687ce15d1b9aaceaf9e894d029cd059c": {
@@ -3645,11 +3635,6 @@
     "cc4a258887b8c71e9a817c14130db0f92ad0c6178b4c10912afae41cb9134db3": {
       "source": "Registers this package's passes against ZXQOBFARYN0QXZ using services exposed by ZXQOBFARYN1QXZ.",
       "translation": "このパッケージの変換パスをZXQOBFARYN0QXZへ登録し、その際にZXQOBFARYN1QXZが公開するサービスを使用します。",
-      "status": "reviewed"
-    },
-    "cc952d6d3e778c807c092943b413e022046eb29173878ed07f84c94a76a7a329": {
-      "source": "The maps are read-only interfaces, not deep immutable snapshots. Their <span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span> values and resource byte arrays remain mutable. Use the mutation methods to add, replace, or remove entries, and consult ZXQOBFARYN0QXZ before modifying method bodies.",
-      "translation": "Mapは読み取り専用インターフェースですが、深い不変スナップショットではありません。値の<span data-unresolved-link=\"org.objectweb.asm.tree/ClassNode///PointingToDeclaration/\">ClassNode</span>とリソースのバイト配列は変更可能なままです。エントリの追加、置換、削除には変更メソッドを使用し、メソッド本体を変更する前にZXQOBFARYN0QXZを参照してください。",
       "status": "reviewed"
     },
     "ccbaea1fb125afdcc80995057fd0d9e1286340de37238018a00bd2f40fddb051": {
@@ -3922,6 +3907,11 @@
       "translation": "booleanオプションを取得します。オプションが存在しない場合にだけZXQOBFARYN0QXZを使用します。値は大文字と小文字を無視してZXQOBFARYN1QXZまたはZXQOBFARYN2QXZでなければなりません。空白は除去されません。",
       "status": "reviewed"
     },
+    "dd19c712ee89c2784d1936b95419c5659c015d22ef5ee04886b3ddd1c08f76f6": {
+      "source": "The <span data-unresolved-link=\"@\">ClassNode</span> if found, or ZXQOBFARYN0QXZ if no class exists with that name.",
+      "translation": "見つかった場合は<span data-unresolved-link=\"@\">ClassNode</span>、その名前のクラスが存在しない場合はZXQOBFARYN0QXZです。",
+      "status": "reviewed"
+    },
     "dd5be706dd8c9515af1a176ff349945b58a59c9eb98cadb2d6f8635545e98966": {
       "source": "This value defines the compatibility level of the platform, typically adhering to a predefined constant value (e.g., ZXQOBFARYN0QXZ). It serves as an indicator of the feature set and functionality supported by the platform implementation.",
       "translation": "この値はプラットフォームの互換性レベルを定義し、通常は定義済みの定数値（例: ZXQOBFARYN0QXZ）に従います。プラットフォーム実装がサポートする機能群を示す指標になります。",
@@ -4030,6 +4020,11 @@
     "e4813ffc5d79b9abfc8408de367806f0818f01bcf39234a7c8e5022d921d65a7": {
       "source": "Minimum added-instruction allowance for the percentage check; -1 inherits, 0 uses a strict ratio.",
       "translation": "割合チェックで許容する追加命令数の最小値です。-1では継承し、0では厳密な割合を使用します。",
+      "status": "reviewed"
+    },
+    "e48dcaf2d230a76d9e7007ca1b1e205b3c1e272aafe9b9cd3a60db492635bb92": {
+      "source": "Enumerated maps are filtered snapshots, but their nodes and entries still belong to <span data-unresolved-link=\"@\">delegate</span>. Direct lookup, existence checks, and transformation policy are delegated without filtering, allowing a pass to resolve excluded dependencies. Replacing an excluded key is rejected and removing one returns null; other mutations write through. This is a cooperative filtering boundary, not isolation from mutable excluded nodes returned by direct lookup.",
+      "translation": "列挙されるMapはフィルタリング済みのスナップショットですが、そのノードとエントリは引き続き<span data-unresolved-link=\"@\">delegate</span>に属します。直接参照、存在確認、変換ポリシーはフィルタリングせず委譲されるため、変換パスは除外された依存関係を解決できます。除外対象キーの置き換えは拒否され、削除するとnullを返します。それ以外の変更は委譲先へ反映されます。これは協調的なフィルタリング境界であり、直接参照で返される変更可能な除外対象ノードを隔離するものではありません。",
       "status": "reviewed"
     },
     "e515a8e5a64e234b72ba96ed17872929814a3ba9526e7b116d8743ab547097c3": {
@@ -4385,6 +4380,11 @@
     "f999499bc55350dc70a019d2f8f2c3d6718b72327d9256def86516a14a256594": {
       "source": "This value is derived from the metadata of the platform and uniquely distinguishes it from other platforms. It serves as a reference for identifying and working with the platform in various configurations and operations.",
       "translation": "この値はプラットフォームのメタデータから導出され、ほかのプラットフォームと一意に区別します。さまざまな設定や操作でプラットフォームを識別し、扱うための参照として機能します。",
+      "status": "reviewed"
+    },
+    "fa4ec4174a6032b5b501d8ea6601b73b9d6f0afd50ccbf2612563c3645ab8dbe": {
+      "source": "Runs the JAR transformation pipeline with one immutable <span data-unresolved-link=\"@\">config</span>.",
+      "translation": "1つの不変な<span data-unresolved-link=\"@\">config</span>を使用して、JAR変換パイプラインを実行します。",
       "status": "reviewed"
     },
     "fab44fab34eefa79da8b26c9596f6ea93854b7f1900ffbb0d3986e0e9531f3d0": {
