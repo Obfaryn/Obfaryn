@@ -3837,11 +3837,6 @@
       "translation": "直近の呼び出しに対する件数です。クラスローカルバジェットの候補を含みます。",
       "status": "reviewed"
     },
-    "d9c713f58f0cb14506e839c4d762ea616a12c85db573d6b211e38f14e7a07ac1": {
-      "source": "Rewrites recognized ZXQOBFARYN0QXZ frames, rendering class names with dots. Locations, line numbers, and surrounding text are preserved; stripped debug information cannot be reconstructed. Frames outside the recognized pattern are left untouched.",
-      "translation": "認識できるZXQOBFARYN0QXZフレームを書き換え、クラス名をドット区切りで出力します。位置、行番号、周囲のテキストは保持されます。削除済みのデバッグ情報は復元できません。認識対象のパターンに当てはまらないフレームは変更しません。",
-      "status": "reviewed"
-    },
     "da9d8d2bdc2567e2d19cb25157d03c7bcb44d5aaebd233ac96deaf24237514b2": {
       "source": "Lightweight flow obfuscation; cheaper than ZXQOBFARYN0QXZ but less thorough.",
       "translation": "軽量な制御フロー難読化です。ZXQOBFARYN0QXZより低コストですが、難読化の程度も低くなります。",
@@ -4675,6 +4670,51 @@
     "53fe04f26da22b571aeb0bac6eb8deb3bed2ce758591b86943aad6107ce7c3a6": {
       "source": "ZXQOBFARYN0QXZ moved package between eventbus releases: ZXQOBFARYN1QXZ (eventbus up to 6.x) and ZXQOBFARYN2QXZ (eventbus 7.x+). Both are recognized so mods built against either still have their event handlers excluded correctly.",
       "translation": "ZXQOBFARYN0QXZ は eventbus のリリース間でパッケージが移動しました。ZXQOBFARYN1QXZ(eventbus 6.x まで)と ZXQOBFARYN2QXZ(eventbus 7.x 以降)です。どちらも認識されるので、どちらに対してビルドされた mod でも、イベントハンドラが正しく除外されます。",
+      "status": "reviewed"
+    },
+    "5d19b79a0dc7bfd3e7ebc15160236046f3222e5a1638c243d682d1ace7d3aafa": {
+      "source": "Rewrites a stack trace so every obfuscated class and unambiguous method name that this mapping knows is replaced by its original name. Two kinds of line are recognised:",
+      "translation": "このマッピングが知っている難読化後のクラス名と、一意に決まるメソッド名を、元の名前に置き換えてスタックトレースを書き換えます。次の 2 種類の行を認識します。",
+      "status": "reviewed"
+    },
+    "75c1a17ac27ba5bbc8eb7e0f48224d8158581c630cb077b6e2be7357d0a773d7": {
+      "source": "frames, ZXQOBFARYN0QXZ: the owner class and the method;",
+      "translation": "フレーム(ZXQOBFARYN0QXZ): 所有クラスとメソッドを書き換えます。",
+      "status": "reviewed"
+    },
+    "3f852135521dbf7829eee3e7f8ae519db38baec6c4056ec4880d9530d319bb32": {
+      "source": "exception headers, ZXQOBFARYN0QXZ: the exception class (only when the mapping knows it, so ordinary log lines are left alone).",
+      "translation": "例外ヘッダー(ZXQOBFARYN0QXZ): 例外クラスを書き換えます(マッピングが知っているクラスだけが対象なので、通常のログ行は変わりません)。",
+      "status": "reviewed"
+    },
+    "52ed3101e7e857f1e3f1b6eda9dc5eee1d00a3b7be293e3375ad502f826f2b34": {
+      "source": "Locations, line numbers, messages and surrounding text are preserved; class names that appear inside a free-text exception message are not touched, and stripped debug information cannot be reconstructed. A method whose obfuscated name maps to several original names is kept as is, because a frame carries no descriptor. Anything outside these patterns is left untouched.",
+      "translation": "位置情報、行番号、メッセージ、周囲のテキストはそのまま保持します。自由記述の例外メッセージ内にあるクラス名は書き換えず、削除されたデバッグ情報は復元できません。難読化後の名前が複数の元のメソッド名に対応する場合、フレームに記述子がないため、そのまま残します。これらのパターンに当てはまらないものには触れません。",
+      "status": "reviewed"
+    },
+    "cbd6592a91fecd047464a4fb50a9b38a0b1e2971d81b6a005965c2ac2e045542": {
+      "source": "Returns the warnings to report, or throws ZXQOBFARYN0QXZ when the archive is unsafe to transform.",
+      "translation": "報告すべき警告を返します。アーカイブが変換に対して安全でない場合は ZXQOBFARYN0QXZ を投げます。",
+      "status": "reviewed"
+    },
+    "46ca3cb6fe99b628aca04af7378c910ed5c33a02093b420bd4281aaece1422ca": {
+      "source": "Multi-Release JAR safety check shared by the single-artifact and the cross-artifact assembly paths.",
+      "translation": "単一アーティファクトの経路と、アーティファクト横断の assembly 経路が共有する、Multi-Release JAR の安全性検査です。",
+      "status": "reviewed"
+    },
+    "28d3cac8b2c66d801c927018dcc87a184302b4d9edf9f3cbc08862c4f47a0c85": {
+      "source": "Versioned classes (class files under ZXQOBFARYN0QXZ) are preserved byte-for-byte, so one that could refer to a renamed application class would break at run time without any build-time signal. The run is therefore refused unless every versioned class provably stays clear of the application roots.",
+      "translation": "バージョン付きクラス(ZXQOBFARYN0QXZ 配下のクラスファイル)はバイト単位でそのまま保持されます。名前変更されたアプリケーションクラスを参照しうるものがあると、ビルド時には何も気づかれずに、実行時に壊れます。そのため、すべてのバージョン付きクラスがアプリケーションルートに触れないことを確認できない限り、実行を拒否します。",
+      "status": "reviewed"
+    },
+    "30d3fa941861f2048a6206732f0374c78f5fc464760a0a0fa15730a6fb2e3046": {
+      "source": "Configuration checks and diagnostics that the single-artifact and the assembly paths must report identically.",
+      "translation": "単一アーティファクトの経路と assembly の経路が、同一に報告しなければならない設定の検査と診断です。",
+      "status": "reviewed"
+    },
+    "5bea46090ce57d171e467e3fcca84ab8572d521f74ee5165b3d99b87538d3adf": {
+      "source": "The STRIP-metadata and invalid-signature warnings for one archive.",
+      "translation": "1 つのアーカイブに対する、STRIP メタデータと無効な署名の警告です。",
       "status": "reviewed"
     }
   }

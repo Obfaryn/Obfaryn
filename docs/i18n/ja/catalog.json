@@ -8953,12 +8953,35 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/deobfuscate-stacktrace.html#paragraph-0": {
-      "source": "Rewrites recognized ZXQOBFARYN0QXZ frames, rendering class names with dots. Locations, line numbers, and surrounding text are preserved; stripped debug information cannot be reconstructed. Frames outside the recognized pattern are left untouched.",
-      "sourceHash": "d9c713f58f0cb14506e839c4d762ea616a12c85db573d6b211e38f14e7a07ac1",
-      "protectedNodes": [
-        "<code class=\"lang-kotlin\">at owner.method(location)</code>"
-      ],
+      "source": "Rewrites a stack trace so every obfuscated class and unambiguous method name that this mapping knows is replaced by its original name. Two kinds of line are recognised:",
+      "sourceHash": "5d19b79a0dc7bfd3e7ebc15160236046f3222e5a1638c243d682d1ace7d3aafa",
+      "protectedNodes": [],
       "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/deobfuscate-stacktrace.html#paragraph-1": {
+      "source": "frames, ZXQOBFARYN0QXZ: the owner class and the method;",
+      "sourceHash": "75c1a17ac27ba5bbc8eb7e0f48224d8158581c630cb077b6e2be7357d0a773d7",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">at [loader//|module/]owner.method(location)</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/deobfuscate-stacktrace.html#paragraph-2": {
+      "source": "exception headers, ZXQOBFARYN0QXZ: the exception class (only when the mapping knows it, so ordinary log lines are left alone).",
+      "sourceHash": "3f852135521dbf7829eee3e7f8ae519db38baec6c4056ec4880d9530d319bb32",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">[Exception in thread \"t\" ][Caused by: |Suppressed: ]Class[: message]</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/deobfuscate-stacktrace.html#paragraph-3": {
+      "source": "Locations, line numbers, messages and surrounding text are preserved; class names that appear inside a free-text exception message are not touched, and stripped debug information cannot be reconstructed. A method whose obfuscated name maps to several original names is kept as is, because a frame carries no descriptor. Anything outside these patterns is left untouched.",
+      "sourceHash": "52ed3101e7e857f1e3f1b6eda9dc5eee1d00a3b7be293e3375ad502f826f2b34",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/index.html#paragraph-0": {
       "source": "Parsed class and descriptor-aware member mappings emitted by the built-in renamer. Class keys and values use JVM internal names. Member descriptors and owners describe the original program; only ZXQOBFARYN0QXZ records the replacement member name. Reverse stack-frame lookup uses class/method names only, not source locations or descriptors.",
@@ -8969,11 +8992,9 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/index.html#paragraph-1": {
-      "source": "Rewrites recognized ZXQOBFARYN0QXZ frames, rendering class names with dots. Locations, line numbers, and surrounding text are preserved; stripped debug information cannot be reconstructed. Frames outside the recognized pattern are left untouched.",
-      "sourceHash": "d9c713f58f0cb14506e839c4d762ea616a12c85db573d6b211e38f14e7a07ac1",
-      "protectedNodes": [
-        "<code class=\"lang-kotlin\">at owner.method(location)</code>"
-      ],
+      "source": "Rewrites a stack trace so every obfuscated class and unambiguous method name that this mapping knows is replaced by its original name. Two kinds of line are recognised:",
+      "sourceHash": "5d19b79a0dc7bfd3e7ebc15160236046f3222e5a1638c243d682d1ace7d3aafa",
+      "protectedNodes": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/index.html#paragraph-2": {
@@ -9643,6 +9664,40 @@
       ],
       "highRisk": false,
       "orphaned": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/check.html#paragraph-0": {
+      "source": "Returns the warnings to report, or throws ZXQOBFARYN0QXZ when the archive is unsafe to transform.",
+      "sourceHash": "cbd6592a91fecd047464a4fb50a9b38a0b1e2971d81b6a005965c2ac2e045542",
+      "protectedNodes": [
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html\">IllegalArgumentException</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/index.html#paragraph-0": {
+      "source": "Multi-Release JAR safety check shared by the single-artifact and the cross-artifact assembly paths.",
+      "sourceHash": "46ca3cb6fe99b628aca04af7378c910ed5c33a02093b420bd4281aaece1422ca",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/index.html#paragraph-1": {
+      "source": "Versioned classes (class files under ZXQOBFARYN0QXZ) are preserved byte-for-byte, so one that could refer to a renamed application class would break at run time without any build-time signal. The run is therefore refused unless every versioned class provably stays clear of the application roots.",
+      "sourceHash": "28d3cac8b2c66d801c927018dcc87a184302b4d9edf9f3cbc08862c4f47a0c85",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">META-INF/versions/</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/index.html#paragraph-2": {
+      "source": "Returns the warnings to report, or throws ZXQOBFARYN0QXZ when the archive is unsafe to transform.",
+      "sourceHash": "cbd6592a91fecd047464a4fb50a9b38a0b1e2971d81b6a005965c2ac2e045542",
+      "protectedNodes": [
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html\">IllegalArgumentException</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/-companion/index.html#paragraph-0": {
       "source": "Keeps runtime body transformations disabled; callers can opt in with copy().",
@@ -10317,6 +10372,27 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-run-checks/index.html#paragraph-0": {
+      "source": "Configuration checks and diagnostics that the single-artifact and the assembly paths must report identically.",
+      "sourceHash": "30d3fa941861f2048a6206732f0374c78f5fc464760a0a0fa15730a6fb2e3046",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-run-checks/index.html#paragraph-1": {
+      "source": "The STRIP-metadata and invalid-signature warnings for one archive.",
+      "sourceHash": "5bea46090ce57d171e467e3fcca84ab8572d521f74ee5165b3d99b87538d3adf",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-run-checks/metadata-and-signature-warnings.html#paragraph-0": {
+      "source": "The STRIP-metadata and invalid-signature warnings for one archive.",
+      "sourceHash": "5bea46090ce57d171e467e3fcca84ab8572d521f74ee5165b3d99b87538d3adf",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-0": {
       "source": "Controls handling of the ZXQOBFARYN0QXZ annotation.",
       "sourceHash": "8bd364043456e1ae4267655603c4546de87ea1ddb751ddb36c9063c01c0d8fa6",
@@ -10326,6 +10402,12 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-1": {
+      "source": "Multi-Release JAR safety check shared by the single-artifact and the cross-artifact assembly paths.",
+      "sourceHash": "46ca3cb6fe99b628aca04af7378c910ed5c33a02093b420bd4281aaece1422ca",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-2": {
       "source": "Options for one ZXQOBFARYN0QXZ invocation.",
       "sourceHash": "153100b225f2eb50aaa8831e5bcb87b0a0d8bcdb6742c9088fcc1dd5a9429d14",
       "protectedNodes": [
@@ -10333,7 +10415,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-2": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-3": {
       "source": "Summary returned by ZXQOBFARYN0QXZ.",
       "sourceHash": "5b534c5b7ddaa0f1054907291ede5e29d78ed252f3c444b28c0538cb4441772f",
       "protectedNodes": [
@@ -10341,7 +10423,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-3": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-4": {
       "source": "Runs the JAR transformation pipeline with one immutable <span data-unresolved-link=\"@\">config</span>.",
       "sourceHash": "fa4ec4174a6032b5b501d8ea6601b73b9d6f0afd50ccbf2612563c3645ab8dbe",
       "protectedNodes": [],
@@ -10350,17 +10432,25 @@
         "com.peco2282.obfaryn.core/Obfuscator/config/#/PointingToDeclaration/"
       ]
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-4": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-5": {
       "source": "STRONG defaults to application-scoped control flow and adds output checks and a virtualization report.",
       "sourceHash": "3a05393de1717aab0b2059a78494714fdeb0ea7ab73232899eb699a3274d623d",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-5": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-6": {
       "source": "Warns when a renamed application class's <strong>original</strong> name survives verbatim in a retained text resource.",
       "sourceHash": "a9a32844d9f5b6240873c3466c3dbd7436afe11b11d67e8e9705307a401c31c3",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-7": {
+      "source": "Configuration checks and diagnostics that the single-artifact and the assembly paths must report identically.",
+      "sourceHash": "30d3fa941861f2048a6206732f0374c78f5fc464760a0a0fa15730a6fb2e3046",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.standard/-assembly-module/index.html#paragraph-0": {
       "source": "One artifact of a cross-artifact assembly: its paths, its stable id, and its own body-pass ZXQOBFARYN0QXZ (platform selection, string/number/control-flow choices, flags, body seed).",
