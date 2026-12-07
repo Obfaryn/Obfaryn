@@ -5,6 +5,7 @@ import com.peco2282.obfaryn.api.transformer.MappingFormat
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.MappingSource
 import com.peco2282.obfaryn.api.transformer.RenamingTransformer
+import com.peco2282.obfaryn.core.assembly.OutputTransaction
 import com.peco2282.obfaryn.core.mapping.MappingDigest
 import com.peco2282.obfaryn.standard.StandardPackage
 import com.peco2282.obfaryn.api.MapPlatformOptions
@@ -32,7 +33,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.security.SecureRandom
 import java.util.*
-import kotlin.io.path.writeText
 
 /**
  * Runs the JAR transformation pipeline with one immutable [config].
@@ -85,8 +85,11 @@ class Obfuscator(
    *
    * If [mapping] is omitted, a sibling `<output-name>.mapping.txt` is written only when the
    * built-in renamer ran and produced changes. An explicit mapping destination is written even
-   * when its contents are empty. Output, integrity sealing, and mapping writes are not a single
-   * atomic operation: a failure can leave a partial JAR or a JAR without its mapping.
+   * when its contents are empty. The JAR (including integrity sealing) and the mapping are staged and
+   * published together: a failure restores any previous output and mapping rather than leaving a
+   * partial JAR or a JAR without its mapping. This is best-effort (no locking); a killed process can
+   * leave `.obfaryn-*` temporary files. Transformation and virtualization reports are written before
+   * this step and are not part of it.
    *
    * @return Counts, diagnostics, paths, and optional virtualization analysis.
    * @throws IllegalArgumentException If path, configuration, or policy validation fails.
@@ -321,28 +324,41 @@ class Obfuscator(
       warnings += if (virtualizationAnalysis.selected == 0) "No methods virtualized: selectors matched no non-excluded methods"
         else "No methods virtualized: selectors matched ${virtualizationAnalysis.selected} methods, but none were eligible"
     appliedPlatformExtensions.cleanup()
-    if (!config.dryRun) jarWriter.write(
-      context, output, config.reproducible, config.verifyOutput || strong,
-      config.recomputeFrames || controlFlow || virtualizationRequested ||
-        orderedPipeline.any { it.requiresFrameRecomputation }, config.classpath,
-      nonStandardTransformerIds = orderedPipeline.map { it.id }.filter { it !in StandardPassIds.all },
-    )
-    if (!config.dryRun) processors.forEach { it.afterWrite(output) }
     val renameExecuted = renamer != null
     val mappingOutput = if (config.dryRun) null else mapping
       ?: if (renameExecuted && mappingText.isNotEmpty())
         output.resolveSibling(output.fileName.toString().removeSuffix(".jar") + ".mapping.txt") else null
-    if (mappingOutput != null) {
-      mappingOutput.parent?.let(Files::createDirectories)
-      // Record this output JAR's digest as a provenance source so a later run that re-applies this
-      // mapping can detect being pointed at a different build of this artifact. The output on disk is
-      // already the final (sealed) artifact at this point. An empty mapping anchors nothing.
-      val text = if (mappingText.isEmpty()) mappingText else MappingFormat.render(
-        MappingFormat.parse(mappingText).let { model ->
-          model.copy(sources = model.sources + MappingSource(output.fileName.toString(), MappingDigest.of(output)))
-        }
-      )
-      mappingOutput.writeText(text)
+    // The JAR (and the mapping that records its digest) are staged and published together: a failure
+    // while writing, verifying, sealing or writing the mapping restores any previous output instead of
+    // leaving a partial JAR or a JAR without its mapping.
+    val transaction = OutputTransaction()
+    try {
+      if (!config.dryRun) {
+        jarWriter.write(
+          context, transaction.stage(output), config.reproducible, config.verifyOutput || strong,
+          config.recomputeFrames || controlFlow || virtualizationRequested ||
+            orderedPipeline.any { it.requiresFrameRecomputation }, config.classpath,
+          nonStandardTransformerIds = orderedPipeline.map { it.id }.filter { it !in StandardPassIds.all },
+        )
+        transaction.commit()
+        processors.forEach { it.afterWrite(output) }
+      }
+      if (mappingOutput != null) {
+        // Record this output JAR's digest as a provenance source so a later run that re-applies this
+        // mapping can detect being pointed at a different build of this artifact. The output on disk is
+        // already the final (sealed) artifact at this point. An empty mapping anchors nothing.
+        val text = if (mappingText.isEmpty()) mappingText else MappingFormat.render(
+          MappingFormat.parse(mappingText).let { model ->
+            model.copy(sources = model.sources + MappingSource(output.fileName.toString(), MappingDigest.of(output)))
+          }
+        )
+        Files.write(transaction.stage(mappingOutput), text.toByteArray())
+        transaction.commit()
+      }
+      transaction.finish()
+    } catch (failure: Throwable) {
+      transaction.rollback(failure)
+      throw failure
     }
     return ObfuscationResult(
       classesLoaded, resourcesLoaded, platform.id,

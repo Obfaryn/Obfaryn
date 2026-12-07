@@ -48,6 +48,12 @@ changes made after the latest such tag.
 
 ### Changed
 
+- **Single-artifact `obfuscate` now stages its JAR and mapping too.** The output JAR is written and
+  verified to a temporary file beside the destination, then published together with the mapping (the
+  mapping records the JAR's digest); a failure while writing, verifying, sealing or writing the mapping
+  restores the previous output and mapping instead of leaving a partial JAR or a JAR without its mapping.
+  Best-effort (no locking; a killed process can leave `.obfaryn-*` temporary files). Transformation and
+  virtualization reports are still written beforehand and are not part of this step.
 - `obfaryn assemble` and the Gradle `obfuscateAssembly` task now **print each artifact's diagnostics**
   (for example a renamed class's original name surviving in a resource, and the whole-program rename's
   warnings), prefixed with the artifact id (`WARNING: [api] ...` on stderr; Gradle `warn` log). They were
