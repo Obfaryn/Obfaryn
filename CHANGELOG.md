@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.4.0]
+
 ### Added
 
 - `scripts/performance/size_gate.py` is a deterministic output-size regression gate that runs in CI: it protects the
