@@ -439,16 +439,19 @@ internal class VirtualizationModeConverter : CommandLine.ITypeConverter<Virtuali
   }
 }
 
-@Command(name = "deobfuscate-stacktrace", mixinStandardHelpOptions = true, description = ["Restore names in a stacktrace using a mapping file."])
+@Command(name = "deobfuscate-stacktrace", mixinStandardHelpOptions = true, description = ["Restore class, exception and method names in a stacktrace using a mapping file."])
 internal class DeobfuscateCommand : Callable<Int> {
   @Spec lateinit var spec: CommandSpec
   @Option(names = ["--mapping"], required = true, paramLabel = "FILE", description = ["Rename mapping file."])
   lateinit var mapping: Path
-  @Parameters(index = "0", paramLabel = "STACKTRACE", description = ["Stacktrace text file."])
-  lateinit var stacktrace: Path
+  @Parameters(index = "0", arity = "0..1", paramLabel = "STACKTRACE",
+    description = ["Stacktrace text file; read from standard input when omitted or '-'."])
+  var stacktrace: Path? = null
 
   override fun call(): Int {
-    spec.commandLine().out.print(Mapping.read(mapping).deobfuscateStacktrace(stacktrace.readText()))
+    val text = stacktrace?.takeIf { it.toString() != "-" }?.readText()
+      ?: System.`in`.readBytes().toString(Charsets.UTF_8)
+    spec.commandLine().out.print(Mapping.read(mapping).deobfuscateStacktrace(text))
     spec.commandLine().out.flush()
     return 0
   }

@@ -427,6 +427,20 @@ class CliParsingTest {
     }
   }
 
+  @Test fun deobfuscateStacktraceRestoresExceptionHeadersAndReadsStandardInput() {
+    val mapping = dir.resolve("mapping.txt")
+    mapping.writeText("example/Original -> hidden/A\nexample/Failure -> hidden/B\n")
+    val original = System.`in`
+    try {
+      System.setIn("Caused by: hidden.B: nope\n\tat app//hidden.A.call(Unknown Source)\n".byteInputStream())
+      val result = run("deobfuscate-stacktrace", "--mapping", mapping.toString())
+      assertEquals(0, result.status, result.err)
+      assertEquals("Caused by: example.Failure: nope\n\tat app//example.Original.call(Unknown Source)\n", result.out)
+    } finally {
+      System.setIn(original)
+    }
+  }
+
   @Test fun completionScriptsContainOptionsEnumsFilesAndZshInitialization() {
     for (shell in listOf("bash", "zsh")) {
       val result = run("completion", shell)

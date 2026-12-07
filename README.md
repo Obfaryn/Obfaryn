@@ -275,7 +275,7 @@ To translate a stack trace using a saved mapping:
 obfaryn deobfuscate-stacktrace --mapping output.mapping.txt stacktrace.txt
 ```
 
-Class names and unambiguous method names can be restored. Removed line numbers cannot.
+Frames (`at app//a.b.c(...)`, with an optional class-loader or module prefix) and exception headers (`Exception in thread "main" a.b`, `Caused by: a.b`, `Suppressed: a.b`) are rewritten to the original class names, and a method name is restored when its obfuscated name maps to exactly one original name. Omit the file (or pass `-`) to read the trace from standard input, e.g. `... | obfaryn deobfuscate-stacktrace --mapping output.mapping.txt`. Class names inside a free-text exception message are not rewritten, an overloaded or colliding method name that a frame cannot disambiguate stays as is, and removed line numbers and source file names cannot be restored.
 
 ### Diagnostics
 

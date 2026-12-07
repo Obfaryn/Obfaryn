@@ -16,6 +16,7 @@ changes made after the latest such tag.
 
 ### Added
 
+- `deobfuscate-stacktrace` now also restores exception class names in `Exception in thread …`, `Caused by:` and `Suppressed:` lines, handles frames that carry a class-loader or module prefix (`at app//a.b.c(...)`), and reads the trace from standard input when no file (or `-`) is given. Class names inside free-text messages and ambiguous method names are left as they are.
 - `scripts/performance/size_gate.py` is a deterministic output-size regression gate that runs in CI: it protects the
   synthetic tick workload (fixed seed, with and without prelink) and fails when uncompressed class bytes grow more than
   2% beyond `scripts/performance/size-baseline.json`. Rerun with `--update` after an intended change. It covers one

@@ -310,7 +310,7 @@ source ./obfaryn-completion.zsh
 obfaryn deobfuscate-stacktrace --mapping output.mapping.txt stacktrace.txt
 ```
 
-クラス名および一意に識別可能なメソッド名を復元できます。削除された行番号は復元できません。
+スタックフレーム(`at app//a.b.c(...)`。クラスローダーやモジュールの接頭辞は省略可)と、例外ヘッダー(`Exception in thread "main" a.b`、`Caused by: a.b`、`Suppressed: a.b`)を元のクラス名に書き戻します。メソッド名は、難読化後の名前が元の名前 1 つにだけ対応するときに復元します。ファイルを省略するか `-` を渡すと標準入力から読むので、`... | obfaryn deobfuscate-stacktrace --mapping output.mapping.txt` のようにも使えます。例外メッセージ本文中のクラス名は書き換えません。フレームだけでは区別できない同名のメソッドはそのまま残り、削除された行番号とソースファイル名は復元できません。
 
 ### 診断
 
