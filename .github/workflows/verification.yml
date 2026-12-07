@@ -77,6 +77,21 @@ jobs:
   # the `tests` job above). Weekly schedule only: this duplicates `tests`' build, so it is not
   # worth running on every push/PR, and the manual `fuzz_cases` input below is for a deliberately
   # much longer, on-demand run instead of raising this fixed weekly count.
+  api-compatibility:
+    # Networked SPI gate: diffs obfaryn-api/-annotations/-transformer against the latest v* release
+    # from Maven Central, so a breaking change to the extension contract is caught before a release.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0 # the baseline is the latest v* tag
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
+      - run: python3 scripts/verify-api-compatibility.py
+
   fuzz-testing:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest

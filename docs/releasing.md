@@ -40,6 +40,10 @@ python3 scripts/strength-evaluation-check.py --self-test
 python3 -m unittest discover -s scripts/tests -p 'test_strength*.py'
 ```
 
+The `api-compatibility` job in `.github/workflows/verification.yml` runs `verify-api-compatibility.py`
+on every push and pull request, so an SPI break shows up before release. It is networked (Maven Central
+baseline); a deliberate break needs `--baseline` or a new release to clear it.
+
 Run these scripts with JDK 21 on `PATH`. Verify the generated distribution filenames and inspect
 their contents. Test loading each newly shipped platform provider through the installed CLI.
 Platform unit tests and stub-based extension fixtures do not establish live loader/server behavior.
