@@ -16,6 +16,7 @@ import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.MultiReleaseGuard
+import com.peco2282.obfaryn.core.RunChecks
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
 import com.peco2282.obfaryn.core.ReflectionScanner
@@ -126,6 +127,7 @@ class AssemblySession(
   private val externalClasspath = renameConfig.classpath
 
   fun run(): AssemblyResult {
+    RunChecks.requireValidPackageFlattening(renameConfig)
     // Phase 0: validate the whole destination set and read every artifact before any body work.
     for (module in modules) require(Files.isRegularFile(module.input)) { "Input JAR does not exist: ${module.input}" }
     val keyPaths = modules.flatMap { listOfNotNull(it.config.integrityPrivateKey, it.config.integrityPublicKey) }
@@ -165,7 +167,9 @@ class AssemblySession(
       } catch (failure: IllegalArgumentException) {
         throw IllegalArgumentException("Artifact '${module.stableId}': ${failure.message}", failure)
       }
-      warnings.getValue(module.stableId) += note
+      val moduleContext = contexts.getValue(module.stableId)
+      warnings.getValue(module.stableId) += note + RunChecks.metadataAndSignatureWarnings(
+        stripMetadata, moduleContext.classes.values.count(keep::kotlinClass), moduleContext.resources.keys)
     }
     unionContext.transformationInputs = object : TransformationInputs {
       override fun isApplicationClass(internalName: String) =

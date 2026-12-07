@@ -122,15 +122,7 @@ class Obfuscator(
     val resourceExclusions = config.excludeResources.map(::Regex)
     val renameExclusions = config.excludeRenaming.map(::Regex)
     config.virtualizeMethods.forEach(::Regex)
-    require(
-      !config.flattenPackages || (config.targetPackage != null && config.renameClasses &&
-          Regex("[A-Za-z_$][A-Za-z0-9_$]*(/[A-Za-z_$][A-Za-z0-9_$]*)*").matches(config.targetPackage.replace('.', '/')))
-    ) {
-      "flattenPackages requires a valid targetPackage and renameClasses = true"
-    }
-    require(config.targetPackage == null || config.flattenPackages) {
-      "targetPackage is only used with flattenPackages = true"
-    }
+    RunChecks.requireValidPackageFlattening(config)
     require(Files.isRegularFile(input)) { "Input JAR does not exist: $input" }
     val context = jarReader.read(input)
     val classesLoaded = context.classes.size
@@ -228,11 +220,7 @@ class Obfuscator(
       }
     }
     val metadataClasses = context.classes.values.filter(keep::kotlinClass).map { it.name }
-    if (stripAllMetadata && metadataClasses.isNotEmpty()) {
-      warnings += "STRIP kotlin.Metadata on ${metadataClasses.size} classes may break Kotlin reflection and metadata-dependent libraries such as kotlinx.serialization"
-    }
-    val signatures = context.resources.keys.filter { Regex("(?i)^META-INF/[^/]+\\.(SF|RSA|DSA|EC)$").matches(it) }
-    if (signatures.isNotEmpty()) warnings += "Removed invalid JAR signatures: ${signatures.joinToString()}"
+    warnings += RunChecks.metadataAndSignatureWarnings(stripAllMetadata, metadataClasses.size, context.resources.keys)
     // Evidence-bearing diagnostic for the resource-based reference the renamer must honour: a service
     // file names its provider classes by string, so they are kept. Warn only for APPLICATION classes
     // actually in this archive (a fat JAR's bundled-library services are not actionable and would be

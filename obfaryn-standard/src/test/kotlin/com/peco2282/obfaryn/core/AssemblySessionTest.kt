@@ -398,4 +398,29 @@ class AssemblySessionTest {
     assertTrue(failure.message!!.contains("Artifact 'app'")) { "names the artifact: ${failure.message}" }
     assertFalse(Files.exists(dir.resolve("app-out.jar")))
   }
+  @Test fun invalidPackageFlatteningIsRejectedBeforeAnyWork(@TempDir dir: Path) {
+    val appIn = jar(dir.resolve("app-in.jar"), mapOf("app/Holder.class" to holderBytes()))
+    val failure = assertThrows(IllegalArgumentException::class.java) {
+      AssemblySession(
+        modules = listOf(AssemblyModule("app", appIn, dir.resolve("app-out.jar"), ObfuscationConfig(
+          applicationPackages = listOf("app"), seed = 1))),
+        renameConfig = ObfuscationConfig(renameClasses = true, flattenPackages = true, seed = 7),
+      ).run()
+    }
+    assertTrue(failure.message!!.contains("flattenPackages requires a valid targetPackage")) { failure.message!! }
+    assertFalse(Files.exists(dir.resolve("app-out.jar")))
+  }
+
+  @Test fun invalidSignaturesAreReportedPerArtifact(@TempDir dir: Path) {
+    val appIn = jar(dir.resolve("app-in.jar"), mapOf(
+      "app/Holder.class" to holderBytes(), "META-INF/APP.SF" to "Signature-Version: 1.0\n".toByteArray()))
+    val result = AssemblySession(
+      modules = listOf(AssemblyModule("app", appIn, dir.resolve("app-out.jar"), ObfuscationConfig(
+        applicationPackages = listOf("app"), seed = 1))),
+      renameConfig = ObfuscationConfig(renameClasses = true, seed = 7),
+    ).run()
+    assertTrue(result.warnings.getValue("app").any { it.contains("Removed invalid JAR signatures: META-INF/APP.SF") }) {
+      result.warnings.toString()
+    }
+  }
 }

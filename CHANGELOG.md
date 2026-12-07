@@ -61,6 +61,7 @@ changes made after the latest such tag.
 
 ### Fixed
 
+- A cross-artifact assembly now rejects an invalid `flattenPackages`/`targetPackage` combination before any work, and reports the removed-invalid-JAR-signature and `STRIP` Kotlin-metadata warnings per artifact, as a single-artifact run does. The checks are shared with the single-artifact path.
 - A cross-artifact assembly now refuses a Multi-Release JAR whose versioned classes could refer to a class that the whole program renames, exactly as a single-artifact run does. Before, the versioned classes were copied unchanged and failed at run time. The check is shared with the single-artifact path and names the offending artifact.
 - A cross-artifact assembly now rewrites each artifact's Kotlin `*.kotlin_module` file with the global rename. Before, the file kept the
   original package-facade class names, so Kotlin consumers and `kotlin-reflect` could not find top-level declarations of a renamed artifact.
