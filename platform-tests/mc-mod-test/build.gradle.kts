@@ -57,7 +57,7 @@ dependencies {
 
 configurations.all {
   // net.minecraftforge:eventbus pulls in an old, vulnerable log4j-api transitively.
-  resolutionStrategy.force("org.apache.logging.log4j:log4j-api:2.25.5")
+  resolutionStrategy.force("org.apache.logging.log4j:log4j-api:2.26.1")
 }
 
 tasks.test {
