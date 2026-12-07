@@ -28,6 +28,11 @@ updates:
       - dependency-name: "org.junit:junit-bom"
         update-types:
           - "version-update:semver-major"
+      # Pinned by platform-tests/paper-test to what paper-api 1.21.1's bundled Maven resolver uses;
+      # 4.x makes MockBukkit's plugin load fail (PaperObfuscationTest NPE). Revisit with a newer paper-api.
+      - dependency-name: "org.codehaus.plexus:plexus-utils"
+        update-types:
+          - "version-update:semver-major"
 
   - package-ecosystem: "github-actions"
     directory: "/"
