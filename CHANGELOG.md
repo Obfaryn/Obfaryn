@@ -14,6 +14,10 @@ changes made after the latest such tag.
 
 ### Added
 
+- `scripts/performance/compare.py` compares two benchmark `results.json` files (`run.py`,
+  `virtualization.py`, `encryption.py`) across commits using host-normalized ratios and deterministic
+  sizes only, and exits non-zero when a ratio or size rises beyond its tolerance (exit 2 when the runs are
+  not comparable). A local/manual tool, not a CI gate; see docs/performance.md.
 - A **protection-strength evaluation framework** that weighs a candidate strength feature's measured
   cost against the recovery cost it imposes on an analyst, so features are justified by evidence
   rather than apparent complexity. It adds a methodology guide

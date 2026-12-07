@@ -92,6 +92,26 @@ loop) is paid once per literal: the decoded `String` is cached in a per-class sl
 call (see "String/number encryption steady-state" below for the measured first-call versus warm cost). A longer, multi-fork run (`-f 3 -wi 5 -i 10`, no explicit `-w`/`-r`, ~15–20 minutes) is needed
 before treating any of these as more than a smoke-test-scale sanity check; this was not run here.
 
+## Comparing runs across commits — `scripts/performance/compare.py`
+
+The gates in the sections below compare a variant with its control inside one run, so they cannot see a slow drift
+over many commits. `compare.py BASELINE.json CURRENT.json` compares two `results.json` files of the
+same benchmark (`run.py`, `virtualization.py` or `encryption.py`), using only quantities that are
+meaningful across runs: the host-normalized ratios (`ratios`, `virtualOverOriginal`,
+`encryptedOverPlain`) and the deterministic sizes (`sizeBytes`, `addedRuntimeClasses`, `sizeRatios`).
+Absolute nanoseconds are never compared. A value regresses when it rises beyond its tolerance:
+`--max-regression` (default +25%) for warm ratios, `--max-cold-regression` (default +100%, first-call
+timing is far noisier) for `coldNs` ratios and `--max-size-regression` (default +2%) for sizes.
+Improvements are listed but never fail. Exit status is `0` (no regression), `1` (regression) or `2`
+(not comparable: different schema, fixture/workload hash or benchmark). Differing Java, OS, CPU or CPU
+count only print a warning, since ratios cancel host speed only partly: treat a borderline result
+across different environments as inconclusive.
+
+Keep each run's `results.json` as the baseline (the Verification workflow already uploads them as
+artifacts) and run it on a quiet host; on a shared runner the warm tolerance has to be loose, which is
+why it is a local/manual tool and not a CI gate. `python3 scripts/performance/compare.py --self-test`
+covers the classification and runs in CI.
+
 ## Synthetic tick workload — `scripts/performance/run.py`
 
 Compiles a Java 8 tick workload, transforms it (strong protection, control flow, call indirection,
