@@ -355,7 +355,12 @@ class AssemblySession(
     // renaming is global. The standard package keeps the shared keep set (preparedKeep = keep).
     val packages = (if (module.noDefaultPackage) emptyList() else listOf(StandardPackage(config, keep, null))) +
       TransformationPackages.select(module.packageIds, options)
-    packages.forEach { it.configure(assembly, registry) }
+    try {
+      packages.forEach { it.configure(assembly, registry) }
+    } catch (failure: IllegalArgumentException) {
+      // A configuration error (e.g. strong protection without an application root) names its artifact.
+      throw IllegalArgumentException("Artifact '${module.stableId}': ${failure.message}", failure)
+    }
     platform.extensions().filterIsInstance<PlatformPackages>()
       .flatMap { it.packages(context, options) }.forEach { it.configure(assembly, registry) }
     // Full reflection scan (application roots + the experimental dynamic scan flag), matching the

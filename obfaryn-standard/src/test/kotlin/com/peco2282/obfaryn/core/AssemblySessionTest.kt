@@ -359,4 +359,43 @@ class AssemblySessionTest {
     ).run()
     assertTrue(result.warnings.getValue("api").any { it.contains("Multi-Release") }) { result.warnings.toString() }
   }
+  private fun literalHolder(name: String, literal: String): ByteArray {
+    val cw = ClassWriter(0)
+    cw.visit(V1_8, ACC_PUBLIC, name, null, "java/lang/Object", null)
+    cw.visitMethod(ACC_PUBLIC or ACC_STATIC, "secret", "()Ljava/lang/String;", null, null).apply {
+      visitCode(); visitLdcInsn(literal); visitInsn(ARETURN); visitMaxs(1, 0); visitEnd()
+    }
+    cw.visitEnd()
+    return cw.toByteArray()
+  }
+
+  @Test fun strongProtectionLeavesClassesOutsideTheApplicationRootsUntransformed(@TempDir dir: Path) {
+    val bundled = "BUNDLED-LIBRARY-LITERAL"
+    val appIn = jar(dir.resolve("app-in.jar"), mapOf(
+      "app/Holder.class" to literalHolder("app/Holder", appSecret),
+      "lib/Bundled.class" to literalHolder("lib/Bundled", bundled)))
+    val appOut = dir.resolve("app-out.jar")
+    AssemblySession(
+      modules = listOf(AssemblyModule("app", appIn, appOut, ObfuscationConfig(
+        applicationPackages = listOf("app"), protectionLevel = ProtectionLevel.STRONG, stringEncryption = true, seed = 1))),
+      renameConfig = ObfuscationConfig(renameClasses = true, renameMethods = true, renameFields = true, seed = 7),
+    ).run()
+    val classes = decompressedClasses(appOut)
+    assertFalse(classes.contains(appSecret)) { "the application class's literal is encrypted" }
+    assertTrue(classes.contains(bundled)) { "a bundled class outside the application roots keeps its body, as in a single run" }
+  }
+
+  @Test fun strongProtectionWithoutAnyApplicationRootIsRejectedBeforeAnyWork(@TempDir dir: Path) {
+    val appIn = jar(dir.resolve("app-in.jar"), mapOf("app/Holder.class" to holderBytes()))
+    val failure = assertThrows(IllegalArgumentException::class.java) {
+      AssemblySession(
+        modules = listOf(AssemblyModule("app", appIn, dir.resolve("app-out.jar"), ObfuscationConfig(
+          protectionLevel = ProtectionLevel.STRONG, seed = 1))),
+        renameConfig = ObfuscationConfig(renameClasses = true, seed = 7),
+      ).run()
+    }
+    assertTrue(failure.message!!.contains("require application scope")) { failure.message!! }
+    assertTrue(failure.message!!.contains("Artifact 'app'")) { "names the artifact: ${failure.message}" }
+    assertFalse(Files.exists(dir.resolve("app-out.jar")))
+  }
 }
