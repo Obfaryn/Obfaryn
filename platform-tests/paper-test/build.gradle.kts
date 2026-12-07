@@ -45,6 +45,8 @@ val paperPlatformClasspath = configurations.create("paperPlatformClasspath") { i
 // plexus-utils, commons-lang3 via its bundled Maven artifact-resolution libs). None of them are
 // part of what this suite actually exercises (event dispatch, plugin loading), so forcing patched
 // versions here is safe without needing a newer, MockBukkit-incompatible paper-api.
+// Exception: plexus-utils must stay on 3.x. 4.2.0 breaks plugin loading in PaperObfuscationTest
+// (reproduced), so dependabot ignores its major updates.
 configurations.all {
   resolutionStrategy.force(
     "com.google.guava:guava:33.8.0-jre",
