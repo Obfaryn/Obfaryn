@@ -129,6 +129,29 @@ remove the link/JIT cost or change steady-state latency. The block is absent whe
 measured, so an unmeasured cost is never implied. The aggregation that produces medians, ratios and
 this block is covered by `python3 scripts/performance/run.py --self-test` (no JVM/Gradle build).
 
+**Measured (JDK 25 Temurin, Linux x86-64, 6 CPUs, shared host; 3 forks, 1,024 entities; indicative only).**
+
+| Variant | cold first tick | warm p50 | warm p99 | alloc/tick | output JAR |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `original` | 3.4 ms | 1.32 µs | 2.51 µs | 0 B | 540 B |
+| `protected` | 44.5 ms (13.1×) | 1.32 µs (1.00×) | 2.71 µs (1.08×) | 0 B | 4,126 B |
+| `prepared` (prelinked) | 18.8 ms (5.5×) | 1.34 µs (1.02×) | 2.79 µs (1.11×) | 0 B | 6,192 B |
+| `hotpath` | 1.3 ms (0.39×) | 1.34 µs (1.02×) | 2.46 µs (0.98×) | 0 B | 756 B |
+
+The `prelink` block for the prepared build resolved 7 `invokedynamic` sites in 30.7 ms up front
+(≈4.4 ms per site, almost all of it the first site; per-site cost is not constant). The prelinked first
+tick is then 2.4× faster than the un-prelinked `protected` one (18.8 ms against 44.5 ms), but that
+comparison leaves the up-front time out: prelink plus first tick is ≈49.5 ms against 44.5 ms for
+`protected`, about 11% more. On this fixture prelink therefore **moves** the link cost to the call that
+asks for it; it does not reduce the total, which is exactly the claim above, and it should be used when
+you want the cost to land at a chosen moment (for example plugin enable) rather than inside the first
+latency-sensitive tick. Steady state is unchanged within noise (p50 within 2%, p99 within about 11%), and
+the output grows with the extra prelink runtime. The control group (`@HotPath`) shows the transform's
+first-call tax is absent when a class is excluded, and that the `original` cold figure is mostly the JVM's
+own first-call cost. Caveats: a small synthetic workload, one shared host, and a first-tick time that is
+dominated by one-off `invokedynamic` infrastructure initialization; do not read the absolute
+milliseconds as a Paper server figure.
+
 ## Virtualization dispatch — `scripts/performance/virtualization.py`
 
 Isolates the interpreter cost of method virtualization. Both jars run through the engine with every
