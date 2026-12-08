@@ -618,6 +618,32 @@ val passes = transformers {
 
 VM選択は明示指定主体です。`context.namePreservation`からAPIのみの独自renamerも保持ルールを参照でき、`RenamingTransformer`が公開するマッピングを元識別子の追跡と出力に使います。置換するrenamerは、除外クラスを含む影響する全参照を更新する責任を持ちます。Paper 固有のコールバック検出は引き続き `platforms/paper` に配置されます。
 
+### InstructionBuilder によるバイトコード生成
+
+`obfaryn-platform-kit` は `com.peco2282.obfaryn.platformkit.asm.InstructionBuilder` を提供します。これは 1 メソッド本体ぶんの ASM `InsnList` を組み立てる fluent なビルダーで、オペコードの細部を意識せずに独自変換や命令注入のバイトコードを生成できます。**コア層**は命令ノードと 1:1 対応し（`insn`、`varInsn`、`methodInsn`、`ldc`、`jump`/`mark`/`newLabel` など）、`loadThis()`、`pushInt`/`pushLong`/`pushFloat`/`pushDouble`、`invokeStatic`/`invokeVirtual`/`invokeSpecial`/`invokeInterface` といった便利メソッドを備えます。**構造化層**は `lookupSwitch`/`tableSwitch`（`on`/`otherwise` を持つ `SwitchBuilder` 経由）、`tryCatch`、および `ifThen`/`ifElse`/`whileLoop` ヘルパーのラベル管理を隠蔽します。
+
+```java
+InstructionBuilder b = InstructionBuilder.create();
+b.loadThis()
+ .fieldInsn(GETFIELD, "com/example/Counter", "value", "I")
+ .pushInt(1).insn(IADD)
+ .insn(IRETURN)
+ .build().applyTo(methodNode);
+```
+
+`build()` は命令列と `tryCatch` のハンドラテーブルを束ねた `BuiltMethod` を返します。`BuiltMethod.applyTo(methodNode)` が両方を一度に追加するため、ASM が `InsnList` ではなく `MethodNode` 側に保持するハンドラ登録を渡し忘れる心配がありません。`build()` は 1 インスタンスにつき 1 回のみで（2 回目の呼び出しやその後の編集は例外）、`buildCopy()` はハンドラブロックのラベルも含めて整合的に張り替えた、再利用可能な `BuiltMethod` のクローンを返します。ビルダーはスレッドセーフではなく、スタック検証も行いません。オペランドスタックの辻褄は呼び出し側の責任で、誤りは ASM の検証器・フレーム計算で初めて露見します。
+
+Kotlin では同じビルダーに対する薄い `buildMethod { … }` receiver DSL を利用でき、メンテナンス箇所は 1 つで済みます（`tryCatch` を使わない場合は `.instructions()` を取り出せます）:
+
+```kotlin
+buildMethod {
+  loadThis()
+  fieldInsn(GETFIELD, "com/example/Counter", "value", "I")
+  pushInt(1); insn(IADD)
+  insn(IRETURN)
+}.applyTo(methodNode)
+```
+
 ## 正規表現除外と制御フロー
 
 CLI は繰り返し可能な `--exclude-class regex`、`--exclude-resource regex`、`--exclude-renaming regex`、および `--exclude-virtualization regex` を受け付けます。正規表現は元の JVM 内部クラス名（`com/example/Type`）、リソースパス、または `owner.method(descriptor)` に対する**完全一致**です。不正なパターンは変換処理の開始前に失敗します。

@@ -590,6 +590,32 @@ val passes = transformers {
 
 Virtualization selection stays explicit. `context.namePreservation` exposes live keep rules to API-only renamers, and `RenamingTransformer` publishes mappings for identity tracking and host output. A replacement renamer must rewrite all affected references, including references in excluded classes. Paper-specific callback detection remains in `platforms/paper`.
 
+### Building bytecode with InstructionBuilder
+
+`obfaryn-platform-kit` provides `com.peco2282.obfaryn.platformkit.asm.InstructionBuilder`, a fluent builder for a single method body's ASM `InsnList`, so custom transforms and injections can emit bytecode without juggling opcodes. A **core layer** maps 1:1 to instruction nodes (`insn`, `varInsn`, `methodInsn`, `ldc`, `jump`/`mark`/`newLabel`, …) with conveniences such as `loadThis()`, `pushInt`/`pushLong`/`pushFloat`/`pushDouble` and `invokeStatic`/`invokeVirtual`/`invokeSpecial`/`invokeInterface`. A **structured layer** hides label bookkeeping for `lookupSwitch`/`tableSwitch` (via a `SwitchBuilder` with `on`/`otherwise`), `tryCatch`, and the `ifThen`/`ifElse`/`whileLoop` helpers.
+
+```java
+InstructionBuilder b = InstructionBuilder.create();
+b.loadThis()
+ .fieldInsn(GETFIELD, "com/example/Counter", "value", "I")
+ .pushInt(1).insn(IADD)
+ .insn(IRETURN)
+ .build().applyTo(methodNode);
+```
+
+`build()` returns a `BuiltMethod` bundling the instruction list and any `tryCatch` handler table; `BuiltMethod.applyTo(methodNode)` adds both at once, so the handler registration ASM keeps on the `MethodNode` (not in the `InsnList`) is never forgotten. `build()` is single-use (a second call, or any further edit, throws); `buildCopy()` returns reusable `BuiltMethod` clones with labels — including handler-block labels — remapped consistently. The builder is **not** thread-safe and performs **no** stack validation: the caller balances the operand stack, and mistakes surface in ASM's verifier / frame computation.
+
+Kotlin gets a thin `buildMethod { … }` receiver DSL over the same builder, so there is one place to maintain (take `.instructions()` when no `tryCatch` is used):
+
+```kotlin
+buildMethod {
+  loadThis()
+  fieldInsn(GETFIELD, "com/example/Counter", "value", "I")
+  pushInt(1); insn(IADD)
+  insn(IRETURN)
+}.applyTo(methodNode)
+```
+
 ## Exclusions and control flow
 
 The CLI accepts repeated `--exclude-class regex`, `--exclude-resource regex`, `--exclude-renaming regex`, and `--exclude-virtualization regex`. Regexes are **full matches** against original JVM internal class names (`com/example/Type`), resource paths, or `owner.method(descriptor)`. Invalid patterns fail before transformation.

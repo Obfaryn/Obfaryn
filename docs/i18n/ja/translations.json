@@ -4716,6 +4716,241 @@
       "source": "The STRIP-metadata and invalid-signature warnings for one archive.",
       "translation": "1 つのアーカイブに対する、STRIP メタデータと無効な署名の警告です。",
       "status": "reviewed"
+    },
+    "69acb58a8f904f4c11c6e4bab94f04fe19311db2b04cbf3e215ee637ab613ba2": {
+      "source": "Creates a new builder instance.",
+      "translation": "新しいビルダーインスタンスを生成します。",
+      "status": "reviewed"
+    },
+    "7ee4fff971738153ade784bea159aaf185acb5800d83c1e4ed20462267040f8a": {
+      "source": "Field access (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ.",
+      "translation": "フィールドアクセス（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ。",
+      "status": "reviewed"
+    },
+    "5ee5883a377066693f189e97fd0e9ed0162e8188f51e9fdc436ba740ba9c3a72": {
+      "source": "Two-branch form of ZXQOBFARYN0QXZ: when ZXQOBFARYN1QXZ fires, control transfers to ZXQOBFARYN2QXZ; otherwise ZXQOBFARYN3QXZ runs and jumps past the else branch.",
+      "translation": "ZXQOBFARYN0QXZ の 2 分岐版です。ZXQOBFARYN1QXZ が成立すると制御は ZXQOBFARYN2QXZ へ移り、そうでなければ ZXQOBFARYN3QXZ が実行され、else 分岐を飛び越えます。",
+      "status": "reviewed"
+    },
+    "314e488c298cb30f915d1de59d2e4db910faf170b1c04a3c6944e86a9965c24e": {
+      "source": "Runs ZXQOBFARYN0QXZ unless the branch taken by ZXQOBFARYN1QXZ fires. The caller pushes the comparison operands first; ZXQOBFARYN2QXZ is the condition under which the body is <em>skipped</em> (e.g. ZXQOBFARYN3QXZ to run the body only when the top of stack is ZXQOBFARYN4QXZ).",
+      "translation": "ZXQOBFARYN0QXZ を実行します。ただし ZXQOBFARYN1QXZ が取る分岐が成立する場合は実行しません。呼び出し側が先に比較対象のオペランドをスタックへ積みます。ZXQOBFARYN2QXZ は本体が<em>スキップ</em>される条件です（例: ZXQOBFARYN3QXZ を指定すると、スタックの先頭が ZXQOBFARYN4QXZ のときだけ本体を実行します）。",
+      "status": "reviewed"
+    },
+    "ca2d3d48c9bff0402ba97bbebc907b41ebf8477e7020e81c232f8acef8077efd": {
+      "source": "Local-variable increment (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ.",
+      "translation": "ローカル変数のインクリメント（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ。",
+      "status": "reviewed"
+    },
+    "864c9ca0a9d62b1181269445967b48fd40326d7fccf3a5bc1f3a9fe7c172b265": {
+      "source": "Fluent builder for a single method body's JVM instruction list (<span data-unresolved-link=\"@\">InsnList</span>), so that transformations and instruction injection can be written without juggling raw opcodes. Offered as a public helper for external extension authors.",
+      "translation": "1 メソッド本体ぶんの JVM 命令列（<span data-unresolved-link=\"@\">InsnList</span>）を組み立てる fluent なビルダーです。オペコードの細部を意識せずに変換処理や命令注入を記述できます。外部の拡張作成者向けの公開ヘルパーとして提供されます。",
+      "status": "reviewed"
+    },
+    "662703cc4b63e2beae78dc7d246ae7b9bc854507287dd08d3612ec54897067c1": {
+      "source": "The builder has two layers. The <em>core layer</em> maps 1:1 to ASM instruction nodes (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, …); call order is execution order. The <em>structured layer</em> (ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, ZXQOBFARYN5QXZ, ZXQOBFARYN6QXZ, ZXQOBFARYN7QXZ, ZXQOBFARYN8QXZ) wraps constructs whose branches each own an instruction stream and hides their label bookkeeping. Sub-builders write into the <em>same</em><span data-unresolved-link=\"@\">InsnList</span> and share the same label namespace as the parent.",
+      "translation": "このビルダーは 2 つの層から成ります。<em>コア層</em>は ASM の命令ノードと 1:1 に対応し（ZXQOBFARYN0QXZ、ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、…）、呼び出し順が実行順になります。<em>構造化層</em>（ZXQOBFARYN3QXZ、ZXQOBFARYN4QXZ、ZXQOBFARYN5QXZ、ZXQOBFARYN6QXZ、ZXQOBFARYN7QXZ、ZXQOBFARYN8QXZ）は、各分岐が独立した命令列を持つ構文を包み、ラベル管理を隠蔽します。サブビルダーは親と<em>同じ</em><span data-unresolved-link=\"@\">InsnList</span>へ書き込み、親と同じラベル名前空間を共有します。",
+      "status": "reviewed"
+    },
+    "999993941048161c66d6b73af33db8010ed99b0a55209ac19945c3361ed590e3": {
+      "source": "Scope is one method body. Class definition, method signatures and stack-map frames are left to ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ (ZXQOBFARYN2QXZ). The builder performs <strong>no</strong> stack validation; the caller is responsible for keeping the operand stack balanced. Mistakes surface later in ASM's verifier / frame computation.",
+      "translation": "スコープは 1 メソッド本体です。クラス定義、メソッドシグネチャ、スタックマップフレームは ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ（ZXQOBFARYN2QXZ）に委ねます。ビルダーはスタック検証を<strong>一切</strong>行いません。オペランドスタックの辻褄を合わせるのは呼び出し側の責任です。誤りは後段の ASM の検証器・フレーム計算で初めて露見します。",
+      "status": "reviewed"
+    },
+    "1822c65ecb51905cd310af2e9df9ec64a8a210e3fd9e53ceed7f363cacb46762": {
+      "source": "<strong>Not thread-safe.</strong><span data-unresolved-link=\"@\">InsnList</span> is an intrusive linked list; concurrent use corrupts it. To assemble parts in parallel, give each thread its own builder and concatenate the finished lists on a single thread.",
+      "translation": "<strong>スレッドセーフではありません。</strong><span data-unresolved-link=\"@\">InsnList</span> は侵入型の連結リストで、並行アクセスは構造を破壊します。部品を並行して組み立てるには、各スレッドに専用のビルダーを持たせ、完成したリストを 1 スレッドで順に連結してください。",
+      "status": "reviewed"
+    },
+    "3520ee64b748bb5244e00b986bed75dad79bd0a9b0279dedf9de7d2e4a5e6d0d": {
+      "source": "Typical use:",
+      "translation": "典型的な使い方:",
+      "status": "reviewed"
+    },
+    "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "translation": "ZXQOBFARYN0QXZ の receiver ラムダ版です。",
+      "status": "reviewed"
+    },
+    "8bc55ae2e0fcff05520b7af18aa96d51ef6f7d7db06e6943eada45705241c5c5": {
+      "source": "Operand-less instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, …",
+      "translation": "オペランドなし命令（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、ZXQOBFARYN3QXZ、ZXQOBFARYN4QXZ、…",
+      "status": "reviewed"
+    },
+    "5c14e4c37f6d0052dfe56823ca46efd58e8aee62965b7ec40eaa7d0796320f08": {
+      "source": "Single-int-operand instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ.",
+      "translation": "int オペランド 1 つの命令（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、ZXQOBFARYN3QXZ。",
+      "status": "reviewed"
+    },
+    "507051a9b79f9c77b8cdc2dbc524aa61a98486003fa82b703e1f12b287d9de87": {
+      "source": "ZXQOBFARYN0QXZ (ZXQOBFARYN1QXZ).",
+      "translation": "ZXQOBFARYN0QXZ（ZXQOBFARYN1QXZ）。",
+      "status": "reviewed"
+    },
+    "6ac40ea23b678b37f53c0f873e0f6b2a28b8da23df9aab60b972f5e2c607703c": {
+      "source": "ZXQOBFARYN0QXZ (the ZXQOBFARYN1QXZ flag is set).",
+      "translation": "ZXQOBFARYN0QXZ（ZXQOBFARYN1QXZ フラグが設定されます）。",
+      "status": "reviewed"
+    },
+    "764a93634bf8af27569df64ec66416e06fb7af4f97b92f42fc382522a9cb9f79": {
+      "source": "ZXQOBFARYN0QXZ (constructors, private and ZXQOBFARYN1QXZ calls).",
+      "translation": "ZXQOBFARYN0QXZ（コンストラクタ、private、および ZXQOBFARYN1QXZ 呼び出し）。",
+      "status": "reviewed"
+    },
+    "689160d443b9723d7695cead4a6799c3cb1392bd3ed99d403e1db2b7d8e2c5f3": {
+      "source": "ZXQOBFARYN0QXZ.",
+      "translation": "ZXQOBFARYN0QXZ。",
+      "status": "reviewed"
+    },
+    "eabf761745454efcd7a7f402f6c7010b35cdf4f3ce93946965ce161638396988": {
+      "source": "Emits a conditional or unconditional jump (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, …).",
+      "translation": "条件付きまたは無条件のジャンプを発行します（ZXQOBFARYN0QXZ、ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、…）。",
+      "status": "reviewed"
+    },
+    "9299503a5263706403e9104ba51dc66407667c1bc943abb75bc6439cdede05ad": {
+      "source": "Constant load (ZXQOBFARYN0QXZ). Accepted value types: ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, ZXQOBFARYN5QXZ, ZXQOBFARYN6QXZ (class literal / method type), ZXQOBFARYN7QXZ and ZXQOBFARYN8QXZ. Prefer ZXQOBFARYN9QXZ over ZXQOBFARYN10QXZ for plain ints so small values use the compact forms.",
+      "translation": "定数ロード（ZXQOBFARYN0QXZ）。受け付ける値の型: ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、ZXQOBFARYN3QXZ、ZXQOBFARYN4QXZ、ZXQOBFARYN5QXZ、ZXQOBFARYN6QXZ（クラスリテラル / メソッドタイプ）、ZXQOBFARYN7QXZ、ZXQOBFARYN8QXZ。素の int には ZXQOBFARYN9QXZ を優先してください（ZXQOBFARYN10QXZ ではなく）。そうすれば小さな値は compact 形式になります。",
+      "status": "reviewed"
+    },
+    "756f351e745d21ffd66c4b954977baeeeb655a33bf56a6e26d15395eed23d1d2": {
+      "source": "ZXQOBFARYN0QXZ — loads ZXQOBFARYN1QXZ on an instance method.",
+      "translation": "ZXQOBFARYN0QXZ — インスタンスメソッドで ZXQOBFARYN1QXZ をロードします。",
+      "status": "reviewed"
+    },
+    "3557e88a458b6de1ff8bd53765a79f4e4fa28e2587e5096c9a8e0238c65b40b7": {
+      "source": "Emits a ZXQOBFARYN0QXZ with one independent instruction stream per case. Keys may be given in any order and are sorted as the JVM requires. Each case body runs with its label set and a trailing ZXQOBFARYN1QXZ to the shared end label (break-equivalent); the ZXQOBFARYN2QXZ case, if any, falls through to the end. All labels are managed internally.",
+      "translation": "各ケースが独立した命令列を持つ ZXQOBFARYN0QXZ を発行します。キーは任意の順序で与えることができ、JVM が要求するとおりに並べ替えられます。各ケース本体はラベルが設置された状態で実行され、末尾に共有の終端ラベルへの ZXQOBFARYN1QXZ（break 相当）が付きます。ZXQOBFARYN2QXZ ケースがある場合は終端へフォールスルーします。ラベルはすべて内部で管理されます。",
+      "status": "reviewed"
+    },
+    "6a990e7a5baa35bfd7697d778159c370c69116ec44e39aea155a5809455433d8": {
+      "source": "Places ZXQOBFARYN0QXZ at the current position (equivalent to ZXQOBFARYN1QXZ).",
+      "translation": "ZXQOBFARYN0QXZ を現在位置に設置します（ZXQOBFARYN1QXZ 相当）。",
+      "status": "reviewed"
+    },
+    "dceedba2095211465206e2b22f535c375e13b016528705e1ba80a20a28d9c6dc": {
+      "source": "Method invocation (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ.",
+      "translation": "メソッド呼び出し（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ。",
+      "status": "reviewed"
+    },
+    "4c64aa1420cc2704ec9ad73ebe47a1b78c6db87b94cfa3259754519994165d94": {
+      "source": "Allocates a fresh, unplaced jump-target label.",
+      "translation": "未設置のジャンプ先ラベルを新しく発番します。",
+      "status": "reviewed"
+    },
+    "fe8a7937a46d43f8617614c033bef3ee3acd1aefa73a68589f5ca79fcc02a775": {
+      "source": "Pushes a ZXQOBFARYN0QXZ, using ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ when possible.",
+      "translation": "ZXQOBFARYN0QXZ を積みます。可能なら ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ を使用します。",
+      "status": "reviewed"
+    },
+    "a2bd338eac417f0a5822c393ac4f94cafa534d85492905bb03c8f5c793379a0c": {
+      "source": "Pushes a ZXQOBFARYN0QXZ, using ZXQOBFARYN1QXZ when possible.",
+      "translation": "ZXQOBFARYN0QXZ を積みます。可能なら ZXQOBFARYN1QXZ を使用します。",
+      "status": "reviewed"
+    },
+    "b748ae5b0b844b3f2f60f1f939be4d0203a28a529eb6d17f114904c94d6ad323": {
+      "source": "Pushes an ZXQOBFARYN0QXZ, choosing ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ / ZXQOBFARYN3QXZ / ZXQOBFARYN4QXZ by range.",
+      "translation": "ZXQOBFARYN0QXZ を積みます。値域に応じて ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ / ZXQOBFARYN3QXZ / ZXQOBFARYN4QXZ を選びます。",
+      "status": "reviewed"
+    },
+    "b82a11861f642cee9a2fc11b42ba7cb5ef7b23aab41dd75d78fe9e6d2774627c": {
+      "source": "Emits a ZXQOBFARYN0QXZ over the contiguous range ZXQOBFARYN1QXZ. Keys outside the range, or missing within it, go to the ZXQOBFARYN2QXZ case. Case bodies and labels behave as in ZXQOBFARYN3QXZ.",
+      "translation": "ZXQOBFARYN0QXZ を、連続した範囲 ZXQOBFARYN1QXZ に対して発行します。範囲外のキーや範囲内で欠けているキーは ZXQOBFARYN2QXZ ケースへ送られます。ケース本体とラベルの扱いは ZXQOBFARYN3QXZ と同じです。",
+      "status": "reviewed"
+    },
+    "1c4f68284b395cb1a98ee66306fa8848e47c74ad5de24b25d682d5328e2db2b8": {
+      "source": "internal name of the caught type, or ZXQOBFARYN0QXZ for a ZXQOBFARYN1QXZ-stylecatch-all",
+      "translation": "捕捉する型の内部名。ZXQOBFARYN0QXZ を指定すると ZXQOBFARYN1QXZ 形式の catch-all になります。",
+      "status": "reviewed"
+    },
+    "263930c9399b17e7fa33aa671f1bea766043bbf09768cca4b743a6127ef10894": {
+      "source": "Type instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ.",
+      "translation": "型命令（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ、ZXQOBFARYN2QXZ、ZXQOBFARYN3QXZ、ZXQOBFARYN4QXZ。",
+      "status": "reviewed"
+    },
+    "fd8ae3bcfa7ac6ec2872df9bc9c728b4528a323d937ba1518cde394c828f6340": {
+      "source": "Local-variable instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/…/ZXQOBFARYN4QXZ.",
+      "translation": "ローカル変数命令（ZXQOBFARYN0QXZ）: ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/…/ZXQOBFARYN4QXZ。",
+      "status": "reviewed"
+    },
+    "981d480ae27b15895473db7ccc7de33885094220f686a51fb8459839ebb36c15": {
+      "source": "Condition-at-bottom loop: ZXQOBFARYN0QXZ runs, then ZXQOBFARYN1QXZ is emitted and ZXQOBFARYN2QXZ jumps back to the body while it fires. ZXQOBFARYN3QXZ should push the comparison operands and ZXQOBFARYN4QXZ is the branch that continues the loop (e.g. ZXQOBFARYN5QXZ). The condition is evaluated before the first body execution.",
+      "translation": "条件を末尾に置くループです。ZXQOBFARYN0QXZ が実行され、続いて ZXQOBFARYN1QXZ が発行され、成立する間は ZXQOBFARYN2QXZ が本体へ戻ります。ZXQOBFARYN3QXZ は比較対象のオペランドを積み、ZXQOBFARYN4QXZ はループを継続する分岐です（例: ZXQOBFARYN5QXZ）。条件は最初の本体実行より前に評価されます。",
+      "status": "reviewed"
+    },
+    "103e66286bf1007bb800ca25c6b9a8bf9109f9583c24d677d7484480252dc94c": {
+      "source": "Collects the cases of a ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ. Each case body is a ZXQOBFARYN2QXZ that receives the parent ZXQOBFARYN3QXZ; the enclosing switch call lays the bodies out after the switch instruction and manages their labels, the trailing break jumps and the ZXQOBFARYN4QXZ wiring.",
+      "translation": "ZXQOBFARYN0QXZ または ZXQOBFARYN1QXZ のケースを収集します。各ケース本体は ZXQOBFARYN2QXZ で、親の ZXQOBFARYN3QXZ を受け取ります。これを囲む switch 呼び出しが、switch 命令の後に本体を配置し、それらのラベル、末尾の break ジャンプ、および ZXQOBFARYN4QXZ の接続を管理します。",
+      "status": "reviewed"
+    },
+    "e6835fc9a08da67b2d49d31fc2af855d9e6870b1c2d76642aec48896dd0a6cc2": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ. Inside the config lambda of ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ the collector is the ZXQOBFARYN3QXZ parameter, so a case reads ZXQOBFARYN4QXZ.",
+      "translation": "ZXQOBFARYN0QXZ の receiver ラムダ版です。ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ の設定ラムダの内側では、コレクタは ZXQOBFARYN3QXZ パラメータなので、ケースは ZXQOBFARYN4QXZ のように書きます。",
+      "status": "reviewed"
+    },
+    "bb0ef7c2b8d6bd14d13cba5e878ed5b70164367d36b6cca864aefb505ed62607": {
+      "source": "Registers the body for integer key ZXQOBFARYN0QXZ. For a ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ must lie within the declared ZXQOBFARYN3QXZ range. A key may be registered at most once.",
+      "translation": "整数キー ZXQOBFARYN0QXZ に対する本体を登録します。ZXQOBFARYN1QXZ の場合、ZXQOBFARYN2QXZ は宣言された ZXQOBFARYN3QXZ の範囲内になければなりません。1 つのキーは最大 1 回だけ登録できます。",
+      "status": "reviewed"
+    },
+    "3e7714fafca6f223c5dcf21abf2d28b368ca945358bf796c4dd72c0e5e57d800": {
+      "source": "Registers the ZXQOBFARYN0QXZ case body. Optional; when omitted the default label falls through to the end of the switch. May be set at most once.",
+      "translation": "ZXQOBFARYN0QXZ ケースの本体を登録します。省略可能で、省略した場合は default ラベルが switch の末尾へフォールスルーします。設定は最大 1 回だけ可能です。",
+      "status": "reviewed"
+    },
+    "f82325d2fdd1c70bd60541d216e05e88a004713c242d7ebfb0baca6f06e039b7": {
+      "source": "Adds the instructions and the handler table to ZXQOBFARYN0QXZ. The instructions are <em>moved</em> into the method (the list ends up empty), as with ZXQOBFARYN1QXZ.",
+      "translation": "命令列とハンドラテーブルを ZXQOBFARYN0QXZ に追加します。命令列はメソッドへ<em>移動</em>され（リストは空になります）、ZXQOBFARYN1QXZ と同様です。",
+      "status": "reviewed"
+    },
+    "c7ff02dbd93c3c0750e3853183365cf40a2c2ba20f1a616753545ae0bc2e40f5": {
+      "source": "The result of ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ: a method body's instruction list together with the handler table its ZXQOBFARYN2QXZ calls produced. The two travel together because ASM keeps handler blocks on the <span data-unresolved-link=\"@\">MethodNode</span> rather than in the <span data-unresolved-link=\"@\">InsnList</span>, and their labels must stay the same instances.",
+      "translation": "ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ の結果です。メソッド本体の命令列と、その ZXQOBFARYN2QXZ 呼び出しが生成したハンドラテーブルをまとめたものです。ASM はハンドラブロックを <span data-unresolved-link=\"@\">MethodNode</span> 側に保持し（<span data-unresolved-link=\"@\">InsnList</span> の中ではなく）、それらのラベルは同一のインスタンスである必要があるため、両者は一緒に扱われます。",
+      "status": "reviewed"
+    },
+    "1a7f342858c44f7b23522979068a73aa6166087f7aea37221a30099aef7b7b17": {
+      "source": "Apply both at once with ZXQOBFARYN0QXZ so the handler table is never left behind.",
+      "translation": "ZXQOBFARYN0QXZ で両方を一度に適用すれば、ハンドラテーブルが置き去りになることはありません。",
+      "status": "reviewed"
+    },
+    "032802d9b9cb96d33f08895cdb9835f5371481e67f1d58e086432d174af2cf30": {
+      "source": "The assembled instruction list.",
+      "translation": "組み立てた命令列です。",
+      "status": "reviewed"
+    },
+    "ab1da1ea4674155ff1ee4827094c3b2f1d248d51bc5e234e8c3dae41a1d4b541": {
+      "source": "The handler table to place on the method; empty when no ZXQOBFARYN0QXZ was used.",
+      "translation": "メソッドに設定するハンドラテーブルです。ZXQOBFARYN0QXZ を使わなかった場合は空です。",
+      "status": "reviewed"
+    },
+    "e195e4d70a0ef0d21c3693a3789f054dc29c62db12f2484b6133f89ef77a6a96": {
+      "source": "Returns an independent clone of the method body assembled so far, with fresh labels remapped consistently across both the instructions and the handler table. Unlike ZXQOBFARYN0QXZ it may be called repeatedly and does not consume the builder, so the same body can be injected at several sites.",
+      "translation": "これまでに組み立てたメソッド本体の独立したクローンを返します。新しいラベルは命令列とハンドラテーブルの両方で整合的に張り替えられます。ZXQOBFARYN0QXZ と異なり繰り返し呼び出すことができ、ビルダーを消費しないため、同じ本体を複数の箇所に注入できます。",
+      "status": "reviewed"
+    },
+    "4013868a5636f7b3fe5cf1cbb88bbcb357d3c9c44beb14ad3bfb7e7da03ad835": {
+      "source": "Returns the assembled method body (instructions plus any ZXQOBFARYN0QXZ handler table). May be called <strong>once</strong> per instance; a second call throws ZXQOBFARYN1QXZ, because applying the result moves the nodes into a method. Use ZXQOBFARYN2QXZ for reusable clones.",
+      "translation": "組み立てたメソッド本体（命令列と、あれば ZXQOBFARYN0QXZ のハンドラテーブル）を返します。1 インスタンスにつき <strong>1 回</strong>のみ呼び出せます。2 回目の呼び出しは ZXQOBFARYN1QXZ をスローします。結果を適用するとノードがメソッドへ移動するためです。再利用可能なクローンには ZXQOBFARYN2QXZ を使用してください。",
+      "status": "reviewed"
+    },
+    "2b800d7488860a71cab2fe7b12b84d245ba669f71bac47b094179fbcf8110374": {
+      "source": "<strong>Moving semantics.</strong> Applying the result <em>moves</em> the nodes into the method and empties the instruction list; it is not a copy. Use ZXQOBFARYN0QXZ for independent clones.",
+      "translation": "<strong>移動セマンティクス。</strong>結果を適用すると、ノードはメソッドへ<em>移動</em>され、命令列は空になります。コピーではありません。独立したクローンには ZXQOBFARYN0QXZ を使用してください。",
+      "status": "reviewed"
+    },
+    "805d7d3d7047a76321f5bcd21704e540111f951d8f487787b34afb9373ad70cb": {
+      "source": "Wraps a protected region and a single-type handler, building the start/end/handler labels and the TryCatchBlockNode internally. The protected body falls through past the handler on normal completion. The handler receives the thrown exception on the operand stack.",
+      "translation": "保護領域と単一型のハンドラを包み、start/end/handler のラベルと TryCatchBlockNode を内部で構築します。保護された本体は、正常終了時にハンドラを飛び越えてフォールスルーします。ハンドラはスローされた例外をオペランドスタック上で受け取ります。",
+      "status": "reviewed"
+    },
+    "bbdeaffbc6cb5552c497a860402f87cf1feeff975329bde95d336bc9f805d8ee": {
+      "source": "The ZXQOBFARYN0QXZ is recorded on this builder and carried by the ZXQOBFARYN1QXZ that ZXQOBFARYN2QXZ returns (ASM keeps handler tables on the ZXQOBFARYN3QXZ, not in the <span data-unresolved-link=\"@\">InsnList</span>); ZXQOBFARYN4QXZ installs it.",
+      "translation": "ZXQOBFARYN0QXZ はこのビルダーに記録され、ZXQOBFARYN1QXZ（ZXQOBFARYN2QXZ が返すもの）に引き継がれます（ASM はハンドラテーブルを ZXQOBFARYN3QXZ に保持し、<span data-unresolved-link=\"@\">InsnList</span> の中には入りません）。ZXQOBFARYN4QXZ がそれを設置します。",
+      "status": "reviewed"
+    },
+    "6b8311af0fd92ee83b339908adb7639e66f2307766a469359eda1a3decaaae71": {
+      "source": "Builds a ZXQOBFARYN0QXZ from a receiver-lambda block. Equivalent to ZXQOBFARYN1QXZ. Apply it with ZXQOBFARYN2QXZ, or take ZXQOBFARYN3QXZ when no ZXQOBFARYN4QXZ is used.",
+      "translation": "receiver ラムダのブロックから ZXQOBFARYN0QXZ を構築します。ZXQOBFARYN1QXZ と等価です。ZXQOBFARYN2QXZ で適用するか、ZXQOBFARYN3QXZ を取り出してください（ZXQOBFARYN4QXZ を使わない場合）。",
+      "status": "reviewed"
     }
   }
 }

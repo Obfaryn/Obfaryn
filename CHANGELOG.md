@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- `obfaryn-platform-kit` gains a public `com.peco2282.obfaryn.platformkit.asm.InstructionBuilder`, a fluent
+  builder for a single method body's ASM `InsnList` so extension authors can emit bytecode without juggling
+  opcodes. A core layer maps 1:1 to instruction nodes (`insn`/`varInsn`/`methodInsn`/… plus `pushInt`/`loadThis`/
+  `invokeStatic` and similar conveniences); a structured layer hides label bookkeeping for `lookupSwitch`,
+  `tableSwitch`, `tryCatch` and the `ifThen`/`ifElse`/`whileLoop` helpers. `build()` returns a `BuiltMethod`
+  bundling the instruction list and any `tryCatch` handler table, with `applyTo(methodNode)` to install both at
+  once (ASM keeps handler tables on the `MethodNode`, not in the `InsnList`). `build()` is single-use; `buildCopy()`
+  returns reusable `BuiltMethod` clones with instruction and handler-block labels remapped consistently. Kotlin gets
+  a thin `buildMethod { … }` receiver DSL over the same builder; the builder is not thread-safe and performs no
+  stack validation.
+
 ## [1.4.0]
 
 ### Added

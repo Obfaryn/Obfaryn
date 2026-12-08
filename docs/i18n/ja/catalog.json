@@ -8449,6 +8449,712 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/apply-to.html#paragraph-0": {
+      "source": "Adds the instructions and the handler table to ZXQOBFARYN0QXZ. The instructions are <em>moved</em> into the method (the list ends up empty), as with ZXQOBFARYN1QXZ.",
+      "sourceHash": "f82325d2fdd1c70bd60541d216e05e88a004713c242d7ebfb0baca6f06e039b7",
+      "protectedNodes": [
+        "<code class=\"lang-java\">methodNode</code>",
+        "<code class=\"lang-java\">methodNode.instructions.add(...)</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/index.html#paragraph-0": {
+      "source": "The result of ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ: a method body's instruction list together with the handler table its ZXQOBFARYN2QXZ calls produced. The two travel together because ASM keeps handler blocks on the <span data-unresolved-link=\"@\">MethodNode</span> rather than in the <span data-unresolved-link=\"@\">InsnList</span>, and their labels must stay the same instances.",
+      "sourceHash": "c7ff02dbd93c3c0750e3853183365cf40a2c2ba20f1a616753545ae0bc2e40f5",
+      "protectedNodes": [
+        "<a href=\"../-instruction-builder/build.html\">build</a>",
+        "<a href=\"../-instruction-builder/build-copy.html\">buildCopy</a>",
+        "<code class=\"lang-java\">tryCatch</code>"
+      ],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/MethodNode///PointingToDeclaration/",
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/index.html#paragraph-1": {
+      "source": "Apply both at once with ZXQOBFARYN0QXZ so the handler table is never left behind.",
+      "sourceHash": "1a7f342858c44f7b23522979068a73aa6166087f7aea37221a30099aef7b7b17",
+      "protectedNodes": [
+        "<a href=\"apply-to.html\">applyTo</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/instructions.html#paragraph-0": {
+      "source": "The assembled instruction list.",
+      "sourceHash": "032802d9b9cb96d33f08895cdb9835f5371481e67f1d58e086432d174af2cf30",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/try-catch-blocks.html#paragraph-0": {
+      "source": "The handler table to place on the method; empty when no ZXQOBFARYN0QXZ was used.",
+      "sourceHash": "ab1da1ea4674155ff1ee4827094c3b2f1d248d51bc5e234e8c3dae41a1d4b541",
+      "protectedNodes": [
+        "<code class=\"lang-java\">tryCatch</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/build-copy.html#paragraph-0": {
+      "source": "Returns an independent clone of the method body assembled so far, with fresh labels remapped consistently across both the instructions and the handler table. Unlike ZXQOBFARYN0QXZ it may be called repeatedly and does not consume the builder, so the same body can be injected at several sites.",
+      "sourceHash": "e195e4d70a0ef0d21c3693a3789f054dc29c62db12f2484b6133f89ef77a6a96",
+      "protectedNodes": [
+        "<a href=\"build.html\">build</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/build.html#paragraph-0": {
+      "source": "Returns the assembled method body (instructions plus any ZXQOBFARYN0QXZ handler table). May be called <strong>once</strong> per instance; a second call throws ZXQOBFARYN1QXZ, because applying the result moves the nodes into a method. Use ZXQOBFARYN2QXZ for reusable clones.",
+      "sourceHash": "4013868a5636f7b3fe5cf1cbb88bbcb357d3c9c44beb14ad3bfb7e7da03ad835",
+      "protectedNodes": [
+        "<code class=\"lang-java\">tryCatch</code>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html\">IllegalStateException</a>",
+        "<a href=\"build-copy.html\">buildCopy</a>"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/create.html#paragraph-0": {
+      "source": "Creates a new builder instance.",
+      "sourceHash": "69acb58a8f904f4c11c6e4bab94f04fe19311db2b04cbf3e215ee637ab613ba2",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/field-insn.html#paragraph-0": {
+      "source": "Field access (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ.",
+      "sourceHash": "7ee4fff971738153ade784bea159aaf185acb5800d83c1e4ed20462267040f8a",
+      "protectedNodes": [
+        "<code class=\"lang-java\">FieldInsnNode</code>",
+        "<code class=\"lang-java\">GETSTATIC</code>",
+        "<code class=\"lang-java\">PUTSTATIC</code>",
+        "<code class=\"lang-java\">GETFIELD</code>",
+        "<code class=\"lang-java\">PUTFIELD</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-else.html#paragraph-0": {
+      "source": "Two-branch form of ZXQOBFARYN0QXZ: when ZXQOBFARYN1QXZ fires, control transfers to ZXQOBFARYN2QXZ; otherwise ZXQOBFARYN3QXZ runs and jumps past the else branch.",
+      "sourceHash": "5ee5883a377066693f189e97fd0e9ed0162e8188f51e9fdc436ba740ba9c3a72",
+      "protectedNodes": [
+        "<a href=\"if-then.html\">ifThen</a>",
+        "<code class=\"lang-java\">skipOpcode</code>",
+        "<code class=\"lang-java\">elseBody</code>",
+        "<code class=\"lang-java\">thenBody</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-then.html#paragraph-0": {
+      "source": "Runs ZXQOBFARYN0QXZ unless the branch taken by ZXQOBFARYN1QXZ fires. The caller pushes the comparison operands first; ZXQOBFARYN2QXZ is the condition under which the body is <em>skipped</em> (e.g. ZXQOBFARYN3QXZ to run the body only when the top of stack is ZXQOBFARYN4QXZ).",
+      "sourceHash": "314e488c298cb30f915d1de59d2e4db910faf170b1c04a3c6944e86a9965c24e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">thenBody</code>",
+        "<code class=\"lang-java\">skipOpcode</code>",
+        "<code class=\"lang-java\">skipOpcode</code>",
+        "<code class=\"lang-java\">IFNE</code>",
+        "<code class=\"lang-java\">0</code>"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/iinc.html#paragraph-0": {
+      "source": "Local-variable increment (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ.",
+      "sourceHash": "ca2d3d48c9bff0402ba97bbebc907b41ebf8477e7020e81c232f8acef8077efd",
+      "protectedNodes": [
+        "<code class=\"lang-java\">IincInsnNode</code>",
+        "<code class=\"lang-java\">IINC var, increment</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-0": {
+      "source": "Fluent builder for a single method body's JVM instruction list (<span data-unresolved-link=\"@\">InsnList</span>), so that transformations and instruction injection can be written without juggling raw opcodes. Offered as a public helper for external extension authors.",
+      "sourceHash": "864c9ca0a9d62b1181269445967b48fd40326d7fccf3a5bc1f3a9fe7c172b265",
+      "protectedNodes": [],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-1": {
+      "source": "The builder has two layers. The <em>core layer</em> maps 1:1 to ASM instruction nodes (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, …); call order is execution order. The <em>structured layer</em> (ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, ZXQOBFARYN5QXZ, ZXQOBFARYN6QXZ, ZXQOBFARYN7QXZ, ZXQOBFARYN8QXZ) wraps constructs whose branches each own an instruction stream and hides their label bookkeeping. Sub-builders write into the <em>same</em><span data-unresolved-link=\"@\">InsnList</span> and share the same label namespace as the parent.",
+      "sourceHash": "662703cc4b63e2beae78dc7d246ae7b9bc854507287dd08d3612ec54897067c1",
+      "protectedNodes": [
+        "<a href=\"insn.html\">insn</a>",
+        "<a href=\"var-insn.html\">varInsn</a>",
+        "<a href=\"method-insn.html\">methodInsn</a>",
+        "<a href=\"lookup-switch.html\">lookupSwitch</a>",
+        "<a href=\"table-switch.html\">tableSwitch</a>",
+        "<a href=\"try-catch.html\">tryCatch</a>",
+        "<a href=\"if-then.html\">ifThen</a>",
+        "<a href=\"if-else.html\">ifElse</a>",
+        "<a href=\"while-loop.html\">whileLoop</a>"
+      ],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-2": {
+      "source": "Scope is one method body. Class definition, method signatures and stack-map frames are left to ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ (ZXQOBFARYN2QXZ). The builder performs <strong>no</strong> stack validation; the caller is responsible for keeping the operand stack balanced. Mistakes surface later in ASM's verifier / frame computation.",
+      "sourceHash": "999993941048161c66d6b73af33db8010ed99b0a55209ac19945c3361ed590e3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">ClassWriter</code>",
+        "<code class=\"lang-java\">MethodNode</code>",
+        "<code class=\"lang-java\">COMPUTE_FRAMES</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-3": {
+      "source": "<strong>Not thread-safe.</strong><span data-unresolved-link=\"@\">InsnList</span> is an intrusive linked list; concurrent use corrupts it. To assemble parts in parallel, give each thread its own builder and concatenate the finished lists on a single thread.",
+      "sourceHash": "1822c65ecb51905cd310af2e9df9ec64a8a210e3fd9e53ceed7f363cacb46762",
+      "protectedNodes": [],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-4": {
+      "source": "<strong>Moving semantics.</strong> Applying the result <em>moves</em> the nodes into the method and empties the instruction list; it is not a copy. Use ZXQOBFARYN0QXZ for independent clones.",
+      "sourceHash": "2b800d7488860a71cab2fe7b12b84d245ba669f71bac47b094179fbcf8110374",
+      "protectedNodes": [
+        "<a href=\"build-copy.html\">buildCopy</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-5": {
+      "source": "Typical use:",
+      "sourceHash": "3520ee64b748bb5244e00b986bed75dad79bd0a9b0279dedf9de7d2e4a5e6d0d",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-6": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-else.html\">InstructionBuilder.ifElse</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-7": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-then.html\">InstructionBuilder.ifThen</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-8": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch.html\">InstructionBuilder.tryCatch</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-9": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/insn.html#paragraph-0": {
+      "source": "Operand-less instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, …",
+      "sourceHash": "8bc55ae2e0fcff05520b7af18aa96d51ef6f7d7db06e6943eada45705241c5c5",
+      "protectedNodes": [
+        "<code class=\"lang-java\">InsnNode</code>",
+        "<code class=\"lang-java\">NOP</code>",
+        "<code class=\"lang-java\">DUP</code>",
+        "<code class=\"lang-java\">IADD</code>",
+        "<code class=\"lang-java\">IRETURN</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/int-insn.html#paragraph-0": {
+      "source": "Single-int-operand instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ.",
+      "sourceHash": "5c14e4c37f6d0052dfe56823ca46efd58e8aee62965b7ec40eaa7d0796320f08",
+      "protectedNodes": [
+        "<code class=\"lang-java\">IntInsnNode</code>",
+        "<code class=\"lang-java\">BIPUSH</code>",
+        "<code class=\"lang-java\">SIPUSH</code>",
+        "<code class=\"lang-java\">NEWARRAY</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/invoke-dynamic.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ (ZXQOBFARYN1QXZ).",
+      "sourceHash": "507051a9b79f9c77b8cdc2dbc524aa61a98486003fa82b703e1f12b287d9de87",
+      "protectedNodes": [
+        "<code class=\"lang-java\">INVOKEDYNAMIC</code>",
+        "<code class=\"lang-java\">InvokeDynamicInsnNode</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/invoke-interface.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ (the ZXQOBFARYN1QXZ flag is set).",
+      "sourceHash": "6ac40ea23b678b37f53c0f873e0f6b2a28b8da23df9aab60b972f5e2c607703c",
+      "protectedNodes": [
+        "<code class=\"lang-java\">INVOKEINTERFACE</code>",
+        "<code class=\"lang-java\">itf</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/invoke-special.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ (constructors, private and ZXQOBFARYN1QXZ calls).",
+      "sourceHash": "764a93634bf8af27569df64ec66416e06fb7af4f97b92f42fc382522a9cb9f79",
+      "protectedNodes": [
+        "<code class=\"lang-java\">INVOKESPECIAL</code>",
+        "<code class=\"lang-java\">super</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/invoke-static.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ.",
+      "sourceHash": "689160d443b9723d7695cead4a6799c3cb1392bd3ed99d403e1db2b7d8e2c5f3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">INVOKESTATIC</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/invoke-virtual.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ.",
+      "sourceHash": "689160d443b9723d7695cead4a6799c3cb1392bd3ed99d403e1db2b7d8e2c5f3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">INVOKEVIRTUAL</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/jump.html#paragraph-0": {
+      "source": "Emits a conditional or unconditional jump (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, …).",
+      "sourceHash": "eabf761745454efcd7a7f402f6c7010b35cdf4f3ce93946965ce161638396988",
+      "protectedNodes": [
+        "<code class=\"lang-java\">GOTO</code>",
+        "<code class=\"lang-java\">IFEQ</code>",
+        "<code class=\"lang-java\">IF_ICMPLT</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/ldc.html#paragraph-0": {
+      "source": "Constant load (ZXQOBFARYN0QXZ). Accepted value types: ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, ZXQOBFARYN5QXZ, ZXQOBFARYN6QXZ (class literal / method type), ZXQOBFARYN7QXZ and ZXQOBFARYN8QXZ. Prefer ZXQOBFARYN9QXZ over ZXQOBFARYN10QXZ for plain ints so small values use the compact forms.",
+      "sourceHash": "9299503a5263706403e9104ba51dc66407667c1bc943abb75bc6439cdede05ad",
+      "protectedNodes": [
+        "<code class=\"lang-java\">LdcInsnNode</code>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Integer.html\">Integer</a>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Float.html\">Float</a>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Long.html\">Long</a>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Double.html\">Double</a>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html\">String</a>",
+        "<code class=\"lang-java\">org.objectweb.asm.Type</code>",
+        "<code class=\"lang-java\">org.objectweb.asm.Handle</code>",
+        "<code class=\"lang-java\">org.objectweb.asm.ConstantDynamic</code>",
+        "<a href=\"push-int.html\">pushInt</a>",
+        "<code class=\"lang-java\">ldc</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/load-this.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ — loads ZXQOBFARYN1QXZ on an instance method.",
+      "sourceHash": "756f351e745d21ffd66c4b954977baeeeb655a33bf56a6e26d15395eed23d1d2",
+      "protectedNodes": [
+        "<code class=\"lang-java\">ALOAD 0</code>",
+        "<code class=\"lang-java\">this</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/lookup-switch.html#paragraph-0": {
+      "source": "Emits a ZXQOBFARYN0QXZ with one independent instruction stream per case. Keys may be given in any order and are sorted as the JVM requires. Each case body runs with its label set and a trailing ZXQOBFARYN1QXZ to the shared end label (break-equivalent); the ZXQOBFARYN2QXZ case, if any, falls through to the end. All labels are managed internally.",
+      "sourceHash": "3557e88a458b6de1ff8bd53765a79f4e4fa28e2587e5096c9a8e0238c65b40b7",
+      "protectedNodes": [
+        "<code class=\"lang-java\">LOOKUPSWITCH</code>",
+        "<code class=\"lang-java\">GOTO</code>",
+        "<code class=\"lang-java\">default</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/mark.html#paragraph-0": {
+      "source": "Places ZXQOBFARYN0QXZ at the current position (equivalent to ZXQOBFARYN1QXZ).",
+      "sourceHash": "6a990e7a5baa35bfd7697d778159c370c69116ec44e39aea155a5809455433d8",
+      "protectedNodes": [
+        "<code class=\"lang-java\">label</code>",
+        "<code class=\"lang-java\">visitLabel</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/method-insn.html#paragraph-0": {
+      "source": "Method invocation (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ.",
+      "sourceHash": "dceedba2095211465206e2b22f535c375e13b016528705e1ba80a20a28d9c6dc",
+      "protectedNodes": [
+        "<code class=\"lang-java\">MethodInsnNode</code>",
+        "<code class=\"lang-java\">INVOKEVIRTUAL</code>",
+        "<code class=\"lang-java\">SPECIAL</code>",
+        "<code class=\"lang-java\">STATIC</code>",
+        "<code class=\"lang-java\">INTERFACE</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/multi-a-new-array.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ (ZXQOBFARYN1QXZ).",
+      "sourceHash": "507051a9b79f9c77b8cdc2dbc524aa61a98486003fa82b703e1f12b287d9de87",
+      "protectedNodes": [
+        "<code class=\"lang-java\">MULTIANEWARRAY</code>",
+        "<code class=\"lang-java\">MultiANewArrayInsnNode</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/new-label.html#paragraph-0": {
+      "source": "Allocates a fresh, unplaced jump-target label.",
+      "sourceHash": "4c64aa1420cc2704ec9ad73ebe47a1b78c6db87b94cfa3259754519994165d94",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/push-double.html#paragraph-0": {
+      "source": "Pushes a ZXQOBFARYN0QXZ, using ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ when possible.",
+      "sourceHash": "fe8a7937a46d43f8617614c033bef3ee3acd1aefa73a68589f5ca79fcc02a775",
+      "protectedNodes": [
+        "<code class=\"lang-java\">double</code>",
+        "<code class=\"lang-java\">DCONST_0</code>",
+        "<code class=\"lang-java\">DCONST_1</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/push-float.html#paragraph-0": {
+      "source": "Pushes a ZXQOBFARYN0QXZ, using ZXQOBFARYN1QXZ when possible.",
+      "sourceHash": "a2bd338eac417f0a5822c393ac4f94cafa534d85492905bb03c8f5c793379a0c",
+      "protectedNodes": [
+        "<code class=\"lang-java\">float</code>",
+        "<code class=\"lang-java\">FCONST_0/1/2</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/push-int.html#paragraph-0": {
+      "source": "Pushes an ZXQOBFARYN0QXZ, choosing ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ / ZXQOBFARYN3QXZ / ZXQOBFARYN4QXZ by range.",
+      "sourceHash": "b748ae5b0b844b3f2f60f1f939be4d0203a28a529eb6d17f114904c94d6ad323",
+      "protectedNodes": [
+        "<code class=\"lang-java\">int</code>",
+        "<code class=\"lang-java\">ICONST_*</code>",
+        "<code class=\"lang-java\">BIPUSH</code>",
+        "<code class=\"lang-java\">SIPUSH</code>",
+        "<code class=\"lang-java\">LDC</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/push-long.html#paragraph-0": {
+      "source": "Pushes a ZXQOBFARYN0QXZ, using ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ when possible.",
+      "sourceHash": "fe8a7937a46d43f8617614c033bef3ee3acd1aefa73a68589f5ca79fcc02a775",
+      "protectedNodes": [
+        "<code class=\"lang-java\">long</code>",
+        "<code class=\"lang-java\">LCONST_0</code>",
+        "<code class=\"lang-java\">LCONST_1</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/table-switch.html#paragraph-0": {
+      "source": "Emits a ZXQOBFARYN0QXZ over the contiguous range ZXQOBFARYN1QXZ. Keys outside the range, or missing within it, go to the ZXQOBFARYN2QXZ case. Case bodies and labels behave as in ZXQOBFARYN3QXZ.",
+      "sourceHash": "b82a11861f642cee9a2fc11b42ba7cb5ef7b23aab41dd75d78fe9e6d2774627c",
+      "protectedNodes": [
+        "<code class=\"lang-java\">TABLESWITCH</code>",
+        "<code class=\"lang-java\">[min, max]</code>",
+        "<code class=\"lang-java\">default</code>",
+        "<a href=\"lookup-switch.html\">lookupSwitch</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch-blocks.html#paragraph-0": {
+      "source": "The handler table produced by ZXQOBFARYN0QXZ calls, to be copied onto ZXQOBFARYN1QXZ. Empty when no try-catch was used. Its labels are the same instances marked in the ZXQOBFARYN2QXZ list.",
+      "sourceHash": "8576589a30db8507311afc3f1a981097c26c1a6cfa7c6ceccd7166bb6245856f",
+      "protectedNodes": [
+        "<a href=\"try-catch.html\">tryCatch</a>",
+        "<code class=\"lang-java\">methodNode.tryCatchBlocks</code>",
+        "<a href=\"build.html\">build</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false,
+      "orphaned": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch.html#paragraph-0": {
+      "source": "Wraps a protected region and a single-type handler, building the start/end/handler labels and the TryCatchBlockNode internally. The protected body falls through past the handler on normal completion. The handler receives the thrown exception on the operand stack.",
+      "sourceHash": "805d7d3d7047a76321f5bcd21704e540111f951d8f487787b34afb9373ad70cb",
+      "protectedNodes": [],
+      "highRisk": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch.html#paragraph-1": {
+      "source": "The ZXQOBFARYN0QXZ is recorded on this builder and carried by the ZXQOBFARYN1QXZ that ZXQOBFARYN2QXZ returns (ASM keeps handler tables on the ZXQOBFARYN3QXZ, not in the <span data-unresolved-link=\"@\">InsnList</span>); ZXQOBFARYN4QXZ installs it.",
+      "sourceHash": "bbdeaffbc6cb5552c497a860402f87cf1feeff975329bde95d336bc9f805d8ee",
+      "protectedNodes": [
+        "<code class=\"lang-java\">TryCatchBlockNode</code>",
+        "<a href=\"../-built-method/index.html\">BuiltMethod</a>",
+        "<a href=\"build.html\">build</a>",
+        "<code class=\"lang-java\">MethodNode</code>",
+        "<a href=\"../-built-method/apply-to.html\">applyTo</a>"
+      ],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch.html#paragraph-2": {
+      "source": "internal name of the caught type, or ZXQOBFARYN0QXZ for a ZXQOBFARYN1QXZ-stylecatch-all",
+      "sourceHash": "1c4f68284b395cb1a98ee66306fa8848e47c74ad5de24b25d682d5328e2db2b8",
+      "protectedNodes": [
+        "<code class=\"lang-java\">null</code>",
+        "<code class=\"lang-java\">finally</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/type-insn.html#paragraph-0": {
+      "source": "Type instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ.",
+      "sourceHash": "263930c9399b17e7fa33aa671f1bea766043bbf09768cca4b743a6127ef10894",
+      "protectedNodes": [
+        "<code class=\"lang-java\">TypeInsnNode</code>",
+        "<code class=\"lang-java\">NEW</code>",
+        "<code class=\"lang-java\">ANEWARRAY</code>",
+        "<code class=\"lang-java\">CHECKCAST</code>",
+        "<code class=\"lang-java\">INSTANCEOF</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/var-insn.html#paragraph-0": {
+      "source": "Local-variable instruction (ZXQOBFARYN0QXZ): ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/…/ZXQOBFARYN4QXZ.",
+      "sourceHash": "fd8ae3bcfa7ac6ec2872df9bc9c728b4528a323d937ba1518cde394c828f6340",
+      "protectedNodes": [
+        "<code class=\"lang-java\">VarInsnNode</code>",
+        "<code class=\"lang-java\">ILOAD</code>",
+        "<code class=\"lang-java\">ALOAD</code>",
+        "<code class=\"lang-java\">ISTORE</code>",
+        "<code class=\"lang-java\">RET</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/while-loop.html#paragraph-0": {
+      "source": "Condition-at-bottom loop: ZXQOBFARYN0QXZ runs, then ZXQOBFARYN1QXZ is emitted and ZXQOBFARYN2QXZ jumps back to the body while it fires. ZXQOBFARYN3QXZ should push the comparison operands and ZXQOBFARYN4QXZ is the branch that continues the loop (e.g. ZXQOBFARYN5QXZ). The condition is evaluated before the first body execution.",
+      "sourceHash": "981d480ae27b15895473db7ccc7de33885094220f686a51fb8459839ebb36c15",
+      "protectedNodes": [
+        "<code class=\"lang-java\">body</code>",
+        "<code class=\"lang-java\">condition</code>",
+        "<code class=\"lang-java\">backOpcode</code>",
+        "<code class=\"lang-java\">condition</code>",
+        "<code class=\"lang-java\">backOpcode</code>",
+        "<code class=\"lang-java\">IF_ICMPLT</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/index.html#paragraph-0": {
+      "source": "Collects the cases of a ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ. Each case body is a ZXQOBFARYN2QXZ that receives the parent ZXQOBFARYN3QXZ; the enclosing switch call lays the bodies out after the switch instruction and manages their labels, the trailing break jumps and the ZXQOBFARYN4QXZ wiring.",
+      "sourceHash": "103e66286bf1007bb800ca25c6b9a8bf9109f9583c24d677d7484480252dc94c",
+      "protectedNodes": [
+        "<a href=\"../-instruction-builder/lookup-switch.html\">lookupSwitch</a>",
+        "<a href=\"../-instruction-builder/table-switch.html\">tableSwitch</a>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/function/Consumer.html\">Consumer</a>",
+        "<a href=\"../-instruction-builder/index.html\">InstructionBuilder</a>",
+        "<code class=\"lang-java\">default</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/index.html#paragraph-1": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ. Inside the config lambda of ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ the collector is the ZXQOBFARYN3QXZ parameter, so a case reads ZXQOBFARYN4QXZ.",
+      "sourceHash": "e6835fc9a08da67b2d49d31fc2af855d9e6870b1c2d76642aec48896dd0a6cc2",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/on.html\">SwitchBuilder.on</a>",
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/lookup-switch.html\">InstructionBuilder.lookupSwitch</a>",
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/table-switch.html\">InstructionBuilder.tableSwitch</a>",
+        "<code class=\"lang-kotlin\">it</code>",
+        "<code class=\"lang-kotlin\">it.on(1) { ldc(\"one\"); insn(ARETURN) }</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/index.html#paragraph-2": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/otherwise.html\">SwitchBuilder.otherwise</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/on.html#paragraph-0": {
+      "source": "Registers the body for integer key ZXQOBFARYN0QXZ. For a ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ must lie within the declared ZXQOBFARYN3QXZ range. A key may be registered at most once.",
+      "sourceHash": "bb0ef7c2b8d6bd14d13cba5e878ed5b70164367d36b6cca864aefb505ed62607",
+      "protectedNodes": [
+        "<code class=\"lang-java\">key</code>",
+        "<code class=\"lang-java\">tableSwitch</code>",
+        "<code class=\"lang-java\">key</code>",
+        "<code class=\"lang-java\">[min, max]</code>"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/otherwise.html#paragraph-0": {
+      "source": "Registers the ZXQOBFARYN0QXZ case body. Optional; when omitted the default label falls through to the end of the switch. May be set at most once.",
+      "sourceHash": "3e7714fafca6f223c5dcf21abf2d28b368ca945358bf796c4dd72c0e5e57d800",
+      "protectedNodes": [
+        "<code class=\"lang-java\">default</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/build-instructions.html#paragraph-0": {
+      "source": "Builds and returns the ZXQOBFARYN0QXZ itself (not yet consumed), so the caller can read ZXQOBFARYN1QXZ and then call ZXQOBFARYN2QXZ. Use this instead of ZXQOBFARYN3QXZ when the block uses ZXQOBFARYN4QXZ.",
+      "sourceHash": "71e65a593aff6702848d4b14073049e55a584431cd7c54fcda56e03b197a9375",
+      "protectedNodes": [
+        "<a href=\"-instruction-builder/index.html\">InstructionBuilder</a>",
+        "<a href=\"-instruction-builder/try-catch-blocks.html\">InstructionBuilder.tryCatchBlocks</a>",
+        "<a href=\"-instruction-builder/build.html\">InstructionBuilder.build</a>",
+        "<a href=\"instructions.html\">instructions</a>",
+        "<a href=\"try-catch.html\">tryCatch</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false,
+      "orphaned": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/build-method.html#paragraph-0": {
+      "source": "Builds a ZXQOBFARYN0QXZ from a receiver-lambda block. Equivalent to ZXQOBFARYN1QXZ. Apply it with ZXQOBFARYN2QXZ, or take ZXQOBFARYN3QXZ when no ZXQOBFARYN4QXZ is used.",
+      "sourceHash": "6b8311af0fd92ee83b339908adb7639e66f2307766a469359eda1a3decaaae71",
+      "protectedNodes": [
+        "<a href=\"-built-method/index.html\">BuiltMethod</a>",
+        "<code class=\"lang-kotlin\">create().apply(block).build()</code>",
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/apply-to.html\">BuiltMethod.applyTo</a>",
+        "<a href=\"-built-method/instructions.html\">BuiltMethod.instructions</a>",
+        "<code class=\"lang-kotlin\">tryCatch</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/if-else.html#paragraph-0": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-else.html\">InstructionBuilder.ifElse</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/if-then.html#paragraph-0": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-then.html\">InstructionBuilder.ifThen</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-0": {
+      "source": "Builds a ZXQOBFARYN0QXZ from a receiver-lambda block. Equivalent to ZXQOBFARYN1QXZ. Apply it with ZXQOBFARYN2QXZ, or take ZXQOBFARYN3QXZ when no ZXQOBFARYN4QXZ is used.",
+      "sourceHash": "6b8311af0fd92ee83b339908adb7639e66f2307766a469359eda1a3decaaae71",
+      "protectedNodes": [
+        "<a href=\"-built-method/index.html\">BuiltMethod</a>",
+        "<code class=\"lang-kotlin\">create().apply(block).build()</code>",
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/apply-to.html\">BuiltMethod.applyTo</a>",
+        "<a href=\"-built-method/instructions.html\">BuiltMethod.instructions</a>",
+        "<code class=\"lang-kotlin\">tryCatch</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-1": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-else.html\">InstructionBuilder.ifElse</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-2": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/if-then.html\">InstructionBuilder.ifThen</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-3": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ. Inside the config lambda of ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ the collector is the ZXQOBFARYN3QXZ parameter, so a case reads ZXQOBFARYN4QXZ.",
+      "sourceHash": "e6835fc9a08da67b2d49d31fc2af855d9e6870b1c2d76642aec48896dd0a6cc2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/on.html\">SwitchBuilder.on</a>",
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/lookup-switch.html\">InstructionBuilder.lookupSwitch</a>",
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/table-switch.html\">InstructionBuilder.tableSwitch</a>",
+        "<code class=\"lang-kotlin\">it</code>",
+        "<code class=\"lang-kotlin\">it.on(1) { ldc(\"one\"); insn(ARETURN) }</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-4": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/otherwise.html\">SwitchBuilder.otherwise</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-5": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch.html\">InstructionBuilder.tryCatch</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-6": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-7": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false,
+      "orphaned": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/instructions.html#paragraph-0": {
+      "source": "Builds an <span data-unresolved-link=\"@\">InsnList</span> from a receiver-lambda block. Equivalent to ZXQOBFARYN0QXZ.",
+      "sourceHash": "03ff275a8a38ddd80dfe6a1746cb82d57b4a6d3661bae0b2d27c295bef15e20c",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">create().apply(block).build()</code>"
+      ],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": false,
+      "orphaned": true
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/on.html#paragraph-0": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ. Inside the config lambda of ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ the collector is the ZXQOBFARYN3QXZ parameter, so a case reads ZXQOBFARYN4QXZ.",
+      "sourceHash": "e6835fc9a08da67b2d49d31fc2af855d9e6870b1c2d76642aec48896dd0a6cc2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/on.html\">SwitchBuilder.on</a>",
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/lookup-switch.html\">InstructionBuilder.lookupSwitch</a>",
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/table-switch.html\">InstructionBuilder.tableSwitch</a>",
+        "<code class=\"lang-kotlin\">it</code>",
+        "<code class=\"lang-kotlin\">it.on(1) { ldc(\"one\"); insn(ARETURN) }</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/otherwise.html#paragraph-0": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/otherwise.html\">SwitchBuilder.otherwise</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/try-catch.html#paragraph-0": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/try-catch.html\">InstructionBuilder.tryCatch</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/while-loop.html#paragraph-0": {
+      "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
+      "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
+      "protectedNodes": [
+        "<a href=\"../../obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
+      ],
+      "highRisk": false
+    },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-0": {
       "source": "JVM type descriptor for this class (e.g. ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ), computed from the real ZXQOBFARYN3QXZ object instead of hand-written. Only usable when the class is actually loadable on the current classpath — a target framework's type that a platform provider deliberately does not depend on (to avoid pulling in that framework's jar) still needs the string-based ZXQOBFARYN4QXZ and ZXQOBFARYN5QXZ overloads instead.",
       "sourceHash": "0f4e18cd4c117aa07a0a711d7f45841b47397329d2be1a0b302b74ccd9e2477c",
@@ -8964,7 +9670,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">at [loader//|module/]owner.method(location)</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/deobfuscate-stacktrace.html#paragraph-2": {
@@ -8973,14 +9678,12 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">[Exception in thread \"t\" ][Caused by: |Suppressed: ]Class[: message]</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/deobfuscate-stacktrace.html#paragraph-3": {
       "source": "Locations, line numbers, messages and surrounding text are preserved; class names that appear inside a free-text exception message are not touched, and stripped debug information cannot be reconstructed. A method whose obfuscated name maps to several original names is kept as is, because a frame carries no descriptor. Anything outside these patterns is left untouched.",
       "sourceHash": "52ed3101e7e857f1e3f1b6eda9dc5eee1d00a3b7be293e3375ad502f826f2b34",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapping/index.html#paragraph-0": {
@@ -9671,14 +10374,12 @@
       "protectedNodes": [
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html\">IllegalArgumentException</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/index.html#paragraph-0": {
       "source": "Multi-Release JAR safety check shared by the single-artifact and the cross-artifact assembly paths.",
       "sourceHash": "46ca3cb6fe99b628aca04af7378c910ed5c33a02093b420bd4281aaece1422ca",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/index.html#paragraph-1": {
@@ -9687,7 +10388,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">META-INF/versions/</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-multi-release-guard/index.html#paragraph-2": {
@@ -9696,7 +10396,6 @@
       "protectedNodes": [
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html\">IllegalArgumentException</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/-companion/index.html#paragraph-0": {
@@ -10376,21 +11075,18 @@
       "source": "Configuration checks and diagnostics that the single-artifact and the assembly paths must report identically.",
       "sourceHash": "30d3fa941861f2048a6206732f0374c78f5fc464760a0a0fa15730a6fb2e3046",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-run-checks/index.html#paragraph-1": {
       "source": "The STRIP-metadata and invalid-signature warnings for one archive.",
       "sourceHash": "5bea46090ce57d171e467e3fcca84ab8572d521f74ee5165b3d99b87538d3adf",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-run-checks/metadata-and-signature-warnings.html#paragraph-0": {
       "source": "The STRIP-metadata and invalid-signature warnings for one archive.",
       "sourceHash": "5bea46090ce57d171e467e3fcca84ab8572d521f74ee5165b3d99b87538d3adf",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-0": {
@@ -10442,14 +11138,12 @@
       "source": "Warns when a renamed application class's <strong>original</strong> name survives verbatim in a retained text resource.",
       "sourceHash": "a9a32844d9f5b6240873c3466c3dbd7436afe11b11d67e8e9705307a401c31c3",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-7": {
       "source": "Configuration checks and diagnostics that the single-artifact and the assembly paths must report identically.",
       "sourceHash": "30d3fa941861f2048a6206732f0374c78f5fc464760a0a0fa15730a6fb2e3046",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.standard/-assembly-module/index.html#paragraph-0": {
