@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.5.0]
+
 ### Added
 
 - `obfaryn-platform-kit` gains a public `com.peco2282.obfaryn.platformkit.asm.InstructionBuilder`, a fluent
