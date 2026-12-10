@@ -6,6 +6,7 @@ import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
+import com.peco2282.obfaryn.platformkit.asm.buildMethod
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
@@ -258,13 +259,12 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
     fun InsnList.route(block: Int) {
       var edgeMask: Int
       do edgeMask = random.nextInt() while (edgeMask == 0)
-      add(LdcInsnNode(edgeMask))
-      add(VarInsnNode(Opcodes.ISTORE, maskLocal))
-      add(VarInsnNode(Opcodes.ILOAD, maskLocal))
-      add(LdcInsnNode(states[block]))
-      add(InsnNode(Opcodes.IXOR))
-      add(VarInsnNode(Opcodes.ISTORE, stateLocal))
-      add(JumpInsnNode(Opcodes.GOTO, dispatch))
+      add(buildMethod {
+        ldc(edgeMask)
+        varInsn(Opcodes.ISTORE, maskLocal); varInsn(Opcodes.ILOAD, maskLocal)
+        ldc(states[block]); insn(Opcodes.IXOR); varInsn(Opcodes.ISTORE, stateLocal)
+        jump(Opcodes.GOTO, dispatch)
+      }.instructions())
     }
 
     // The dispatcher establishes this state for the entire block. Bind payloads to it rather
@@ -287,24 +287,20 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
       when (value) {
         is Int, is Float -> {
           val bits = if (value is Float) value.toRawBits() else value.toInt()
-          add(VarInsnNode(Opcodes.ILOAD, stateLocal))
-          add(VarInsnNode(Opcodes.ILOAD, maskLocal))
-          add(InsnNode(Opcodes.IXOR))
-          add(LdcInsnNode(bits xor states[block]))
-          add(InsnNode(Opcodes.IXOR))
-          if (value is Float) add(MethodInsnNode(Opcodes.INVOKESTATIC,
-            "java/lang/Float", "intBitsToFloat", "(I)F", false))
+          add(buildMethod {
+            varInsn(Opcodes.ILOAD, stateLocal); varInsn(Opcodes.ILOAD, maskLocal); insn(Opcodes.IXOR)
+            ldc(bits xor states[block]); insn(Opcodes.IXOR)
+            if (value is Float) invokeStatic("java/lang/Float", "intBitsToFloat", "(I)F")
+          }.instructions())
         }
         is Long, is Double -> {
           val bits = if (value is Double) value.toRawBits() else value.toLong()
-          add(VarInsnNode(Opcodes.ILOAD, stateLocal))
-          add(VarInsnNode(Opcodes.ILOAD, maskLocal))
-          add(InsnNode(Opcodes.IXOR))
-          add(InsnNode(Opcodes.I2L))
-          add(LdcInsnNode(bits xor states[block].toLong()))
-          add(InsnNode(Opcodes.LXOR))
-          if (value is Double) add(MethodInsnNode(Opcodes.INVOKESTATIC,
-            "java/lang/Double", "longBitsToDouble", "(J)D", false))
+          add(buildMethod {
+            varInsn(Opcodes.ILOAD, stateLocal); varInsn(Opcodes.ILOAD, maskLocal); insn(Opcodes.IXOR)
+            insn(Opcodes.I2L)
+            ldc(bits xor states[block].toLong()); insn(Opcodes.LXOR)
+            if (value is Double) invokeStatic("java/lang/Double", "longBitsToDouble", "(J)D")
+          }.instructions())
         }
         else -> add(node)
       }
@@ -375,10 +371,10 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
     output.add(LookupSwitchInsnNode(defaultCase, sorted.map { states[it] }.toIntArray(),
       sorted.map { caseLabels[it] }.toTypedArray()))
     output.add(defaultCase)
-    output.add(TypeInsnNode(Opcodes.NEW, "java/lang/IllegalStateException"))
-    output.add(InsnNode(Opcodes.DUP))
-    output.add(MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/IllegalStateException", "<init>", "()V", false))
-    output.add(InsnNode(Opcodes.ATHROW))
+    output.add(buildMethod {
+      typeInsn(Opcodes.NEW, "java/lang/IllegalStateException"); insn(Opcodes.DUP)
+      invokeSpecial("java/lang/IllegalStateException", "<init>", "()V"); insn(Opcodes.ATHROW)
+    }.instructions())
 
     method.instructions.clear()
     method.instructions.add(output)

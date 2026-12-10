@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.transformer.arithmetic
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.transformer.*
+import com.peco2282.obfaryn.platformkit.asm.buildMethod
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
 import java.util.Random
@@ -44,23 +45,24 @@ class IntegerArithmeticTransformer @JvmOverloads constructor(
         val wide = instruction.opcode in setOf(LADD, LSUB, LXOR)
         if (instruction.opcode !in setOf(IADD, ISUB, IXOR, LADD, LSUB, LXOR)) continue
         val key = if (wide) random.nextLong() else random.nextInt().toLong()
-        val code = InsnList()
         // Only the top operand is transformed, so side effects and operand evaluation stay ordered.
-        fun constant(value: Long) { code.add(LdcInsnNode(if (wide) value else value.toInt())) }
-        when (instruction.opcode) {
-          IADD, LADD -> { // a + b == (a + (b + k)) - k, with JVM modular overflow.
-            constant(key); code.add(InsnNode(if (wide) LADD else IADD))
-            code.add(InsnNode(instruction.opcode)); constant(key); code.add(InsnNode(if (wide) LSUB else ISUB))
+        val code = buildMethod {
+          val constant: (Long) -> Unit = { ldc(if (wide) it else it.toInt()) }
+          when (instruction.opcode) {
+            IADD, LADD -> { // a + b == (a + (b + k)) - k, with JVM modular overflow.
+              constant(key); insn(if (wide) LADD else IADD)
+              insn(instruction.opcode); constant(key); insn(if (wide) LSUB else ISUB)
+            }
+            ISUB, LSUB -> { // a - b == (a - (b + k)) + k.
+              constant(key); insn(if (wide) LADD else IADD)
+              insn(instruction.opcode); constant(key); insn(if (wide) LADD else IADD)
+            }
+            else -> { // a xor b == (a xor (b xor k)) xor k.
+              constant(key); insn(instruction.opcode)
+              insn(instruction.opcode); constant(key); insn(instruction.opcode)
+            }
           }
-          ISUB, LSUB -> { // a - b == (a - (b + k)) + k.
-            constant(key); code.add(InsnNode(if (wide) LADD else IADD))
-            code.add(InsnNode(instruction.opcode)); constant(key); code.add(InsnNode(if (wide) LADD else IADD))
-          }
-          else -> { // a xor b == (a xor (b xor k)) xor k.
-            constant(key); code.add(InsnNode(instruction.opcode))
-            code.add(InsnNode(instruction.opcode)); constant(key); code.add(InsnNode(instruction.opcode))
-          }
-        }
+        }.instructions()
         method.instructions.insertBefore(instruction, code)
         method.instructions.remove(instruction)
         operations++
