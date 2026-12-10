@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Changed
+
+- Budgeted body passes now run a post-transform verification gate: every method a pass changed (and
+  every injected helper) is data-flow verified with ASM's `BasicVerifier` (recomputing maxs first),
+  and a class whose transform produces invalid bytecode is rolled back with a
+  `verify:invalid-bytecode` reason in the transformation report, instead of that bytecode reaching
+  the output or failing in the consumer's JVM. Verification is hierarchy-agnostic, so it needs no
+  classpath and never rejects a valid application reference type.
+- String encryption recomputes stack-map frames on output (`requiresFrameRecomputation`), so a
+  pluggable `StringEncryptionCodec` whose decryptor contains branches no longer has to hand-write
+  `FrameNode`s; the bundled rolling/XOR codecs and the default number strategy are now assembled with
+  the `InstructionBuilder` DSL.
+
 ## [1.5.0]
 
 ### Added

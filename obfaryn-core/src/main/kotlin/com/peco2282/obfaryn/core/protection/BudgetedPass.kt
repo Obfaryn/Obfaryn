@@ -10,6 +10,8 @@ import org.objectweb.asm.MethodTooLargeException
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.commons.CodeSizeEvaluator
 import org.objectweb.asm.tree.*
+import org.objectweb.asm.tree.analysis.Analyzer
+import org.objectweb.asm.tree.analysis.BasicVerifier
 
 internal data class MethodSize(val instructions: Int, val branches: Int, val bytes: Int) {
   companion object {
@@ -119,6 +121,28 @@ internal class BudgetedPass(
         rejection = "classfile:constant-pool-limit"
       } catch (_: MethodTooLargeException) {
         rejection = "classfile:method-code-limit"
+      }
+      if (rejection == null) {
+        // Post-transform verification gate: data-flow-verify every method this pass changed (and
+        // all injected helpers), recomputing maxs so an understated maxStack is corrected rather
+        // than flagged. A genuinely invalid transform (stack imbalance, bad operands, an illegal
+        // instruction sequence) is rejected and rolled back here with a diagnostic, instead of
+        // reaching the final writer or the consumer's JVM. BasicVerifier is hierarchy-agnostic, so
+        // it needs no classpath and never falsely rejects an application reference type.
+        fun verifiable(m: MethodNode) = m.instructions.size() > 0 &&
+          m.access and (Opcodes.ACC_ABSTRACT or Opcodes.ACC_NATIVE) == 0 &&
+          m.instructions.toArray().none { it.opcode == Opcodes.JSR || it.opcode == Opcodes.RET }
+        val changedMethods = candidate.methods.filter { m ->
+          verifiable(m) && before[m.name + m.desc].let { it == null || !sameCode(it, m) }
+        }.map { candidate to it }
+        val helperMethods = helpers.flatMap { owner -> owner.methods.filter(::verifiable).map { owner to it } }
+        val invalid = (changedMethods + helperMethods).firstOrNull { (owner, method) ->
+          runCatching { Analyzer(BasicVerifier()).analyzeAndComputeMaxs(owner.name, method) }.isFailure
+        }
+        if (invalid != null) {
+          val (owner, method) = invalid
+          rejection = "verify:invalid-bytecode:${context.transformationInputs.methodIdentity(owner, method)}"
+        }
       }
       val accepted = rejection == null
       if (accepted) {
