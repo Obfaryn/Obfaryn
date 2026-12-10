@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.6.0]
+
 ### Security
 
 - The install scripts no longer fetch and `eval`/execute a banner script from the mutable `main`
@@ -33,6 +35,24 @@ changes made after the latest such tag.
   pluggable `StringEncryptionCodec` whose decryptor contains branches no longer has to hand-write
   `FrameNode`s; the bundled rolling/XOR codecs and the default number strategy are now assembled with
   the `InstructionBuilder` DSL.
+
+### Fixed
+
+- Public API: `MapPlatformOptions.names` returns a detached snapshot so a caller cannot remove a key
+  through it; `annotationPolicy { }` snapshots its properties into an immutable policy; `NameMapping`
+  round-trips a field whose name contains `(` and emits a format-version header when provenance is present.
+- Renaming: generated class names avoid the Windows reserved device names (`con`/`prn`/`aux`/`nul`/…);
+  `ReflectionScanner` resolves the `Class.forName`/`ClassLoader.loadClass` argument by dataflow, so it no
+  longer keeps the wrong class and now covers `loadClass` and the three-argument `forName`.
+- `InstructionBuilder.pushFloat`/`pushDouble` preserve negative zero; the virtualization verifier accepts a
+  non-empty operand stack at `athrow`.
+- API docs: the publish job no longer fails on a now-unused translation and auto-resyncs `catalog.json` on
+  `main`; the SPI baseline fetch retries a transient Maven Central 429.
+- Gradle: remote publishing-URL validation is deferred to the publish task (a release-only
+  `secrets.properties` no longer breaks `test`); the wrapper pins `distributionSha256Sum`; the misleading
+  `junit6`/`junit-bom` aliases that resolved to JUnit 5 are removed.
+- Documentation corrections across the English and Japanese guides (prelink vs JVM linkage, budget
+  rollback scope, `abi-diff` vs `diagnose` inputs, `findConstructor`, apply-mapping status, and more).
 
 ## [1.5.0]
 
