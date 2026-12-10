@@ -69,9 +69,17 @@ else
 fi
 
 info "Installing to ${INSTALL_DIR}..."
+# Extract and sanity-check into a staging directory FIRST, so a corrupt or failed download never
+# destroys an existing installation (the old rm -rf ran before extraction).
+STAGE="${TMP_DIR}/stage"
+mkdir -p "$STAGE"
+tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "$STAGE" --strip-components=1 \
+  || die "failed to extract ${ARCHIVE}; existing install left untouched"
+[ -x "${STAGE}/bin/obfaryn" ] \
+  || die "extracted archive is missing bin/obfaryn; existing install left untouched"
 rm -rf "$INSTALL_DIR"
-mkdir -p "$INSTALL_DIR" "$BIN_DIR"
-tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "$INSTALL_DIR" --strip-components=1
+mkdir -p "$(dirname "$INSTALL_DIR")" "$BIN_DIR"
+mv "$STAGE" "$INSTALL_DIR"
 
 ln -sf "${INSTALL_DIR}/bin/obfaryn" "${BIN_DIR}/obfaryn"
 

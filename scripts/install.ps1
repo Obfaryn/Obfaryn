@@ -54,8 +54,11 @@ Expand-Archive -Path $TempZip -DestinationPath $TempExtract
 Remove-Item $TempZip
 
 Info "Installing to $InstallDir..."
-if (Test-Path $InstallDir) { Remove-Item $InstallDir -Recurse -Force }
+# Confirm the extracted root exists BEFORE removing the existing install, so a corrupt archive
+# does not delete the current installation and then fail the move.
 $ExtractedRoot = Get-ChildItem -Path $TempExtract -Directory | Select-Object -First 1
+if (-not $ExtractedRoot) { throw "extracted archive is missing its root directory; existing install left untouched" }
+if (Test-Path $InstallDir) { Remove-Item $InstallDir -Recurse -Force }
 Move-Item -Path $ExtractedRoot.FullName -Destination $InstallDir
 Remove-Item $TempExtract -Recurse -Force
 
