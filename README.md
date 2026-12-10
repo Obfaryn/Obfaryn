@@ -4,8 +4,8 @@
 
 <p align="center">
   <a href="https://central.sonatype.com/namespace/com.peco2282.obfaryn"><img src="https://img.shields.io/maven-central/v/com.peco2282.obfaryn/obfaryn-core?label=Maven%20Central&color=blue" alt="Maven Central"></a>
-  <a href="https://github.com/Obfaryn/Obfaryn/actions/workflows/verification.yml"><img src="https://img.shields.io/github/actions/workflow/status/Obfaryn/Obfaryn/verification.yml?branch=main&label=build" alt="Build"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/Obfaryn/Obfaryn?color=brightgreen" alt="License: MPL-2.0"></a>
+  <a href="https://github.com/peco2282/Obfaryn/actions/workflows/verification.yml"><img src="https://img.shields.io/github/actions/workflow/status/peco2282/Obfaryn/verification.yml?branch=main&label=build" alt="Build"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/peco2282/Obfaryn?color=brightgreen" alt="License: MPL-2.0"></a>
   <img src="https://img.shields.io/badge/Java-8%2B-ED8B00?logo=openjdk&logoColor=white" alt="Java 8+ (library & CLI bytecode)">
   <img src="https://img.shields.io/badge/Kotlin-2.1-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin 2.1 (language level)">
   <a href="https://obfaryn.github.io/Obfaryn/api/"><img src="https://img.shields.io/badge/API%20docs-Dokka-025997" alt="API docs"></a>
@@ -73,15 +73,15 @@ obfaryn {
 
 Install from a GitHub Release (Linux/macOS):
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Obfaryn/Obfaryn/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/peco2282/Obfaryn/v1.5.0/scripts/install.sh | bash
 ```
 Windows (PowerShell):
 ```powershell
-iwr https://raw.githubusercontent.com/Obfaryn/Obfaryn/main/scripts/install.ps1 -UseBasicParsing | iex
+iwr https://raw.githubusercontent.com/peco2282/Obfaryn/v1.5.0/scripts/install.ps1 -UseBasicParsing | iex
 ```
 Or build from a checkout:
 ```bash
-git clone https://github.com/Obfaryn/Obfaryn.git && cd Obfaryn
+git clone https://github.com/peco2282/Obfaryn.git && cd Obfaryn
 ./gradlew :obfaryn-cli:installDist
 ./obfaryn-cli/build/install/obfaryn/bin/obfaryn input.jar
 ```

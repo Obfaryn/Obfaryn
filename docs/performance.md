@@ -36,11 +36,10 @@ method is virtualized). Renaming is explicitly disabled in the fixture config so
 resolves the same class/method name without needing a mapping file.
 
 This does not replace VM-dispatch percentile/variance reporting across JVM forks
-(`virtualization.py` already does that, for 2 instruction shapes) or a whole tick workload
-(`run.py` already does that); it exists to isolate one pass's — or, for `VmShapeBenchmark`, one
-instruction shape's — per-call cost under JIT-warmed, steady-state conditions, which neither of
-those two scripts is designed to report, and across more shapes than `virtualization.py`'s `hot`/
-`tiny` pair.
+(`virtualization.py` already does that, for 3 instruction shapes — `hot`, `tiny` and `branch`) or a
+whole tick workload (`run.py` already does that); it exists to isolate one pass's — or, for
+`VmShapeBenchmark`, one instruction shape's — per-call cost under JIT-warmed, steady-state
+conditions, which neither of those two scripts is designed to report.
 
 ```bash
 ./gradlew :obfaryn-benchmarks:jmhJar
@@ -85,8 +84,9 @@ not the precise values):
 These figures came from 1 fork, 1–2 iterations of 200–300ms each — enough to confirm the benchmarks run correctly and that virtualized array/allocation shapes cost far more than the `hot`/`tiny` pair's ~14×/~2.3× (consistent with array/allocation bridging more JDK calls per op than a tight integer loop), not enough to treat the specific multiples as stable. A longer run is needed before drawing conclusions about which shape to prioritize for Phase 3's allocation work.
 
 Call indirection and prelink show no measurable overhead at this scale — expected, since once the
-`invokedynamic` call site is linked (prelink forces this up front; call indirection links lazily on
-first call) a steady-state call is an ordinary `MethodHandle` invocation, not meaningfully different
+`invokedynamic` call site is linked (prelink caches its resolved target ahead of first use, while
+the JVM still links the site on first use; call indirection links lazily on first call) a
+steady-state call is an ordinary `MethodHandle` invocation, not meaningfully different
 from the direct call it replaced. String encryption's decode cost (Base64 decode + a per-byte XOR
 loop) is paid once per literal: the decoded `String` is cached in a per-class slot after the first
 call (see "String/number encryption steady-state" below for the measured first-call versus warm cost). A longer, multi-fork run (`-f 3 -wi 5 -i 10`, no explicit `-w`/`-r`, ~15–20 minutes) is needed
@@ -130,10 +130,11 @@ latency percentiles, per-tick allocation, and a bit-identical checksum across va
 
 When the build has a prelinked case, the results carry a derived `prelink` block: the resolved site
 count, the up-front `prelinkNs` and its per-site cost, and the prelinked build's first-call latency
-against the un-prelinked `protected` build and against plain bytecode. Prelink **front-loads**
-`invokedynamic` site resolution — it spends that time up front so the first real call pays less
-first-use link cost; it is bounded by site count (chunked by the generator), and it does **not**
-remove the link/JIT cost or change steady-state latency. The block is absent when no prelink data was
+against the un-prelinked `protected` build and against plain bytecode. Prelink **prepares and
+caches the target ahead of first use** — it resolves the target handle and caches a fixed
+`CallSite` up front so the first real call does not pay that preparation; it is bounded by site
+count (chunked by the generator). The JVM's own `invokedynamic` linkage and the JIT work still
+occur at first use, so prelink does **not** remove the link/JIT cost or change steady-state latency. The block is absent when no prelink data was
 measured, so an unmeasured cost is never implied. The aggregation that produces medians, ratios and
 this block is covered by `python3 scripts/performance/run.py --self-test` (no JVM/Gradle build).
 
@@ -223,8 +224,8 @@ Size behaves as expected: each additional interpreter group adds about 5 KB (≈
 size is a direct output-size lever. The first call (`coldNs`, interpreter classload and link) did not
 grow with the number of groups (5–6 ms for `hot`, 3.1–3.6 ms for `tiny`), because only the groups a
 method actually uses are loaded; the differences are within what this host's noise allows. Steady-state
-dispatch is flat for `tiny` and `branch`, but `hot` was about 28% faster at size 1 (11.9 µs against
-15.2–15.3 µs) in this run. That is larger than the ±9% run-to-run variance noted above, so it may be real
+dispatch is flat for `tiny` and `branch`, but `hot`'s median latency at size 1 was about 22% lower
+(11.9 µs against 15.2–15.3 µs) in this run. That is larger than the ±9% run-to-run variance noted above, so it may be real
 (a smaller, per-method interpreter class is likelier to keep the JIT's type profile and inlining
 specific to one method), but a single sweep on a shared host with a three-method fixture does not
 establish it; repeat it before choosing a group size for speed. Use it for size: smaller groups cost
@@ -249,8 +250,11 @@ exclusion as the supported way to keep latency-critical methods out of virtualiz
 ## String/number encryption steady-state — `scripts/performance/encryption.py`
 
 Isolates the per-call cost of string and number obfuscation. Each measured `bench.Crypto` method
-returns a single literal, so the warm per-call delta is the decode work the transform adds on **every
-call**, so any cost that is not amortized shows up directly (unlike a one-time link). Three variants
+returns a single literal. For numeric literals the warm per-call delta is the arithmetic decode the
+transform adds on **every call**; for string literals the first call decrypts and populates the
+cache, and warm calls return the cached `String`, so the warm string delta measures that cached path
+rather than per-call decoding. Any cost that is not amortized shows up directly (unlike a one-time
+link). Three variants
 are compared with everything else (control flow, renaming, constant-field extraction) disabled:
 `plain` (encryption off), `encrypted` (string + number obfuscation on), and `hotpath` (the class
 annotated `@HotPath`, the supported way to keep a method out of body obfuscation — the control group,

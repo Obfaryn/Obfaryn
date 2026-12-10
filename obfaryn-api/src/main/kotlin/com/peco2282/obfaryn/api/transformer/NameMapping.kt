@@ -90,6 +90,7 @@ object MappingFormat {
   /** Current on-disk format revision, emitted only once provenance or other header data is present. */
   const val FORMAT_VERSION: Int = 1
   private const val SOURCE_PREFIX = "# source "
+  private const val VERSION_PREFIX = "# format "
   private const val PACKAGE_PREFIX = "package "
 
   /** Renders the given forward tables; returns `""` when every table and the provenance are empty. */
@@ -102,6 +103,9 @@ object MappingFormat {
   ): String {
     if (classes.isEmpty() && methods.isEmpty() && fields.isEmpty() && packages.isEmpty() && sources.isEmpty()) return ""
     return buildString {
+      // Emit the format revision whenever provenance (header data) is present, so a consumer can
+      // identify the advertised revision from the mapping header.
+      if (sources.isNotEmpty()) appendLine("$VERSION_PREFIX$FORMAT_VERSION")
       for (source in sources) appendLine("$SOURCE_PREFIX${source.identifier} ${source.digest}")
       for ((old, new) in classes) appendLine("$old -> $new")
       for ((key, new) in methods) appendLine("  ${key.owner}.${key.name}${key.desc} -> $new")
@@ -155,7 +159,11 @@ object MappingFormat {
           val owner = old.substringBeforeLast('.', "")
           val member = old.substringAfterLast('.')
           require(owner.isNotEmpty()) { "Invalid member mapping: $raw" }
-          if ('(' in member) {
+          // Distinguish a method from a field by the descriptor, not merely by the presence of
+          // '(': a method descriptor is parenthesized and always contains ')', while a field type
+          // descriptor never does. Keying on ')' lets a field whose name legitimately contains '('
+          // (e.g. `value(`) still round-trip through render/parse as a field.
+          if (')' in member) {
             methods[MemberKey(owner, member.substringBefore('('), member.substring(member.indexOf('(')))] = new
           } else {
             require(':' in member) { "Invalid field mapping: $raw" }

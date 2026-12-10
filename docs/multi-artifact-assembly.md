@@ -277,7 +277,7 @@ Phase C (子/ローカル): union の改名クラスを出自で分割 ＋ 各�
 
 - **ヘルパー名衝突**: body系がモジュール間で同名ヘルパーを生成し得る。モジュール namespace 化 or union 構築時の衝突拒否で回避（§12-2 で方式を決定）。
 - **kept外クラスを指す resource**: keep していない内部クラス名を独自設定ファイルが参照する場合、改名で壊れる → **keep の明示**を要求。改名されたアプリクラスの元名が保持 resource に残る場合は `ResourceReferenceScanner` が `AssemblyResult.warnings` に該当 resource とクラスを名指しで警告する（警告のみ、自動 keep はしない）。
-- **非原子性**: 複数 jar 書き出しは単一トランザクションではない。途中失敗で一部 jar のみ出力され得る。
+- **非原子性（公開モデル）**: 複数 jar 書き出しは単一トランザクションではない。実装では jar・マッピング・レポートをステージングしてからまとめてベストエフォートで公開する（ロックなし。§実装参照。初期の「各 jar を最終出力先へ直接書き出す」記述は本項が置き換える）。ステージング中の失敗は最終出力に影響しない。公開段階での失敗のみ一部 jar のみ出力された状態を残し得る。
 - **provenance / レポート**: `AssemblyResult.mapping` は出力成果物ごとに `MappingSource`（identifier = `stableId`、その JAR の `MappingDigest`）を1件ずつ付与する（1 マッピング・N 出力。単一経路の `MappingSource(output, digest)` と同等で、後続の apply-mapping がどの成果物の古いビルドを指しているか検出できる）。各モジュールの `config.transformationReport` も書き出される（アセンブリではその成果物の body パスのみ。グローバル rename は全体で1回のパスなので、どの単一成果物のレポートにも含まれない）。
 
 ---

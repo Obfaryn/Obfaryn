@@ -30,6 +30,7 @@ class PaddingTransformer(private val rounds: Int) : Transformer {
     count = 0
     for (owner in context.classes.values) for (method in owner.methods) {
       if (!context.transformationPolicy.canTransformBody(owner, method, isolatedBodyFeature)) continue
+      var padded = false
       for (instruction in method.instructions.toArray()) {
         if (instruction !is IntInsnNode || instruction.opcode !in setOf(Opcodes.BIPUSH, Opcodes.SIPUSH)) continue
         val padding = InsnList()
@@ -38,8 +39,13 @@ class PaddingTransformer(private val rounds: Int) : Transformer {
           padding.add(InsnNode(Opcodes.IXOR))
         }
         method.instructions.insert(instruction, padding)
+        padded = true
         count++
       }
+      // Each `ICONST_0` transiently adds one slot above the original push before `IXOR` restores
+      // the depth; rounds are sequential, so one extra slot covers the peak. Grow `maxStack` once
+      // per changed method so the emitted method never exceeds its declared maximum.
+      if (padded) method.maxStack += 1
     }
   }
 }

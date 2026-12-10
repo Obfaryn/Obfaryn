@@ -55,12 +55,31 @@ jobs:
       - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
       - name: Resolve release version from tag
         id: version
+        env:
+          # Pass the ref through the environment so the runner never parses it as shell source.
+          REF: ${{ inputs.tag || github.event.workflow_run.head_branch }}
         run: |
-          ref='${{ inputs.tag || github.event.workflow_run.head_branch }}'
-          version="${ref#v}"
+          if [ -z "$REF" ]; then
+            echo "No release tag ref supplied" >&2
+            exit 1
+          fi
+          # Require a release tag of the form v<digits>...; refuse anything that is not one before
+          # publishing secrets are ever used, so a branch name or an arbitrary ref cannot publish.
+          case "$REF" in
+            v[0-9]*) ;;
+            *) echo "Refusing to publish a ref that is not a release tag: $REF" >&2; exit 1 ;;
+          esac
+          version="${REF#v}"
           case "$version" in
             *[Ss][Nn][Aa][Pp][Ss][Hh][Oo][Tt]*)
               echo "A -SNAPSHOT tag cannot be published as a release: $version" >&2
+              exit 1 ;;
+          esac
+          # Only digits, dots and the usual semver pre-release/build characters are allowed, so no
+          # shell metacharacter can reach the publishing command below.
+          case "$version" in
+            ""|*[!0-9A-Za-z.+-]*)
+              echo "Release version contains unexpected characters: $version" >&2
               exit 1 ;;
           esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -70,7 +89,10 @@ jobs:
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          # Pass the derived version through the environment and quote its expansion below rather
+          # than interpolating it into the shell source of the publishing command.
+          RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: >-
           ./gradlew nmcpPublishAggregationToCentralPortal
-          -PreleaseVersion=${{ steps.version.outputs.version }}
+          "-PreleaseVersion=$RELEASE_VERSION"
           --no-configuration-cache --stacktrace

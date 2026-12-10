@@ -1,3 +1,4 @@
+import org.gradle.api.publish.maven.tasks.PublishToMavenRepository
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
@@ -44,13 +45,12 @@ val publishingSecrets = Properties().apply {
   if (secretsFile.isFile) secretsFile.inputStream().use { load(it) }
 }
 val publishingUrlKey = if (version.toString().contains("snapshot", ignoreCase = true)) "snapshotUrl" else "releaseUrl"
-val publishingUrl = providers.gradleProperty("publishRepositoryUrl").orNull
-  ?: publishingSecrets.getProperty(publishingUrlKey)?.also {
-    require(it.isNotBlank()) { "secrets.properties: $publishingUrlKey must not be blank" }
-  }
-  ?: if (rootProject.file("secrets.properties").isFile) {
-    error("secrets.properties: $publishingUrlKey is required")
-  } else null
+// Resolve the configured remote repository URL without failing during project configuration: a
+// missing or blank URL must not break ordinary development tasks (such as `test`) merely because a
+// release-only secrets.properties is present. Validation is deferred to the publishing task below.
+val publishingUrl: String? = (providers.gradleProperty("publishRepositoryUrl").orNull
+  ?: publishingSecrets.getProperty(publishingUrlKey))?.takeIf { it.isNotBlank() }
+val hasSecretsFile = rootProject.file("secrets.properties").isFile
 
 repositories {
   mavenCentral()
@@ -103,6 +103,19 @@ subprojects {
               password = publishingSecrets.getProperty("password") ?: providers.environmentVariable("MAVEN_PASSWORD").orNull
             }
           }
+        }
+      }
+    }
+    // Deferred validation: only a task that actually publishes to the remote "distribution"
+    // repository requires the URL, so a missing/blank URL fails here rather than during
+    // configuration of unrelated tasks.
+    tasks.withType<PublishToMavenRepository>().configureEach {
+      doFirst {
+        if (repository?.name == "distribution" && publishingUrl == null) {
+          throw GradleException(
+            if (hasSecretsFile) "secrets.properties: $publishingUrlKey is required to publish to the distribution repository"
+            else "publishRepositoryUrl or secrets.properties ($publishingUrlKey) must be set to publish to the distribution repository",
+          )
         }
       }
     }
@@ -159,7 +172,7 @@ subprojects {
 }
 
 dependencies {
-  testImplementation(platform(libs.junit.bom))
+  testImplementation(platform(libs.junit5.bom))
   testImplementation(libs.junit.jupiter)
   testRuntimeOnly(libs.junit.platform.launcher)
 

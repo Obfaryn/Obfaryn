@@ -70,4 +70,29 @@ class MappingFormatTest {
   @Test fun malformedLineIsRejected() {
     assertThrows(IllegalArgumentException::class.java) { MappingFormat.parse("com/example/Service a/b") }
   }
+
+  @Test fun fieldWhoseNameContainsParenthesisRoundTripsAsField() {
+    // A JVM field name may legitimately contain '('; it must not be misread as a method, whose
+    // descriptor is the only member text that contains ')'.
+    val model = NameMapping(
+      fields = linkedMapOf(MemberKey("com/example/Service", "value(", "I") to "a"),
+    )
+    val parsed = MappingFormat.parse(MappingFormat.render(model))
+    assertEquals(model.fields, parsed.fields)
+    assertTrue(parsed.methods.isEmpty())
+  }
+
+  @Test fun formatVersionCommentIsEmittedWhenProvenancePresent() {
+    val text = MappingFormat.render(
+      NameMapping(
+        classes = linkedMapOf("api/Greeter" to "a/a"),
+        sources = listOf(MappingSource("api.jar", "sha256:abc")),
+      )
+    )
+    assertTrue(text.lineSequence().any { it == "# format ${MappingFormat.FORMAT_VERSION}" })
+    // The version comment is an ordinary header comment and round-trips without affecting tables.
+    val parsed = MappingFormat.parse(text)
+    assertEquals(mapOf("api/Greeter" to "a/a"), parsed.classes)
+    assertEquals(listOf(MappingSource("api.jar", "sha256:abc")), parsed.sources)
+  }
 }

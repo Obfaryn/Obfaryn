@@ -17,8 +17,11 @@
 ## 2. 変える物
 - ビルドの `group`（現 `com.peco2282.obfaryn`）→ `com.obfaryn`。新座標: `com.obfaryn:obfaryn-api:<v>` 等。
 - 以降のリリースは新 groupId で publish。
-- **relocation POM**: 旧座標 `com.peco2282.obfaryn:<artifact>` の「最後の版」に Maven の
-  `<distributionManagement><relocation>` を入れ、新座標へ誘導（既存利用者は旧を引くと警告＋リダイレクト）。
+- **relocation POM**: 旧座標 `com.peco2282.obfaryn:<artifact>` に、まだ publish していない**新しい版**を1つ予約し、
+  その版として Maven の `<distributionManagement><relocation>` POM を publish する（Central の既存版 POM は
+  差し替え不能なため、既存の最終版を上書きすることはできない）。新規に旧座標を引く利用者はこの relocation 版へ
+  誘導される（警告＋リダイレクト）。旧版にピン留めした利用者は自動では追従しないため、この relocation 版の番号か
+  新座標のいずれを指定すべきかを明示して告知する。
 
 ## 3. 変えない物
 - パッケージ名 `com.peco2282.obfaryn.*`（§0 の非スコープ）。
@@ -38,11 +41,11 @@
 ## 5. リリース手段
 - **単独の意図的リリースで一括実施**。API は互換だが座標変更を明示するため **メジャー（例 2.0.0）** を推奨
   （relocation を「イベント」として分かりやすく）。
-- 手順: 新 groupId 発行 → 新座標で 2.0.0 を publish → 旧座標 `com.peco2282.obfaryn:*` の最終版に relocation POM を publish → 波及更新を同一リリースに含める。
+- 手順: 新 groupId 発行 → 新座標で 2.0.0 を publish → 旧座標 `com.peco2282.obfaryn:*` に予約した新しい版（既存版の上書きではない）として relocation POM を publish → 波及更新を同一リリースに含める。
 
 ## 6. 検証
 - `verify-published-artifacts.py --version 2.0.0`（新座標）で解決できる。
-- **旧座標**を引いて relocation 警告＋新座標へのリダイレクトが効くことを確認。
+- **旧座標の relocation 版**（予約した新しい版番号）を引いて relocation 警告＋新座標へのリダイレクトが効くことを確認。
 - `abi-diff` は緑のまま（API 不変、座標のみ差）。
 - Pro: 新 groupId で publish → `repo.obfaryn.com` 認証 200 / `maven.obfaryn.com` 新パス 404 を再確認。
 

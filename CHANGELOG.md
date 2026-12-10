@@ -121,7 +121,8 @@ changes made after the latest such tag.
   (bundled-library) classes out of the global rename unless Kotlin metadata is being stripped. It also
   runs the full reflection scan (application roots + the experimental dynamic-scan flag) instead of
   the degraded form. `AssemblyResult` gains a per-artifact `warnings` channel (defaulted, so existing
-  consumers are unaffected) carrying the reflection-scan advisories, kept-service-registration
+  Kotlin source that constructs it keeps compiling; callers compiled against the previous JVM
+  constructor descriptor should recompile) carrying the reflection-scan advisories, kept-service-registration
   diagnostics, the resource-reference warning above, and the whole-program rename pass's own warnings
   — the counterpart of `ObfuscationResult.warnings`. The single cross-artifact mapping now also
   carries one `MappingSource` per output artifact (identifier = `stableId`, digest of that JAR), so a
@@ -391,9 +392,10 @@ what it already shipped).
   `measurements`), so a benchmark result can be traced back to the machine and commit that
   produced it.
 - `ReflectionScanner` now also recognizes `MethodHandles.Lookup.findStatic`/`findVirtual`/
-  `findSpecial`/`findConstructor`/`findGetter`/`findSetter`/`findStaticGetter`/`findStaticSetter`/
+  `findSpecial`/`findGetter`/`findSetter`/`findStaticGetter`/`findStaticSetter`/
   `findVarHandle`/`findStaticVarHandle` calls with a literal `(Class refc, String name, ...)` pair
-  and protects the resolved member, the same way it already protected `Class.getMethod`/
+  (and `findConstructor(Class refc, MethodType type)`, which has no name argument, by its literal
+  receiver class alone) and protects the resolved member, the same way it already protected `Class.getMethod`/
   `getDeclaredMethod`/`getField`/`getDeclaredField`. Previously, a method or field reached only
   through `MethodHandles.Lookup` by name could be renamed out from under a correct, unprotected
   call, breaking at runtime with no warning. An unresolved lookup now reports a warning instead of

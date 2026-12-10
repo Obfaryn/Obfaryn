@@ -122,15 +122,19 @@ interface AnnotationPolicy {
       var targets: Set<AnnotationPolicyTarget> = emptySet()
       var reason: String = ""
 
-      fun build(): AnnotationPolicy = object : AnnotationPolicy {
-        override val descriptor: String
-          get() = this@Builder.descriptor
-        override val action: AnnotationPolicyAction
-          get() = this@Builder.action
-        override val targets: Set<AnnotationPolicyTarget>
-          get() = this@Builder.targets
-        override val reason: String
-          get() = this@Builder.reason
+      fun build(): AnnotationPolicy {
+        // Snapshot every property so the returned policy is immutable and unaffected by any later
+        // reuse of this builder; `targets` is detached from the configured set as well.
+        val descriptor = this.descriptor
+        val action = this.action
+        val targets = this.targets.toSet()
+        val reason = this.reason
+        return object : AnnotationPolicy {
+          override val descriptor: String = descriptor
+          override val action: AnnotationPolicyAction = action
+          override val targets: Set<AnnotationPolicyTarget> = targets
+          override val reason: String = reason
+        }
       }
     }
   }

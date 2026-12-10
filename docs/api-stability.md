@@ -66,9 +66,10 @@ can check against, instead of being re-litigated per pull request.
 
 1. A pull request that changes anything in the "what 1.0.0 promises" list gets called out as
    breaking in its description.
-2. A breaking change to a stable surface requires either a major version bump or an explicit,
-   documented deprecation window (old API kept working, marked `@Deprecated`, for at least one
-   minor release before removal).
+2. A breaking change to a stable surface always requires a major version bump. A deprecation
+   window is not an alternative to that bump but a courtesy before it: the old API is kept
+   working, marked `@Deprecated`, for at least one minor release, and its eventual *removal*
+   still lands in a major release.
 3. `obfaryn-api/src/test/kotlin/.../BinaryPolicyCompatibilityTest.kt`'s pattern (compile against
    an older interface shape, load against the current one) is the mechanical check for the
    "adding a method is not breaking" rule above; extend it when a new stable interface gains a

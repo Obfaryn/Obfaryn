@@ -196,8 +196,12 @@ class DefaultPlatformDetection(
  */
 class MapPlatformOptions(values: Map<String, String> = emptyMap()) : PlatformOptions {
   private val values = values.toMap()
-  /** Keys supplied at construction, including keys unknown to the consuming platform. */
-  override val names: Set<String> get() = values.keys
+  /**
+   * Keys supplied at construction, including keys unknown to the consuming platform. Returns a
+   * detached snapshot, so a caller (including a Java caller using the raw `Set`) cannot remove a
+   * key through this set and so change what [get] later resolves.
+   */
+  override val names: Set<String> get() = values.keys.toSet()
   /** Returns the exact stored string, or `null` for an absent, case-sensitive key. */
   override fun get(name: String): String? = values[name]
 }

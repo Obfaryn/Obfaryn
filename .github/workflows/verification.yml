@@ -196,11 +196,17 @@ jobs:
       # (manual dispatch with strict_performance_gate=true) because a shared runner's variance would
       # otherwise fail the job on noise rather than a real regression.
       - name: Run synthetic benchmark
+        env:
+          # Pass the free-form threshold inputs through the environment and expand them as quoted
+          # arguments, so neither value is parsed as shell source.
+          STRICT_GATE: ${{ github.event_name == 'workflow_dispatch' && inputs.strict_performance_gate }}
+          MAX_P99_RATIO: ${{ inputs.max_p99_ratio }}
+          MAX_EXTRA_BYTES_PER_TICK: ${{ inputs.max_extra_bytes_per_tick }}
         run: |
-          if [ "${{ github.event_name == 'workflow_dispatch' && inputs.strict_performance_gate }}" = "true" ]; then
+          if [ "$STRICT_GATE" = "true" ]; then
             python3 scripts/performance/run.py \
-              --max-p99-ratio "${{ inputs.max_p99_ratio }}" \
-              --max-extra-bytes-per-tick "${{ inputs.max_extra_bytes_per_tick }}"
+              --max-p99-ratio "$MAX_P99_RATIO" \
+              --max-extra-bytes-per-tick "$MAX_EXTRA_BYTES_PER_TICK"
           else
             python3 scripts/performance/run.py
           fi
