@@ -95,13 +95,18 @@ object PlatformExtensionApplier {
     val cleanup = mutableListOf<() -> Unit>()
     fun apply(nodes: MutableList<AnnotationNode>?, target: AnnotationPolicyTarget,
       invisible: MutableList<AnnotationNode>?, setInvisible: (MutableList<AnnotationNode>) -> Unit) {
-      val descriptors = nodes.orEmpty().mapTo(linkedSetOf()) { it.desc } + invisible.orEmpty().map { it.desc }
+      // Track the invisible list in a local that is set ONCE when the list is first created. The
+      // parameter `invisible` is a snapshot (often null); recomputing `invisible ?: new` per policy
+      // would install a fresh list each time, dropping an annotation synthesized by an earlier
+      // matching policy and making the duplicate check read a stale (null) list.
+      var current = invisible
+      val descriptors = nodes.orEmpty().mapTo(linkedSetOf()) { it.desc } + current.orEmpty().map { it.desc }
       for (policy in policies) {
         if (target !in policy.targets || policy.descriptor !in descriptors) continue
         val canonical = canonical(policy.action)
-        if (canonical in descriptors || invisible.orEmpty().any { it.desc == canonical }) continue
+        if (canonical in descriptors || current.orEmpty().any { it.desc == canonical }) continue
         val annotation = AnnotationNode(canonical)
-        val targetList = invisible ?: mutableListOf<AnnotationNode>().also(setInvisible)
+        val targetList = current ?: mutableListOf<AnnotationNode>().also { setInvisible(it); current = it }
         targetList += annotation
         cleanup += { targetList.remove(annotation) }
       }

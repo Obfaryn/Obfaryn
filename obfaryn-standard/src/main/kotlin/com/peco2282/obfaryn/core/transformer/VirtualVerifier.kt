@@ -201,7 +201,9 @@ internal object VirtualVerifier {
       when {
         op.isReturn -> {
           require(op != VirtualOperation.RETURN_VOID || returnKind == null) { "wrong return kind" }
-          require(stack.isEmpty()) { "nonempty stack at return" }
+          // `athrow` is allowed with other values still on the operand stack (e.g. Kotlin
+          // `foo(a, b ?: throw X())` leaves `a` on the stack), so only true returns must empty it.
+          require(op == VirtualOperation.THROW || stack.isEmpty()) { "nonempty stack at return" }
         }
         op == VirtualOperation.JUMP -> edge(instruction.operand, next)
         op.isBranch -> { edge(instruction.operand, next); edge(index + 1, next) }

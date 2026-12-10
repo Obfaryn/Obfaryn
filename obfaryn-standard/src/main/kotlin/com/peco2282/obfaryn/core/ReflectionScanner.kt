@@ -57,14 +57,18 @@ internal object ReflectionScanner {
         if (insn !is MethodInsnNode) continue
         // getDeclaredMethod(name, parameterTypes) puts an array construction between
         // the name literal and the call. Scan a bounded straight-line window.
-        val previous = generateSequence(insn.previous) { it.previous }.take(24)
-          .takeWhile { it !is MethodInsnNode && it.opcode != Opcodes.GOTO }
-          .filterIsInstance<LdcInsnNode>().firstOrNull { it.cst is String }
-        val value = previous?.cst as? String
         val location = "${node.name}.${method.name}${method.desc}"
         when {
           (insn.owner == "java/lang/Class" && insn.name == "forName" && insn.desc.startsWith("(Ljava/lang/String;")) ||
             (insn.owner == "java/lang/ClassLoader" && insn.name == "loadClass" && insn.desc.startsWith("(Ljava/lang/String;")) -> {
+            // Resolve the class-name argument by dataflow: the first parameter sits at
+            // stackSize - argCount. Keep it only when a single string literal actually reaches the
+            // argument. A nearest-constant window could pick an unrelated literal (keeping the wrong
+            // class and renaming the real one), and it also missed loadClass and the 3-arg forName.
+            val frame = frames?.get(index)
+            val argCount = Type.getArgumentTypes(insn.desc).size
+            val nameSource = frame?.takeIf { it.stackSize >= argCount }?.getStack(frame.stackSize - argCount)
+            val value = (nameSource?.insns?.singleOrNull() as? LdcInsnNode)?.cst as? String
             if (value != null && value.matches(CONSTANT_CLASS_NAME)) {
               keep.keepClass(value)
               warnings += "Possible reflective class reference: $value at $location (class kept)"

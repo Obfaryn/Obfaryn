@@ -114,7 +114,8 @@ public interface InstructionBuilder {
 
 	/** Pushes a {@code float}, using {@code FCONST_0/1/2} when possible. */
 	default InstructionBuilder pushFloat(float v) {
-		if (v == 0.0f) return insn(Opcodes.FCONST_0);
+		// Bit-pattern compare so -0.0f is NOT emitted as FCONST_0 (which pushes +0.0f).
+		if (Float.floatToRawIntBits(v) == 0) return insn(Opcodes.FCONST_0);
 		if (v == 1.0f) return insn(Opcodes.FCONST_1);
 		if (v == 2.0f) return insn(Opcodes.FCONST_2);
 		return ldc(Float.valueOf(v));
@@ -122,7 +123,8 @@ public interface InstructionBuilder {
 
 	/** Pushes a {@code double}, using {@code DCONST_0}/{@code DCONST_1} when possible. */
 	default InstructionBuilder pushDouble(double v) {
-		if (v == 0.0d) return insn(Opcodes.DCONST_0);
+		// Bit-pattern compare so -0.0 is NOT emitted as DCONST_0 (which pushes +0.0).
+		if (Double.doubleToRawLongBits(v) == 0L) return insn(Opcodes.DCONST_0);
 		if (v == 1.0d) return insn(Opcodes.DCONST_1);
 		return ldc(Double.valueOf(v));
 	}

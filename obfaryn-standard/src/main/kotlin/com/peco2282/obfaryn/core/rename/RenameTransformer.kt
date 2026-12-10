@@ -96,8 +96,11 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
     val pinnedPackages = if (target == null) emptySet() else nodes.filter { node ->
       protectedClass(node) || (listOfNotNull(node.superName) + node.interfaces).any {
         it !in context.classes && it.substringBeforeLast('/', "") == node.name.substringBeforeLast('/', "") &&
-          // If the reference target is also in an application package, it will be relocated together,
-          // so it should not pin the package.
+          // The waiver assumes every application-package class flattens to the SAME target package,
+          // which holds for a single build and for a coordinated multi-artifact (apply-mapping) build
+          // where all artifacts share one target. It does NOT hold if an application class this run
+          // references is processed separately with a different target; package-private access across
+          // them would then fail at runtime, so keep application packages consistent across runs.
           !isInApplicationPackage(it)
       } || node.methods.any { method ->
         (method.access and (Opcodes.ACC_PUBLIC or Opcodes.ACC_PROTECTED or Opcodes.ACC_PRIVATE) == 0 &&

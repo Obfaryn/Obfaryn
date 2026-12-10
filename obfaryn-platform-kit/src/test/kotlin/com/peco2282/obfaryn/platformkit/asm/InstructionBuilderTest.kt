@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes.ALOAD
 import org.objectweb.asm.Opcodes.ARETURN
+import org.objectweb.asm.Opcodes.DRETURN
+import org.objectweb.asm.Opcodes.FRETURN
 import org.objectweb.asm.Opcodes.ACC_PUBLIC
 import org.objectweb.asm.Opcodes.ACC_STATIC
 import org.objectweb.asm.Opcodes.ARRAYLENGTH
@@ -196,5 +198,18 @@ class InstructionBuilderTest {
 				staticMethod("gen/CopyC", "f", "()I", c).invoke(null) as Int,
 			),
 		)
+	}
+
+	@Test
+	fun `pushFloat and pushDouble preserve negative zero`() {
+		// -0.0 must not collapse to FCONST_0/DCONST_0 (which push +0.0); it changes 1/x, copySign, etc.
+		val negF = staticMethod("gen/NegZeroF", "v", "()F", buildMethod { pushFloat(-0.0f); insn(FRETURN) })
+		assertEquals(Int.MIN_VALUE, java.lang.Float.floatToRawIntBits(negF.invoke(null) as Float))
+		val posF = staticMethod("gen/PosZeroF", "v", "()F", buildMethod { pushFloat(0.0f); insn(FRETURN) })
+		assertEquals(0, java.lang.Float.floatToRawIntBits(posF.invoke(null) as Float))
+		val negD = staticMethod("gen/NegZeroD", "v", "()D", buildMethod { pushDouble(-0.0); insn(DRETURN) })
+		assertEquals(Long.MIN_VALUE, java.lang.Double.doubleToRawLongBits(negD.invoke(null) as Double))
+		val posD = staticMethod("gen/PosZeroD", "v", "()D", buildMethod { pushDouble(0.0); insn(DRETURN) })
+		assertEquals(0L, java.lang.Double.doubleToRawLongBits(posD.invoke(null) as Double))
 	}
 }

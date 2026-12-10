@@ -52,7 +52,20 @@ internal class BudgetedPass(
           else -> pending[internalName] ?: context.findClass(internalName)
         }
         override fun hasClass(internalName: String) = findClass(internalName) != null
-        override fun putClass(node: ClassNode) { pending[node.name] = node }
+        override fun putClass(node: ClassNode) {
+          // A budgeted body pass edits the candidate IN PLACE (it is exposed via `classes`/
+          // `findClass`); putClass is for injecting NEW helper classes only. Re-putting the same
+          // candidate object is a harmless no-op, but a DIFFERENT node under the candidate's name
+          // would be saved on acceptance (pending overwrites the candidate) WITHOUT ever being
+          // measured by the budget loop, which measures `candidate`. Reject that so the budget can
+          // never be bypassed by replacing the class instead of editing it.
+          if (node === candidate) return
+          require(node.name != candidate.name) {
+            "A budgeted body pass must edit the candidate ${candidate.name} in place, not replace it " +
+              "via putClass; putClass is for injecting new helper classes only."
+          }
+          pending[node.name] = node
+        }
         override operator fun plusAssign(node: ClassNode) { putClass(node) }
         override operator fun plusAssign(entry: ResourceEntry) { putResource(entry) }
         override fun removeClass(internalName: String): ClassNode =
