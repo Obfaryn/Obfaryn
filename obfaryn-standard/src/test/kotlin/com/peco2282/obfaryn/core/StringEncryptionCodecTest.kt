@@ -28,8 +28,19 @@ class StringEncryptionCodecTest {
   }
 
   private fun loadOutput(node: ClassNode, classes: Collection<ClassNode> = listOf(node)): Class<*> {
+    // Mirror the real output path: string encryption declares requiresFrameRecomputation, so the
+    // JarWriter writes with COMPUTE_FRAMES. That lets a pluggable codec (e.g. the InstructionBuilder-
+    // based XOR decryptor loop) omit hand-written stack-map frames. getCommonSuperClass falls back to
+    // Object for the in-memory classes under test so frame computation never calls Class.forName on them.
+    val names = classes.mapTo(hashSetOf()) { it.name }
     val bytecode = classes.associate { current ->
-      current.name.replace('/', '.') to ClassWriter(ClassWriter.COMPUTE_MAXS).also { current.accept(it) }.toByteArray()
+      val writer = object : ClassWriter(ClassWriter.COMPUTE_FRAMES or ClassWriter.COMPUTE_MAXS) {
+        override fun getCommonSuperClass(type1: String, type2: String): String =
+          if (type1 in names || type2 in names) "java/lang/Object"
+          else runCatching { super.getCommonSuperClass(type1, type2) }.getOrDefault("java/lang/Object")
+      }
+      current.accept(writer)
+      current.name.replace('/', '.') to writer.toByteArray()
     }
     return object : ClassLoader(javaClass.classLoader) {
       override fun findClass(name: String): Class<*> = bytecode[name]?.let {

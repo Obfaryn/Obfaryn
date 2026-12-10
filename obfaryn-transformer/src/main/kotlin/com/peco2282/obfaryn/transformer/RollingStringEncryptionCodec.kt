@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.StringEncryptionResult
+import com.peco2282.obfaryn.platformkit.asm.buildMethod
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.*
 import java.util.Base64
@@ -22,49 +23,54 @@ class RollingStringEncryptionCodec : StringEncryptionCodec {
   }
 
   override fun generateDecryptor(owner: String, method: MethodNode) {
-    val code = method.instructions
-    fun op(opcode: Int) = code.add(InsnNode(opcode))
-    fun load(opcode: Int, slot: Int) = code.add(VarInsnNode(opcode, slot))
-    fun constant(value: Int) = code.add(LdcInsnNode(value))
-    fun rotate(bits: Int) {
-      constant(bits)
-      code.add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "rotateLeft", "(II)I", false))
+    // Built with the platform-kit InstructionBuilder; the decode loop's branches carry no
+    // hand-written stack-map frames because StringEncryptionTransformer recomputes frames on output.
+    val built = buildMethod {
+      val loop = newLabel()
+      val done = newLabel()
+      fun rotate(bits: Int) { ldc(bits); invokeStatic("java/lang/Integer", "rotateLeft", "(II)I") }
+
+      invokeStatic("java/util/Base64", "getDecoder", "()Ljava/util/Base64\$Decoder;")
+      varInsn(Opcodes.ALOAD, 0)
+      invokeVirtual("java/util/Base64\$Decoder", "decode", "(Ljava/lang/String;)[B")
+      varInsn(Opcodes.ASTORE, 2)
+
+      varInsn(Opcodes.ALOAD, 2); insn(Opcodes.ARRAYLENGTH); insn(Opcodes.ICONST_1); insn(Opcodes.IUSHR)
+      intInsn(Opcodes.NEWARRAY, Opcodes.T_CHAR); varInsn(Opcodes.ASTORE, 3)
+      insn(Opcodes.ICONST_0); varInsn(Opcodes.ISTORE, 4)
+      varInsn(Opcodes.ILOAD, 1); ldc(0x6A09E667); insn(Opcodes.IXOR); varInsn(Opcodes.ISTORE, 5)
+
+      mark(loop)
+      varInsn(Opcodes.ILOAD, 4); varInsn(Opcodes.ALOAD, 3); insn(Opcodes.ARRAYLENGTH)
+      jump(Opcodes.IF_ICMPGE, done)
+
+      varInsn(Opcodes.ILOAD, 5); varInsn(Opcodes.ILOAD, 4); insn(Opcodes.IADD)
+      ldc(0x3C6EF372); insn(Opcodes.IADD); rotate(13)
+      ldc(-1640531527); insn(Opcodes.IMUL); varInsn(Opcodes.ISTORE, 5)
+
+      varInsn(Opcodes.ALOAD, 2); varInsn(Opcodes.ILOAD, 4); insn(Opcodes.ICONST_1); insn(Opcodes.ISHL)
+      insn(Opcodes.BALOAD); ldc(255); insn(Opcodes.IAND); ldc(8); insn(Opcodes.ISHL)
+      varInsn(Opcodes.ALOAD, 2); varInsn(Opcodes.ILOAD, 4); insn(Opcodes.ICONST_1); insn(Opcodes.ISHL)
+      insn(Opcodes.ICONST_1); insn(Opcodes.IADD); insn(Opcodes.BALOAD); ldc(255); insn(Opcodes.IAND)
+      insn(Opcodes.IOR); varInsn(Opcodes.ISTORE, 6)
+
+      varInsn(Opcodes.ALOAD, 3); varInsn(Opcodes.ILOAD, 4); varInsn(Opcodes.ILOAD, 6)
+      varInsn(Opcodes.ILOAD, 5); insn(Opcodes.IXOR)
+      varInsn(Opcodes.ILOAD, 5); ldc(16); insn(Opcodes.IUSHR); insn(Opcodes.IXOR)
+      insn(Opcodes.I2C); insn(Opcodes.CASTORE)
+
+      varInsn(Opcodes.ILOAD, 5); varInsn(Opcodes.ILOAD, 6); insn(Opcodes.IXOR); rotate(7)
+      varInsn(Opcodes.ILOAD, 1); insn(Opcodes.IADD); varInsn(Opcodes.ILOAD, 4); insn(Opcodes.IADD)
+      varInsn(Opcodes.ISTORE, 5)
+      iinc(4, 1); jump(Opcodes.GOTO, loop)
+
+      mark(done)
+      typeInsn(Opcodes.NEW, "java/lang/String"); insn(Opcodes.DUP); varInsn(Opcodes.ALOAD, 3)
+      invokeSpecial("java/lang/String", "<init>", "([C)V")
+      insn(Opcodes.ARETURN)
     }
-    fun frame() = code.add(FrameNode(Opcodes.F_NEW, 6,
-      arrayOf<Any>("java/lang/String", Opcodes.INTEGER, "[B", "[C", Opcodes.INTEGER, Opcodes.INTEGER), 0, null))
-    code.add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Base64", "getDecoder", "()Ljava/util/Base64\$Decoder;", false))
-    load(Opcodes.ALOAD, 0)
-    code.add(MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Base64\$Decoder", "decode", "(Ljava/lang/String;)[B", false))
-    load(Opcodes.ASTORE, 2)
-    load(Opcodes.ALOAD, 2); op(Opcodes.ARRAYLENGTH); op(Opcodes.ICONST_1); op(Opcodes.IUSHR)
-    code.add(IntInsnNode(Opcodes.NEWARRAY, Opcodes.T_CHAR)); load(Opcodes.ASTORE, 3)
-    op(Opcodes.ICONST_0); load(Opcodes.ISTORE, 4)
-    load(Opcodes.ILOAD, 1); constant(0x6A09E667); op(Opcodes.IXOR); load(Opcodes.ISTORE, 5)
-    val loop = LabelNode(); val done = LabelNode()
-    code.add(loop); frame()
-    load(Opcodes.ILOAD, 4); load(Opcodes.ALOAD, 3); op(Opcodes.ARRAYLENGTH)
-    code.add(JumpInsnNode(Opcodes.IF_ICMPGE, done))
-    load(Opcodes.ILOAD, 5); load(Opcodes.ILOAD, 4); op(Opcodes.IADD)
-    constant(0x3C6EF372); op(Opcodes.IADD); rotate(13)
-    constant(-1640531527); op(Opcodes.IMUL); load(Opcodes.ISTORE, 5)
-    load(Opcodes.ALOAD, 2); load(Opcodes.ILOAD, 4); op(Opcodes.ICONST_1); op(Opcodes.ISHL)
-    op(Opcodes.BALOAD); constant(255); op(Opcodes.IAND); constant(8); op(Opcodes.ISHL)
-    load(Opcodes.ALOAD, 2); load(Opcodes.ILOAD, 4); op(Opcodes.ICONST_1); op(Opcodes.ISHL)
-    op(Opcodes.ICONST_1); op(Opcodes.IADD); op(Opcodes.BALOAD); constant(255); op(Opcodes.IAND)
-    op(Opcodes.IOR); load(Opcodes.ISTORE, 6)
-    load(Opcodes.ALOAD, 3); load(Opcodes.ILOAD, 4); load(Opcodes.ILOAD, 6)
-    load(Opcodes.ILOAD, 5); op(Opcodes.IXOR)
-    load(Opcodes.ILOAD, 5); constant(16); op(Opcodes.IUSHR); op(Opcodes.IXOR)
-    op(Opcodes.I2C); op(Opcodes.CASTORE)
-    load(Opcodes.ILOAD, 5); load(Opcodes.ILOAD, 6); op(Opcodes.IXOR); rotate(7)
-    load(Opcodes.ILOAD, 1); op(Opcodes.IADD); load(Opcodes.ILOAD, 4); op(Opcodes.IADD)
-    load(Opcodes.ISTORE, 5)
-    code.add(IincInsnNode(4, 1)); code.add(JumpInsnNode(Opcodes.GOTO, loop))
-    code.add(done); frame()
-    code.add(TypeInsnNode(Opcodes.NEW, "java/lang/String")); op(Opcodes.DUP); load(Opcodes.ALOAD, 3)
-    code.add(MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/String", "<init>", "([C)V", false))
-    op(Opcodes.ARETURN)
     method.maxLocals = 7
     method.maxStack = 6
+    built.applyTo(method)
   }
 }

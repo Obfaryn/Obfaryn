@@ -18,6 +18,10 @@ class StringEncryptionTransformer(
   override val transformedCount: Int get() = count
   override val id = StandardPassIds.STRING_ENCRYPTION
   override val order = 20
+  // The injected decryptor can contain branches (e.g. the XOR codec's decode loop). Recompute
+  // stack-map frames on output so a pluggable codec does not have to hand-write FrameNodes — the
+  // InstructionBuilder-based codecs emit no frames and would otherwise fail JVM verification.
+  override val requiresFrameRecomputation = true
   var count = 0
     private set
 

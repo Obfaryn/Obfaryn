@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.StringEncryptionResult
+import com.peco2282.obfaryn.platformkit.asm.buildMethod
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.*
 import java.nio.charset.StandardCharsets
@@ -15,42 +16,55 @@ class XorStringEncryptionCodec : StringEncryptionCodec {
   }
 
   override fun generateDecryptor(owner: String, method: MethodNode) {
-    val l0 = LabelNode()
-    val l1 = LabelNode()
-    method.instructions.add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Base64", "getDecoder", "()Ljava/util/Base64\$Decoder;", false))
-    method.instructions.add(VarInsnNode(Opcodes.ALOAD, 0))
-    method.instructions.add(MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/Base64\$Decoder", "decode", "(Ljava/lang/String;)[B", false))
-    method.instructions.add(VarInsnNode(Opcodes.ASTORE, 2))
-    method.instructions.add(InsnNode(Opcodes.ICONST_0))
-    method.instructions.add(VarInsnNode(Opcodes.ISTORE, 3))
-    method.instructions.add(l0)
-    method.instructions.add(FrameNode(Opcodes.F_NEW, 4, arrayOf("java/lang/String", Opcodes.INTEGER, "[B", Opcodes.INTEGER), 0, null))
-    method.instructions.add(VarInsnNode(Opcodes.ILOAD, 3))
-    method.instructions.add(VarInsnNode(Opcodes.ALOAD, 2))
-    method.instructions.add(InsnNode(Opcodes.ARRAYLENGTH))
-    method.instructions.add(JumpInsnNode(Opcodes.IF_ICMPGE, l1))
-    method.instructions.add(VarInsnNode(Opcodes.ALOAD, 2))
-    method.instructions.add(VarInsnNode(Opcodes.ILOAD, 3))
-    method.instructions.add(InsnNode(Opcodes.DUP2))
-    method.instructions.add(InsnNode(Opcodes.BALOAD))
-    method.instructions.add(VarInsnNode(Opcodes.ILOAD, 1))
-    method.instructions.add(VarInsnNode(Opcodes.ILOAD, 3))
-    method.instructions.add(IntInsnNode(Opcodes.BIPUSH, 31))
-    method.instructions.add(InsnNode(Opcodes.IMUL))
-    method.instructions.add(InsnNode(Opcodes.IADD))
-    method.instructions.add(InsnNode(Opcodes.IXOR))
-    method.instructions.add(InsnNode(Opcodes.BASTORE))
-    method.instructions.add(IincInsnNode(3, 1))
-    method.instructions.add(JumpInsnNode(Opcodes.GOTO, l0))
-    method.instructions.add(l1)
-    method.instructions.add(FrameNode(Opcodes.F_NEW, 4, arrayOf("java/lang/String", Opcodes.INTEGER, "[B", Opcodes.INTEGER), 0, null))
-    method.instructions.add(TypeInsnNode(Opcodes.NEW, "java/lang/String"))
-    method.instructions.add(InsnNode(Opcodes.DUP))
-    method.instructions.add(VarInsnNode(Opcodes.ALOAD, 2))
-    method.instructions.add(FieldInsnNode(Opcodes.GETSTATIC, "java/nio/charset/StandardCharsets", "UTF_8", "Ljava/nio/charset/Charset;"))
-    method.instructions.add(MethodInsnNode(Opcodes.INVOKESPECIAL, "java/lang/String", "<init>", "([BLjava/nio/charset/Charset;)V", false))
-    method.instructions.add(InsnNode(Opcodes.ARETURN))
+    val built = buildMethod {
+      val l0 = newLabel()   // Loop start
+      val l1 = newLabel()   // Loop end
+
+      // data = Base64.getDecoder().decode(s)
+      invokeStatic("java/util/Base64", "getDecoder", "()Ljava/util/Base64\$Decoder;")
+      varInsn(Opcodes.ALOAD, 0)
+      invokeVirtual("java/util/Base64\$Decoder", "decode", "(Ljava/lang/String;)[B")
+      varInsn(Opcodes.ASTORE, 2)
+
+      // i = 0
+      insn(Opcodes.ICONST_0)
+      varInsn(Opcodes.ISTORE, 3)
+
+      mark(l0)
+      // if (i >= data.length) break
+      varInsn(Opcodes.ILOAD, 3)
+      varInsn(Opcodes.ALOAD, 2)
+      insn(Opcodes.ARRAYLENGTH)
+      jump(Opcodes.IF_ICMPGE, l1)
+
+      // data[i] = (byte)(data[i] ^ (key + i * 31))
+      varInsn(Opcodes.ALOAD, 2)
+      varInsn(Opcodes.ILOAD, 3)
+      insn(Opcodes.DUP2)
+      insn(Opcodes.BALOAD)
+      varInsn(Opcodes.ILOAD, 1)
+      varInsn(Opcodes.ILOAD, 3)
+      pushInt(31)          // Expand BIPUSH 31
+      insn(Opcodes.IMUL)
+      insn(Opcodes.IADD)
+      insn(Opcodes.IXOR)
+      insn(Opcodes.BASTORE)
+
+      iinc(3, 1)
+      jump(Opcodes.GOTO, l0)
+
+      mark(l1)
+      // return new String(data, UTF_8)
+      typeInsn(Opcodes.NEW, "java/lang/String")
+      insn(Opcodes.DUP)
+      varInsn(Opcodes.ALOAD, 2)
+      fieldInsn(Opcodes.GETSTATIC, "java/nio/charset/StandardCharsets", "UTF_8", "Ljava/nio/charset/Charset;")
+      invokeSpecial("java/lang/String", "<init>", "([BLjava/nio/charset/Charset;)V")
+      insn(Opcodes.ARETURN)
+    }
+
     method.maxLocals = 4
     method.maxStack = 6
+    built.applyTo(method)
   }
 }
