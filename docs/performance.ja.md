@@ -33,10 +33,9 @@ JIT がコールを消去できないよう JMH の `Blackhole` シンクを使�
 効化し、計測対象メソッドだけを一方で仮想化する)で構築します。fixture の設定ではリネームを明示的
 に無効化しているため、マッピングファイルを追わずに全バリアントが同じクラス/メソッド名で解決できます。
 
-VM ディスパッチの複数fork百分位・分散計測(`virtualization.py` が2種の命令形状で既に計測)や tick
+VM ディスパッチの複数fork百分位・分散計測(`virtualization.py` が3種の命令形状 `hot`/`tiny`/`branch` で既に計測)や tick
 ワークロード全体(`run.py` が既に計測)の代替ではありません。どちらのスクリプトも計測しない、JIT済
-み定常状態での1パス(`VmShapeBenchmark`では1命令形状)あたりの呼び出しコストを切り分け、
-`virtualization.py` の `hot`/`tiny` よりも多くの形状をカバーするためのものです。
+み定常状態での1パス(`VmShapeBenchmark`では1命令形状)あたりの呼び出しコストを切り分けるためのものです。
 
 ```bash
 ./gradlew :obfaryn-benchmarks:jmhJar
@@ -85,7 +84,7 @@ java -jar obfaryn-benchmarks/build/libs/obfaryn-benchmarks-*-jmh.jar -f 2 -wi 3 
 作業でどの形状を優先するかを判断する前には、より長時間の実行が必要です。
 
 呼び出し間接化と prelink はこの規模では有意なオーバーヘッドを示しません — 妥当な結果です。
-`invokedynamic` コールサイトがリンクされた後(prelink は事前に強制リンクし、呼び出し間接化は初回呼
+`invokedynamic` コールサイトがリンクされた後(prelink は解決済みターゲットを初回使用前にキャッシュします。サイトのリンク自体は JVM が初回使用時に行います。呼び出し間接化は初回呼
 び出し時に遅延リンクします)、定常状態の呼び出しは通常の `MethodHandle` 呼び出しであり、置き換え前の
 直接呼び出しと実質的に差がありません。文字列暗号化の復号コスト(Base64 デコード + バイト単位の XOR
 ループ)はリテラルごとに 1 回だけ支払います: 復号した `String` は最初の呼び出し後にクラスごとの
