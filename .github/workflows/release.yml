@@ -41,11 +41,17 @@ jobs:
           for f in obfaryn-*.tar; do
             [ -f "${f}.gz" ] || gzip -k "$f"
           done
+      - name: Publish SHA-256 checksums
+        run: |
+          cd obfaryn-cli/build/distributions
+          sha256sum obfaryn-*.tar.gz obfaryn-*.zip > SHA256SUMS
+          cat SHA256SUMS
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
           files: |
             obfaryn-cli/build/distributions/obfaryn-*.tar.gz
             obfaryn-cli/build/distributions/obfaryn-*.zip
+            obfaryn-cli/build/distributions/SHA256SUMS
           body_path: build/release-notes.md
           generate_release_notes: false

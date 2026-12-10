@@ -12,6 +12,15 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Security
+
+- The install scripts no longer fetch and `eval`/execute a banner script from the mutable `main`
+  branch, and they now verify the downloaded release archive against the release's published
+  `SHA256SUMS` before installing (a mismatch aborts; a release without checksums warns and
+  continues). The release workflow publishes `SHA256SUMS` alongside the `.tar.gz`/`.zip` assets.
+- CI actions in the Qodana workflow (a job with `contents: write` and a token) are pinned to commit
+  SHAs instead of mutable tags.
+
 ### Changed
 
 - Budgeted body passes now run a post-transform verification gate: every method a pass changed (and

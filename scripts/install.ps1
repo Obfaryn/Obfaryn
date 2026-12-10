@@ -49,6 +49,24 @@ $TempExtract = Join-Path $env:TEMP "obfaryn-extract-$Version"
 Info "Downloading obfaryn $Version..."
 Invoke-WebRequest -Uri $Url -OutFile $TempZip
 
+# Verify the download against the release's published SHA256SUMS. A release that predates checksum
+# publication has none; warn and continue, but a published checksum that does not match is fatal.
+$ChecksumsUrl = "https://github.com/$Repo/releases/download/v$Version/SHA256SUMS"
+$TempSums = Join-Path $env:TEMP "obfaryn-$Version.SHA256SUMS"
+$HaveSums = $true
+try { Invoke-WebRequest -Uri $ChecksumsUrl -OutFile $TempSums -ErrorAction Stop } catch { $HaveSums = $false }
+if ($HaveSums) {
+    $line = Select-String -Path $TempSums -Pattern ([regex]::Escape($Archive)) | Select-Object -First 1
+    if (-not $line) { throw "SHA256SUMS does not list $Archive" }
+    $expected = (($line.Line -split '\s+') | Where-Object { $_ })[0].ToLower()
+    $actual = (Get-FileHash -Path $TempZip -Algorithm SHA256).Hash.ToLower()
+    if ($expected -ne $actual) { throw "checksum mismatch for $Archive (expected $expected, got $actual)" }
+    Ok "Verified $Archive against SHA256SUMS"
+    Remove-Item $TempSums
+} else {
+    Warn "No SHA256SUMS published for v$Version; skipping checksum verification"
+}
+
 if (Test-Path $TempExtract) { Remove-Item $TempExtract -Recurse -Force }
 Expand-Archive -Path $TempZip -DestinationPath $TempExtract
 Remove-Item $TempZip

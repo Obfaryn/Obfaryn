@@ -28,19 +28,18 @@ INSTALL_DIR="${OBFARYN_HOME:-$HOME/.obfaryn}"
 BIN_DIR="${OBFARYN_BIN_DIR:-$HOME/.local/bin}"
 
 show_banner() {
-  local script_dir banner_path banner_src
+  local script_dir banner_path
   # banner.sh assumes neither `set -u` (BASH_SOURCE is empty when piped via
   # `curl | bash`) nor `set -e` (it uses bare `((...)) && ...` arithmetic,
   # which set -e treats as a failure when false); relax both for this call.
   set +eu
   script_dir="$(cd "$(dirname "${BASH_SOURCE[0]:-}")" 2>/dev/null && pwd)"
   banner_path="${script_dir:+$script_dir/banner.sh}"
+  # Only source a banner that is already present locally beside this script. Never fetch and eval
+  # remote code: a mutable-branch copy would be arbitrary code execution with the caller's rights.
   if [ -n "$banner_path" ] && [ -f "$banner_path" ]; then
     # shellcheck source=banner.sh
     source "$banner_path"
-  else
-    banner_src="$(curl -fsSL "https://raw.githubusercontent.com/${REPO}/main/scripts/banner.sh" 2>/dev/null)"
-    [ -n "$banner_src" ] && eval "$banner_src"
   fi
   command -v obfaryn_banner >/dev/null 2>&1 && obfaryn_banner
   set -eu
@@ -66,6 +65,24 @@ if [ -t 1 ]; then
   curl -fL --progress-bar "$URL" -o "${TMP_DIR}/${ARCHIVE}" || die "download failed: $URL"
 else
   curl -fsSL "$URL" -o "${TMP_DIR}/${ARCHIVE}" || die "download failed: $URL"
+fi
+
+# Verify the download against the release's published SHA256SUMS before using it. A release that
+# predates checksum publication has none; warn and continue so it still installs, but a published
+# checksum that does not match is always a hard failure.
+CHECKSUMS_URL="https://github.com/${REPO}/releases/download/v${VERSION}/SHA256SUMS"
+if curl -fsSL "$CHECKSUMS_URL" -o "${TMP_DIR}/SHA256SUMS" 2>/dev/null; then
+  expected="$(awk -v f="$ARCHIVE" '$2 == f || $2 == "*" f {print $1}' "${TMP_DIR}/SHA256SUMS" | head -1)"
+  [ -n "$expected" ] || die "SHA256SUMS does not list ${ARCHIVE}"
+  if command -v sha256sum >/dev/null 2>&1; then
+    actual="$(sha256sum "${TMP_DIR}/${ARCHIVE}" | awk '{print $1}')"
+  else
+    actual="$(shasum -a 256 "${TMP_DIR}/${ARCHIVE}" | awk '{print $1}')"
+  fi
+  [ "$expected" = "$actual" ] || die "checksum mismatch for ${ARCHIVE} (expected ${expected}, got ${actual})"
+  ok "Verified ${ARCHIVE} against SHA256SUMS"
+else
+  warn "No SHA256SUMS published for v${VERSION}; skipping checksum verification"
 fi
 
 info "Installing to ${INSTALL_DIR}..."
