@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write  # auto-resync job commits the regenerated catalog back to main
   pages: write
   id-token: write
 
@@ -62,6 +62,23 @@ jobs:
           python scripts/docs-i18n/docs_i18n.py verify
           --english build/dokka/html
           --localized build/docs-pages/ja
+      # Keep the committed catalog in step with the current KDoc automatically: `sync` above
+      # regenerated it from this build's Dokka output, so if it drifted (a KDoc edit changed or
+      # added a fragment) commit the refreshed catalog back. `[skip ci]` avoids re-triggering this
+      # workflow. Only translations.json stays hand-maintained; stale entries are harmless (the
+      # validate step above no longer fails on them, and `status` reports them).
+      - name: Auto-resync the committed catalog on main
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          if git diff --quiet -- docs/i18n/ja/catalog.json; then
+            echo "catalog.json already matches the current API docs"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/i18n/ja/catalog.json
+            git commit -m "docs: auto-resync API docs translation catalog [skip ci]"
+            git push
+          fi
       - name: Assemble the published site (landing at root, API docs under /api/)
         run: |
           rm -rf build/site

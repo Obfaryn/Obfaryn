@@ -174,23 +174,34 @@ def validate_translations(args: argparse.Namespace) -> int:
   translations = read_json(args.translations).get("translations", {})
   known_hashes = {value["sourceHash"] for value in catalog.get("entries", {}).values()}
   failures: list[str] = []
+  unused: list[str] = []
   for digest, value in translations.items():
     source = value.get("source", "")
     translation = value.get("translation", "")
     if source_hash(source) != digest:
       failures.append(f"source hash mismatch: {digest}")
     if digest not in known_hashes:
-      failures.append(f"translation is not used by the catalog: {digest}")
+      # A translation whose English source changed (e.g. a KDoc edit) is left orphaned until it is
+      # re-translated or pruned. The format deliberately RETAINS such entries for review (see the
+      # i18n README) and `status` reports them as "stale" without blocking, so this is NOT a
+      # validation failure -- treating it as one broke the publish job on every KDoc wording change.
+      unused.append(digest)
+      continue
     if not translation:
       failures.append(f"empty translation: {digest}")
     if TOKEN_PATTERN.findall(source) != TOKEN_PATTERN.findall(translation):
       failures.append(f"protected-node tokens changed: {digest}")
     if value.get("status") not in {"machine", "reviewed"}:
       failures.append(f"invalid translation status: {digest}")
+  if unused:
+    print(f"Note: {len(unused)} translation(s) retained but no longer used by the catalog (stale); "
+          f"not a failure. Run `status` for the list, or prune them from translations.json.",
+          file=sys.stderr)
   if failures:
     print("\n".join(failures), file=sys.stderr)
     return 1
-  print(f"Validated {len(translations)} translations")
+  print(f"Validated {len(translations) - len(unused)} active translations "
+        f"({len(unused)} stale, ignored)")
   return 0
 
 

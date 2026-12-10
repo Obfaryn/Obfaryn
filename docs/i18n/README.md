@@ -17,6 +17,12 @@ Supported statuses are:
 - `reviewed`: manually checked and protected from automatic replacement;
 - `stale`: the English source changed after translation.
 
+A `stale` (now-unused) translation does NOT fail validation or block publishing: it is kept for
+review or re-use, and the English falls back through until a new translation is added. The
+`Publish API docs` workflow regenerates `catalog.json` from the current Dokka output and commits it
+back on `main`, so the committed catalog tracks the API automatically; only `translations.json`
+is hand-maintained.
+
 Dokka's `data-unresolved-link` attribute values (full callable signatures) are not part
 of the source hash: `sync` replaces them with `data-unresolved-link="@"` in the stored
 source and records the real values as `unresolvedLinks`, and `build` restores the current
