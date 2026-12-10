@@ -20,10 +20,13 @@ Usage:
   --repo      Maven base URL to try before Maven Central when fetching the baseline; repeatable.
   --json      Pass through to abi-diff for machine-readable per-module output.
 """
+from __future__ import annotations
+
 import argparse
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -53,6 +56,43 @@ def latest_tag_version() -> str:
     return tags[0].strip().lstrip("v")
 
 
+def _retry_after_seconds(error: urllib.error.HTTPError) -> float | None:
+    """The server's Retry-After, in seconds, capped so a hostile value cannot stall CI."""
+    header = error.headers.get("Retry-After") if error.headers else None
+    if not header:
+        return None
+    try:
+        return min(float(header), 60.0)
+    except ValueError:
+        return None  # HTTP-date form: fall back to the computed backoff instead of parsing it
+
+
+def fetch(url: str, *, timeout: int = 60, attempts: int = 5) -> bytes:
+    """GET url, retrying a 429 (Maven Central rate limit) or a transient 5xx/connection error
+    with exponential backoff, honoring Retry-After when the server sends it."""
+    delay = 2.0
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=timeout) as response:
+                return response.read()
+        except urllib.error.HTTPError as error:
+            retryable = error.code == 429 or 500 <= error.code < 600
+            if not retryable or attempt == attempts:
+                raise
+            wait = _retry_after_seconds(error) or delay
+            print(f"  {url} -> HTTP {error.code}; retrying in {wait:.0f}s "
+                  f"(attempt {attempt}/{attempts - 1})", file=sys.stderr)
+        except urllib.error.URLError as error:
+            if attempt == attempts:
+                raise
+            wait = delay
+            print(f"  {url} -> {error.reason}; retrying in {wait:.0f}s "
+                  f"(attempt {attempt}/{attempts - 1})", file=sys.stderr)
+        time.sleep(wait)
+        delay = min(delay * 2, 30.0)
+    raise RuntimeError(f"unreachable: exhausted retries for {url}")  # defensive
+
+
 def download_baseline(module: str, version: str, repos, into: Path) -> Path:
     name = f"{module}-{version}.jar"
     dest = into / name
@@ -60,8 +100,7 @@ def download_baseline(module: str, version: str, repos, into: Path) -> Path:
     for base in [r.rstrip("/") for r in repos] + [CENTRAL]:
         url = f"{base}/{GROUP_PATH}/{module}/{version}/{name}"
         try:
-            with urllib.request.urlopen(url, timeout=60) as response:
-                dest.write_bytes(response.read())
+            dest.write_bytes(fetch(url, timeout=60))
             return dest
         except (urllib.error.URLError, urllib.error.HTTPError) as error:
             errors.append(f"{url} -> {error}")
