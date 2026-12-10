@@ -427,11 +427,6 @@
       "translation": "互換性チェックの基準として使用され、プラットフォーム内の各コンポーネントが一貫したAPIバージョンで連携することを保証します。さまざまなプラットフォーム構造におけるバージョンのデフォルト値と、実行時検証の基準値の両方として機能します。",
       "status": "reviewed"
     },
-    "166b992187b017a31b12e32ba28cc95096c2da52323751cafefa44fd2d8104de": {
-      "source": "Keys supplied at construction, including keys unknown to the consuming platform.",
-      "translation": "構築時に指定されたキーです。利用するプラットフォームが認識しないキーも含みます。",
-      "status": "reviewed"
-    },
     "1729548de7495300f058750e39fb267802c58d92a66fef15e12735c1dc3bbb1a": {
       "source": "Original-to-new field name, keyed by the field's original identity.",
       "translation": "フィールドの元の識別子をキーとする、元のフィールド名から新しいフィールド名への対応です。",
@@ -5310,6 +5305,11 @@
     "c096cb370752354404e7fae93c9c952261332e941d41bc3687fa54370191672e": {
       "source": "the JVM internal name",
       "translation": "JVM 内部名",
+      "status": "reviewed"
+    },
+    "36066e5b8c8388c0de003640d7acfb705e8536860249dbc045dc7722d37aa6ae": {
+      "source": "Keys supplied at construction, including keys unknown to the consuming platform. Returns a detached snapshot, so a caller (including a Java caller using the raw ZXQOBFARYN0QXZ) cannot remove a key through this set and so change what ZXQOBFARYN1QXZ later resolves.",
+      "translation": "構築時に指定されたキーです。利用するプラットフォームが認識しないキーも含みます。切り離されたスナップショットを返すため、呼び出し側(生の ZXQOBFARYN0QXZ を使う Java 呼び出し側を含む)がこの集合を通じてキーを削除し、後続の ZXQOBFARYN1QXZ の解決結果を変えてしまうことはありません。",
       "status": "reviewed"
     }
   }
