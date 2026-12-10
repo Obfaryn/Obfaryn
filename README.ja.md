@@ -73,11 +73,11 @@ obfaryn {
 
 GitHub Releaseからインストール(Linux/macOS):
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Obfaryn/Obfaryn/v1.5.0/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/Obfaryn/Obfaryn/main/scripts/install.sh | bash
 ```
 Windows(PowerShell):
 ```powershell
-iwr https://raw.githubusercontent.com/Obfaryn/Obfaryn/v1.5.0/scripts/install.ps1 -UseBasicParsing | iex
+iwr https://raw.githubusercontent.com/Obfaryn/Obfaryn/main/scripts/install.ps1 -UseBasicParsing | iex
 ```
 またはチェックアウトしてビルド:
 ```bash
