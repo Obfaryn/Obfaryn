@@ -11,7 +11,7 @@ fix is published.
 
 Please report security issues privately rather than opening a public issue:
 
-- Preferred: [GitHub Security Advisories](https://github.com/peco2282/Obfaryn/security/advisories/new)
+- Preferred: [GitHub Security Advisories](https://github.com/Obfaryn/Obfaryn/security/advisories/new)
   ("Report a vulnerability" under the Security tab).
 - Alternative: email the maintainer listed on the [GitHub profile](https://github.com/peco2282).
 
