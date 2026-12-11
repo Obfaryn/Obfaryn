@@ -7746,14 +7746,12 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/index.html#paragraph-2": {
-      "source": "Data-flow-verifies ZXQOBFARYN0QXZ (declared in the class named ZXQOBFARYN1QXZ, e.g. ZXQOBFARYN2QXZ), recomputing maxs so an understated ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ is corrected rather than reported as a failure. Returns ZXQOBFARYN5QXZ when the method verifies, or the throwable describing the first problem (stack imbalance, bad operand, illegal instruction sequence).",
-      "sourceHash": "455ee2ed7bb73c590c8a8347027b0ad951484a6fae5d88162c7494b731611969",
+      "source": "Data-flow-verifies ZXQOBFARYN0QXZ (declared in the class named ZXQOBFARYN1QXZ, e.g. ZXQOBFARYN2QXZ). Returns ZXQOBFARYN3QXZ when the method verifies, or the throwable describing the first problem (stack imbalance, bad operand, illegal instruction sequence).",
+      "sourceHash": "ab958e30fc557ba603229149d506fbb83dd81b74817014bec57b02fd8e59ae5f",
       "protectedNodes": [
         "<a href=\"verify.html\">method</a>",
         "<a href=\"verify.html\">ownerInternalName</a>",
         "<code class=\"lang-kotlin\">com/example/Foo</code>",
-        "<code class=\"lang-kotlin\">maxStack</code>",
-        "<code class=\"lang-kotlin\">maxLocals</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
       "highRisk": false
@@ -7779,24 +7777,34 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/verify.html#paragraph-0": {
-      "source": "Data-flow-verifies ZXQOBFARYN0QXZ (declared in the class named ZXQOBFARYN1QXZ, e.g. ZXQOBFARYN2QXZ), recomputing maxs so an understated ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ is corrected rather than reported as a failure. Returns ZXQOBFARYN5QXZ when the method verifies, or the throwable describing the first problem (stack imbalance, bad operand, illegal instruction sequence).",
-      "sourceHash": "455ee2ed7bb73c590c8a8347027b0ad951484a6fae5d88162c7494b731611969",
+      "source": "Data-flow-verifies ZXQOBFARYN0QXZ (declared in the class named ZXQOBFARYN1QXZ, e.g. ZXQOBFARYN2QXZ). Returns ZXQOBFARYN3QXZ when the method verifies, or the throwable describing the first problem (stack imbalance, bad operand, illegal instruction sequence).",
+      "sourceHash": "ab958e30fc557ba603229149d506fbb83dd81b74817014bec57b02fd8e59ae5f",
       "protectedNodes": [
         "<a href=\"verify.html\">method</a>",
         "<a href=\"verify.html\">ownerInternalName</a>",
         "<code class=\"lang-kotlin\">com/example/Foo</code>",
-        "<code class=\"lang-kotlin\">maxStack</code>",
-        "<code class=\"lang-kotlin\">maxLocals</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/verify.html#paragraph-1": {
+      "source": "Side effect: this recomputes and <strong>overwrites</strong> ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ (via ASM's ZXQOBFARYN2QXZ), so an understated frame size is corrected in place rather than reported as a failure. It mutates only those two fields; the instruction list is not changed. Verification uses ZXQOBFARYN3QXZ, which is hierarchy-agnostic: it needs no classpath and never rejects a method merely because a referenced application type is unknown.",
+      "sourceHash": "326ce5c56e36a13c3e42b18dfe58007d8c93a97860d7b55c594f3383cf0a0561",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">method.maxStack</code>",
+        "<code class=\"lang-kotlin\">method.maxLocals</code>",
+        "<code class=\"lang-kotlin\">analyzeAndComputeMaxs</code>",
+        "<code class=\"lang-kotlin\">BasicVerifier</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/verify.html#paragraph-2": {
       "source": "The caller should gate on ZXQOBFARYN0QXZ first; verifying an ineligible method is undefined.",
       "sourceHash": "21a7ae4b73c57062ce04cf67be22a168799c59b83600e2b55d4721b8dc053bb9",
       "protectedNodes": [
         "<a href=\"is-verifiable.html\">isVerifiable</a>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-0": {
@@ -7852,6 +7860,21 @@
       ],
       "highRisk": false
     },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/common-super-class.html#paragraph-0": {
+      "source": "The nearest common superclass of internal names ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ, as ASM's ZXQOBFARYN2QXZ needs for frame recomputation. If one is assignable to the other (including via an interface) that type is returned; otherwise the search walks superclasses and falls back to ZXQOBFARYN3QXZ — in particular, two otherwise-unrelated types resolve to ZXQOBFARYN4QXZ once an array or interface is involved. Strict: throws ZXQOBFARYN5QXZ on an unresolvable class (see ZXQOBFARYN6QXZ).",
+      "sourceHash": "458cef2bf53e9dcaf6a74d06dc315d2030ef7a4662a096e3ac79b2bd70f89bdb",
+      "protectedNodes": [
+        "<a href=\"common-super-class.html\">a</a>",
+        "<a href=\"common-super-class.html\">b</a>",
+        "<code class=\"lang-kotlin\">ClassWriter</code>",
+        "<code class=\"lang-kotlin\">java/lang/Object</code>",
+        "<code class=\"lang-kotlin\">Object</code>",
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
+        "<a href=\"is-assignable.html\">isAssignable</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-0": {
       "source": "Resolves hierarchy from the given in-memory ZXQOBFARYN0QXZ (internal name → node), the ZXQOBFARYN1QXZ (dependency archives and directories) and, last, ZXQOBFARYN2QXZ's class resources (for JDK and other runtime types). ZXQOBFARYN3QXZ always win over the classpath, which always wins over the loader.",
       "sourceHash": "ef72172b868098fb2df0ebd83393ab68487680552e5580d38158f1a6250e7e5a",
@@ -7864,10 +7887,153 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-1": {
+      "source": "Resolution order for a name not in ZXQOBFARYN0QXZ: each classpath directory (as ZXQOBFARYN1QXZ), then each classpath archive entry, then ZXQOBFARYN2QXZ. Results are cached, including negative lookups (an unresolvable name is remembered as such). The relationship between the in-memory nodes and this resolver is read-only: querying never mutates the supplied <span data-unresolved-link=\"@\">ClassNode</span>s.",
+      "sourceHash": "84e3d0c1a60c652c1680f1a52dac7ed9d7143ded6d0f780b195a49e5b84cf141",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/--root--.html\">classes</a>",
+        "<code class=\"lang-kotlin\">name.class</code>",
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/resource-loader.html\">resourceLoader</a>"
+      ],
+      "highRisk": false,
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/ClassNode///PointingToDeclaration/"
+      ]
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-10": {
+      "source": "The resolved ZXQOBFARYN0QXZ for ZXQOBFARYN1QXZ (JVM internal form, e.g. ZXQOBFARYN2QXZ), or ZXQOBFARYN3QXZ if it is in neither classes, the classpath, nor the resource loader. Never throws for a missing class; the result is cached (including the ZXQOBFARYN4QXZ).",
+      "sourceHash": "681638c0eab61434fbd9737f4b7cfcd4643fa30df75dceac3fb537422f770ccf",
+      "protectedNodes": [
+        "<a href=\"-info/index.html\">Info</a>",
+        "<a href=\"lookup.html\">name</a>",
+        "<code class=\"lang-kotlin\">java/util/List</code>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-2": {
+      "source": "Two resolution styles:",
+      "sourceHash": "27db493e8cfadf711644b8276b17e09022dc16a8f590679661cfa47bd95e8956",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-3": {
+      "source": "ZXQOBFARYN0QXZ is total: it returns ZXQOBFARYN1QXZ for a name it cannot resolve, so callers that tolerate missing dependencies (e.g. a best-effort override-family scan) can proceed. This matches the under-reporting policy of the map-only ZXQOBFARYN2QXZ.",
+      "sourceHash": "83366b8637ba4313b3bc473db0316a1c521fa40ef3b47c5fed9e42881effa571",
+      "protectedNodes": [
+        "<a href=\"lookup.html\">lookup</a>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<a href=\"../is-subtype-of.html\">isSubtypeOf</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-4": {
+      "source": "ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ are strict: if a class on the path between the queried types cannot be resolved they throw ZXQOBFARYN2QXZ, because a frame-recomputation caller must not silently compute a wrong common supertype. Add the missing class to ZXQOBFARYN3QXZ.",
+      "sourceHash": "63453b033bdc5c33b4aeddb36bd16c0ce6a76b0b0f8acdea6ccaf8a73f912627",
+      "protectedNodes": [
+        "<a href=\"is-assignable.html\">isAssignable</a>",
+        "<a href=\"common-super-class.html\">commonSuperClass</a>",
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/--root--.html\">classpath</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-5": {
+      "source": "Arrays are handled per the JVM: an array type's supertypes are ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ and ZXQOBFARYN2QXZ, and two array types relate by covariance of their element types. Interfaces have no meaningful single superclass, so ZXQOBFARYN3QXZ of (or with) an interface is ZXQOBFARYN4QXZ.",
+      "sourceHash": "cf1e8590182ee3038d0699c33d515bd055b1e70d197f4dcbcefa6429cdbae41a",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">Object</code>",
+        "<code class=\"lang-kotlin\">Cloneable</code>",
+        "<code class=\"lang-kotlin\">Serializable</code>",
+        "<a href=\"common-super-class.html\">commonSuperClass</a>",
+        "<code class=\"lang-kotlin\">Object</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-6": {
+      "source": "Holds open archive handles; ZXQOBFARYN0QXZ releases them. Use it as an ZXQOBFARYN1QXZ (ZXQOBFARYN2QXZ).",
+      "sourceHash": "dc11c212b65d71a741de1eb7277e1754d4e9eac8b5c1d8f04d1bf21fb0ff1abc",
+      "protectedNodes": [
+        "<a href=\"close.html\">close</a>",
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-auto-closeable/index.html\">AutoCloseable</a>",
+        "<code class=\"lang-kotlin\">ClassHierarchy(...).use { ... }</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-7": {
       "source": "The resolved facts about one class needed for hierarchy queries.",
       "sourceHash": "2b2842cb4b498226e3d6feceb99005756b59b9d41b4c4a0efd701036b5644c78",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-8": {
+      "source": "The nearest common superclass of internal names ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ, as ASM's ZXQOBFARYN2QXZ needs for frame recomputation. If one is assignable to the other (including via an interface) that type is returned; otherwise the search walks superclasses and falls back to ZXQOBFARYN3QXZ — in particular, two otherwise-unrelated types resolve to ZXQOBFARYN4QXZ once an array or interface is involved. Strict: throws ZXQOBFARYN5QXZ on an unresolvable class (see ZXQOBFARYN6QXZ).",
+      "sourceHash": "458cef2bf53e9dcaf6a74d06dc315d2030ef7a4662a096e3ac79b2bd70f89bdb",
+      "protectedNodes": [
+        "<a href=\"common-super-class.html\">a</a>",
+        "<a href=\"common-super-class.html\">b</a>",
+        "<code class=\"lang-kotlin\">ClassWriter</code>",
+        "<code class=\"lang-kotlin\">java/lang/Object</code>",
+        "<code class=\"lang-kotlin\">Object</code>",
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
+        "<a href=\"is-assignable.html\">isAssignable</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-9": {
+      "source": "Whether a value of ZXQOBFARYN0QXZ is assignable to a reference of ZXQOBFARYN1QXZ — that is, ZXQOBFARYN2QXZ is ZXQOBFARYN3QXZ, a superclass of it, or an interface it implements (arrays per the JVM rules in the class KDoc). Names may be dotted or JVM internal form.",
+      "sourceHash": "0cb89a750b9de1748560759187df2cfbdc4eda7c7b096d9f369311bfd5b98852",
+      "protectedNodes": [
+        "<a href=\"is-assignable.html\">subtype</a>",
+        "<a href=\"is-assignable.html\">superType</a>",
+        "<a href=\"is-assignable.html\">superType</a>",
+        "<a href=\"is-assignable.html\">subtype</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/is-assignable.html#paragraph-0": {
+      "source": "Whether a value of ZXQOBFARYN0QXZ is assignable to a reference of ZXQOBFARYN1QXZ — that is, ZXQOBFARYN2QXZ is ZXQOBFARYN3QXZ, a superclass of it, or an interface it implements (arrays per the JVM rules in the class KDoc). Names may be dotted or JVM internal form.",
+      "sourceHash": "0cb89a750b9de1748560759187df2cfbdc4eda7c7b096d9f369311bfd5b98852",
+      "protectedNodes": [
+        "<a href=\"is-assignable.html\">subtype</a>",
+        "<a href=\"is-assignable.html\">superType</a>",
+        "<a href=\"is-assignable.html\">superType</a>",
+        "<a href=\"is-assignable.html\">subtype</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/is-assignable.html#paragraph-1": {
+      "source": "Strict: throws ZXQOBFARYN0QXZ if a class between the two cannot be resolved from classes, the classpath or the resource loader. Use ZXQOBFARYN1QXZ for a missing-tolerant query.",
+      "sourceHash": "59976b57e15af287ad12ecb345c5191a8a4e9fb3563bd13bee4215679a77a294",
+      "protectedNodes": [
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
+        "<a href=\"lookup.html\">lookup</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/lookup.html#paragraph-0": {
+      "source": "The resolved ZXQOBFARYN0QXZ for ZXQOBFARYN1QXZ (JVM internal form, e.g. ZXQOBFARYN2QXZ), or ZXQOBFARYN3QXZ if it is in neither classes, the classpath, nor the resource loader. Never throws for a missing class; the result is cached (including the ZXQOBFARYN4QXZ).",
+      "sourceHash": "681638c0eab61434fbd9737f4b7cfcd4643fa30df75dceac3fb537422f770ccf",
+      "protectedNodes": [
+        "<a href=\"-info/index.html\">Info</a>",
+        "<a href=\"lookup.html\">name</a>",
+        "<code class=\"lang-kotlin\">java/util/List</code>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/-companion/index.html#paragraph-0": {
       "source": "Measures ZXQOBFARYN0QXZ once, computing all three metrics.",
@@ -7973,10 +8139,12 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/byte-size.html#paragraph-0": {
-      "source": "Size in bytes the method's code attribute would occupy, as estimated by ASM's ZXQOBFARYN0QXZ.",
-      "sourceHash": "183f59a9221ff6dc1d560e6be837e204ee003d900f44608b8a9336d3b445a003",
+      "source": "Estimated <strong>upper bound</strong>, in bytes, on the method's code attribute, from ASM's ZXQOBFARYN0QXZ. Some instructions assemble to a variable width (e.g. jumps that may widen, or ZXQOBFARYN1QXZ vs ZXQOBFARYN2QXZ), so this reports the largest they could take; the actual emitted size may be smaller. Use it for budgeting against the 64 KiB method limit, not as an exact size.",
+      "sourceHash": "827aee9f3d1b31341f6aad51d3156ffb307cb5fdd267e3b7f8131a731cb961a0",
       "protectedNodes": [
-        "<code class=\"lang-kotlin\">CodeSizeEvaluator</code>"
+        "<code class=\"lang-kotlin\">CodeSizeEvaluator</code>",
+        "<code class=\"lang-kotlin\">ldc</code>",
+        "<code class=\"lang-kotlin\">ldc_w</code>"
       ],
       "highRisk": false
     },
@@ -8079,12 +8247,11 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-15": {
-      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ (keyed by internal name → <span data-unresolved-link=\"@\">ClassNode</span> in this map). Constructors and static initializers are traversed but never added as targets in their own right. A seed outside ZXQOBFARYN3QXZ or missing from this map is dropped silently rather than failing the walk.",
-      "sourceHash": "e9d4d8c5f576dd2aae11cc570360706d17c2fca1b354af899b932d7eb0feadd4",
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ (keyed by internal name → <span data-unresolved-link=\"@\">ClassNode</span> in this map).",
+      "sourceHash": "804d8c7f0ec6d0fa28f153dadf250862310c61a5ad0834170afe77d5478b556f",
       "protectedNodes": [
         "<a href=\"method-call-closure.html\">seeds</a>",
         "<code class=\"lang-kotlin\">invoke*</code>",
-        "<a href=\"method-call-closure.html\">scope</a>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
       "unresolvedLinks": [
@@ -8175,10 +8342,12 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-8": {
-      "source": "Size in bytes the method's code attribute would occupy, as estimated by ASM's ZXQOBFARYN0QXZ.",
-      "sourceHash": "183f59a9221ff6dc1d560e6be837e204ee003d900f44608b8a9336d3b445a003",
+      "source": "Estimated <strong>upper bound</strong>, in bytes, on the method's code attribute, from ASM's ZXQOBFARYN0QXZ. Some instructions assemble to a variable width (e.g. jumps that may widen, or ZXQOBFARYN1QXZ vs ZXQOBFARYN2QXZ), so this reports the largest they could take; the actual emitted size may be smaller. Use it for budgeting against the 64 KiB method limit, not as an exact size.",
+      "sourceHash": "827aee9f3d1b31341f6aad51d3156ffb307cb5fdd267e3b7f8131a731cb961a0",
       "protectedNodes": [
-        "<code class=\"lang-kotlin\">CodeSizeEvaluator</code>"
+        "<code class=\"lang-kotlin\">CodeSizeEvaluator</code>",
+        "<code class=\"lang-kotlin\">ldc</code>",
+        "<code class=\"lang-kotlin\">ldc_w</code>"
       ],
       "highRisk": false
     },
@@ -8258,17 +8427,27 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/method-call-closure.html#paragraph-0": {
-      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ (keyed by internal name → <span data-unresolved-link=\"@\">ClassNode</span> in this map). Constructors and static initializers are traversed but never added as targets in their own right. A seed outside ZXQOBFARYN3QXZ or missing from this map is dropped silently rather than failing the walk.",
-      "sourceHash": "e9d4d8c5f576dd2aae11cc570360706d17c2fca1b354af899b932d7eb0feadd4",
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ (keyed by internal name → <span data-unresolved-link=\"@\">ClassNode</span> in this map).",
+      "sourceHash": "804d8c7f0ec6d0fa28f153dadf250862310c61a5ad0834170afe77d5478b556f",
       "protectedNodes": [
         "<a href=\"method-call-closure.html\">seeds</a>",
         "<code class=\"lang-kotlin\">invoke*</code>",
-        "<a href=\"method-call-closure.html\">scope</a>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
       "unresolvedLinks": [
         "org.objectweb.asm.tree/ClassNode///PointingToDeclaration/"
       ],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/method-call-closure.html#paragraph-1": {
+      "source": "Calls to constructors and static initializers (ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ) are <strong>not</strong> followed: such an invocation is skipped, so those bodies are reached only when given directly as a seed (seeds are not name-filtered). This keeps the closure to ordinary call behavior rather than pulling in object initialization. A seed outside ZXQOBFARYN2QXZ or missing from this map is dropped silently rather than failing the walk.",
+      "sourceHash": "12b4685c95bac647863874568f6a9b0b4c9cd76509afb4da272227d0db07ffc1",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
+        "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
+        "<a href=\"method-call-closure.html\">scope</a>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/object-descriptor-of.html#paragraph-0": {
@@ -12143,12 +12322,14 @@
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-14": {
-      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Constructors and static initializers are traversed but never added as targets in their own right, matching how callers usually only care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN3QXZ or missing from this context is dropped silently rather than failing the whole call.",
-      "sourceHash": "d3cb1d085f5e3ecfeae5c10cbb5f06eeebdbfdde7b63c172475018d6b8ec3525",
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
+      "sourceHash": "16874b03132e16ebe7bb8c3d9dfa287d15752e0f5176d925d5009827f79803ab",
       "protectedNodes": [
         "<a href=\"method-call-closure.html\">seeds</a>",
         "<code class=\"lang-kotlin\">invoke*</code>",
         "<a href=\"method-call-closure.html\">scope</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
+        "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
       "highRisk": false
@@ -12408,12 +12589,14 @@
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/method-call-closure.html#paragraph-0": {
-      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Constructors and static initializers are traversed but never added as targets in their own right, matching how callers usually only care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN3QXZ or missing from this context is dropped silently rather than failing the whole call.",
-      "sourceHash": "d3cb1d085f5e3ecfeae5c10cbb5f06eeebdbfdde7b63c172475018d6b8ec3525",
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
+      "sourceHash": "16874b03132e16ebe7bb8c3d9dfa287d15752e0f5176d925d5009827f79803ab",
       "protectedNodes": [
         "<a href=\"method-call-closure.html\">seeds</a>",
         "<code class=\"lang-kotlin\">invoke*</code>",
         "<a href=\"method-call-closure.html\">scope</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
+        "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
       "highRisk": false
