@@ -3423,7 +3423,6 @@
       "source": "Finds an unused method name, conservatively avoiding every existing overload.",
       "sourceHash": "7c943d965be90f231a0a2b269720b5f6474e55b8ae744de307e61968cfe24fd9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/unique-method-name.html#paragraph-2": {
@@ -3433,7 +3432,6 @@
         "<code class=\"lang-kotlin\">obfaryn-bytecode</code>",
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html\">com.peco2282.obfaryn.bytecode.uniqueMethodName</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-annotation-policy-action/-h-o-t_-p-a-t-h/index.html#paragraph-0": {
@@ -6668,7 +6666,6 @@
         "<code class=\"lang-java\">methodNode</code>",
         "<code class=\"lang-java\">methodNode.instructions.add(...)</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/index.html#paragraph-0": {
@@ -6691,14 +6688,12 @@
       "protectedNodes": [
         "<a href=\"apply-to.html\">applyTo</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/instructions.html#paragraph-0": {
       "source": "The assembled instruction list.",
       "sourceHash": "032802d9b9cb96d33f08895cdb9835f5371481e67f1d58e086432d174af2cf30",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/try-catch-blocks.html#paragraph-0": {
@@ -6707,7 +6702,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">tryCatch</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/build-copy.html#paragraph-0": {
@@ -6716,7 +6710,6 @@
       "protectedNodes": [
         "<a href=\"build.html\">build</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/build.html#paragraph-0": {
@@ -6727,14 +6720,12 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html\">IllegalStateException</a>",
         "<a href=\"build-copy.html\">buildCopy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/create.html#paragraph-0": {
       "source": "Creates a new builder instance.",
       "sourceHash": "69acb58a8f904f4c11c6e4bab94f04fe19311db2b04cbf3e215ee637ab613ba2",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/field-insn.html#paragraph-0": {
@@ -6747,7 +6738,6 @@
         "<code class=\"lang-java\">GETFIELD</code>",
         "<code class=\"lang-java\">PUTFIELD</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-else.html#paragraph-0": {
@@ -6759,7 +6749,6 @@
         "<code class=\"lang-java\">elseBody</code>",
         "<code class=\"lang-java\">thenBody</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-then.html#paragraph-0": {
@@ -6772,7 +6761,6 @@
         "<code class=\"lang-java\">IFNE</code>",
         "<code class=\"lang-java\">0</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/iinc.html#paragraph-0": {
@@ -6782,7 +6770,6 @@
         "<code class=\"lang-java\">IincInsnNode</code>",
         "<code class=\"lang-java\">IINC var, increment</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-0": {
@@ -6821,7 +6808,6 @@
         "<code class=\"lang-java\">MethodNode</code>",
         "<code class=\"lang-java\">COMPUTE_FRAMES</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-3": {
@@ -6839,14 +6825,12 @@
       "protectedNodes": [
         "<a href=\"build-copy.html\">buildCopy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-5": {
       "source": "Typical use:",
       "sourceHash": "3520ee64b748bb5244e00b986bed75dad79bd0a9b0279dedf9de7d2e4a5e6d0d",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-6": {
@@ -6855,7 +6839,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-else.html\">InstructionBuilder.ifElse</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-7": {
@@ -6864,7 +6847,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-then.html\">InstructionBuilder.ifThen</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-8": {
@@ -6873,7 +6855,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/try-catch.html\">InstructionBuilder.tryCatch</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html#paragraph-9": {
@@ -6882,7 +6863,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/insn.html#paragraph-0": {
@@ -6895,7 +6875,6 @@
         "<code class=\"lang-java\">IADD</code>",
         "<code class=\"lang-java\">IRETURN</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/int-insn.html#paragraph-0": {
@@ -6907,7 +6886,6 @@
         "<code class=\"lang-java\">SIPUSH</code>",
         "<code class=\"lang-java\">NEWARRAY</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/invoke-dynamic.html#paragraph-0": {
@@ -6917,7 +6895,6 @@
         "<code class=\"lang-java\">INVOKEDYNAMIC</code>",
         "<code class=\"lang-java\">InvokeDynamicInsnNode</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/invoke-interface.html#paragraph-0": {
@@ -6927,7 +6904,6 @@
         "<code class=\"lang-java\">INVOKEINTERFACE</code>",
         "<code class=\"lang-java\">itf</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/invoke-special.html#paragraph-0": {
@@ -6937,7 +6913,6 @@
         "<code class=\"lang-java\">INVOKESPECIAL</code>",
         "<code class=\"lang-java\">super</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/invoke-static.html#paragraph-0": {
@@ -6946,7 +6921,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">INVOKESTATIC</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/invoke-virtual.html#paragraph-0": {
@@ -6955,7 +6929,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">INVOKEVIRTUAL</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/jump.html#paragraph-0": {
@@ -6966,7 +6939,6 @@
         "<code class=\"lang-java\">IFEQ</code>",
         "<code class=\"lang-java\">IF_ICMPLT</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/ldc.html#paragraph-0": {
@@ -6985,7 +6957,6 @@
         "<a href=\"push-int.html\">pushInt</a>",
         "<code class=\"lang-java\">ldc</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/load-this.html#paragraph-0": {
@@ -6995,7 +6966,6 @@
         "<code class=\"lang-java\">ALOAD 0</code>",
         "<code class=\"lang-java\">this</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/lookup-switch.html#paragraph-0": {
@@ -7006,7 +6976,6 @@
         "<code class=\"lang-java\">GOTO</code>",
         "<code class=\"lang-java\">default</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/mark.html#paragraph-0": {
@@ -7016,7 +6985,6 @@
         "<code class=\"lang-java\">label</code>",
         "<code class=\"lang-java\">visitLabel</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/method-insn.html#paragraph-0": {
@@ -7029,7 +6997,6 @@
         "<code class=\"lang-java\">STATIC</code>",
         "<code class=\"lang-java\">INTERFACE</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/multi-a-new-array.html#paragraph-0": {
@@ -7039,14 +7006,12 @@
         "<code class=\"lang-java\">MULTIANEWARRAY</code>",
         "<code class=\"lang-java\">MultiANewArrayInsnNode</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/new-label.html#paragraph-0": {
       "source": "Allocates a fresh, unplaced jump-target label.",
       "sourceHash": "4c64aa1420cc2704ec9ad73ebe47a1b78c6db87b94cfa3259754519994165d94",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/push-double.html#paragraph-0": {
@@ -7057,7 +7022,6 @@
         "<code class=\"lang-java\">DCONST_0</code>",
         "<code class=\"lang-java\">DCONST_1</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/push-float.html#paragraph-0": {
@@ -7067,7 +7031,6 @@
         "<code class=\"lang-java\">float</code>",
         "<code class=\"lang-java\">FCONST_0/1/2</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/push-int.html#paragraph-0": {
@@ -7080,7 +7043,6 @@
         "<code class=\"lang-java\">SIPUSH</code>",
         "<code class=\"lang-java\">LDC</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/push-long.html#paragraph-0": {
@@ -7091,7 +7053,6 @@
         "<code class=\"lang-java\">LCONST_0</code>",
         "<code class=\"lang-java\">LCONST_1</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/table-switch.html#paragraph-0": {
@@ -7103,7 +7064,6 @@
         "<code class=\"lang-java\">default</code>",
         "<a href=\"lookup-switch.html\">lookupSwitch</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/try-catch.html#paragraph-0": {
@@ -7137,7 +7097,6 @@
         "<code class=\"lang-java\">null</code>",
         "<code class=\"lang-java\">finally</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/type-insn.html#paragraph-0": {
@@ -7150,7 +7109,6 @@
         "<code class=\"lang-java\">CHECKCAST</code>",
         "<code class=\"lang-java\">INSTANCEOF</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/var-insn.html#paragraph-0": {
@@ -7163,7 +7121,6 @@
         "<code class=\"lang-java\">ISTORE</code>",
         "<code class=\"lang-java\">RET</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/while-loop.html#paragraph-0": {
@@ -7177,7 +7134,6 @@
         "<code class=\"lang-java\">backOpcode</code>",
         "<code class=\"lang-java\">IF_ICMPLT</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/index.html#paragraph-0": {
@@ -7190,7 +7146,6 @@
         "<a href=\"../-instruction-builder/index.html\">InstructionBuilder</a>",
         "<code class=\"lang-java\">default</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/index.html#paragraph-1": {
@@ -7203,7 +7158,6 @@
         "<code class=\"lang-kotlin\">it</code>",
         "<code class=\"lang-kotlin\">it.on(1) { ldc(\"one\"); insn(ARETURN) }</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/index.html#paragraph-2": {
@@ -7212,7 +7166,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/otherwise.html\">SwitchBuilder.otherwise</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/on.html#paragraph-0": {
@@ -7224,7 +7177,6 @@
         "<code class=\"lang-java\">key</code>",
         "<code class=\"lang-java\">[min, max]</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/otherwise.html#paragraph-0": {
@@ -7233,7 +7185,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">default</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/build-method.html#paragraph-0": {
@@ -7246,7 +7197,6 @@
         "<a href=\"-built-method/instructions.html\">com.peco2282.obfaryn.bytecode.asm.BuiltMethod.instructions</a>",
         "<code class=\"lang-kotlin\">tryCatch</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/if-else.html#paragraph-0": {
@@ -7255,7 +7205,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-else.html\">InstructionBuilder.ifElse</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/if-then.html#paragraph-0": {
@@ -7264,7 +7213,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-then.html\">InstructionBuilder.ifThen</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-0": {
@@ -7277,7 +7225,6 @@
         "<a href=\"-built-method/instructions.html\">com.peco2282.obfaryn.bytecode.asm.BuiltMethod.instructions</a>",
         "<code class=\"lang-kotlin\">tryCatch</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-1": {
@@ -7286,7 +7233,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-else.html\">InstructionBuilder.ifElse</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-2": {
@@ -7295,7 +7241,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/if-then.html\">InstructionBuilder.ifThen</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-3": {
@@ -7308,7 +7253,6 @@
         "<code class=\"lang-kotlin\">it</code>",
         "<code class=\"lang-kotlin\">it.on(1) { ldc(\"one\"); insn(ARETURN) }</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-4": {
@@ -7317,7 +7261,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/otherwise.html\">SwitchBuilder.otherwise</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-5": {
@@ -7326,7 +7269,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/try-catch.html\">InstructionBuilder.tryCatch</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-6": {
@@ -7335,7 +7277,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/on.html#paragraph-0": {
@@ -7348,7 +7289,6 @@
         "<code class=\"lang-kotlin\">it</code>",
         "<code class=\"lang-kotlin\">it.on(1) { ldc(\"one\"); insn(ARETURN) }</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/otherwise.html#paragraph-0": {
@@ -7357,7 +7297,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/otherwise.html\">SwitchBuilder.otherwise</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/try-catch.html#paragraph-0": {
@@ -7366,7 +7305,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/try-catch.html\">InstructionBuilder.tryCatch</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/while-loop.html#paragraph-0": {
@@ -7375,7 +7313,6 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/index.html#paragraph-0": {
@@ -7384,7 +7321,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">obfaryn-platform-kit</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/index.html#paragraph-1": {
@@ -7393,7 +7329,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">static</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/new-instruction.html#paragraph-0": {
@@ -7403,14 +7338,12 @@
         "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html\">InstructionBuilder</a>",
         "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/create.html\">create</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/new-instruction.html#paragraph-1": {
       "source": "a new, empty instruction builder",
       "sourceHash": "97dac84756f6b582b1352fd8f9364191aba7d6bcc92f9f4ddbfbae368a363cb8",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-0": {
@@ -7422,21 +7355,18 @@
         "<code class=\"lang-java\">I</code>",
         "<code class=\"lang-java\">[Ljava/lang/Object;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-1": {
       "source": "its JVM type descriptor",
       "sourceHash": "814a2e8480edaf4826f8a69544c893e917c50d23de85a7d161bb107d980ea5f3",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-2": {
       "source": "the class",
       "sourceHash": "ee1a6d754532b0f15144f9d2a5b6e83044b22bbaebf2f030ef46f5f107081a82",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-3": {
@@ -7446,21 +7376,18 @@
         "<code class=\"lang-java\">method</code>",
         "<code class=\"lang-java\">(Ljava/lang/String;I)V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-4": {
       "source": "its JVM method descriptor",
       "sourceHash": "96f4a3f9881b00ebe8597bb18a563c3763a435b19bbe0419eaa08afd306bcb80",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-5": {
       "source": "the reflected method",
       "sourceHash": "9c5f8ded53d8fc71f3a7c10d3cc73df4e7835b4372544c9080afd8f6a1edd295",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-6": {
@@ -7470,21 +7397,18 @@
         "<code class=\"lang-java\">constructor</code>",
         "<code class=\"lang-java\">V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-7": {
       "source": "its JVM method descriptor",
       "sourceHash": "96f4a3f9881b00ebe8597bb18a563c3763a435b19bbe0419eaa08afd306bcb80",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-8": {
       "source": "the reflected constructor",
       "sourceHash": "be6c0ee30ef3ce9ff734c8e75554e16f75de02d56e2837c040debba8f3b27ffc",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-internal-name.html#paragraph-0": {
@@ -7494,21 +7418,18 @@
         "<code class=\"lang-java\">clazz</code>",
         "<code class=\"lang-java\">java/lang/String</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-internal-name.html#paragraph-1": {
       "source": "its JVM internal name",
       "sourceHash": "23c174550b6fe2570e39c3822b63f656a4cfd2ff4a72648555d8510ed54562ae",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-internal-name.html#paragraph-2": {
       "source": "the class",
       "sourceHash": "ee1a6d754532b0f15144f9d2a5b6e83044b22bbaebf2f030ef46f5f107081a82",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-0": {
@@ -7521,7 +7442,6 @@
         "<code class=\"lang-java\">org.bukkit.event.EventHandler</code>",
         "<code class=\"lang-java\">SOURCE</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-1": {
@@ -7530,21 +7450,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-10": {
       "source": "the field to inspect",
       "sourceHash": "1ecf9725a07afd6f15d31abce70b5c4464e6e5b1d1b962197f23e14d55c692cb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-11": {
       "source": "the annotation's dotted or internal class name",
       "sourceHash": "83a64a4f5841106e1c5fc562aa10df5d4bb5d5e9312ea51d62b9dd67f384664b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-12": {
@@ -7554,7 +7471,6 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<code class=\"lang-java\">annotation</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-13": {
@@ -7563,21 +7479,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-14": {
       "source": "the method to inspect",
       "sourceHash": "fadbc4eb81f6541a971bc1dfa69b217a124517c09262c12f0edf61a194c35fb8",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-15": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-16": {
@@ -7586,7 +7499,6 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-17": {
@@ -7595,28 +7507,24 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-18": {
       "source": "the class to inspect",
       "sourceHash": "8951c392b027f007fd0b67d45478364d470213af5dc0c1b4d17899990f06be45",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-19": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-2": {
       "source": "the method to inspect",
       "sourceHash": "fadbc4eb81f6541a971bc1dfa69b217a124517c09262c12f0edf61a194c35fb8",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-20": {
@@ -7625,7 +7533,6 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-21": {
@@ -7634,28 +7541,24 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-22": {
       "source": "the field to inspect",
       "sourceHash": "1ecf9725a07afd6f15d31abce70b5c4464e6e5b1d1b962197f23e14d55c692cb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-23": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-3": {
       "source": "the annotation's dotted or internal class name",
       "sourceHash": "83a64a4f5841106e1c5fc562aa10df5d4bb5d5e9312ea51d62b9dd67f384664b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-4": {
@@ -7664,7 +7567,6 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-5": {
@@ -7673,21 +7575,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-6": {
       "source": "the class to inspect",
       "sourceHash": "8951c392b027f007fd0b67d45478364d470213af5dc0c1b4d17899990f06be45",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-7": {
       "source": "the annotation's dotted or internal class name",
       "sourceHash": "83a64a4f5841106e1c5fc562aa10df5d4bb5d5e9312ea51d62b9dd67f384664b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-8": {
@@ -7696,7 +7595,6 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html#paragraph-9": {
@@ -7705,7 +7603,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-0": {
@@ -7717,7 +7614,6 @@
         "<code class=\"lang-java\">nodes</code>",
         "<code class=\"lang-java\">nodes</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-1": {
@@ -7728,28 +7624,24 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-2": {
       "source": "the class map to walk, keyed by JVM internal name",
       "sourceHash": "b01667d120441261ebadd5a4bca01b5388411434ecd8cd8b3ed009089743f8af",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-3": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-4": {
       "source": "the supertype's name",
       "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-5": {
@@ -7759,7 +7651,6 @@
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-6": {
@@ -7770,28 +7661,24 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-7": {
       "source": "the class map to walk, keyed by JVM internal name",
       "sourceHash": "b01667d120441261ebadd5a4bca01b5388411434ecd8cd8b3ed009089743f8af",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-8": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html#paragraph-9": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/object-descriptor-of.html#paragraph-0": {
@@ -7802,21 +7689,18 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"get-descriptor.html\">getDescriptor</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/object-descriptor-of.html#paragraph-1": {
       "source": "its object descriptor",
       "sourceHash": "0819099651425e6b8957664b289c30df983ab8aeff46c41584d2c1076829d3c1",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/object-descriptor-of.html#paragraph-2": {
       "source": "a dotted or internal class name",
       "sourceHash": "08c3dcea0a033f17b1233b823ea376b2046bfe1e013840d4795a4689e559b93b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/to-internal-name.html#paragraph-0": {
@@ -7827,21 +7711,18 @@
         "<code class=\"lang-java\">java/lang/Runnable</code>",
         "<code class=\"lang-java\">Ljava/lang/Runnable;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/to-internal-name.html#paragraph-1": {
       "source": "the JVM internal name",
       "sourceHash": "c096cb370752354404e7fae93c9c952261332e941d41bc3687fa54370191672e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/to-internal-name.html#paragraph-2": {
       "source": "a dotted or internal class name",
       "sourceHash": "08c3dcea0a033f17b1233b823ea376b2046bfe1e013840d4795a4689e559b93b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/index.html#paragraph-0": {
@@ -7853,7 +7734,6 @@
         "<code class=\"lang-kotlin\">jsr</code>",
         "<code class=\"lang-kotlin\">ret</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/index.html#paragraph-1": {
@@ -7863,7 +7743,6 @@
         "<a href=\"verify.html\">verify</a>",
         "<a href=\"verifies.html\">method</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/index.html#paragraph-2": {
@@ -7877,7 +7756,6 @@
         "<code class=\"lang-kotlin\">maxLocals</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/is-verifiable.html#paragraph-0": {
@@ -7889,7 +7767,6 @@
         "<code class=\"lang-kotlin\">jsr</code>",
         "<code class=\"lang-kotlin\">ret</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/verifies.html#paragraph-0": {
@@ -7899,7 +7776,6 @@
         "<a href=\"verify.html\">verify</a>",
         "<a href=\"verifies.html\">method</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/verify.html#paragraph-0": {
@@ -7913,7 +7789,6 @@
         "<code class=\"lang-kotlin\">maxLocals</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-verifier/verify.html#paragraph-1": {
@@ -7922,14 +7797,12 @@
       "protectedNodes": [
         "<a href=\"is-verifiable.html\">isVerifiable</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-0": {
       "source": "The resolved facts about one class needed for hierarchy queries.",
       "sourceHash": "2b2842cb4b498226e3d6feceb99005756b59b9d41b4c4a0efd701036b5644c78",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-1": {
@@ -7938,14 +7811,12 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">ACC_*</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-2": {
       "source": "the directly-implemented interface internal names.",
       "sourceHash": "fa512f97d6de00d68cfd6d299c0ab0d4d498612dda9938a2b05fda7a6883f0dc",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-3": {
@@ -7954,7 +7825,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">ACC_INTERFACE</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-4": {
@@ -7963,7 +7833,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(name, descriptor)</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-5": {
@@ -7973,7 +7842,6 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<code class=\"lang-kotlin\">java/lang/Object</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/is-interface.html#paragraph-0": {
@@ -7982,7 +7850,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">ACC_INTERFACE</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-0": {
@@ -7994,14 +7861,12 @@
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/resource-loader.html\">resourceLoader</a>",
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/--root--.html\">classes</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-1": {
       "source": "The resolved facts about one class needed for hierarchy queries.",
       "sourceHash": "2b2842cb4b498226e3d6feceb99005756b59b9d41b4c4a0efd701036b5644c78",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/-companion/index.html#paragraph-0": {
@@ -8010,7 +7875,6 @@
       "protectedNodes": [
         "<a href=\"of.html\">method</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/-companion/of.html#paragraph-0": {
@@ -8019,7 +7883,6 @@
       "protectedNodes": [
         "<a href=\"of.html\">method</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/index.html#paragraph-0": {
@@ -8031,7 +7894,6 @@
         "<a href=\"bytes.html\">bytes</a>",
         "<code class=\"lang-kotlin\">MethodNode</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/index.html#paragraph-1": {
@@ -8040,7 +7902,6 @@
       "protectedNodes": [
         "<a href=\"../branch-count.html\">branchCount</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/index.html#paragraph-2": {
@@ -8049,7 +7910,6 @@
       "protectedNodes": [
         "<a href=\"../byte-size.html\">byteSize</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/index.html#paragraph-3": {
@@ -8058,28 +7918,24 @@
       "protectedNodes": [
         "<a href=\"../real-instruction-count.html\">realInstructionCount</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/-companion/index.html#paragraph-0": {
       "source": "Normalizes a dotted owner name to internal form, matching how call sites are keyed.",
       "sourceHash": "b6e629f504a9cd55cf4c4fa4a5af7c856d2f05c1677f4d41dac077cbf57ec57f",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/-companion/of.html#paragraph-0": {
       "source": "Normalizes a dotted owner name to internal form, matching how call sites are keyed.",
       "sourceHash": "b6e629f504a9cd55cf4c4fa4a5af7c856d2f05c1677f4d41dac077cbf57ec57f",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html#paragraph-0": {
       "source": "Identity of a method by owner internal name, name and descriptor.",
       "sourceHash": "fe748638c132faa6343e15ea06fb96b28c969287d5603d59f4cafc1acdd6fc84",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html#paragraph-1": {
@@ -8088,7 +7944,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(Ljava/lang/String;)V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html#paragraph-2": {
@@ -8098,7 +7953,6 @@
         "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html#paragraph-3": {
@@ -8107,7 +7961,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">com/example/Foo</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/branch-count.html#paragraph-0": {
@@ -8117,7 +7970,6 @@
         "<code class=\"lang-kotlin\">tableswitch</code>",
         "<code class=\"lang-kotlin\">lookupswitch</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/byte-size.html#paragraph-0": {
@@ -8126,7 +7978,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">CodeSizeEvaluator</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/descriptor.html#paragraph-0": {
@@ -8140,7 +7991,6 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/descriptor.html#paragraph-1": {
@@ -8149,14 +7999,12 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(Ljava/lang/String;I)V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/descriptor.html#paragraph-2": {
       "source": "JVM method descriptor matching this reflected constructor's actual parameter types.",
       "sourceHash": "3f41cb64e2b9a146a87fd5cbbbe0fc60cebc88389554d3e45c45b6c3617e7ea0",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-0": {
@@ -8168,7 +8016,6 @@
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/resource-loader.html\">resourceLoader</a>",
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/--root--.html\">classes</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-1": {
@@ -8180,7 +8027,6 @@
         "<a href=\"-method-metrics/bytes.html\">bytes</a>",
         "<code class=\"lang-kotlin\">MethodNode</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-10": {
@@ -8191,7 +8037,6 @@
         "<a href=\"is-annotated-with.html\">annotationClass</a>",
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-11": {
@@ -8202,7 +8047,6 @@
         "<code class=\"lang-kotlin\">org.bukkit.event.EventHandler</code>",
         "<code class=\"lang-kotlin\">SOURCE</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-12": {
@@ -8212,7 +8056,6 @@
         "<code class=\"lang-kotlin\">classes.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-13": {
@@ -8224,7 +8067,6 @@
         "<a href=\"is-subtype-of.html\">supertype</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-14": {
@@ -8234,7 +8076,6 @@
         "<a href=\"is-subtype-of.html\">name</a>",
         "<a href=\"is-subtype-of.html\">supertypeName</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-15": {
@@ -8259,14 +8100,12 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"descriptor.html\">descriptor</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-17": {
       "source": "Number of real instructions (pseudo-nodes such as labels, line numbers and frames, which have a negative opcode, are not counted).",
       "sourceHash": "6a460d013af573888f118004db7fa246d6c31a155d18160745fd3f0adade90ff",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-18": {
@@ -8277,21 +8116,18 @@
         "<code class=\"lang-kotlin\">java/lang/Runnable</code>",
         "<code class=\"lang-kotlin\">Ljava/lang/Runnable;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-19": {
       "source": "Finds an unused method name for this class, conservatively avoiding every existing overload.",
       "sourceHash": "ec5700783482a170cc5fff06c70ea2f8e79afb35ff7d27911f193c1daa523bce",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-2": {
       "source": "Identity of a method by owner internal name, name and descriptor.",
       "sourceHash": "fe748638c132faa6343e15ea06fb96b28c969287d5603d59f4cafc1acdd6fc84",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-3": {
@@ -8305,14 +8141,12 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-4": {
       "source": "JVM method descriptor matching this reflected constructor's actual parameter types.",
       "sourceHash": "3f41cb64e2b9a146a87fd5cbbbe0fc60cebc88389554d3e45c45b6c3617e7ea0",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-5": {
@@ -8321,7 +8155,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(Ljava/lang/String;I)V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-6": {
@@ -8330,7 +8163,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">java/lang/String</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-7": {
@@ -8340,7 +8172,6 @@
         "<code class=\"lang-kotlin\">tableswitch</code>",
         "<code class=\"lang-kotlin\">lookupswitch</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-8": {
@@ -8349,7 +8180,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">CodeSizeEvaluator</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/index.html#paragraph-9": {
@@ -8359,7 +8189,6 @@
         "<code class=\"lang-kotlin\">method.isAnnotatedWith&lt;MyAnnotation&gt;()</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/internal-name.html#paragraph-0": {
@@ -8368,7 +8197,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">java/lang/String</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/is-annotated-with.html#paragraph-0": {
@@ -8379,7 +8207,6 @@
         "<code class=\"lang-kotlin\">org.bukkit.event.EventHandler</code>",
         "<code class=\"lang-kotlin\">SOURCE</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/is-annotated-with.html#paragraph-1": {
@@ -8390,7 +8217,6 @@
         "<a href=\"is-annotated-with.html\">annotationClass</a>",
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/is-annotated-with.html#paragraph-2": {
@@ -8400,7 +8226,6 @@
         "<code class=\"lang-kotlin\">method.isAnnotatedWith&lt;MyAnnotation&gt;()</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/is-subtype-of.html#paragraph-0": {
@@ -8410,7 +8235,6 @@
         "<a href=\"is-subtype-of.html\">name</a>",
         "<a href=\"is-subtype-of.html\">supertypeName</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/is-subtype-of.html#paragraph-1": {
@@ -8422,7 +8246,6 @@
         "<a href=\"is-subtype-of.html\">supertype</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/is-subtype-of.html#paragraph-2": {
@@ -8432,7 +8255,6 @@
         "<code class=\"lang-kotlin\">classes.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/method-call-closure.html#paragraph-0": {
@@ -8457,14 +8279,12 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"descriptor.html\">descriptor</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/real-instruction-count.html#paragraph-0": {
       "source": "Number of real instructions (pseudo-nodes such as labels, line numbers and frames, which have a negative opcode, are not counted).",
       "sourceHash": "6a460d013af573888f118004db7fa246d6c31a155d18160745fd3f0adade90ff",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/to-internal-name.html#paragraph-0": {
@@ -8475,14 +8295,12 @@
         "<code class=\"lang-kotlin\">java/lang/Runnable</code>",
         "<code class=\"lang-kotlin\">Ljava/lang/Runnable;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/unique-method-name.html#paragraph-0": {
       "source": "Finds an unused method name for this class, conservatively avoiding every existing overload.",
       "sourceHash": "ec5700783482a170cc5fff06c70ea2f8e79afb35ff7d27911f193c1daa523bce",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/unique-method-name.html#paragraph-1": {
@@ -8494,7 +8312,6 @@
         "<code class=\"lang-kotlin\">prefix$1</code>",
         "<code class=\"lang-kotlin\">prefix$2</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/unique-method-name.html#paragraph-2": {
@@ -8509,7 +8326,6 @@
         "<code class=\"lang-kotlin\">&lt;</code>",
         "<code class=\"lang-kotlin\">&gt;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.annotation/-obfuscation-annotation-policy/index.html#paragraph-0": {
@@ -9054,7 +8870,6 @@
         "<code class=\"lang-kotlin\">commonSuperClass</code>",
         "<code class=\"lang-kotlin\">Info</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/-jar-reader/index.html#paragraph-0": {
@@ -11167,14 +10982,12 @@
       "source": "its JVM method descriptor",
       "sourceHash": "96f4a3f9881b00ebe8597bb18a563c3763a435b19bbe0419eaa08afd306bcb80",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-11": {
       "source": "the reflected method",
       "sourceHash": "9c5f8ded53d8fc71f3a7c10d3cc73df4e7835b4372544c9080afd8f6a1edd295",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-14": {
@@ -11183,7 +10996,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html\">getDescriptor</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-15": {
@@ -11193,21 +11005,18 @@
         "<code class=\"lang-java\">constructor</code>",
         "<code class=\"lang-java\">V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-16": {
       "source": "its JVM method descriptor",
       "sourceHash": "96f4a3f9881b00ebe8597bb18a563c3763a435b19bbe0419eaa08afd306bcb80",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-17": {
       "source": "the reflected constructor",
       "sourceHash": "be6c0ee30ef3ce9ff734c8e75554e16f75de02d56e2837c040debba8f3b27ffc",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-2": {
@@ -11273,7 +11082,6 @@
         "<code class=\"lang-java\">method</code>",
         "<code class=\"lang-java\">(Ljava/lang/String;I)V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-0": {
@@ -11308,21 +11116,18 @@
         "<code class=\"lang-java\">clazz</code>",
         "<code class=\"lang-java\">java/lang/String</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-4": {
       "source": "its JVM internal name",
       "sourceHash": "23c174550b6fe2570e39c3822b63f656a4cfd2ff4a72648555d8510ed54562ae",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-5": {
       "source": "the class",
       "sourceHash": "ee1a6d754532b0f15144f9d2a5b6e83044b22bbaebf2f030ef46f5f107081a82",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-0": {
@@ -11528,7 +11333,6 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<code class=\"lang-java\">annotation</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-25": {
@@ -11537,21 +11341,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-26": {
       "source": "the method to inspect",
       "sourceHash": "fadbc4eb81f6541a971bc1dfa69b217a124517c09262c12f0edf61a194c35fb8",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-27": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-3": {
@@ -11572,7 +11373,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-31": {
@@ -11581,7 +11381,6 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-32": {
@@ -11590,21 +11389,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-33": {
       "source": "the class to inspect",
       "sourceHash": "8951c392b027f007fd0b67d45478364d470213af5dc0c1b4d17899990f06be45",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-34": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-37": {
@@ -11613,7 +11409,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-38": {
@@ -11622,7 +11417,6 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-39": {
@@ -11631,7 +11425,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-4": {
@@ -11646,14 +11439,12 @@
       "source": "the field to inspect",
       "sourceHash": "1ecf9725a07afd6f15d31abce70b5c4464e6e5b1d1b962197f23e14d55c692cb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-41": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-5": {
@@ -11881,7 +11672,6 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-31": {
@@ -11891,7 +11681,6 @@
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-32": {
@@ -11902,28 +11691,24 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-33": {
       "source": "the class map to walk, keyed by JVM internal name",
       "sourceHash": "b01667d120441261ebadd5a4bca01b5388411434ecd8cd8b3ed009089743f8af",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-34": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-35": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-4": {
@@ -12189,21 +11974,18 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"get-descriptor.html\">getDescriptor</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/object-descriptor-of.html#paragraph-4": {
       "source": "its object descriptor",
       "sourceHash": "0819099651425e6b8957664b289c30df983ab8aeff46c41584d2c1076829d3c1",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/object-descriptor-of.html#paragraph-5": {
       "source": "a dotted or internal class name",
       "sourceHash": "08c3dcea0a033f17b1233b823ea376b2046bfe1e013840d4795a4689e559b93b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-0": {
@@ -12240,21 +12022,18 @@
         "<code class=\"lang-java\">java/lang/Runnable</code>",
         "<code class=\"lang-java\">Ljava/lang/Runnable;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-4": {
       "source": "the JVM internal name",
       "sourceHash": "c096cb370752354404e7fae93c9c952261332e941d41bc3687fa54370191672e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-5": {
       "source": "a dotted or internal class name",
       "sourceHash": "08c3dcea0a033f17b1233b823ea376b2046bfe1e013840d4795a4689e559b93b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-0": {
@@ -12288,21 +12067,18 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(Ljava/lang/String;I)V</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-4": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-5": {
       "source": "JVM method descriptor matching this reflected constructor's actual parameter types.",
       "sourceHash": "3f41cb64e2b9a146a87fd5cbbbe0fc60cebc88389554d3e45c45b6c3617e7ea0",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/exclude-method-from-virtualization.html#paragraph-0": {
@@ -12513,7 +12289,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">java/lang/String</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-annotated-with.html#paragraph-0": {
@@ -12566,21 +12341,18 @@
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-4": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-5": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/keep-class.html#paragraph-0": {
@@ -12662,7 +12434,6 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html\">MethodRef</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/object-descriptor-of.html#paragraph-0": {
@@ -12679,7 +12450,6 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"descriptor.html\">descriptor</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/to-internal-name.html#paragraph-0": {
@@ -12696,7 +12466,6 @@
         "<code class=\"lang-kotlin\">java/lang/Runnable</code>",
         "<code class=\"lang-kotlin\">Ljava/lang/Runnable;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/index.html#paragraph-0": {
