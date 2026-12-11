@@ -27,6 +27,11 @@ changes made after the latest such tag.
   equivalents. The old names still compile (they forward to the new module) but will be removed in a
   future release; the `ReplaceWith` on each points at the new import. The context-aware `isSubtypeOf`
   overloads on `PlatformContext`/`ObfuscationContext` stay in `obfaryn-platform-kit`.
+  Compatibility note: the former `com.peco2282.obfaryn.platformkit.asm` types (`InstructionBuilder`,
+  `BuiltMethod`, `SwitchBuilder`) and `ASMUtils` are now Kotlin `typealias`es to the `obfaryn-bytecode`
+  types, so they keep **Kotlin source** compatibility but not **Java binary** compatibility (there is
+  no longer a class file at the old fully-qualified name); Java callers must import the
+  `com.peco2282.obfaryn.bytecode` types directly.
 
 ## [1.6.0]
 

@@ -28,6 +28,9 @@
  */
 package com.peco2282.obfaryn.platformkit
 
+import com.peco2282.obfaryn.bytecode.descriptor as bcDescriptor
+import com.peco2282.obfaryn.bytecode.internalName as bcInternalName
+
 import com.peco2282.obfaryn.api.PlatformConfiguration
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
@@ -37,25 +40,25 @@ import java.lang.reflect.Method
  * [PlatformConfiguration.keepClass] for the real class instead of a hand-written name. Only
  * usable when [type] is actually on the current classpath.
  */
-fun PlatformConfiguration.keepClass(type: Class<*>): PlatformConfiguration = keepClass(type.internalName)
+fun PlatformConfiguration.keepClass(type: Class<*>): PlatformConfiguration = keepClass(type.bcInternalName)
 
 /** @see PlatformConfiguration.keepClass */
-fun PlatformConfiguration.keepClassNameOnly(type: Class<*>): PlatformConfiguration = keepClassNameOnly(type.internalName)
+fun PlatformConfiguration.keepClassNameOnly(type: Class<*>): PlatformConfiguration = keepClassNameOnly(type.bcInternalName)
 
 /**
  * [PlatformConfiguration.keepMethod] for the real method instead of hand-writing its owner, name
  * and descriptor. Only usable when the declaring class is actually on the current classpath.
  */
 fun PlatformConfiguration.keepMethod(method: Method): PlatformConfiguration =
-  keepMethod(method.declaringClass.internalName, method.name, method.descriptor)
+  keepMethod(method.declaringClass.bcInternalName, method.name, method.bcDescriptor)
 
 /** @see PlatformConfiguration.keepMethod */
 fun PlatformConfiguration.keepConstructor(constructor: Constructor<*>): PlatformConfiguration =
-  keepMethod(constructor.declaringClass.internalName, "<init>", constructor.descriptor)
+  keepMethod(constructor.declaringClass.bcInternalName, "<init>", constructor.bcDescriptor)
 
 /** [PlatformConfiguration.keepField] for the real field instead of hand-writing its owner and name. */
 fun PlatformConfiguration.keepField(field: Field): PlatformConfiguration =
-  keepField(field.declaringClass.internalName, field.name)
+  keepField(field.declaringClass.bcInternalName, field.name)
 
 /**
  * [PlatformConfiguration.excludeMethodFromVirtualization] for the real method instead of
@@ -65,4 +68,4 @@ fun PlatformConfiguration.excludeMethodFromVirtualization(
   method: Method,
   reason: String = "platform performance policy",
 ): PlatformConfiguration =
-  excludeMethodFromVirtualization(method.declaringClass.internalName, method.name, method.descriptor, reason)
+  excludeMethodFromVirtualization(method.declaringClass.bcInternalName, method.name, method.bcDescriptor, reason)

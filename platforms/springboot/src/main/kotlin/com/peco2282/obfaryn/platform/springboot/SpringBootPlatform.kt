@@ -8,9 +8,9 @@ import com.peco2282.obfaryn.api.PlatformDetection
 import com.peco2282.obfaryn.api.PlatformMetadata
 import com.peco2282.obfaryn.api.PlatformOptions
 import com.peco2282.obfaryn.api.transformer.MemberKey
-import com.peco2282.obfaryn.platformkit.isAnnotatedWith
+import com.peco2282.obfaryn.bytecode.isAnnotatedWith
 import com.peco2282.obfaryn.platformkit.methodCallClosure
-import com.peco2282.obfaryn.platformkit.toInternalName
+import com.peco2282.obfaryn.bytecode.toInternalName
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.ClassNode
 import java.util.jar.Manifest

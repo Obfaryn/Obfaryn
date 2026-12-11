@@ -2,7 +2,7 @@ package com.peco2282.obfaryn.platform.mcmod
 
 import com.peco2282.obfaryn.api.*
 import com.peco2282.obfaryn.api.transformer.MemberKey
-import com.peco2282.obfaryn.platformkit.isAnnotatedWith
+import com.peco2282.obfaryn.bytecode.isAnnotatedWith
 import com.peco2282.obfaryn.platformkit.methodCallClosure
 import org.objectweb.asm.tree.ClassNode
 

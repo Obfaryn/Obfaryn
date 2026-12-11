@@ -1,7 +1,7 @@
 package com.peco2282.obfaryn.platform.mcmod
 
 import com.peco2282.obfaryn.api.*
-import com.peco2282.obfaryn.platformkit.isAnnotatedWith
+import com.peco2282.obfaryn.bytecode.isAnnotatedWith
 
 /**
  * NeoForge mods declare a `@Mod`-annotated class (`net.neoforged.fml.common.Mod`) and a
