@@ -12,6 +12,11 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.0]
+
+Supersedes `1.7.0-RC1`; the changes below are on top of that pre-release (see its section for
+what it already shipped).
+
 ### Fixed
 
 - Gradle assembly now honors each subproject's `obfaryn { classpath }`; previously those extra
