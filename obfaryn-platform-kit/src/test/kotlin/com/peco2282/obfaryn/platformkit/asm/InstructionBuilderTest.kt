@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // exercises the deprecated platform-kit shims that forward to obfaryn-bytecode
+
 package com.peco2282.obfaryn.platformkit.asm
 
 import org.junit.jupiter.api.Assertions.assertArrayEquals

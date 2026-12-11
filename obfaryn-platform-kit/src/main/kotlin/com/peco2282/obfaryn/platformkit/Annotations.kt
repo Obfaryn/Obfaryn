@@ -1,65 +1,49 @@
 /*
- * Platform-kit · annotation detection.
+ * Platform-kit · annotation detection (deprecated forwarders).
  *
- * `isAnnotatedWith` reports whether a class/method/field carries a given annotation — by dotted or
- * internal name (string form, for a framework the provider deliberately does not depend on) or by a
- * `Class`/reified type (only when that annotation is on the classpath). A provider calls it while
- * detecting a framework's entrypoints (e.g. Bukkit `@EventHandler` methods) before keeping or
- * protecting them. See `PlatformConfigurationExtensions.kt` for the end-to-end provider flow.
+ * `isAnnotatedWith` moved to `obfaryn-bytecode`; the declarations here are thin, deprecated
+ * forwarders kept for source compatibility. New code should import
+ * `com.peco2282.obfaryn.bytecode.isAnnotatedWith` directly.
  */
 package com.peco2282.obfaryn.platformkit
 
-import org.objectweb.asm.tree.AnnotationNode
+import com.peco2282.obfaryn.bytecode.isAnnotatedWith as bcIsAnnotatedWith
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.FieldNode
 import org.objectweb.asm.tree.MethodNode
 
-/** A JVM annotation descriptor (`Lcom/example/Ann;`) is just an object descriptor; see [objectDescriptorOf]. */
-private fun annotationDescriptorOf(annotationClassName: String) = objectDescriptorOf(annotationClassName)
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith(annotationClassName)"))
+fun MethodNode.isAnnotatedWith(annotationClassName: String): Boolean = bcIsAnnotatedWith(annotationClassName)
 
-private fun List<AnnotationNode>?.has(descriptor: String) = orEmpty().any { it.desc == descriptor }
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith(annotationClassName)"))
+fun ClassNode.isAnnotatedWith(annotationClassName: String): Boolean = bcIsAnnotatedWith(annotationClassName)
 
-/**
- * True if any annotation on this method, visible or invisible at runtime, is [annotationClassName]
- * (dotted or internal form, e.g. `org.bukkit.event.EventHandler`). Retention is not distinguished;
- * `SOURCE`-retained annotations are absent from both lists because the compiler already dropped them.
- */
-fun MethodNode.isAnnotatedWith(annotationClassName: String): Boolean {
-  val descriptor = annotationDescriptorOf(annotationClassName)
-  return visibleAnnotations.has(descriptor) || invisibleAnnotations.has(descriptor)
-}
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith(annotationClassName)"))
+fun FieldNode.isAnnotatedWith(annotationClassName: String): Boolean = bcIsAnnotatedWith(annotationClassName)
 
-/** @see MethodNode.isAnnotatedWith */
-fun ClassNode.isAnnotatedWith(annotationClassName: String): Boolean {
-  val descriptor = annotationDescriptorOf(annotationClassName)
-  return visibleAnnotations.has(descriptor) || invisibleAnnotations.has(descriptor)
-}
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith(annotationClass)"))
+fun MethodNode.isAnnotatedWith(annotationClass: Class<out Annotation>): Boolean = bcIsAnnotatedWith(annotationClass)
 
-/** @see MethodNode.isAnnotatedWith */
-fun FieldNode.isAnnotatedWith(annotationClassName: String): Boolean {
-  val descriptor = annotationDescriptorOf(annotationClassName)
-  return visibleAnnotations.has(descriptor) || invisibleAnnotations.has(descriptor)
-}
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith(annotationClass)"))
+fun ClassNode.isAnnotatedWith(annotationClass: Class<out Annotation>): Boolean = bcIsAnnotatedWith(annotationClass)
 
-/**
- * True if any annotation on this method is [annotationClass], computed from the real class
- * instead of a hand-written descriptor string. Only usable when [annotationClass] is actually on
- * the current classpath; a target framework's annotation that a platform provider deliberately
- * does not depend on still needs the string-based [isAnnotatedWith] overload above.
- */
-fun MethodNode.isAnnotatedWith(annotationClass: Class<out Annotation>): Boolean = isAnnotatedWith(annotationClass.name)
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith(annotationClass)"))
+fun FieldNode.isAnnotatedWith(annotationClass: Class<out Annotation>): Boolean = bcIsAnnotatedWith(annotationClass)
 
-/** @see MethodNode.isAnnotatedWith */
-fun ClassNode.isAnnotatedWith(annotationClass: Class<out Annotation>): Boolean = isAnnotatedWith(annotationClass.name)
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith<T>()"))
+inline fun <reified T : Annotation> MethodNode.isAnnotatedWith(): Boolean = bcIsAnnotatedWith(T::class.java)
 
-/** @see MethodNode.isAnnotatedWith */
-fun FieldNode.isAnnotatedWith(annotationClass: Class<out Annotation>): Boolean = isAnnotatedWith(annotationClass.name)
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith<T>()"))
+inline fun <reified T : Annotation> ClassNode.isAnnotatedWith(): Boolean = bcIsAnnotatedWith(T::class.java)
 
-/** `method.isAnnotatedWith<MyAnnotation>()`; see the [Class]-based overload above. */
-inline fun <reified T : Annotation> MethodNode.isAnnotatedWith(): Boolean = isAnnotatedWith(T::class.java)
-
-/** @see MethodNode.isAnnotatedWith */
-inline fun <reified T : Annotation> ClassNode.isAnnotatedWith(): Boolean = isAnnotatedWith(T::class.java)
-
-/** @see MethodNode.isAnnotatedWith */
-inline fun <reified T : Annotation> FieldNode.isAnnotatedWith(): Boolean = isAnnotatedWith(T::class.java)
+/** @see com.peco2282.obfaryn.bytecode.isAnnotatedWith */
+@Deprecated("Moved to obfaryn-bytecode", ReplaceWith("com.peco2282.obfaryn.bytecode.isAnnotatedWith<T>()"))
+inline fun <reified T : Annotation> FieldNode.isAnnotatedWith(): Boolean = bcIsAnnotatedWith(T::class.java)

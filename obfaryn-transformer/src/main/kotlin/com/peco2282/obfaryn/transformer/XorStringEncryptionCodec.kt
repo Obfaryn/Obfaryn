@@ -2,7 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.StringEncryptionResult
-import com.peco2282.obfaryn.platformkit.asm.buildMethod
+import com.peco2282.obfaryn.bytecode.asm.buildMethod
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.*
 import java.nio.charset.StandardCharsets

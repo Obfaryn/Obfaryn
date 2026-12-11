@@ -25,6 +25,9 @@ repositories {
 
 dependencies {
   api(project(":obfaryn-api"))
+  // `api`, not `implementation`: the deprecated shims here expose obfaryn-bytecode types
+  // (InstructionBuilder, BuiltMethod, SwitchBuilder, ASMUtils) in platform-kit's own public API.
+  api(project(":obfaryn-bytecode"))
 
   testImplementation(platform(libs.junit5.bom))
   testImplementation(libs.junit.jupiter)

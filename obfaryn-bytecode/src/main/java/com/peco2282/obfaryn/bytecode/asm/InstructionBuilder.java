@@ -1,8 +1,8 @@
-package com.peco2282.obfaryn.platformkit.asm;
+package com.peco2282.obfaryn.bytecode.asm;
 
 import java.util.function.Consumer;
 
-import com.peco2282.obfaryn.platformkit.DescriptorsKt;
+import com.peco2282.obfaryn.bytecode.DescriptorsKt;
 import kotlin.jvm.JvmClassMappingKt;
 import kotlin.reflect.KClass;
 import org.objectweb.asm.Handle;
@@ -268,7 +268,7 @@ public interface InstructionBuilder {
 	 * because applying the result moves the nodes into a method. Use {@link #buildCopy()} for reusable
 	 * clones.
 	 */
-	BuiltMethod build();
+	com.peco2282.obfaryn.bytecode.asm.BuiltMethod build();
 
 	/**
 	 * Returns an independent clone of the method body assembled so far, with fresh labels remapped

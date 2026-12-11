@@ -1,4 +1,4 @@
-package com.peco2282.obfaryn.platformkit.asm;
+package com.peco2282.obfaryn.bytecode.asm;
 
 import java.util.Collections;
 import java.util.List;

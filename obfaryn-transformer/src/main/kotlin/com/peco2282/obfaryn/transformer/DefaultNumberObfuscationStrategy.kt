@@ -1,7 +1,7 @@
 package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.transformer.NumberObfuscationStrategy
-import com.peco2282.obfaryn.platformkit.asm.buildMethod
+import com.peco2282.obfaryn.bytecode.asm.buildMethod
 import org.objectweb.asm.tree.*
 import java.util.Random
 

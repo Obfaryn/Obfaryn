@@ -74,9 +74,12 @@ public interface PlatformUtils {
 	 * @param node      the method to inspect
 	 * @param className the annotation's dotted or internal class name
 	 * @return {@code true} if the method is annotated with it
+   *
+   * @deprecated Moved to {@see com.peco2282.obfaryn.bytecode.PlatformUtils}
 	 */
+  @Deprecated
 	static boolean isAnnotatedWith(MethodNode node, String className) {
-		return AnnotationsKt.isAnnotatedWith(node, className);
+		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, className);
 	}
 
 	/**
@@ -85,9 +88,12 @@ public interface PlatformUtils {
 	 * @param node      the class to inspect
 	 * @param className the annotation's dotted or internal class name
 	 * @return {@code true} if the class is annotated with it
+   *
+   * @deprecated Moved to {@see com.peco2282.obfaryn.bytecode.PlatformUtils}
 	 */
+  @Deprecated
 	static boolean isAnnotatedWith(ClassNode node, String className) {
-		return AnnotationsKt.isAnnotatedWith(node, className);
+		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, className);
 	}
 
 	/**
@@ -96,9 +102,12 @@ public interface PlatformUtils {
 	 * @param node      the field to inspect
 	 * @param className the annotation's dotted or internal class name
 	 * @return {@code true} if the field is annotated with it
+   *
+   * @deprecated Moved to {@see com.peco2282.obfaryn.bytecode.PlatformUtils}
 	 */
+  @Deprecated
 	static boolean isAnnotatedWith(FieldNode node, String className) {
-		return AnnotationsKt.isAnnotatedWith(node, className);
+		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, className);
 	}
 
 	/**
@@ -110,9 +119,12 @@ public interface PlatformUtils {
 	 * @param node       the method to inspect
 	 * @param annotation the annotation type
 	 * @return {@code true} if the method is annotated with it
+   *
+   * @deprecated Moved to {@see com.peco2282.obfaryn.bytecode.PlatformUtils}
 	 */
+  @Deprecated
 	static boolean isAnnotatedWith(MethodNode node, Class<? extends Annotation> annotation) {
-		return AnnotationsKt.isAnnotatedWith(node, annotation);
+		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, annotation);
 	}
 
 	/**
@@ -121,9 +133,12 @@ public interface PlatformUtils {
 	 * @param node       the class to inspect
 	 * @param annotation the annotation type
 	 * @return {@code true} if the class is annotated with it
+   *
+   * @deprecated Moved to {@see com.peco2282.obfaryn.bytecode.PlatformUtils}
 	 */
+  @Deprecated
 	static boolean isAnnotatedWith(ClassNode node, Class<? extends Annotation> annotation) {
-		return AnnotationsKt.isAnnotatedWith(node, annotation);
+		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, annotation);
 	}
 
 	/**
@@ -132,9 +147,12 @@ public interface PlatformUtils {
 	 * @param node       the field to inspect
 	 * @param annotation the annotation type
 	 * @return {@code true} if the field is annotated with it
+	 *
+	 * @deprecated Moved to {@see com.peco2282.obfaryn.bytecode.PlatformUtils}
 	 */
+  @Deprecated
 	static boolean isAnnotatedWith(FieldNode node, Class<? extends Annotation> annotation) {
-		return AnnotationsKt.isAnnotatedWith(node, annotation);
+		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, annotation);
 	}
 
 	// ---------------------------------------------------------------------------------------------
@@ -183,7 +201,7 @@ public interface PlatformUtils {
 	 * @return its JVM type descriptor
 	 */
 	static String getDescriptor(Class<?> clazz) {
-		return DescriptorsKt.getDescriptor(clazz);
+		return com.peco2282.obfaryn.bytecode.DescriptorsKt.getDescriptor(clazz);
 	}
 
 	/**
@@ -193,7 +211,7 @@ public interface PlatformUtils {
 	 * @return its JVM internal name
 	 */
 	static String getInternalName(Class<?> clazz) {
-		return DescriptorsKt.getInternalName(clazz);
+		return com.peco2282.obfaryn.bytecode.DescriptorsKt.getInternalName(clazz);
 	}
 
 	/**
@@ -204,7 +222,7 @@ public interface PlatformUtils {
 	 * @return its JVM method descriptor
 	 */
 	static String getDescriptor(Method method) {
-		return DescriptorsKt.getDescriptor(method);
+		return com.peco2282.obfaryn.bytecode.DescriptorsKt.getDescriptor(method);
 	}
 
 	/**
@@ -215,7 +233,7 @@ public interface PlatformUtils {
 	 * @return its JVM method descriptor
 	 */
 	static String getDescriptor(Constructor<?> constructor) {
-		return DescriptorsKt.getDescriptor(constructor);
+		return com.peco2282.obfaryn.bytecode.DescriptorsKt.getDescriptor(constructor);
 	}
 
 	/**
@@ -260,7 +278,7 @@ public interface PlatformUtils {
 	 * @return the JVM internal name
 	 */
 	static String toInternalName(String name) {
-		return DescriptorsKt.toInternalName(name);
+		return com.peco2282.obfaryn.bytecode.DescriptorsKt.toInternalName(name);
 	}
 
 	/**
@@ -271,7 +289,7 @@ public interface PlatformUtils {
 	 * @return its object descriptor
 	 */
 	static String objectDescriptorOf(String name) {
-		return DescriptorsKt.objectDescriptorOf(name);
+		return com.peco2282.obfaryn.bytecode.DescriptorsKt.objectDescriptorOf(name);
 	}
 
 	// ---------------------------------------------------------------------------------------------

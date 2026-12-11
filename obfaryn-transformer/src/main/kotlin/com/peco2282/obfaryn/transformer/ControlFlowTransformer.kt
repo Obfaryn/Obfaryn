@@ -6,7 +6,7 @@ import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
-import com.peco2282.obfaryn.platformkit.asm.buildMethod
+import com.peco2282.obfaryn.bytecode.asm.buildMethod
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*

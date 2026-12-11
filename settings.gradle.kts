@@ -65,3 +65,5 @@ include("platforms:mc-mod")
 // artifacts), one subproject per platform so dependency sets never mix.
 include("platform-tests:paper-test")
 include("platform-tests:mc-mod-test")
+
+include("obfaryn-bytecode")

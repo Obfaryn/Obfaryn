@@ -11,7 +11,10 @@
 package com.peco2282.obfaryn.platformkit
 
 import com.peco2282.obfaryn.api.transformer.MemberKey
-import org.objectweb.asm.Type
+import com.peco2282.obfaryn.bytecode.objectDescriptorOf as bcObjectDescriptorOf
+import com.peco2282.obfaryn.bytecode.toInternalName as bcToInternalName
+import com.peco2282.obfaryn.bytecode.descriptor as bcDescriptor
+import com.peco2282.obfaryn.bytecode.internalName as bcInternalName
 import java.lang.reflect.Constructor
 import java.lang.reflect.Field
 import java.lang.reflect.Method
@@ -23,32 +26,36 @@ import java.lang.reflect.Method
  * provider deliberately does not depend on (to avoid pulling in that framework's jar) still needs
  * the string-based [isAnnotatedWith] and [isSubtypeOf] overloads instead.
  */
-val Class<*>.descriptor: String get() = Type.getDescriptor(this)
+@Deprecated("Use obfaryn-bytecode", replaceWith = ReplaceWith("com.peco2282.obfaryn.bytecode.descriptor"))
+val Class<*>.descriptor: String get() = bcDescriptor
 
 /** JVM internal name for this class (e.g. `java/lang/String`), computed instead of hand-written. */
-val Class<*>.internalName: String get() = Type.getInternalName(this)
+@Deprecated("Use obfaryn-bytecode", replaceWith = ReplaceWith("com.peco2282.obfaryn.bytecode.internalName"))
+val Class<*>.internalName: String get() = bcInternalName
 
 /**
  * JVM method descriptor matching this reflected method's actual parameter and return types
  * (e.g. `(Ljava/lang/String;I)V`), instead of hand-written.
  */
-val Method.descriptor: String get() = Type.getMethodDescriptor(this)
+@Deprecated("Use obfaryn-bytecode", replaceWith = ReplaceWith("com.peco2282.obfaryn.bytecode.descriptor"))
+val Method.descriptor: String get() = bcDescriptor
 
 /** JVM method descriptor matching this reflected constructor's actual parameter types. */
-val Constructor<*>.descriptor: String get() = Type.getConstructorDescriptor(this)
+@Deprecated("Use obfaryn-bytecode", replaceWith = ReplaceWith("com.peco2282.obfaryn.bytecode.descriptor"))
+val Constructor<*>.descriptor: String get() = bcDescriptor
 
 /**
  * This method's identity as a [MemberKey] (owner, name, descriptor), instead of writing all three
  * by hand. Only usable when the declaring class is actually on the current classpath; see
  * [isAnnotatedWith] and [isSubtypeOf] for matching a target framework's own methods by name alone.
  */
-val Method.memberKey: MemberKey get() = MemberKey(declaringClass.internalName, name, descriptor)
+val Method.memberKey: MemberKey get() = MemberKey(declaringClass.bcInternalName, name, bcDescriptor)
 
 /** This constructor's identity as a [MemberKey], using the JVM's own name (`<init>`) for it. */
-val Constructor<*>.memberKey: MemberKey get() = MemberKey(declaringClass.internalName, "<init>", descriptor)
+val Constructor<*>.memberKey: MemberKey get() = MemberKey(declaringClass.bcInternalName, "<init>", bcDescriptor)
 
 /** This field's identity as a [MemberKey] (owner, name, its type's descriptor). */
-val Field.memberKey: MemberKey get() = MemberKey(declaringClass.internalName, name, type.descriptor)
+val Field.memberKey: MemberKey get() = MemberKey(declaringClass.bcInternalName, name, type.bcDescriptor)
 
 // --- String-level JVM name/descriptor conversions ---
 // The one authoritative place for converting between the three easily-confused class-name forms:
@@ -61,10 +68,12 @@ val Field.memberKey: MemberKey get() = MemberKey(declaringClass.internalName, na
  * Converts a dotted class name (`java.lang.Runnable`) to JVM internal form (`java/lang/Runnable`).
  * An internal name passes through unchanged. Do not pass a descriptor (`Ljava/lang/Runnable;`) here.
  */
-fun String.toInternalName(): String = replace('.', '/')
+@Deprecated("Use obfaryn-bytecode", replaceWith = ReplaceWith("com.peco2282.obfaryn.bytecode.internalName"))
+fun String.toInternalName(): String = bcToInternalName()
 
 /**
  * JVM object type descriptor (`Lcom/example/Foo;`) for a class named in dotted or internal form.
  * For a reflected [Class], prefer [descriptor]; use this only for a name held as a plain string.
  */
-fun objectDescriptorOf(className: String): String = "L${className.toInternalName()};"
+@Deprecated("Use obfaryn-bytecode", replaceWith = ReplaceWith("com.peco2282.obfaryn.bytecode.objectDescriptorOf"))
+fun objectDescriptorOf(className: String): String = bcObjectDescriptorOf(className)

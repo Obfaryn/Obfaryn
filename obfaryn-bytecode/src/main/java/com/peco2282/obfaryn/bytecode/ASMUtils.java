@@ -1,6 +1,6 @@
-package com.peco2282.obfaryn.platformkit;
+package com.peco2282.obfaryn.bytecode;
 
-import com.peco2282.obfaryn.platformkit.asm.InstructionBuilder;
+import com.peco2282.obfaryn.bytecode.asm.InstructionBuilder;
 
 /**
  * Java-friendly entry point to {@code obfaryn-platform-kit}'s ASM helpers. It currently exposes a
