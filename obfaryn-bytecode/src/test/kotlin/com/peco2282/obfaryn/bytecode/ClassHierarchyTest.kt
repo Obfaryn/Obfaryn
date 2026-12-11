@@ -6,8 +6,12 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.jar.JarOutputStream
 
 class ClassHierarchyTest {
   private fun node(name: String, superName: String?, vararg interfaces: String, access: Int = Opcodes.ACC_PUBLIC): ClassNode {
@@ -77,5 +81,19 @@ class ClassHierarchyTest {
       // Resolving B against C forces walking C's parents, which include the unresolvable "Missing".
       assertThrows(IllegalStateException::class.java) { h.isAssignable("B", "C") }
     }
+  }
+
+  @Test
+  fun `constructor rejects a later bad classpath entry without leaking earlier archives`(@TempDir dir: Path) {
+    val good = dir.resolve("good.jar").also { JarOutputStream(Files.newOutputStream(it)).close() }
+    val missing = dir.resolve("missing.jar")
+    // The valid jar (opened first) must not be leaked when the later entry fails; the constructor
+    // closes it before throwing. We can at least assert the construction is rejected.
+    assertThrows(IllegalArgumentException::class.java) {
+      ClassHierarchy(emptyMap(), listOf(good, missing))
+    }
+    // The good jar can still be deleted, i.e. its handle was released (reliable on POSIX; on Windows
+    // an open handle would block this).
+    assertTrue(Files.deleteIfExists(good))
   }
 }

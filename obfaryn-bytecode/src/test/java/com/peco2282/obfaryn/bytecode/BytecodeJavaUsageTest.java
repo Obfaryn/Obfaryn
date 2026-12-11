@@ -57,6 +57,18 @@ class BytecodeJavaUsageTest {
   }
 
   @Test
+  void applyingABuiltMethodTwiceThrows() {
+    BuiltMethod body = InstructionBuilder.create().ldc("hi").insn(Opcodes.ARETURN).build();
+    MethodNode first = new MethodNode(
+        Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "a", "()Ljava/lang/String;", null, null);
+    MethodNode second = new MethodNode(
+        Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC, "b", "()Ljava/lang/String;", null, null);
+    body.applyTo(first);
+    // The instructions were moved into `first`; a second apply would only re-add handlers.
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () -> body.applyTo(second));
+  }
+
+  @Test
   void asmUtilsFactoryIsUsableFromJava() {
     assertNotNull(ASMUtils.newInstruction());
   }

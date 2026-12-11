@@ -38,8 +38,13 @@ import java.util.jar.JarFile
  * `Serializable`, and two array types relate by covariance of their element types. Interfaces have
  * no meaningful single superclass, so [commonSuperClass] of (or with) an interface is `Object`.
  *
+ * The [classes] passed in are read into an immutable snapshot at construction: later edits to those
+ * [ClassNode]s' `superName`, `interfaces`, `access` or method tables are not reflected by this
+ * instance. Build a new [ClassHierarchy] after mutating the hierarchy you need resolved.
+ *
  * Holds open archive handles; [close] releases them. Use it as an [AutoCloseable]
- * (`ClassHierarchy(...).use { ... }`).
+ * (`ClassHierarchy(...).use { ... }`). If the constructor throws (e.g. a missing or unreadable
+ * classpath entry), any archives already opened are closed before the exception propagates.
  */
 open class ClassHierarchy(
   classes: Map<String, ClassNode>,
@@ -71,10 +76,17 @@ open class ClassHierarchy(
   private val cache = mutableMapOf<String, Info?>()
 
   init {
-    for (path in classpath) {
-      require(Files.exists(path)) { "Classpath entry does not exist: $path" }
-      if (Files.isDirectory(path)) directories.add(path)
-      else archives.add(JarFile(path.toFile()))
+    try {
+      for (path in classpath) {
+        require(Files.exists(path)) { "Classpath entry does not exist: $path" }
+        if (Files.isDirectory(path)) directories.add(path)
+        else archives.add(JarFile(path.toFile()))
+      }
+    } catch (t: Throwable) {
+      // A later entry failing (missing, or not a readable jar) must not leak the archives already
+      // opened for earlier entries, since a throwing constructor leaves no instance for close().
+      archives.forEach { runCatching { it.close() } }
+      throw t
     }
   }
 

@@ -12,6 +12,15 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- `BuiltMethod.applyTo` now throws `IllegalStateException` on a second call instead of silently
+  re-adding the exception-handler table (its instructions were already moved out), which had left
+  dangling handlers. Build a fresh body per target method.
+- `ClassHierarchy` closes the archives it already opened if its constructor fails on a later classpath
+  entry (missing or not a readable JAR), so a rejected construction no longer leaks `JarFile` handles.
+  Its KDoc also now states that the input classes are a construction-time snapshot.
+
 ## [1.7.0]
 
 Supersedes `1.7.0-RC1`; the changes below are on top of that pre-release (see its section for
@@ -65,7 +74,9 @@ what it already shipped).
   `BuiltMethod`, `SwitchBuilder`) and `ASMUtils` are now Kotlin `typealias`es to the `obfaryn-bytecode`
   types, so they keep **Kotlin source** compatibility but not **Java binary** compatibility (there is
   no longer a class file at the old fully-qualified name); Java callers must import the
-  `com.peco2282.obfaryn.bytecode` types directly.
+  `com.peco2282.obfaryn.bytecode` types directly. A `typealias` is source-only, so previously
+  **compiled Kotlin binaries** that referenced the old names also need recompiling against this
+  release; only Kotlin *source* stays compatible.
 - `ClassNode.uniqueMethodName` in `com.peco2282.obfaryn.api.transformer` is deprecated in favor of
   the identical `com.peco2282.obfaryn.bytecode.uniqueMethodName`. The old name still compiles and
   forwards to the new module; its `ReplaceWith` points at the new import.
