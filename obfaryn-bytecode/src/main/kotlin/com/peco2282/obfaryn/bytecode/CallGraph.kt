@@ -11,7 +11,13 @@ import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
-/** Identity of a method by owner internal name, name and descriptor. */
+/**
+ * Identity of a method by owner internal name, name and descriptor.
+ *
+ * @property owner the declaring class in JVM internal form (e.g. `com/example/Foo`).
+ * @property name the method name (`<init>`/`<clinit>` for constructors and static initializers).
+ * @property desc the JVM method descriptor (e.g. `(Ljava/lang/String;)V`).
+ */
 data class MethodRef(val owner: String, val name: String, val desc: String) {
   companion object {
     /** Normalizes a dotted owner name to internal form, matching how call sites are keyed. */

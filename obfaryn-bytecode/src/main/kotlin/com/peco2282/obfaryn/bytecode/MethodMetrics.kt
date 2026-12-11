@@ -18,6 +18,10 @@ import org.objectweb.asm.tree.TableSwitchInsnNode
  * Structural size of a method: [instructions] real opcodes, [branches] branch points, and the
  * [bytes] the code attribute would occupy. All three are computed from the `MethodNode` alone with
  * no dependency on any host, policy or classpath.
+ *
+ * @property instructions number of real instructions (see [realInstructionCount]).
+ * @property branches number of branch points: jumps and switches (see [branchCount]).
+ * @property bytes estimated size in bytes of the method's code attribute (see [byteSize]).
  */
 data class MethodMetrics(val instructions: Int, val branches: Int, val bytes: Int) {
   companion object {

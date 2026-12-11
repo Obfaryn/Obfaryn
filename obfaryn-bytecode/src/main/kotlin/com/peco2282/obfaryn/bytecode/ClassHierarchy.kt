@@ -26,10 +26,19 @@ open class ClassHierarchy(
   classpath: List<Path>,
   private val resourceLoader: ClassLoader = ClassLoader.getSystemClassLoader(),
 ) : AutoCloseable {
+  /**
+   * The resolved facts about one class needed for hierarchy queries.
+   *
+   * @property superName the superclass internal name, or `null` for `java/lang/Object`.
+   * @property interfaces the directly-implemented interface internal names.
+   * @property access the class access flags (an `ACC_*` bitset).
+   * @property methods each declared method's `(name, descriptor)` to its access flags.
+   */
   data class Info(
     val superName: String?, val interfaces: List<String>, val access: Int,
     val methods: Map<Pair<String, String>, Int>,
   ) {
+    /** Whether this class is an interface (`ACC_INTERFACE`). */
     val isInterface: Boolean get() = access and Opcodes.ACC_INTERFACE != 0
   }
 
