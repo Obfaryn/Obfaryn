@@ -6668,6 +6668,28 @@
       ],
       "highRisk": false
     },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/apply-to.html#paragraph-1": {
+      "source": "A ZXQOBFARYN0QXZ applies <em>once</em>: because the instructions are moved out, a second call would add no instructions yet re-add the handler table, leaving dangling exception handlers. Calling ZXQOBFARYN1QXZ again therefore throws ZXQOBFARYN2QXZ; build another body with ZXQOBFARYN3QXZ (or ZXQOBFARYN4QXZ to keep the builder reusable) for each target method.",
+      "sourceHash": "9010f85ca2d98b2f09ef45598646616ef13584f1bcd2b06ed72767bc40a5539a",
+      "protectedNodes": [
+        "<code class=\"lang-java\">BuiltMethod</code>",
+        "<code class=\"lang-java\">applyTo</code>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/IllegalStateException.html\">IllegalStateException</a>",
+        "<a href=\"../-instruction-builder/build.html\">build</a>",
+        "<a href=\"../-instruction-builder/build-copy.html\">buildCopy</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/apply-to.html#paragraph-2": {
+      "source": "if this ZXQOBFARYN0QXZ has already been applied.",
+      "sourceHash": "e8962697c5ad3aac6574f8e4947b2b3e828cbbb14f7c3071e8d239f4228b7aaa",
+      "protectedNodes": [
+        "<code class=\"lang-java\">BuiltMethod</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/index.html#paragraph-0": {
       "source": "The result of ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ: a method body's instruction list together with the handler table its ZXQOBFARYN2QXZ calls produced. The two travel together because ASM keeps handler blocks on the <span data-unresolved-link=\"@\">MethodNode</span> rather than in the <span data-unresolved-link=\"@\">InsnList</span>, and their labels must stay the same instances.",
       "sourceHash": "c7ff02dbd93c3c0750e3853183365cf40a2c2ba20f1a616753545ae0bc2e40f5",
@@ -7898,6 +7920,17 @@
       ]
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-10": {
+      "source": "Whether a value of ZXQOBFARYN0QXZ is assignable to a reference of ZXQOBFARYN1QXZ — that is, ZXQOBFARYN2QXZ is ZXQOBFARYN3QXZ, a superclass of it, or an interface it implements (arrays per the JVM rules in the class KDoc). Names may be dotted or JVM internal form.",
+      "sourceHash": "0cb89a750b9de1748560759187df2cfbdc4eda7c7b096d9f369311bfd5b98852",
+      "protectedNodes": [
+        "<a href=\"is-assignable.html\">subtype</a>",
+        "<a href=\"is-assignable.html\">superType</a>",
+        "<a href=\"is-assignable.html\">superType</a>",
+        "<a href=\"is-assignable.html\">subtype</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-11": {
       "source": "The resolved ZXQOBFARYN0QXZ for ZXQOBFARYN1QXZ (JVM internal form, e.g. ZXQOBFARYN2QXZ), or ZXQOBFARYN3QXZ if it is in neither classes, the classpath, nor the resource loader. Never throws for a missing class; the result is cached (including the ZXQOBFARYN4QXZ).",
       "sourceHash": "681638c0eab61434fbd9737f4b7cfcd4643fa30df75dceac3fb537422f770ccf",
       "protectedNodes": [
@@ -7907,6 +7940,7 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
+      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-2": {
@@ -7949,22 +7983,37 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-6": {
-      "source": "Holds open archive handles; ZXQOBFARYN0QXZ releases them. Use it as an ZXQOBFARYN1QXZ (ZXQOBFARYN2QXZ).",
-      "sourceHash": "dc11c212b65d71a741de1eb7277e1754d4e9eac8b5c1d8f04d1bf21fb0ff1abc",
+      "source": "The ZXQOBFARYN0QXZ passed in are read into an immutable snapshot at construction: later edits to those <span data-unresolved-link=\"@\">ClassNode</span>s' ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ or method tables are not reflected by this instance. Build a new ZXQOBFARYN4QXZ after mutating the hierarchy you need resolved.",
+      "sourceHash": "601130286b1bb80fa4dfc2eee2721c1356db5689f9803c78a171b669843b47c9",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/--root--.html\">classes</a>",
+        "<code class=\"lang-kotlin\">superName</code>",
+        "<code class=\"lang-kotlin\">interfaces</code>",
+        "<code class=\"lang-kotlin\">access</code>",
+        "<a href=\"index.html\">ClassHierarchy</a>"
+      ],
+      "highRisk": false,
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/ClassNode///PointingToDeclaration/"
+      ]
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-7": {
+      "source": "Holds open archive handles; ZXQOBFARYN0QXZ releases them. Use it as an ZXQOBFARYN1QXZ (ZXQOBFARYN2QXZ). If the constructor throws (e.g. a missing or unreadable classpath entry), any archives already opened are closed before the exception propagates.",
+      "sourceHash": "6ed82754cc6e9f597dd37ba610da1e8ccb46a1bc375bf4ced9fcd61fdd39bfdf",
       "protectedNodes": [
         "<a href=\"close.html\">close</a>",
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-auto-closeable/index.html\">AutoCloseable</a>",
         "<code class=\"lang-kotlin\">ClassHierarchy(...).use { ... }</code>"
       ],
-      "highRisk": false
+      "highRisk": true
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-7": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-8": {
       "source": "The resolved facts about one class needed for hierarchy queries.",
       "sourceHash": "2b2842cb4b498226e3d6feceb99005756b59b9d41b4c4a0efd701036b5644c78",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-8": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-9": {
       "source": "The nearest common superclass of internal names ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ, as ASM's ZXQOBFARYN2QXZ needs for frame recomputation. If one is assignable to the other (including via an interface) that type is returned; otherwise the search walks superclasses and falls back to ZXQOBFARYN3QXZ — in particular, two otherwise-unrelated types resolve to ZXQOBFARYN4QXZ once an array or interface is involved. Strict: throws ZXQOBFARYN5QXZ on an unresolvable class (see ZXQOBFARYN6QXZ).",
       "sourceHash": "458cef2bf53e9dcaf6a74d06dc315d2030ef7a4662a096e3ac79b2bd70f89bdb",
       "protectedNodes": [
@@ -7977,17 +8026,6 @@
         "<a href=\"is-assignable.html\">isAssignable</a>"
       ],
       "highRisk": true
-    },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-9": {
-      "source": "Whether a value of ZXQOBFARYN0QXZ is assignable to a reference of ZXQOBFARYN1QXZ — that is, ZXQOBFARYN2QXZ is ZXQOBFARYN3QXZ, a superclass of it, or an interface it implements (arrays per the JVM rules in the class KDoc). Names may be dotted or JVM internal form.",
-      "sourceHash": "0cb89a750b9de1748560759187df2cfbdc4eda7c7b096d9f369311bfd5b98852",
-      "protectedNodes": [
-        "<a href=\"is-assignable.html\">subtype</a>",
-        "<a href=\"is-assignable.html\">superType</a>",
-        "<a href=\"is-assignable.html\">superType</a>",
-        "<a href=\"is-assignable.html\">subtype</a>"
-      ],
-      "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/is-assignable.html#paragraph-0": {
       "source": "Whether a value of ZXQOBFARYN0QXZ is assignable to a reference of ZXQOBFARYN1QXZ — that is, ZXQOBFARYN2QXZ is ZXQOBFARYN3QXZ, a superclass of it, or an interface it implements (arrays per the JVM rules in the class KDoc). Names may be dotted or JVM internal form.",
