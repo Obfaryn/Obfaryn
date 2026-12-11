@@ -178,6 +178,7 @@ dependencies {
 
   // Aggregated API docs site (published to GitHub Pages); obfaryn-cli, obfaryn-runtime and the
   // examples module are excluded as they have no public library API of their own.
+  dokka(project(":obfaryn-bytecode"))
   dokka(project(":obfaryn-api"))
   dokka(project(":obfaryn-annotations"))
   dokka(project(":obfaryn-core"))

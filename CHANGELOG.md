@@ -12,6 +12,22 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- New `obfaryn-bytecode` module: a standard-free, dependency-light ASM toolkit (instruction builder
+  and DSL, annotation/subtype/descriptor helpers) usable on its own, with no dependency on any other
+  Obfaryn module. The instruction builder and these helpers now live here.
+
+### Deprecated
+
+- The `com.peco2282.obfaryn.platformkit` copies of the instruction builder and its DSL
+  (`InstructionBuilder`, `BuiltMethod`, `SwitchBuilder`, `buildMethod`, the receiver-lambda helpers),
+  `ASMUtils`, `isAnnotatedWith`, the descriptor/internal-name helpers, and the `Map`/`Class`-based
+  `isSubtypeOf` overloads are deprecated in favor of their `com.peco2282.obfaryn.bytecode`
+  equivalents. The old names still compile (they forward to the new module) but will be removed in a
+  future release; the `ReplaceWith` on each points at the new import. The context-aware `isSubtypeOf`
+  overloads on `PlatformContext`/`ObfuscationContext` stay in `obfaryn-platform-kit`.
+
 ## [1.6.0]
 
 ### Security

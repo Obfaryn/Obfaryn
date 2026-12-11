@@ -2,7 +2,7 @@
 """Guard the public extension SPI against accidental breaking changes between releases.
 
 External recipes, platform providers and the paid tier compile against Obfaryn's SPI modules
-(obfaryn-api, obfaryn-annotations, obfaryn-transformer). A rename, dropped member, reduced
+(obfaryn-api, obfaryn-annotations, obfaryn-transformer, obfaryn-bytecode). A rename, dropped member, reduced
 visibility or changed descriptor in any of them silently breaks every such consumer at their next
 build. This downloads each module's baseline (a released version) from Maven Central, builds the
 current working tree's jar of the same module, and runs `obfaryn abi-diff` between them; a breaking
@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUP_PATH = "com/peco2282/obfaryn"
 CENTRAL = "https://repo1.maven.org/maven2"
 # The SPI a downstream consumer (external provider / Obfaryn-Pro) compiles against.
-MODULES = ["obfaryn-api", "obfaryn-annotations", "obfaryn-transformer"]
+MODULES = ["obfaryn-api", "obfaryn-annotations", "obfaryn-transformer", "obfaryn-bytecode"]
 # Stamp the working-tree build with a distinctive version so its jar is unambiguous even when
 # build/libs holds leftovers from many past versions (abi-diff ignores the version in the name).
 CURRENT_VERSION = "abidiff-working-tree"
@@ -97,13 +97,24 @@ def download_baseline(module: str, version: str, repos, into: Path) -> Path:
     name = f"{module}-{version}.jar"
     dest = into / name
     errors = []
+    # A module added since the baseline release has no jar at that version in any repo; every
+    # attempt is a plain 404. That is not a failure -- there is simply nothing to diff yet, so
+    # return None and let the caller skip it. Any other error (network, 5xx) is still fatal.
+    only_not_found = True
     for base in [r.rstrip("/") for r in repos] + [CENTRAL]:
         url = f"{base}/{GROUP_PATH}/{module}/{version}/{name}"
         try:
             dest.write_bytes(fetch(url, timeout=60))
             return dest
-        except (urllib.error.URLError, urllib.error.HTTPError) as error:
+        except urllib.error.HTTPError as error:
             errors.append(f"{url} -> {error}")
+            if error.code != 404:
+                only_not_found = False
+        except urllib.error.URLError as error:
+            errors.append(f"{url} -> {error}")
+            only_not_found = False
+    if only_not_found:
+        return None
     raise SystemExit(f"Could not fetch baseline {name}:\n  " + "\n  ".join(errors))
 
 
@@ -129,8 +140,13 @@ def main() -> int:
     breaking = []
     with tempfile.TemporaryDirectory(prefix="obfaryn-api-baseline-") as temp:
         into = Path(temp)
+        skipped = []
         for module in MODULES:
             old = download_baseline(module, baseline, args.repo, into)
+            if old is None:
+                print(f"=== {module}: no baseline at {baseline} (new module); skipping ===")
+                skipped.append(module)
+                continue
             current = built_jar(module)
             cmd = [LAUNCHER, "abi-diff", "--old", old, current]
             if args.json:
@@ -147,7 +163,10 @@ def main() -> int:
     if breaking:
         print(f"\nBreaking SPI change(s) vs {baseline} in: {', '.join(breaking)}", file=sys.stderr)
         return 1
-    print(f"\nNo breaking SPI changes vs {baseline} in {', '.join(MODULES)}.")
+    checked = [m for m in MODULES if m not in skipped]
+    print(f"\nNo breaking SPI changes vs {baseline} in {', '.join(checked)}.")
+    if skipped:
+        print(f"Skipped (no baseline at {baseline} yet): {', '.join(skipped)}.")
     return 0
 
 

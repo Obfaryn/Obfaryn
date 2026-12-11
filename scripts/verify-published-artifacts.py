@@ -31,12 +31,13 @@ GROUP = "com.peco2282.obfaryn"
 # The coordinates a downstream consumer (Obfaryn-Pro) compiles against. obfaryn-standard pulls
 # obfaryn-core/-transformer/-api transitively, but transformer is listed explicitly so its own POM
 # and JAR must resolve -- that is the artifact a past consumer build could not find.
-COORDINATES = ["obfaryn-standard", "obfaryn-transformer", "obfaryn-api", "obfaryn-annotations"]
+COORDINATES = ["obfaryn-standard", "obfaryn-transformer", "obfaryn-api", "obfaryn-annotations", "obfaryn-bytecode"]
 # Published classes, one per module above, loaded reflectively to prove the JARs are usable.
 PROBE_CLASSES = [
     "com.peco2282.obfaryn.core.Obfuscator",                       # obfaryn-standard
     "com.peco2282.obfaryn.core.transformer.VirtualizationTransformer",  # obfaryn-transformer
     "com.peco2282.obfaryn.api.transformer.StandardPassIds",       # obfaryn-api
+    "com.peco2282.obfaryn.bytecode.asm.InstructionBuilder",       # obfaryn-bytecode
     "org.objectweb.asm.ClassReader",                              # a transitive dependency
 ]
 
