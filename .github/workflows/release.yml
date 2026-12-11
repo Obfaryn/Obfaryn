@@ -49,6 +49,9 @@ jobs:
       - uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
         with:
           tag_name: ${{ inputs.tag || github.ref_name }}
+          # A tag with a pre-release identifier (contains '-', e.g. v1.7.0-RC1) is marked as a
+          # GitHub pre-release and is not shown as "Latest"; a plain vX.Y.Z tag is a full release.
+          prerelease: ${{ contains(inputs.tag || github.ref_name, '-') }}
           files: |
             obfaryn-cli/build/distributions/obfaryn-*.tar.gz
             obfaryn-cli/build/distributions/obfaryn-*.zip

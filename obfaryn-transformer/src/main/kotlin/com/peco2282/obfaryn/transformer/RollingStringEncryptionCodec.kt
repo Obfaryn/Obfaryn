@@ -23,7 +23,7 @@ class RollingStringEncryptionCodec : StringEncryptionCodec {
   }
 
   override fun generateDecryptor(owner: String, method: MethodNode) {
-    // Built with the platform-kit InstructionBuilder; the decode loop's branches carry no
+    // Built with the obfaryn-bytecode InstructionBuilder; the decode loop's branches carry no
     // hand-written stack-map frames because StringEncryptionTransformer recomputes frames on output.
     val built = buildMethod {
       val loop = newLabel()

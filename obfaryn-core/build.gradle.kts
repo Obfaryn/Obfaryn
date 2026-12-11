@@ -26,6 +26,8 @@ repositories {
 dependencies {
   api(project(":obfaryn-api"))
   implementation(project(":obfaryn-annotations"))
+  // Standard-free ASM toolkit: method metrics, hierarchy resolution and verification helpers.
+  implementation(project(":obfaryn-bytecode"))
 
   implementation(libs.asm)
   implementation(libs.asm.tree)

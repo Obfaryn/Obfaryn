@@ -26,7 +26,6 @@ repositories {
 dependencies {
   api(project(":obfaryn-api"))
   implementation(project(":obfaryn-runtime"))
-  implementation(project(":obfaryn-platform-kit"))
   implementation(project(":obfaryn-bytecode"))
   implementation(libs.asm.analysis)
   implementation(libs.asm.commons)

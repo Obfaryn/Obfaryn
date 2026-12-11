@@ -26,6 +26,8 @@ repositories {
 dependencies {
   api(libs.asm)
   api(libs.asm.tree)
+  // Data-flow verification (Analyzer/BasicVerifier) is part of the public BytecodeVerifier surface.
+  api(libs.asm.analysis)
   implementation(libs.asm.commons)
   implementation(libs.asm.util)
 

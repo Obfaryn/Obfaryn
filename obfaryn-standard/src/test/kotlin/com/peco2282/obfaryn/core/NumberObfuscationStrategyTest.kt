@@ -5,7 +5,7 @@ import com.peco2282.obfaryn.api.transformer.NumberObfuscationSelector
 import com.peco2282.obfaryn.api.transformer.WeightedNumberObfuscationStrategy
 import com.peco2282.obfaryn.api.transformer.WeightedNumberStrategy
 import com.peco2282.obfaryn.api.transformer.forEachTransformableMethod
-import com.peco2282.obfaryn.api.transformer.uniqueMethodName
+import com.peco2282.obfaryn.bytecode.uniqueMethodName
 import com.peco2282.obfaryn.transformer.DefaultNumberObfuscationStrategy
 import com.peco2282.obfaryn.core.context.ObfuscationContext
 import com.peco2282.obfaryn.transformer.NumberObfuscationTransformer

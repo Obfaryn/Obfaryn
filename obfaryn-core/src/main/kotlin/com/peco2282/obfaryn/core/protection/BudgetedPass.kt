@@ -4,24 +4,17 @@ import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.api.protection.*
 import com.peco2282.obfaryn.api.transformer.*
+import com.peco2282.obfaryn.bytecode.BytecodeVerifier
+import com.peco2282.obfaryn.bytecode.MethodMetrics
 import org.objectweb.asm.ClassTooLargeException
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.MethodTooLargeException
 import org.objectweb.asm.Opcodes
-import org.objectweb.asm.commons.CodeSizeEvaluator
 import org.objectweb.asm.tree.*
-import org.objectweb.asm.tree.analysis.Analyzer
-import org.objectweb.asm.tree.analysis.BasicVerifier
 
-internal data class MethodSize(val instructions: Int, val branches: Int, val bytes: Int) {
-  companion object {
-    fun of(method: MethodNode): MethodSize {
-      val evaluator = CodeSizeEvaluator(null)
-      method.accept(evaluator)
-      return MethodSize(method.instructions.count { it.opcode >= 0 }, FeaturePolicy.branches(method), evaluator.maxSize)
-    }
-  }
-}
+// The structural size metrics now live, standard-free, in obfaryn-bytecode. Kept as an internal
+// alias so the budgeting code below reads unchanged (MethodSize.of / MethodSize(0, 0, 0) / .bytes).
+internal typealias MethodSize = MethodMetrics
 
 /**
  * Class-atomic sandbox: helper fields, initializers, methods and injected classes commit together.
@@ -129,15 +122,13 @@ internal class BudgetedPass(
         // instruction sequence) is rejected and rolled back here with a diagnostic, instead of
         // reaching the final writer or the consumer's JVM. BasicVerifier is hierarchy-agnostic, so
         // it needs no classpath and never falsely rejects an application reference type.
-        fun verifiable(m: MethodNode) = m.instructions.size() > 0 &&
-          m.access and (Opcodes.ACC_ABSTRACT or Opcodes.ACC_NATIVE) == 0 &&
-          m.instructions.toArray().none { it.opcode == Opcodes.JSR || it.opcode == Opcodes.RET }
+        fun verifiable(m: MethodNode) = BytecodeVerifier.isVerifiable(m)
         val changedMethods = candidate.methods.filter { m ->
           verifiable(m) && before[m.name + m.desc].let { it == null || !sameCode(it, m) }
         }.map { candidate to it }
         val helperMethods = helpers.flatMap { owner -> owner.methods.filter(::verifiable).map { owner to it } }
         val invalid = (changedMethods + helperMethods).firstOrNull { (owner, method) ->
-          runCatching { Analyzer(BasicVerifier()).analyzeAndComputeMaxs(owner.name, method) }.isFailure
+          !BytecodeVerifier.verifies(owner.name, method)
         }
         if (invalid != null) {
           val (owner, method) = invalid

@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.api.transformer
 
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.protection.BodyFeature
+import com.peco2282.obfaryn.bytecode.uniqueMethodName as bcUniqueMethodName
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -17,15 +18,17 @@ fun ObfuscationContext.forEachTransformableMethod(action: (ClassNode, MethodNode
   }
 }
 
-/** Finds an unused method name, conservatively avoiding every existing overload. */
-fun ClassNode.uniqueMethodName(prefix: String): String {
-  require(prefix.isNotBlank() && prefix.none { it in ".;/[<>" }) { "Invalid method name prefix: $prefix" }
-  val names = methods.mapTo(hashSetOf()) { it.name }
-  var candidate = prefix
-  var suffix = 0
-  while (candidate in names) candidate = "$prefix$${++suffix}"
-  return candidate
-}
+/**
+ * Finds an unused method name, conservatively avoiding every existing overload.
+ *
+ * Moved to the standard-free `obfaryn-bytecode` module. This forwarder is kept for source
+ * compatibility and delegates to [com.peco2282.obfaryn.bytecode.uniqueMethodName].
+ */
+@Deprecated(
+  "Moved to obfaryn-bytecode",
+  ReplaceWith("uniqueMethodName(prefix)", "com.peco2282.obfaryn.bytecode.uniqueMethodName"),
+)
+fun ClassNode.uniqueMethodName(prefix: String): String = bcUniqueMethodName(prefix)
 
 /** Feature-aware variant; legacy policy restrictions always remain in force. */
 fun ObfuscationContext.forEachTransformableMethod(

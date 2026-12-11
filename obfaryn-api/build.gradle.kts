@@ -24,6 +24,10 @@ repositories {
 }
 
 dependencies {
+  // Standard-free ASM toolkit. Exposed as `api` because the deprecated forwarders in this module
+  // (e.g. uniqueMethodName) delegate to the bytecode equivalents that callers should move to.
+  api(project(":obfaryn-bytecode"))
+
   api(libs.asm)
   api(libs.asm.tree)
   implementation(libs.asm.commons)

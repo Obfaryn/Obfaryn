@@ -17,6 +17,12 @@ changes made after the latest such tag.
 - New `obfaryn-bytecode` module: a standard-free, dependency-light ASM toolkit (instruction builder
   and DSL, annotation/subtype/descriptor helpers) usable on its own, with no dependency on any other
   Obfaryn module. The instruction builder and these helpers now live here.
+- `obfaryn-bytecode` gains standard-free analysis helpers extracted from the engine: method size
+  metrics (`MethodMetrics`, `realInstructionCount`/`branchCount`/`byteSize`), classpath-free
+  data-flow method verification (`BytecodeVerifier`), cross-classpath hierarchy resolution
+  (`ClassHierarchy`, with `commonSuperClass` for frame recomputation), method call-graph reachability
+  (`methodCallClosure` keyed by `MethodRef`), and `ClassNode.uniqueMethodName`. Extension authors can
+  use these directly without depending on the core engine.
 
 ### Deprecated
 
@@ -32,6 +38,9 @@ changes made after the latest such tag.
   types, so they keep **Kotlin source** compatibility but not **Java binary** compatibility (there is
   no longer a class file at the old fully-qualified name); Java callers must import the
   `com.peco2282.obfaryn.bytecode` types directly.
+- `ClassNode.uniqueMethodName` in `com.peco2282.obfaryn.api.transformer` is deprecated in favor of
+  the identical `com.peco2282.obfaryn.bytecode.uniqueMethodName`. The old name still compiles and
+  forwards to the new module; its `ReplaceWith` points at the new import.
 
 ## [1.6.0]
 

@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.core.protection
 
 import com.peco2282.obfaryn.api.protection.*
+import com.peco2282.obfaryn.bytecode.branchCount
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy as Annotations
 import com.peco2282.obfaryn.api.transformer.TransformationPolicy
 import org.objectweb.asm.tree.*
@@ -81,9 +82,7 @@ class FeaturePolicy(
   companion object {
     const val PROTECTION = "Lcom/peco2282/obfaryn/annotations/Protection;"
     const val BUDGET = "Lcom/peco2282/obfaryn/annotations/PerformanceBudget;"
-    fun branches(method: MethodNode) = method.instructions.count {
-      it is JumpInsnNode || it is TableSwitchInsnNode || it is LookupSwitchInsnNode
-    }
+    fun branches(method: MethodNode) = method.branchCount()
     private fun enumValue(value: Any?): String? = (value as? Array<*>)?.getOrNull(1) as? String
     private fun protection(owner: ClassNode) = annotation(owner.visibleAnnotations, owner.invisibleAnnotations, PROTECTION)
     private fun protection(method: MethodNode) = annotation(method.visibleAnnotations, method.invisibleAnnotations, PROTECTION)
