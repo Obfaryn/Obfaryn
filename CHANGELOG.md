@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.1]
+
 ### Fixed
 
 - `BuiltMethod.applyTo` now throws `IllegalStateException` on a second call instead of silently
