@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- Gradle assembly now honors each subproject's `obfaryn { classpath }`; previously those extra
+  classpath entries were silently dropped during a multi-artifact assembly.
+- Bridge generation no longer crashes when a `--classpath` entry is missing or is not a valid JAR;
+  such entries are skipped, and unresolved lookups are cached so jars are not re-opened on each miss.
+- CLI `--artifact-args` now rejects a duplicate entry for the same artifact ID and an ID that matches
+  no `--artifact`, instead of silently keeping the last value or ignoring the entry.
+- `verify-api-compatibility.py` no longer aborts a passing run when `abi-diff` writes unrelated noise
+  to stderr, and reports an `abi-diff` crash as a crash rather than mislabeling it a breaking change.
+- `verify-paper-live.py` error-line detection now matches Paper's actual console format
+  (`[HH:MM:SS ERROR]:`, `[Server thread/ERROR]:`) instead of a literal `[ERROR]` that never matched.
+
 ## [1.7.0-RC1]
 
 ### Added

@@ -3,10 +3,14 @@ package com.peco2282.obfaryn.core
 import com.peco2282.obfaryn.core.transformer.*
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.MethodNode
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
 import java.util.Random
 
 class BridgeRegistryTest {
@@ -37,6 +41,23 @@ class BridgeRegistryTest {
     assertEquals(expected[1], second.register(owner, target(1)).id)
     assertEquals(16, first.targets.size)
     assertEquals(2, second.targets.size)
+  }
+
+  @Test fun generateSkipsMissingOrNonJarClasspathEntries(@TempDir dir: Path) {
+    val registry = BridgeRegistry(Random(42))
+    registry.register(caller("fixture/Caller"),
+      BridgeTarget.Invoke(Opcodes.INVOKEVIRTUAL, "java/lang/Object", "toString", "()Ljava/lang/String;", false))
+    val runtime = ClassNode().apply {
+      name = "fixture/Runtime"
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "bridge", "(I[Ljava/lang/Object;)Ljava/lang/Object;", null, null))
+    }
+    val missing = dir.resolve("missing.jar")
+    val notAJar = dir.resolve("notes.txt").also { Files.write(it, "not a jar".toByteArray()) }
+    // Owner resolves through the system classloader, but both bad entries are tried first; before the
+    // fix the JarFile open on them threw out of lookup instead of being skipped.
+    assertDoesNotThrow {
+      registry.generate(runtime, emptyMap(), listOf(missing, notAJar))
+    }
   }
 
   @Test fun deduplicationUsesBothCallerAndTarget() {

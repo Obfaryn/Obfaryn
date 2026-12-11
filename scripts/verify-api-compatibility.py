@@ -155,10 +155,17 @@ def main() -> int:
             label = f"{module}: {baseline} -> working tree"
             print(f"=== {label} ===")
             print(result.stdout.strip() or "(no differences)")
-            if result.returncode:
+            # abi-diff exits 0 (compatible) or 1 (breaking) and always writes its report to
+            # stdout; any other exit, or exit 1 with no stdout report, is a crash, not a verdict.
+            # stderr on a clean run is JVM/launcher noise and must not abort the whole check.
+            if result.returncode == 0:
+                if result.stderr.strip():
+                    print(f"warning: abi-diff wrote to stderr for {module} (ignored on success):\n{result.stderr.strip()}",
+                          file=sys.stderr)
+            elif result.returncode == 1 and result.stdout.strip():
                 breaking.append(module)
-            elif result.stderr.strip():
-                raise RuntimeError(f"abi-diff failed for {module}:\n{result.stderr}")
+            else:
+                raise RuntimeError(f"abi-diff crashed for {module} (exit {result.returncode}):\n{result.stderr}")
 
     if breaking:
         print(f"\nBreaking SPI change(s) vs {baseline} in: {', '.join(breaking)}", file=sys.stderr)

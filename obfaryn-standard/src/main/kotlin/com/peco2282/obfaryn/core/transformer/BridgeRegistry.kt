@@ -82,12 +82,21 @@ internal class BridgeRegistry(private val random: Random) {
     reserved: List<Pair<ClassNode, MethodNode>> = emptyList()): List<Pair<ClassNode, MethodNode>> {
     val generated = mutableListOf<Pair<ClassNode, MethodNode>>()
     val external = mutableMapOf<String, ClassNode?>()
-    fun lookup(name: String): ClassNode? = classes[name] ?: external.getOrPut(name) {
+    fun lookup(name: String): ClassNode? {
+      classes[name]?.let { return it }
+      // getOrPut treats a stored null as absent, so misses must be cached explicitly to avoid
+      // re-opening every jar on each repeated unresolved lookup.
+      if (external.containsKey(name)) return external[name]
       val bytes = classpath.firstNotNullOfOrNull { path ->
-        if (Files.isDirectory(path)) path.resolve("$name.class").takeIf(Files::isRegularFile)?.let(Files::readAllBytes)
-        else JarFile(path.toFile()).use { jar -> jar.getJarEntry("$name.class")?.let { jar.getInputStream(it).use { stream -> stream.readBytes() } } }
+        // A missing or non-jar classpath entry must be skipped, not crash the whole lookup.
+        runCatching {
+          if (Files.isDirectory(path)) path.resolve("$name.class").takeIf(Files::isRegularFile)?.let(Files::readAllBytes)
+          else JarFile(path.toFile()).use { jar -> jar.getJarEntry("$name.class")?.let { jar.getInputStream(it).use { stream -> stream.readBytes() } } }
+        }.getOrNull()
       } ?: javaClass.classLoader.getResourceAsStream("$name.class")?.use { it.readBytes() }
-      bytes?.let { ClassNode().apply { ClassReader(it).accept(this, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) } }
+      val node = bytes?.let { ClassNode().apply { ClassReader(it).accept(this, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES) } }
+      external[name] = node
+      return node
     }
     val dispatch = runtime.methods.single { it.name == "bridge" }
     dispatch.instructions.clear()

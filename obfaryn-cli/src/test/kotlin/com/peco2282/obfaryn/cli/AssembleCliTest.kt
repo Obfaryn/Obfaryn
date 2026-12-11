@@ -148,6 +148,39 @@ class AssembleCliTest {
     assertFalse(out.toString().contains("WARNING")) { "warnings stay off stdout" }
   }
 
+  @Test fun assembleRejectsDuplicateArtifactArgsId(@TempDir dir: Path) {
+    val apiIn = jar(dir.resolve("api.jar"), mapOf("api/Greeter.class" to greeterBytes()))
+    val apiArgs = dir.resolve("api.args").also { it.writeText("--application-package api") }
+    val err = StringWriter()
+    val status = runCli(arrayOf(
+      "assemble",
+      "-a", "api=$apiIn=${dir.resolve("api-out.jar")}",
+      "--artifact-args", "api=$apiArgs",
+      "--artifact-args", "api=$apiArgs",
+      "--mapping", "${dir.resolve("m.txt")}",
+    ), PrintWriter(StringWriter()), PrintWriter(err))
+    assertNotEquals(0, status)
+    assertTrue(err.toString().contains("duplicate") && err.toString().contains("'api'")) {
+      "a repeated --artifact-args ID must be rejected: $err"
+    }
+  }
+
+  @Test fun assembleRejectsArtifactArgsForUnknownId(@TempDir dir: Path) {
+    val apiIn = jar(dir.resolve("api.jar"), mapOf("api/Greeter.class" to greeterBytes()))
+    val ghostArgs = dir.resolve("ghost.args").also { it.writeText("--application-package ghost") }
+    val err = StringWriter()
+    val status = runCli(arrayOf(
+      "assemble",
+      "-a", "api=$apiIn=${dir.resolve("api-out.jar")}",
+      "--artifact-args", "ghost=$ghostArgs",
+      "--mapping", "${dir.resolve("m.txt")}",
+    ), PrintWriter(StringWriter()), PrintWriter(err))
+    assertNotEquals(0, status)
+    assertTrue(err.toString().contains("'ghost'") && err.toString().contains("no --artifact")) {
+      "an --artifact-args ID matching no --artifact must be rejected: $err"
+    }
+  }
+
   @Test fun assembleRejectsDuplicateClassAcrossArtifacts(@TempDir dir: Path) {
     val one = jar(dir.resolve("one.jar"), mapOf("api/Greeter.class" to greeterBytes()))
     val two = jar(dir.resolve("two.jar"), mapOf("api/Greeter.class" to greeterBytes()))

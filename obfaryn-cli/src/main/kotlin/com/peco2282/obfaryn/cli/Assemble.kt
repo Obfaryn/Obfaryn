@@ -71,11 +71,15 @@ internal class AssembleCommand : Callable<Int> {
 
   override fun call(): Int {
     require(artifacts.isNotEmpty()) { "At least one --artifact is required" }
-    val argsById = artifactArgs.associate { entry ->
+    val artifactIds = artifacts.map { it.substringBefore('=', "") }
+    val argsById = LinkedHashMap<String, String>()
+    artifactArgs.forEach { entry ->
       val id = entry.substringBefore('=', "")
       val file = entry.substringAfter('=', "")
       require(id.isNotBlank() && file.isNotBlank()) { "--artifact-args must be ID=FILE: $entry" }
-      id to file
+      require(id !in argsById) { "--artifact-args has a duplicate entry for ID '$id'" }
+      require(id in artifactIds) { "--artifact-args ID '$id' matches no --artifact" }
+      argsById[id] = file
     }
     extensionJars.forEach { require(Files.isRegularFile(it)) { "Extension JAR does not exist: $it" } }
 

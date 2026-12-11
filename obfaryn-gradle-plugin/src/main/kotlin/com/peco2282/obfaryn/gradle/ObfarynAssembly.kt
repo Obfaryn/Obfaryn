@@ -72,7 +72,8 @@ internal fun runAssembly(root: Project, assembly: ObfarynAssemblyExtension) {
 
   val modules = assembly.artifacts.map { artifact ->
     val extension = artifact.extensions.findByType(ObfarynExtension::class.java)
-    val dependencies = withoutSiblings(artifact.resolvedDependencies())
+    val extraClasspath = extension?.classpath.orEmpty().map { artifact.file(it).toPath() }
+    val dependencies = withoutSiblings(artifact.resolvedDependencies() + extraClasspath)
     val config = extension?.toObfuscationConfig(artifact, dependencies)
       ?: ObfuscationConfig(classpath = dependencies)
     val input = inputs.getValue(artifact)

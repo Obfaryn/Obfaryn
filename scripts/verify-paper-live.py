@@ -233,7 +233,9 @@ def markers(lines):
 
 
 def problems(lines):
-    return [line for line in lines if re.search(r'\[(ERROR|SEVERE)\]|Could not load|Error occurred while enabling', line)]
+    # Paper logs levels as "[HH:MM:SS ERROR]:" or "[Server thread/ERROR]:", so the character before
+    # the level is a space or slash, never "[". Match that shape rather than a literal "[ERROR]".
+    return [line for line in lines if re.search(r'[ /](ERROR|SEVERE|FATAL)\]|Could not load|Error occurred while enabling', line)]
 
 
 def check_obfuscated(jar, probe):
