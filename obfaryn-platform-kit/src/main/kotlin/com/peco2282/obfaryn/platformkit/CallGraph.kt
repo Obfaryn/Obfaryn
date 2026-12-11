@@ -17,10 +17,10 @@ import org.objectweb.asm.tree.ClassNode
 
 /**
  * [seeds] plus every method reachable from them by following `invoke*` instructions, restricted
- * to methods on a class accepted by [scope]. Constructors and static initializers are traversed
- * but never added as targets in their own right, matching how callers usually only care about
- * reachable *behavior*, not initialization. A seed outside [scope] or missing from this context is
- * dropped silently rather than failing the whole call.
+ * to methods on a class accepted by [scope]. Calls to constructors and static initializers
+ * (`<init>`/`<clinit>`) are not followed, so those bodies are reached only when given directly as a
+ * seed; this matches how callers usually care about reachable *behavior*, not initialization. A
+ * seed outside [scope] or missing from this context is dropped silently rather than failing the call.
  *
  * Typical use: start from methods identified as performance-sensitive by name/annotation, then
  * propagate that classification to whatever they call, so a hot callback's helpers are not

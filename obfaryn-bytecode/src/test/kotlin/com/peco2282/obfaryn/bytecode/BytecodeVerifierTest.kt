@@ -35,4 +35,15 @@ class BytecodeVerifierTest {
     assertFalse(BytecodeVerifier.isVerifiable(MethodNode(Opcodes.ACC_ABSTRACT, "a", "()V", null, null)))
     assertFalse(BytecodeVerifier.isVerifiable(MethodNode(Opcodes.ACC_NATIVE, "n", "()V", null, null)))
   }
+
+  @Test
+  fun `verify overwrites an understated maxStack in place`() {
+    val m = MethodNode(Opcodes.ACC_STATIC, "ok", "()V", null, null)
+    m.instructions.add(InsnNode(Opcodes.ICONST_0))
+    m.instructions.add(InsnNode(Opcodes.POP))
+    m.instructions.add(InsnNode(Opcodes.RETURN))
+    m.maxStack = 0 // deliberately understated
+    assertNull(BytecodeVerifier.verify("com/example/C", m))
+    assertTrue(m.maxStack >= 1, "maxStack should be recomputed in place")
+  }
 }

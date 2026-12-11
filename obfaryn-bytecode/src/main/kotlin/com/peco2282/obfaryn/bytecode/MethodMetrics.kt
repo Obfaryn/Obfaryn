@@ -42,7 +42,12 @@ fun MethodNode.branchCount(): Int = instructions.count {
   it is JumpInsnNode || it is TableSwitchInsnNode || it is LookupSwitchInsnNode
 }
 
-/** Size in bytes the method's code attribute would occupy, as estimated by ASM's `CodeSizeEvaluator`. */
+/**
+ * Estimated **upper bound**, in bytes, on the method's code attribute, from ASM's
+ * `CodeSizeEvaluator`. Some instructions assemble to a variable width (e.g. jumps that may widen, or
+ * `ldc` vs `ldc_w`), so this reports the largest they could take; the actual emitted size may be
+ * smaller. Use it for budgeting against the 64 KiB method limit, not as an exact size.
+ */
 fun MethodNode.byteSize(): Int {
   val evaluator = CodeSizeEvaluator(null)
   accept(evaluator)

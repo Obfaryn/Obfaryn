@@ -26,9 +26,14 @@ object BytecodeVerifier {
 
   /**
    * Data-flow-verifies [method] (declared in the class named [ownerInternalName], e.g.
-   * `com/example/Foo`), recomputing maxs so an understated `maxStack`/`maxLocals` is corrected
-   * rather than reported as a failure. Returns `null` when the method verifies, or the throwable
-   * describing the first problem (stack imbalance, bad operand, illegal instruction sequence).
+   * `com/example/Foo`). Returns `null` when the method verifies, or the throwable describing the
+   * first problem (stack imbalance, bad operand, illegal instruction sequence).
+   *
+   * Side effect: this recomputes and **overwrites** `method.maxStack` and `method.maxLocals` (via
+   * ASM's `analyzeAndComputeMaxs`), so an understated frame size is corrected in place rather than
+   * reported as a failure. It mutates only those two fields; the instruction list is not changed.
+   * Verification uses `BasicVerifier`, which is hierarchy-agnostic: it needs no classpath and never
+   * rejects a method merely because a referenced application type is unknown.
    *
    * The caller should gate on [isVerifiable] first; verifying an ineligible method is undefined.
    */

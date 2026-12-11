@@ -5,6 +5,14 @@
  * absent from the map end that branch of the walk, so results may under-report across whatever
  * boundary the map represents. This is the standard-free, framework-free core; the context-aware
  * overloads that resolve a run's `classes` map live in `obfaryn-platform-kit`.
+ *
+ * Relationship to [ClassHierarchy]: both answer subtype questions, but with deliberately different
+ * missing-type policies. [isSubtypeOf] consults only the given map (no classpath, no JDK) and treats
+ * an absent class as the end of that branch (returns `false` rather than failing) — a cheap,
+ * best-effort test over a known set of nodes. [ClassHierarchy.isAssignable] additionally resolves
+ * through the classpath and JDK and throws when a class between the two cannot be resolved — the
+ * authoritative test a frame-recomputation caller needs. Pick the map-only form when under-reporting
+ * across the map boundary is acceptable, and the resolver when it is not.
  */
 package com.peco2282.obfaryn.bytecode
 

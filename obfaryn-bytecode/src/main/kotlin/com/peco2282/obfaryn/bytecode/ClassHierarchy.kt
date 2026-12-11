@@ -20,6 +20,26 @@ import java.util.jar.JarFile
  * Resolves hierarchy from the given in-memory [classes] (internal name → node), the [classpath]
  * (dependency archives and directories) and, last, [resourceLoader]'s class resources (for JDK and
  * other runtime types). [classes] always win over the classpath, which always wins over the loader.
+ *
+ * Resolution order for a name not in [classes]: each classpath directory (as `name.class`), then
+ * each classpath archive entry, then [resourceLoader]. Results are cached, including negative
+ * lookups (an unresolvable name is remembered as such). The relationship between the in-memory
+ * nodes and this resolver is read-only: querying never mutates the supplied [ClassNode]s.
+ *
+ * Two resolution styles:
+ * - [lookup] is total: it returns `null` for a name it cannot resolve, so callers that tolerate
+ *   missing dependencies (e.g. a best-effort override-family scan) can proceed. This matches the
+ *   under-reporting policy of the map-only [isSubtypeOf].
+ * - [isAssignable] and [commonSuperClass] are strict: if a class on the path between the queried
+ *   types cannot be resolved they throw [IllegalStateException], because a frame-recomputation
+ *   caller must not silently compute a wrong common supertype. Add the missing class to [classpath].
+ *
+ * Arrays are handled per the JVM: an array type's supertypes are `Object`, `Cloneable` and
+ * `Serializable`, and two array types relate by covariance of their element types. Interfaces have
+ * no meaningful single superclass, so [commonSuperClass] of (or with) an interface is `Object`.
+ *
+ * Holds open archive handles; [close] releases them. Use it as an [AutoCloseable]
+ * (`ClassHierarchy(...).use { ... }`).
  */
 open class ClassHierarchy(
   classes: Map<String, ClassNode>,
@@ -58,6 +78,11 @@ open class ClassHierarchy(
     }
   }
 
+  /**
+   * The resolved [Info] for [name] (JVM internal form, e.g. `java/util/List`), or `null` if it is
+   * in neither [classes], the classpath, nor the resource loader. Never throws for a missing class;
+   * the result is cached (including the `null`).
+   */
   fun lookup(name: String): Info? {
     input[name]?.let { return it }
     if (name in cache) return cache[name]
@@ -106,6 +131,24 @@ open class ClassHierarchy(
     return parents(source).any { assignable(target, it, seen) }
   }
 
+  /**
+   * Whether a value of [subtype] is assignable to a reference of [superType] — that is, [superType]
+   * is [subtype], a superclass of it, or an interface it implements (arrays per the JVM rules in the
+   * class KDoc). Names may be dotted or JVM internal form.
+   *
+   * Strict: throws [IllegalStateException] if a class between the two cannot be resolved from
+   * [classes], the classpath or the resource loader. Use [lookup] for a missing-tolerant query.
+   */
+  fun isAssignable(superType: String, subtype: String): Boolean =
+    assignable(superType.toInternalName(), subtype.toInternalName())
+
+  /**
+   * The nearest common superclass of internal names [a] and [b], as ASM's `ClassWriter` needs for
+   * frame recomputation. If one is assignable to the other (including via an interface) that type is
+   * returned; otherwise the search walks superclasses and falls back to `java/lang/Object` — in
+   * particular, two otherwise-unrelated types resolve to `Object` once an array or interface is
+   * involved. Strict: throws [IllegalStateException] on an unresolvable class (see [isAssignable]).
+   */
   fun commonSuperClass(a: String, b: String): String {
     if (assignable(a, b)) return a
     if (assignable(b, a)) return b

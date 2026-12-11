@@ -28,8 +28,12 @@ data class MethodRef(val owner: String, val name: String, val desc: String) {
 /**
  * [seeds] plus every method reachable from them by following `invoke*` instructions, restricted to
  * methods declared on a class accepted by [scope] (keyed by internal name → [ClassNode] in this map).
- * Constructors and static initializers are traversed but never added as targets in their own right.
- * A seed outside [scope] or missing from this map is dropped silently rather than failing the walk.
+ *
+ * Calls to constructors and static initializers (`<init>`/`<clinit>`) are **not** followed: such an
+ * invocation is skipped, so those bodies are reached only when given directly as a [seed] (seeds are
+ * not name-filtered). This keeps the closure to ordinary call behavior rather than pulling in object
+ * initialization. A seed outside [scope] or missing from this map is dropped silently rather than
+ * failing the walk.
  */
 fun Map<String, ClassNode>.methodCallClosure(
   seeds: Set<MethodRef>,
