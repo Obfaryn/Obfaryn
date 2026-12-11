@@ -2,7 +2,8 @@
 
 Obfaryn is an ASM-based obfuscator for Kotlin/JVM and Java JARs. Its public API is
 split into contracts (`obfaryn-api`), policy annotations (`obfaryn-annotations`),
-a standard-free ASM toolkit (`obfaryn-bytecode`), the archive engine (`obfaryn-core`),
+standard-free ASM generation/editing helpers for extension authors (`obfaryn-bytecode`),
+the archive engine (`obfaryn-core`),
 the configured standard facade and recipe (`obfaryn-standard`), optional transformations
 (`obfaryn-transformer`), Gradle DSL (`obfaryn-gradle-plugin`), platform-extension support
 (`obfaryn-platform-kit`), and framework-specific platform providers.

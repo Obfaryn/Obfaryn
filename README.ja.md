@@ -167,6 +167,7 @@ Gradle では `controlFlow { mode = "light" }`・`calls { enabled = true; prelin
 | `obfaryn-standard` | 標準構成・改名・VM・整合性保護・設定付き実行API |
 | `obfaryn-core` | 標準処理に依存しない実行エンジン・構成・予算・検証 |
 | `obfaryn-transformer` | 標準トランスフォーマー（文字列、数値、制御フロー、メタデータ） |
+| `obfaryn-bytecode` | 難読化拡張を書くときにメソッドのバイトコードを生成・編集するための、標準フリーな ASM ヘルパ（命令ビルダーと DSL、ディスクリプタ/アノテーション/サブタイプ補助）。拡張作者向けの作成ヘルパであり、汎用バイトコード解析ライブラリではありません |
 | `obfaryn-cli` | コマンドラインアプリケーション |
 | `obfaryn-gradle-plugin` | Gradle 統合プラグイン |
 | `obfaryn-platform-kit` | `Platform`実装を書くためのKotlinヘルパー(アノテーション/継承/呼び出しグラフ判定)、生ASMを隠す |

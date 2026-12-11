@@ -168,6 +168,7 @@ The build uses JDK 21 and Kotlin Gradle Plugin 2.4.21. The `obfaryn-api`, `obfar
 | `obfaryn-standard` | Standard recipe, renaming, VM, integrity and configured facade |
 | `obfaryn-core` | Standard-free archive engine, assembly, budgets and verification |
 | `obfaryn-transformer` | Standard transformers (strings, numbers, control flow, metadata) |
+| `obfaryn-bytecode` | Standard-free ASM helpers (instruction builder and DSL, descriptor/annotation/subtype helpers) for generating and editing method bytecode when writing obfuscation extensions — authoring helpers, not a general bytecode-analysis library |
 | `obfaryn-cli` | Command-line application |
 | `obfaryn-gradle-plugin` | Gradle integration |
 | `obfaryn-platform-kit` | Kotlin helpers (annotation/subtype/call-graph checks) for writing a `Platform`, hiding raw ASM |
