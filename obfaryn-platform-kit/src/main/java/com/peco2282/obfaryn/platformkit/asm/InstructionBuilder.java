@@ -2,6 +2,9 @@ package com.peco2282.obfaryn.platformkit.asm;
 
 import java.util.function.Consumer;
 
+import com.peco2282.obfaryn.platformkit.DescriptorsKt;
+import kotlin.jvm.JvmClassMappingKt;
+import kotlin.reflect.KClass;
 import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.InsnList;
@@ -67,11 +70,35 @@ public interface InstructionBuilder {
 	/** Type instruction ({@code TypeInsnNode}): {@code NEW}, {@code ANEWARRAY}, {@code CHECKCAST}, {@code INSTANCEOF}. */
 	InstructionBuilder typeInsn(int opcode, String internalName);
 
+  default InstructionBuilder typeInsn(int opcode, Class<?> internal) {
+    return typeInsn(opcode, DescriptorsKt.getInternalName(internal));
+  }
+
+  default InstructionBuilder typeInsn(int opcode, KClass<?> internal) {
+    return typeInsn(opcode, DescriptorsKt.getInternalName(JvmClassMappingKt.getJavaClass(internal)));
+  }
+
 	/** Field access ({@code FieldInsnNode}): {@code GETSTATIC}/{@code PUTSTATIC}/{@code GETFIELD}/{@code PUTFIELD}. */
 	InstructionBuilder fieldInsn(int opcode, String owner, String name, String desc);
 
+  default InstructionBuilder fieldInsn(int opcode, Class<?> owner, String name, String desc) {
+    return fieldInsn(opcode, DescriptorsKt.getInternalName(owner), name, desc);
+  }
+
+  default InstructionBuilder fieldInsn(int opcode, KClass<?> owner, String name, String desc) {
+    return fieldInsn(opcode, DescriptorsKt.getInternalName(JvmClassMappingKt.getJavaClass(owner)), name, desc);
+  }
+
 	/** Method invocation ({@code MethodInsnNode}): {@code INVOKEVIRTUAL}/{@code SPECIAL}/{@code STATIC}/{@code INTERFACE}. */
 	InstructionBuilder methodInsn(int opcode, String owner, String name, String desc, boolean itf);
+
+	default InstructionBuilder methodInsn(int opcode, Class<?> owner, String name, String desc, boolean itf) {
+    return methodInsn(opcode, DescriptorsKt.getInternalName(owner), name, desc, itf);
+  }
+
+	default InstructionBuilder methodInsn(int opcode, KClass<?> owner, String name, String desc, boolean itf) {
+    return methodInsn(opcode, DescriptorsKt.getInternalName(JvmClassMappingKt.getJavaClass(owner)), name, desc, itf);
+  }
 
 	/**
 	 * Constant load ({@code LdcInsnNode}). Accepted value types: {@link Integer}, {@link Float},
@@ -143,6 +170,12 @@ public interface InstructionBuilder {
 	default InstructionBuilder invokeSpecial(String owner, String name, String desc) {
 		return methodInsn(Opcodes.INVOKESPECIAL, owner, name, desc, false);
 	}
+  default InstructionBuilder invokeSpecial(Class<?> owner, String name, String desc) {
+    return methodInsn(Opcodes.INVOKESPECIAL, DescriptorsKt.getInternalName(owner), name, desc, false);
+  }
+  default InstructionBuilder invokeSpecial(KClass<?> owner, String name, String desc) {
+    return methodInsn(Opcodes.INVOKESPECIAL, DescriptorsKt.getInternalName(JvmClassMappingKt.getJavaClass(owner)), name, desc, false);
+  }
 
 	/** {@code INVOKEINTERFACE} (the {@code itf} flag is set). */
 	default InstructionBuilder invokeInterface(String owner, String name, String desc) {

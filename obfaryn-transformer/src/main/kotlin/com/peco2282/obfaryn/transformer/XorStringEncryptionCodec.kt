@@ -55,11 +55,11 @@ class XorStringEncryptionCodec : StringEncryptionCodec {
 
       mark(l1)
       // return new String(data, UTF_8)
-      typeInsn(Opcodes.NEW, "java/lang/String")
+      typeInsn(Opcodes.NEW, java.lang.String::class)
       insn(Opcodes.DUP)
       varInsn(Opcodes.ALOAD, 2)
-      fieldInsn(Opcodes.GETSTATIC, "java/nio/charset/StandardCharsets", "UTF_8", "Ljava/nio/charset/Charset;")
-      invokeSpecial("java/lang/String", "<init>", "([BLjava/nio/charset/Charset;)V")
+      fieldInsn(Opcodes.GETSTATIC, StandardCharsets::class, "UTF_8", "Ljava/nio/charset/Charset;")
+      invokeSpecial(java.lang.String::class, "<init>", "([BLjava/nio/charset/Charset;)V")
       insn(Opcodes.ARETURN)
     }
 
