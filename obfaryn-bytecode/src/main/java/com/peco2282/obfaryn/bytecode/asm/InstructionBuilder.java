@@ -9,6 +9,8 @@ import org.objectweb.asm.Handle;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.LabelNode;
+import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TryCatchBlockNode;
 
 /**
  * Fluent builder for a single method body's JVM instruction list ({@link InsnList}),
@@ -40,13 +42,10 @@ import org.objectweb.asm.tree.LabelNode;
  * b.loadThis().fieldInsn(GETFIELD, owner, name, "I").pushInt(1).insn(IADD).insn(IRETURN)
  *  .build().applyTo(methodNode);
  * }</pre>
- * {@link BuiltMethod#applyTo(org.objectweb.asm.tree.MethodNode)} adds both the instructions and any
+ * {@link BuiltMethod#applyTo(MethodNode)} adds both the instructions and any
  * {@code tryCatch} handler table, so the handler registration is never forgotten.
  */
 public interface InstructionBuilder {
-
-	// --- ラベル（宣言 / 設置 / ジャンプ の3点セット）---
-
 	/** Allocates a fresh, unplaced jump-target label. */
 	LabelNode newLabel();
 
@@ -56,7 +55,6 @@ public interface InstructionBuilder {
 	/** Emits a conditional or unconditional jump ({@code GOTO}, {@code IFEQ}, {@code IF_ICMPLT}, &hellip;). */
 	InstructionBuilder jump(int opcode, LabelNode label);
 
-	// --- 素の命令 ---
 
 	/** Operand-less instruction ({@code InsnNode}): {@code NOP}, {@code DUP}, {@code IADD}, {@code IRETURN}, &hellip; */
 	InstructionBuilder insn(int opcode);
@@ -117,7 +115,6 @@ public interface InstructionBuilder {
 	/** {@code MULTIANEWARRAY} ({@code MultiANewArrayInsnNode}). */
 	InstructionBuilder multiANewArray(String desc, int dimensions);
 
-	// --- 便利系（default で opcode を隠蔽）---
 
 	/** {@code ALOAD 0} — loads {@code this} on an instance method. */
 	default InstructionBuilder loadThis() {
@@ -182,7 +179,6 @@ public interface InstructionBuilder {
 		return methodInsn(Opcodes.INVOKEINTERFACE, owner, name, desc, true);
 	}
 
-	// --- 構造化層 ---
 
 	/**
 	 * Emits a {@code LOOKUPSWITCH} with one independent instruction stream per case. Keys may be
@@ -260,7 +256,6 @@ public interface InstructionBuilder {
 		return jump(backOpcode, bodyLabel);
 	}
 
-	// --- 完成 ---
 
 	/**
 	 * Returns the assembled method body (instructions plus any {@code tryCatch} handler table). May be
@@ -268,7 +263,7 @@ public interface InstructionBuilder {
 	 * because applying the result moves the nodes into a method. Use {@link #buildCopy()} for reusable
 	 * clones.
 	 */
-	com.peco2282.obfaryn.bytecode.asm.BuiltMethod build();
+	BuiltMethod build();
 
 	/**
 	 * Returns an independent clone of the method body assembled so far, with fresh labels remapped
