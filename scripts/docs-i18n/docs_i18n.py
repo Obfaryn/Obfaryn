@@ -307,16 +307,34 @@ def apply_catalog(page: Path, relative: Path, catalog: dict, translations: dict)
   soup = BeautifulSoup(page.read_text(encoding="utf-8"), "html.parser")
   if soup.html:
     soup.html["lang"] = catalog.get("locale", "ja")
+  entries = catalog.get("entries", {})
+  table = translations.get("translations", {})
   for index, block in enumerate(soup.select(TRANSLATABLE_SELECTOR)):
-    value = catalog.get("entries", {}).get(entry_id(relative, index))
-    if not value:
+    value = entries.get(entry_id(relative, index))
+    # An orphaned catalog entry no longer corresponds to live content; never apply it.
+    if not value or value.get("orphaned"):
       continue
-    translated = translations.get("translations", {}).get(value["sourceHash"])
+    # Content-addressed application: re-derive the live fragment and apply a translation only when
+    # the page's current content still hashes to the catalog entry. The positional `#paragraph-N`
+    # key alone is not enough -- when paragraphs shift (e.g. Dokka emits an empty paragraph, or a
+    # cross-reference link re-resolves after an API change), a stale entry would otherwise be
+    # injected onto the wrong block, changing its links/code and failing structural verification.
+    # Restoring from the LIVE protected nodes and unresolved links (not the catalog's stored copy)
+    # guarantees the localized page keeps exactly the current English links, code and symbols.
+    live_source, live_protected = protected_source(block)
+    live_source, live_links = canonicalize_source(live_source)
+    if source_hash(live_source) != value["sourceHash"]:
+      continue
+    translated = table.get(value["sourceHash"])
     if not translated or translated.get("status") not in {"machine", "reviewed"}:
       continue
     # Restore links before protected nodes: those carry their own untouched attributes.
-    text = restore_unresolved_links(translated["translation"], value.get("unresolvedLinks", []))
-    fragment = restore_fragment(text, value.get("protectedNodes", []))
+    text = restore_unresolved_links(translated["translation"], live_links)
+    try:
+      fragment = restore_fragment(text, live_protected)
+    except ValueError:
+      # Token/protected-node mismatch: fall back to English rather than emit broken structure.
+      continue
     replacement = BeautifulSoup(fragment, "html.parser")
     block.clear()
     for child in list(replacement.contents):
