@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.0-RC1]
+
 ### Added
 
 - New `obfaryn-bytecode` module: a standard-free, dependency-light ASM toolkit (instruction builder
