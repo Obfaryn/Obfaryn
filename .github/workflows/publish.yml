@@ -1,18 +1,28 @@
-name: Publish to Maven Central
+name: Publish
 
-# Uploads the signed artifacts of every published module to Sonatype's Central Portal via the
-# nmcp aggregation task configured in settings.gradle.kts. Publishing is USER_MANAGED, so this
-# workflow only *uploads* a deployment; release it afterwards from https://central.sonatype.com/.
+# Publishes the signed artifacts of every released module to up to three Maven repositories:
 #
-# Runs after the "Release CLI" workflow finishes for a tag, or on demand for an existing tag. It
-# chains off that workflow's completion via `workflow_run` rather than a `release: published`
-# event, because release.yml creates the GitHub Release with the default GITHUB_TOKEN, and events
-# raised by GITHUB_TOKEN do not trigger further workflow runs — so a `release: published` trigger
-# would silently never fire. `workflow_run` is delivered even for GITHUB_TOKEN-triggered runs, so
-# no personal access token is needed. It stays separate from release.yml (which attaches the CLI
-# distribution to the Release); the two run independently for the same tag.
+#   1. maven.peco2282.com   (self-hosted)  — every release tag
+#   2. maven.obfaryn.com    (self-hosted)  — every release tag
+#   3. Sonatype Central      (Maven Central) — STABLE release tags only
+#
+# Rationale: the self-hosted repositories have no monthly upload quota, so they receive every
+# release (including pre-releases such as -rc/-beta). Maven Central enforces a monthly release
+# limit, so only stable versions (no "-<prerelease>" suffix) are uploaded there automatically.
+# A pre-release can still be forced to Central with the `central` dispatch input if ever needed.
+#
+# Central publishing is USER_MANAGED: this workflow only *uploads* a deployment via the nmcp
+# aggregation task; release it afterwards from https://central.sonatype.com/.
+#
+# Trigger model: runs after the "Release CLI" workflow finishes for a tag, or on demand for an
+# existing tag. It chains off that workflow's completion via `workflow_run` rather than a
+# `release: published` event, because release.yml creates the GitHub Release with the default
+# GITHUB_TOKEN, and events raised by GITHUB_TOKEN do not trigger further workflow runs — so a
+# `release: published` trigger would silently never fire. `workflow_run` is delivered even for
+# GITHUB_TOKEN-triggered runs, so no personal access token is needed.
 #
 # Required repository secrets:
+#   MAVEN_USERNAME / MAVEN_PASSWORD      Basic-auth user for the self-hosted repositories.
 #   CENTRAL_USERNAME / CENTRAL_PASSWORD  Central Portal user *token* (not your login password).
 #   SIGNING_KEY                          ASCII-armored PGP private key (the full block).
 #   SIGNING_PASSWORD                     Passphrase for that key.
@@ -26,6 +36,10 @@ on:
       tag:
         description: 'Existing tag to publish, e.g. v1.2.0'
         required: true
+      central:
+        description: 'Force upload to Maven Central even for a pre-release tag'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -35,24 +49,21 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
+  # Resolve and validate the release version once, and decide whether it is a stable release.
+  prepare:
     runs-on: ubuntu-latest
     # Manual dispatch always runs. A workflow_run start only publishes when the Release CLI run
     # succeeded and was for a tag (head_branch is the tag's short name, e.g. v1.3.0), so a branch
-    # build or a failed release never uploads a deployment.
+    # build or a failed release never publishes anything.
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event.workflow_run.conclusion == 'success' &&
        startsWith(github.event.workflow_run.head_branch, 'v'))
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      stable: ${{ steps.version.outputs.stable }}
+      ref: ${{ steps.version.outputs.ref }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ inputs.tag || github.event.workflow_run.head_branch }}
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
       - name: Resolve release version from tag
         id: version
         env:
@@ -76,22 +87,80 @@ jobs:
               exit 1 ;;
           esac
           # Only digits, dots and the usual semver pre-release/build characters are allowed, so no
-          # shell metacharacter can reach the publishing command below.
+          # shell metacharacter can reach the publishing command in the downstream jobs.
           case "$version" in
             ""|*[!0-9A-Za-z.+-]*)
               echo "Release version contains unexpected characters: $version" >&2
               exit 1 ;;
           esac
+          # Stable = no semver pre-release suffix. A hyphen introduces the pre-release identifier
+          # (e.g. 1.2.0-rc1, 1.2.0-beta); build metadata uses "+" and does not affect stability.
+          case "$version" in
+            *-*) stable=false ;;
+            *)   stable=true  ;;
+          esac
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "stable=$stable" >> "$GITHUB_OUTPUT"
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "Resolved version=$version stable=$stable" >&2
+
+  # Self-hosted repositories: published for every release tag (no monthly quota). The two brand
+  # hosts are independent upload targets, so publish to each with its own URL via the matrix.
+  self-hosted:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        url:
+          - https://maven.peco2282.com/maven-releases
+          - https://maven.obfaryn.com/maven-releases
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
+      - name: Publish to ${{ matrix.url }}
+        env:
+          MAVEN_USERNAME: ${{ secrets.MAVEN_USERNAME }}
+          MAVEN_PASSWORD: ${{ secrets.MAVEN_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
+          PUBLISH_URL: ${{ matrix.url }}
+        run: >-
+          ./gradlew publishAllPublicationsToDistributionRepository
+          "-PreleaseVersion=$RELEASE_VERSION"
+          "-PpublishRepositoryUrl=$PUBLISH_URL"
+          --no-configuration-cache --stacktrace
+
+  # Maven Central: only for stable releases (quota-limited), or when explicitly forced on dispatch.
+  central:
+    needs: prepare
+    if: >-
+      needs.prepare.outputs.stable == 'true' ||
+      (github.event_name == 'workflow_dispatch' && inputs.central)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
       - name: Publish to Central Portal
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
           CENTRAL_PASSWORD: ${{ secrets.CENTRAL_PASSWORD }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
-          # Pass the derived version through the environment and quote its expansion below rather
-          # than interpolating it into the shell source of the publishing command.
-          RELEASE_VERSION: ${{ steps.version.outputs.version }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: >-
           ./gradlew nmcpPublishAggregationToCentralPortal
           "-PreleaseVersion=$RELEASE_VERSION"
