@@ -79,9 +79,23 @@ def constant_literals(class_files):
   return strings, ints
 
 
+# javap prefixes each class with its own metadata: the on-disk (temp) path, size/timestamp, a
+# checksum and the source-file note. Those are not class content and their temp paths / checksums
+# can coincidentally contain an original name token, so drop them before the name-token search.
+_JAVAP_HEADER = re.compile(
+    r'^\s*(Classfile\s|Last modified .*; size \d+ bytes$|(?:SHA-\d+|MD5) checksum |Compiled from ")')
+
+
+def _strip_javap_header(disassembly: str) -> str:
+  return '\n'.join(line for line in disassembly.splitlines() if not _JAVAP_HEADER.match(line))
+
+
 def jar_text(class_files) -> str:
-  """All of a JAR's class files disassembled, concatenated -- the haystack for name-token search."""
-  return '\n'.join(javap_verbose(cf) for cf in class_files)
+  """All of a JAR's class files disassembled, concatenated -- the haystack for name-token search.
+
+  javap's own per-class metadata lines (temp path, size, checksum, "Compiled from") are stripped so
+  a temp directory or checksum cannot masquerade as a leaked original name."""
+  return '\n'.join(_strip_javap_header(javap_verbose(cf)) for cf in class_files)
 
 
 def read_mapping(path: Path):

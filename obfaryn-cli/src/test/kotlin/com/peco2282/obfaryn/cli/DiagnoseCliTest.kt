@@ -109,6 +109,22 @@ class DiagnoseCliTest {
     assertNotEquals(0, status, "diagnosing a mapping against a different build's jar must fail")
   }
 
+  @Test fun diagnoseWarnsButProceedsWhenMappingHasNoProvenanceSource(@TempDir ignored: Path) {
+    val (out, report, mapping) = obfuscatedBuild()
+    // A provenance-less mapping (e.g. an older build): strip its "# source" lines.
+    val noSource = dir.resolve("no-source.map.txt")
+    noSource.writeText(Files.readAllLines(mapping).filterNot { it.startsWith("# source ") }.joinToString("\n", postfix = "\n"))
+    val outText = StringWriter()
+    val errText = StringWriter()
+    val status = runCli(arrayOf("diagnose", "--transformation-report", report.toString(),
+      "--mapping", noSource.toString(), "--jar", out.toString(), "app.A#foo"),
+      PrintWriter(outText, true), PrintWriter(errText, true))
+    assertEquals(0, status, errText.toString())
+    assertTrue(errText.toString().contains("no provenance source") && errText.toString().contains("unverified")) {
+      "an unverifiable mapping must be surfaced as a warning: ${errText}"
+    }
+  }
+
   @Test fun versionReadsTheBuildVersionNotAHardcodedLiteral() {
     val (status, text) = run("--version")
     assertEquals(0, status)

@@ -24,6 +24,14 @@ changes made after the latest such tag.
   to stderr, and reports an `abi-diff` crash as a crash rather than mislabeling it a breaking change.
 - `verify-paper-live.py` error-line detection now matches Paper's actual console format
   (`[HH:MM:SS ERROR]:`, `[Server thread/ERROR]:`) instead of a literal `[ERROR]` that never matched.
+- Package flattening now pins a package when a class references a same-package application class that
+  is neither an input of this run nor relocated by an applied mapping, so a never-moved external
+  application class no longer loses package-private access after the referrer is flattened.
+- `diagnose --jar` now prints a warning when the mapping records no provenance source (an unverifiable
+  mapping is surfaced instead of silently trusted); a present-but-mismatched source still fails.
+- `residual-leak-scan.py` strips javap's own per-class metadata (temp path, size, checksum,
+  "Compiled from") before the name-token search, so a temp directory or checksum can no longer be
+  reported as a leaked original name.
 
 ## [1.7.0-RC1]
 

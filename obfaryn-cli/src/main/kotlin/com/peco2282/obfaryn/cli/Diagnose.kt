@@ -63,7 +63,13 @@ internal class DiagnoseCommand : Callable<Int> {
       val sources = mappingText?.let { MappingFormat.parse(it).sources }.orEmpty()
       require(mappingText != null) { "--jar needs --mapping to check provenance" }
       val digest = MappingDigest.of(artifact)
-      require(sources.isEmpty() || sources.any { it.digest == digest }) {
+      if (sources.isEmpty()) {
+        // A provenance-less (e.g. older) mapping cannot be matched against the JAR; surface that it
+        // is unverified rather than silently trusting it.
+        spec.commandLine().err.println(
+          "warning: the mapping records no provenance source, so --jar cannot confirm it was produced " +
+            "for this JAR; proceeding unverified.")
+      } else require(sources.any { it.digest == digest }) {
         "The mapping was not produced for this JAR (no provenance source matches its digest); " +
           "diagnosing a different build would mislead. Use the mapping and report from the same build."
       }

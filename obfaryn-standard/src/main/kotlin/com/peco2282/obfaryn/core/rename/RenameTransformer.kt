@@ -96,12 +96,11 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
     val pinnedPackages = if (target == null) emptySet() else nodes.filter { node ->
       protectedClass(node) || (listOfNotNull(node.superName) + node.interfaces).any {
         it !in context.classes && it.substringBeforeLast('/', "") == node.name.substringBeforeLast('/', "") &&
-          // The waiver assumes every application-package class flattens to the SAME target package,
-          // which holds for a single build and for a coordinated multi-artifact (apply-mapping) build
-          // where all artifacts share one target. It does NOT hold if an application class this run
-          // references is processed separately with a different target; package-private access across
-          // them would then fail at runtime, so keep application packages consistent across runs.
-          !isInApplicationPackage(it)
+          // The waiver only holds for an application-package class that an applied mapping relocates
+          // to the SAME target package (a coordinated multi-artifact apply-mapping build). An app-package
+          // class that is neither an input of this run nor covered by an applied mapping never moves, so
+          // flattening this class away from it would break package-private access; pin the package then.
+          !(isInApplicationPackage(it) && it in classMapping)
       } || node.methods.any { method ->
         (method.access and (Opcodes.ACC_PUBLIC or Opcodes.ACC_PROTECTED or Opcodes.ACC_PRIVATE) == 0 &&
           !method.name.startsWith('<') &&
@@ -111,10 +110,10 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
           insn is MethodInsnNode &&
             ((insn.owner == "java/lang/Class" && insn.name in setOf("getResource", "getResourceAsStream")) ||
               (insn.owner !in context.classes && insn.owner.substringBeforeLast('/', "") == node.name.substringBeforeLast('/', "") &&
-                !isInApplicationPackage(insn.owner))) ||
+                !(isInApplicationPackage(insn.owner) && insn.owner in classMapping))) ||
             insn is FieldInsnNode && insn.owner !in context.classes &&
               insn.owner.substringBeforeLast('/', "") == node.name.substringBeforeLast('/', "") &&
-              !isInApplicationPackage(insn.owner)
+              !(isInApplicationPackage(insn.owner) && insn.owner in classMapping)
         }
       } || node.fields.any {
         it.access and (Opcodes.ACC_PUBLIC or Opcodes.ACC_PROTECTED or Opcodes.ACC_PRIVATE) == 0 &&
