@@ -7804,7 +7804,6 @@
       "protectedNodes": [
         "<a href=\"is-verifiable.html\">isVerifiable</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/-info/index.html#paragraph-0": {
@@ -7872,7 +7871,6 @@
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
         "<a href=\"is-assignable.html\">isAssignable</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-0": {
@@ -7909,14 +7907,12 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-2": {
       "source": "Two resolution styles:",
       "sourceHash": "27db493e8cfadf711644b8276b17e09022dc16a8f590679661cfa47bd95e8956",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-3": {
@@ -7927,7 +7923,6 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<a href=\"../is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-4": {
@@ -7939,7 +7934,6 @@
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/--root--.html\">classpath</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-5": {
@@ -7952,7 +7946,6 @@
         "<a href=\"common-super-class.html\">commonSuperClass</a>",
         "<code class=\"lang-kotlin\">Object</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-6": {
@@ -7963,14 +7956,12 @@
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-auto-closeable/index.html\">AutoCloseable</a>",
         "<code class=\"lang-kotlin\">ClassHierarchy(...).use { ... }</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-7": {
       "source": "The resolved facts about one class needed for hierarchy queries.",
       "sourceHash": "2b2842cb4b498226e3d6feceb99005756b59b9d41b4c4a0efd701036b5644c78",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-8": {
@@ -7985,7 +7976,6 @@
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
         "<a href=\"is-assignable.html\">isAssignable</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-9": {
@@ -7997,7 +7987,6 @@
         "<a href=\"is-assignable.html\">superType</a>",
         "<a href=\"is-assignable.html\">subtype</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/is-assignable.html#paragraph-0": {
@@ -8009,7 +7998,6 @@
         "<a href=\"is-assignable.html\">superType</a>",
         "<a href=\"is-assignable.html\">subtype</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/is-assignable.html#paragraph-1": {
@@ -8019,7 +8007,6 @@
         "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-state-exception/index.html\">IllegalStateException</a>",
         "<a href=\"lookup.html\">lookup</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/lookup.html#paragraph-0": {
@@ -8032,7 +8019,6 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-metrics/-companion/index.html#paragraph-0": {
@@ -8447,7 +8433,6 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/object-descriptor-of.html#paragraph-0": {
