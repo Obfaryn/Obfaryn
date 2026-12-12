@@ -49,11 +49,36 @@ def run(args, cwd=None):
     return result.stdout
 
 
+def working_tree_version() -> str:
+    for line in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines():
+        if line.strip().startswith("releaseVersion="):
+            return line.split("=", 1)[1].strip()
+    raise SystemExit("releaseVersion not found in gradle.properties")
+
+
+def version_key(version: str):
+    """Orders released versions, with a pre-release below its own release (1.1.0-RC1 < 1.1.0)."""
+    core, _, pre = version.partition("-")
+    nums = tuple(int(part) for part in core.split(".") if part.isdigit())
+    if not pre:
+        return (nums, 1, ())
+    tokens = tuple((0, int(t)) if t.isdigit() else (1, t) for t in pre.replace(".", "-").split("-"))
+    return (nums, 0, tokens)
+
+
 def latest_tag_version() -> str:
+    # The baseline is the newest release STRICTLY OLDER than the working tree, not merely the newest
+    # tag. At release time the tag being released (e.g. v1.7.3 on the "Bump to 1.7.3" commit) is the
+    # newest tag, but its artifacts are not on Maven Central yet; comparing against it is both wrong
+    # (a version against itself) and unresolvable. Excluding the current version keeps the gate
+    # correct whether it runs before or after the release tag is created.
+    current = version_key(working_tree_version())
     tags = run(["git", "-C", ROOT, "tag", "--list", "v*", "--sort=-v:refname"]).splitlines()
-    if not tags:
-        raise SystemExit("No v* git tag found; pass --baseline explicitly.")
-    return tags[0].strip().lstrip("v")
+    older = [tag.strip().lstrip("v") for tag in tags if tag.strip()]
+    older = [version for version in older if version_key(version) < current]
+    if not older:
+        raise SystemExit("No v* git tag older than the working-tree version; pass --baseline explicitly.")
+    return max(older, key=version_key)
 
 
 def _retry_after_seconds(error: urllib.error.HTTPError) -> float | None:
