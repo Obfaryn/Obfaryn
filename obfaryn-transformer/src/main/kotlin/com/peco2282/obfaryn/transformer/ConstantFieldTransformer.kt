@@ -6,6 +6,7 @@ import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import org.objectweb.asm.Opcodes
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InsnList
@@ -83,7 +84,7 @@ class ConstantFieldTransformer(
         method.instructions.add(InsnNode(Opcodes.RETURN))
         node.methods.add(method)
       }
-      clinit.instructions.insert(initializers)
+      InstructionEditor.prepend(clinit, initializers)
     }
   }
 }

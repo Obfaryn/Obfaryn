@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.bytecode.asm;
 import java.util.Collections;
 import java.util.List;
 
+import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.MethodNode;
 import org.objectweb.asm.tree.TryCatchBlockNode;
@@ -50,14 +51,33 @@ public final class BuiltMethod {
 	 * @throws IllegalStateException if this {@code BuiltMethod} has already been applied.
 	 */
 	public void applyTo(MethodNode methodNode) {
+		markApplied();
+		methodNode.instructions.add(instructions);
+		methodNode.tryCatchBlocks.addAll(tryCatchBlocks);
+	}
+
+	/**
+	 * Moves this body's instructions in <em>before</em> {@code location} in {@code methodNode} and
+	 * adds its handler table, with the same once-only semantics as {@link #applyTo(MethodNode)}. Use
+	 * this (rather than {@code methodNode.instructions.insertBefore(location, built.instructions())})
+	 * when replacing or splicing a body mid-method, so a {@code tryCatch} handler table is not left
+	 * behind. {@code location} must belong to {@code methodNode}.
+	 *
+	 * @throws IllegalStateException if this {@code BuiltMethod} has already been applied.
+	 */
+	public void insertBefore(MethodNode methodNode, AbstractInsnNode location) {
+		markApplied();
+		methodNode.instructions.insertBefore(location, instructions);
+		methodNode.tryCatchBlocks.addAll(tryCatchBlocks);
+	}
+
+	private void markApplied() {
 		if (applied) {
 			throw new IllegalStateException(
-				"BuiltMethod.applyTo has already been called: its instructions were moved into a method, "
+				"BuiltMethod has already been applied: its instructions were moved into a method, "
 					+ "so applying it again would re-add only the exception handlers. Build a fresh body for "
 					+ "each target method.");
 		}
 		applied = true;
-		methodNode.instructions.add(instructions);
-		methodNode.tryCatchBlocks.addAll(tryCatchBlocks);
 	}
 }

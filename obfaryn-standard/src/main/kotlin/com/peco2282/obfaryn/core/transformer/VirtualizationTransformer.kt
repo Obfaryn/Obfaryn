@@ -9,6 +9,7 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.SimpleRemapper
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.*
 import java.nio.ByteBuffer
 import java.util.Base64
@@ -224,7 +225,7 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
       ?: error("Virtualization runtime class is missing: $original")
     stream.use { ClassReader(it).accept(ClassRemapper(helper, SimpleRemapper(original, runtime)), 0) }
     helper.version = Opcodes.V1_8
-    for (method in helper.methods) for (insn in method.instructions.toArray()) {
+    for (method in helper.methods) for (insn in InstructionEditor.snapshot(method)) {
       if (insn is MethodInsnNode && insn.owner == runtime && insn.name == "configuration") {
         val index = when (val previous = insn.previous) {
           is InsnNode -> previous.opcode - Opcodes.ICONST_0
@@ -238,9 +239,8 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
           add(LdcInsnNode(mask))
           add(InsnNode(Opcodes.IXOR))
         }
-        method.instructions.remove(insn.previous)
-        method.instructions.insertBefore(insn, expression)
-        method.instructions.remove(insn)
+        InstructionEditor.remove(method, insn.previous)
+        InstructionEditor.replace(method, insn, expression)
         method.maxStack += 2
       }
       if (insn is TableSwitchInsnNode || insn is LookupSwitchInsnNode) {
@@ -256,7 +256,7 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
           val max = entries.last().first
           TableSwitchInsnNode(min, max, default, *(min..max).map { mapping[it] ?: default }.toTypedArray())
         } else LookupSwitchInsnNode(default, entries.map { it.first }.toIntArray(), entries.map { it.second }.toTypedArray())
-        method.instructions.set(insn, replacement)
+        InstructionEditor.replace(method, insn, replacement)
       }
     }
     helper.methods.removeIf { it.name == "configuration" }

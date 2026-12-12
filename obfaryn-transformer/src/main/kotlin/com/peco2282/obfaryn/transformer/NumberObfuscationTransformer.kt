@@ -9,6 +9,7 @@ import com.peco2282.obfaryn.api.transformer.NumberObfuscationStrategy
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.forEachTransformableMethod
 import org.objectweb.asm.Opcodes
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.*
 import java.util.Random
 
@@ -30,7 +31,7 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
   override fun transform(context: ObfuscationContext) {
     count = 0
     context.forEachTransformableMethod(BodyFeature.NUMBERS) { node, method ->
-      for (insn in method.instructions.toArray()) {
+      for (insn in InstructionEditor.snapshot(method)) {
         val value: Number = when (insn) {
           is LdcInsnNode -> insn.cst as? Number ?: continue
           is IntInsnNode -> if (insn.opcode == Opcodes.BIPUSH || insn.opcode == Opcodes.SIPUSH) insn.operand else continue
@@ -57,8 +58,7 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
           else -> null
         } ?: continue
         require(list.size() > 0) { "NumberObfuscationStrategy must generate a non-empty expression or return null" }
-        method.instructions.insertBefore(insn, list)
-        method.instructions.remove(insn)
+        InstructionEditor.replace(method, insn, list)
         count++
       }
     }

@@ -642,6 +642,8 @@ buildMethod {
 }.applyTo(methodNode)
 ```
 
+To edit an **existing** method body rather than append to it, `com.peco2282.obfaryn.bytecode.asm.InstructionEditor` names the two idioms a transform repeats: `snapshot(method)` copies the current instructions into a list so a loop can replace or remove as it goes without revisiting its own inserts, and `replace(method, target, …)` / `prepend(method, …)` / `remove(method, target)` splice a new sequence in. Passing a `BuiltMethod` to `replace` carries its `tryCatch` handler table across (via `BuiltMethod.insertBefore`), which hand-splicing `built.instructions()` mid-method would drop. Like the builder, the editor only moves instructions — it does not recompute frames or `maxStack`/`maxLocals`.
+
 ## Exclusions and control flow
 
 The CLI accepts repeated `--exclude-class regex`, `--exclude-resource regex`, `--exclude-renaming regex`, and `--exclude-virtualization regex`. Regexes are **full matches** against original JVM internal class names (`com/example/Type`), resource paths, or `owner.method(descriptor)`. Invalid patterns fail before transformation.

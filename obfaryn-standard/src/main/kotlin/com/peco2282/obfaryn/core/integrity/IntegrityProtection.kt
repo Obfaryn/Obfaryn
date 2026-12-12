@@ -7,6 +7,7 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.SimpleRemapper
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.*
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
@@ -67,7 +68,7 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
       val initializer = node.methods.firstOrNull { it.name == "<clinit>" } ?: MethodNode(
         Opcodes.ACC_STATIC, "<clinit>", "()V", null, null,
       ).also { it.instructions.add(InsnNode(Opcodes.RETURN)); node.methods.add(it) }
-      initializer.instructions.insert(InsnList().apply {
+      InstructionEditor.prepend(initializer, InsnList().apply {
         add(LdcInsnNode(Type.getObjectType(node.name)))
         add(LdcInsnNode(Base64.getEncoder().encodeToString(public.encoded)))
         add(MethodInsnNode(Opcodes.INVOKESTATIC, name, "verify", "(Ljava/lang/Class;Ljava/lang/String;)V", false))

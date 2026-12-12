@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.core.transformer
 
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.*
 import java.util.Random
 
@@ -21,7 +22,7 @@ internal object JvmToVirtualCompiler {
   private fun lowerSwitches(method: MethodNode): MethodNode {
     val copy = MethodNode(method.access, method.name, method.desc, method.signature, method.exceptions.toTypedArray())
     method.accept(copy)
-    for (instruction in copy.instructions.toArray()) {
+    for (instruction in InstructionEditor.snapshot(copy)) {
       val cases: List<Pair<Int, LabelNode>>
       val default: LabelNode
       when (instruction) {
@@ -49,8 +50,7 @@ internal object JvmToVirtualCompiler {
         code.add(InsnNode(Opcodes.POP))
         code.add(JumpInsnNode(Opcodes.GOTO, target))
       }
-      copy.instructions.insertBefore(instruction, code)
-      copy.instructions.remove(instruction)
+      InstructionEditor.replace(copy, instruction, code)
     }
     copy.maxStack += 2
     return copy

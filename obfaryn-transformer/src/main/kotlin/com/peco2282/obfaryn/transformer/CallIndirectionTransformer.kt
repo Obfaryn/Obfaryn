@@ -16,6 +16,7 @@ import org.objectweb.asm.Type
 import org.objectweb.asm.commons.CodeSizeEvaluator
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.SimpleRemapper
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.*
 import java.util.Random
 
@@ -80,7 +81,7 @@ class CallIndirectionTransformer @JvmOverloads constructor(
         val size = CodeSizeEvaluator(null)
         method.accept(size)
         var codeBudget = ((65535 - size.maxSize) / 2).coerceAtLeast(0)
-        for (call in method.instructions.toArray().filterIsInstance<MethodInsnNode>()) {
+        for (call in InstructionEditor.snapshot(method).filterIsInstance<MethodInsnNode>()) {
           if (budget == 0 || codeBudget == 0 || call.owner.length + call.name.length + call.desc.length > 16379 ||
             call.opcode !in setOf(Opcodes.INVOKESTATIC, Opcodes.INVOKEVIRTUAL, Opcodes.INVOKEINTERFACE) ||
             call.owner.startsWith('[') || call.owner == "java/lang/Object" && call.name == "clone" ||
@@ -123,7 +124,7 @@ class CallIndirectionTransformer @JvmOverloads constructor(
             descriptor, if (variantA) bootstrapA else bootstrapB,
             *(if (variantA) arrayOf<Any>(metadata, keyShare, maskShare, encodedKind)
               else arrayOf<Any>(keyShare, metadata, encodedKind, maskShare)))
-          method.instructions.set(call, replacement)
+          InstructionEditor.replace(method, call, replacement)
           ownerSites += replacement
           calls++
           budget--

@@ -670,6 +670,8 @@ buildMethod {
 }.applyTo(methodNode)
 ```
 
+既存のメソッド本体を（末尾追加ではなく）**編集**する場合は、`com.peco2282.obfaryn.bytecode.asm.InstructionEditor` が変換で繰り返す 2 つのイディオムを名前付きで提供します。`snapshot(method)` は現在の命令をリストに複製し、挿入した命令を再訪せずに走査しながら置換・削除できるようにします。`replace(method, target, …)` / `prepend(method, …)` / `remove(method, target)` は新しい列を差し込みます。`replace` に `BuiltMethod` を渡すと（`BuiltMethod.insertBefore` 経由で）その `tryCatch` のハンドラテーブルも一緒に運ばれます——`built.instructions()` を中間に手で差し込むと落ちてしまう部分です。ビルダー同様、エディタは命令を移動するだけで、フレームや `maxStack`/`maxLocals` の再計算は行いません。
+
 ## 正規表現除外と制御フロー
 
 CLI は繰り返し可能な `--exclude-class regex`、`--exclude-resource regex`、`--exclude-renaming regex`、および `--exclude-virtualization regex` を受け付けます。正規表現は元の JVM 内部クラス名（`com/example/Type`）、リソースパス、または `owner.method(descriptor)` に対する**完全一致**です。不正なパターンは変換処理の開始前に失敗します。

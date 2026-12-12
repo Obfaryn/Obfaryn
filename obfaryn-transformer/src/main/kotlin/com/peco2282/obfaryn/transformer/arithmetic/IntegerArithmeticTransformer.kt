@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.transformer.arithmetic
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.transformer.*
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import com.peco2282.obfaryn.bytecode.asm.buildMethod
 import org.objectweb.asm.Opcodes.*
 import org.objectweb.asm.tree.*
@@ -44,7 +45,7 @@ class IntegerArithmeticTransformer @JvmOverloads constructor(
         return@forEachTransformableMethod
       var operations = 0
       // Snapshot prevents recursive expansion of our own generated arithmetic.
-      for (instruction in method.instructions.toArray()) {
+      for (instruction in InstructionEditor.snapshot(method)) {
         if (operations >= maxOperationsPerMethod) break
         val opcode = instruction.opcode
         // Only the top operand is transformed, so side effects and operand evaluation stay ordered.
@@ -68,7 +69,7 @@ class IntegerArithmeticTransformer @JvmOverloads constructor(
                   insn(opcode); constant(key); insn(opcode)
                 }
               }
-            }.instructions()
+            }
           }
           ISHL, ISHR, IUSHR, LSHL, LSHR, LUSHR -> {
             // The shift count is an int top operand that the JVM masks to the low bits of the shifted
@@ -78,12 +79,11 @@ class IntegerArithmeticTransformer @JvmOverloads constructor(
             // would be a no-op rewrite). Only the count is touched; the shifted value is left alone.
             val width = if (opcode == LSHL || opcode == LSHR || opcode == LUSHR) 64 else 32
             val delta = width * (random.nextInt(0x3FFFFF) + 1)
-            buildMethod { ldc(delta); insn(IADD); insn(opcode) }.instructions()
+            buildMethod { ldc(delta); insn(IADD); insn(opcode) }
           }
           else -> continue
         }
-        method.instructions.insertBefore(instruction, code)
-        method.instructions.remove(instruction)
+        InstructionEditor.replace(method, instruction, code)
         operations++
         count++
       }

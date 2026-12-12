@@ -12,6 +12,18 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- `obfaryn-bytecode` gains `InstructionEditor` for editing an existing method body: `snapshot(method)`
+  (a stable instruction list to iterate while editing), `replace`/`prepend`/`remove`, and a `replace`
+  overload taking a `BuiltMethod` that carries its `tryCatch` handler table across (via the new
+  `BuiltMethod.insertBefore`), which hand-splicing `instructions()` mid-method would drop. The engine's
+  own transformers (number, string, integer-arithmetic, call-indirection, constant-field,
+  virtualization, VM lowering, integrity) now route through it in place of ad-hoc
+  `instructions.insertBefore(...)/remove(...)/set(...)/insert(...)` over a `toArray()` snapshot. No
+  behavior change; it consolidates the duplicated editing idiom and removes the latent dropped-handler
+  footgun.
+
 ## [1.7.4]
 
 ### Added

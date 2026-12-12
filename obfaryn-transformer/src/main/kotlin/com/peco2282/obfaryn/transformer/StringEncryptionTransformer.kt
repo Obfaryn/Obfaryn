@@ -7,6 +7,7 @@ import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.Transformer
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
+import com.peco2282.obfaryn.bytecode.asm.InstructionEditor
 import org.objectweb.asm.tree.*
 import java.util.Random
 
@@ -53,7 +54,7 @@ class StringEncryptionTransformer(
       for (method in node.methods) {
         if (!context.transformationPolicy.canTransformBody(node, method, BodyFeature.STRINGS)) continue
         desugarStringConcats(method)
-        for (insn in method.instructions.toArray()) {
+        for (insn in InstructionEditor.snapshot(method)) {
           if (insn !is LdcInsnNode || insn.cst !is String) continue
           val value = insn.cst as String
           val key = random.nextInt()
@@ -78,8 +79,7 @@ class StringEncryptionTransformer(
               encrypted.payload, keyShare, slot, inInterface)
             replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, name, "()Ljava/lang/String;", inInterface))
           }
-          method.instructions.insertBefore(insn, replacement)
-          method.instructions.remove(insn)
+          InstructionEditor.replace(method, insn, replacement)
           count++
         }
       }
@@ -113,7 +113,7 @@ class StringEncryptionTransformer(
           add(MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/concurrent/atomic/AtomicReferenceArray", "<init>", "(I)V", false))
           add(FieldInsnNode(Opcodes.PUTSTATIC, node.name, cacheName, "Ljava/util/concurrent/atomic/AtomicReferenceArray;"))
         }
-        initializer.instructions.insert(setup)
+        InstructionEditor.prepend(initializer, setup)
         initializer.maxStack = maxOf(initializer.maxStack, 3)
       }
     }
@@ -259,7 +259,7 @@ class StringEncryptionTransformer(
 
   /** Moves StringConcatFactory recipe literals into ordinary LDC instructions so they are encrypted below. */
   private fun desugarStringConcats(method: MethodNode) {
-    for (indy in method.instructions.toArray().filterIsInstance<InvokeDynamicInsnNode>()) {
+    for (indy in InstructionEditor.snapshot(method).filterIsInstance<InvokeDynamicInsnNode>()) {
       if (indy.bsm.owner != "java/lang/invoke/StringConcatFactory" ||
         indy.bsm.name !in setOf("makeConcat", "makeConcatWithConstants")) continue
       val arguments = Type.getArgumentTypes(indy.desc)
@@ -328,8 +328,7 @@ class StringEncryptionTransformer(
         if (argumentIndex != arguments.size || constantIndex != indy.bsmArgs.size) continue
       }
       replacement.add(MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/StringBuilder", "toString", "()Ljava/lang/String;", false))
-      method.instructions.insertBefore(indy, replacement)
-      method.instructions.remove(indy)
+      InstructionEditor.replace(method, indy, replacement)
     }
   }
 
