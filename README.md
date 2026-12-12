@@ -294,6 +294,12 @@ obfaryn diagnose --transformation-report report.json --mapping output.mapping.tx
 obfaryn abi-diff --old previous-obfuscated.jar current-obfuscated.jar
 ```
 
+`consistency-check` audits several already-built artifacts (each an output JAR plus its `.mapping.txt`) against one another, without rebuilding, to catch renames that disagree across a release set: a mapping applied to a dependency that was later rebuilt, a diamond dependency whose two paths were built against different versions, a swapped JAR/mapping pair, or a cross-artifact reference that would fail to link at runtime. It runs three checks — provenance digests, same-identity-same-name across mappings, and cross-artifact reference resolution — and exits non-zero on any mismatch for CI gating; `--json` emits machine output. It reads original names from the mappings, so keep its inputs out of distributed artifacts. A whole-program assembly (one mapping, several output JARs) is audited by listing each JAR paired with that one mapping.
+
+```shell
+obfaryn consistency-check --artifact api-obfuscated.jar=api.mapping.txt --artifact app-obfuscated.jar=app.mapping.txt
+```
+
 ### Cross-artifact assembly (experimental)
 
 When an internal API library, its implementation, and the application that uses it are separate JARs, obfuscating them one at a time breaks the links between them: renaming an API symbol leaves the consumers pointing at the old name. The `assemble` subcommand obfuscates several JARs in **one naming universe**, so an API symbol and every implementation and consumer reference to it follow the same rename and keep linking. It writes one output JAR per input and a single combined mapping. This is for a whole program that is built together; it is not the model where an obfuscated API is shipped and rebuilt later. See [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) for the design.

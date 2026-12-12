@@ -14,6 +14,16 @@ changes made after the latest such tag.
 
 ### Added
 
+- New `obfaryn consistency-check` subcommand: a post-build audit that reads several already-built
+  artifacts (each an output JAR plus its `.mapping.txt`) and checks them against one another without
+  rebuilding. It runs three checks — provenance digests match the JARs in the set, the same original
+  identity maps to the same obfuscated name across mappings, and cross-artifact references resolve to
+  members the referenced artifact actually ships (a static pre-check for `NoSuchMethodError` /
+  `NoSuchFieldError`). Repeatable `--artifact JAR=MAPPING`; a whole-program assembly is audited by
+  pairing each output JAR with its one shared mapping. Exits non-zero on any mismatch for CI gating;
+  `--json` emits machine output. Reference resolution is conservative (a chain reaching a non-`Object`
+  external supertype is given the benefit of the doubt). Like `diagnose`, it reads original names, so
+  keep its inputs out of distributed artifacts.
 - Gradle DSL: `profile = "..."` applies a named bundle of recommended defaults. Three
   platform-neutral profiles are built in — `minimal` (literal hiding only), `balanced` (renaming
   plus literal and integer-arithmetic obfuscation with output verification) and `aggressive` (strong

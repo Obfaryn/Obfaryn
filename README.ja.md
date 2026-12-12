@@ -329,6 +329,12 @@ obfaryn diagnose --transformation-report report.json --mapping output.mapping.tx
 obfaryn abi-diff --old previous-obfuscated.jar current-obfuscated.jar
 ```
 
+`consistency-check` は、すでにビルドされた複数の成果物（各々 出力 JAR ＋ その `.mapping.txt`）を**再ビルドせずに**突き合わせ、リリースセット内でリネームが食い違っていないかを監査します。検出対象は、後から再ビルドされた依存に古いマッピングを当てた取り違え、2 経路が別バージョンを前提にビルドされたダイヤモンド依存、JAR とマッピングの取り違え、実行時にリンクできなくなる成果物横断参照です。3 つのチェック（provenance digest・マッピング間の同一 identity 同一名・成果物横断の参照解決）を行い、不一致があれば CI ゲート用に非ゼロ終了します。`--json` で機械可読出力になります。マッピングから original 名を読むため、入力は配布物に含めないでください。whole-program アセンブリ（1 マッピング＋複数出力 JAR）は、各 JAR をその 1 つのマッピングと組にして列挙すれば監査できます。
+
+```shell
+obfaryn consistency-check --artifact api-obfuscated.jar=api.mapping.txt --artifact app-obfuscated.jar=app.mapping.txt
+```
+
 ### 成果物横断アセンブリ（experimental）
 
 内部 API ライブラリ・その実装・それを利用するアプリケーションが別々の JAR の場合、1 つずつ難読化すると成果物間のリンクが壊れます。API 記号を改名しても、利用側は古い名前を指したままになるためです。`assemble` サブコマンドは複数の JAR を**1 つの命名宇宙**で難読化し、API 記号とその実装・利用側の参照すべてが同じ改名・keep に追従するようにします。入力ごとに 1 つの出力 JAR と、単一の統合マッピングを書き出します。これは一緒にビルドされるプログラム全体を対象とするもので、難読化済み API を配布して後から再ビルドする運用は対象外です。設計は [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) を参照してください。
