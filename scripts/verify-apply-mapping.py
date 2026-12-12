@@ -6,10 +6,12 @@ re-applying the API's mapping, and runs the two output JARs together with the or
 classes off the classpath. Also checks that a stale mapping (a different build of the API)
 is rejected. Run ./gradlew :obfaryn-cli:installDist first. Requires JDK 21 and Python 3.
 """
+import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -96,6 +98,25 @@ public class Main {
         if actual != 'hi':
             raise AssertionError(f'Consumer did not resolve the separately-obfuscated API at runtime: {actual!r}')
 
+        # Cross-module release-set leak scan: the two artifacts form one release, and apply-mapping
+        # must not leave any original API identifier readable in either output. Exercises
+        # residual-leak-scan.py's --release-set mode end to end on a real cross-module pair. (String
+        # encryption is off here, so literal survival is expected and not asserted; the claim is about
+        # renamed NAMES, which the mapping drives.)
+        manifest = work / 'release-set.json'
+        manifest.write_text(json.dumps({'artifacts': [
+            {'name': 'api', 'original': 'api-in.jar', 'obfuscated': 'api-obf.jar', 'mapping': 'api.mapping.txt'},
+            {'name': 'app', 'original': 'app-in.jar', 'obfuscated': 'app-obf.jar', 'mapping': 'app.mapping.txt'},
+        ]}), encoding='utf-8')
+        leak_json = work / 'leaks.json'
+        run([sys.executable, '-I', ROOT / 'scripts' / 'residual-leak-scan.py',
+             '--release-set', manifest, '--json', leak_json])
+        leaks = json.loads(leak_json.read_text(encoding='utf-8'))
+        names = leaks['crossArtifact']['names']
+        if names['uniformCount'] or names['partialCount']:
+            raise AssertionError(
+                f'apply-mapping leaked a renamed API name across the release set: {names}')
+
         # A stale mapping (a different build of the API under the same name) must be rejected.
         stale_dir = work / 'stale'
         stale_dir.mkdir()
@@ -112,7 +133,8 @@ public class Main {
         if 'stale' not in output:
             raise AssertionError(f'Stale applied mapping was not reported as stale:\n{output}')
 
-        print('Installed CLI: apply-mapping round-trip, merged mapping, provenance and stale rejection passed')
+        print('Installed CLI: apply-mapping round-trip, merged mapping, provenance, '
+              'cross-module release-set leak scan and stale rejection passed')
 
 
 if __name__ == '__main__':
