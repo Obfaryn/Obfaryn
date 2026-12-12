@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.2]
+
 ### Changed
 
 - Integrity verification failures now distinguish the cause instead of a single "Missing integrity
