@@ -6678,7 +6678,6 @@
         "<a href=\"../-instruction-builder/build.html\">build</a>",
         "<a href=\"../-instruction-builder/build-copy.html\">buildCopy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/apply-to.html#paragraph-2": {
@@ -6687,7 +6686,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">BuiltMethod</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/index.html#paragraph-0": {
@@ -7940,7 +7938,6 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<code class=\"lang-kotlin\">null</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-class-hierarchy/index.html#paragraph-2": {
