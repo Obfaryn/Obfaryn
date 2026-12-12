@@ -14422,15 +14422,23 @@
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer.arithmetic/-integer-arithmetic-transformer/index.html#paragraph-0": {
-      "source": "Modular JVM int/long identities. Never changes floating point, division, shifts or evaluation order.",
-      "sourceHash": "51a2f7b93228ca9ec8de46fd2dcfdbd620e149e027dd300abd4d2083e9b763c0",
-      "protectedNodes": [],
+      "source": "Keyed JVM int/long identities for ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ and ZXQOBFARYN2QXZ, plus shift-count diversification for the six shift opcodes. Never changes floating point, multiplication, division, remainder or evaluation order, and never duplicates an operand (so side effects stay ordered and run-once).",
+      "sourceHash": "c847eea3503f0ff2a05a80d67073f6cf1ad4d07274aa55d7ce1f567933691c91",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">+</code>",
+        "<code class=\"lang-kotlin\">-</code>",
+        "<code class=\"lang-kotlin\">^</code>"
+      ],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer.arithmetic/index.html#paragraph-0": {
-      "source": "Modular JVM int/long identities. Never changes floating point, division, shifts or evaluation order.",
-      "sourceHash": "51a2f7b93228ca9ec8de46fd2dcfdbd620e149e027dd300abd4d2083e9b763c0",
-      "protectedNodes": [],
+      "source": "Keyed JVM int/long identities for ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ and ZXQOBFARYN2QXZ, plus shift-count diversification for the six shift opcodes. Never changes floating point, multiplication, division, remainder or evaluation order, and never duplicates an operand (so side effects stay ordered and run-once).",
+      "sourceHash": "c847eea3503f0ff2a05a80d67073f6cf1ad4d07274aa55d7ce1f567933691c91",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">+</code>",
+        "<code class=\"lang-kotlin\">-</code>",
+        "<code class=\"lang-kotlin\">^</code>"
+      ],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer.builder/-metadata-builder/build.html#paragraph-0": {
