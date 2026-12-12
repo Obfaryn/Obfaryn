@@ -142,6 +142,9 @@ open class VirtualizationOptions {
  * and virtualizing methods. The configuration options are exposed as properties that can
  * be modified in the build script.
  *
+ * @property profile Optional named bundle of recommended defaults (`minimal`, `balanced`,
+ * `aggressive`, or one registered with [registerProfile]), applied as a baseline the moment it is
+ * assigned; set it first and override specifics afterwards. Null or "none" selects no profile.
  * @property platform Defines the target platform for the obfuscation process. Defaults to "auto".
  * @property outputSuffix Specifies the suffix to be appended to the output file name. Defaults to "obfuscated".
  * @property stringEncryption Determines whether string literals should be encrypted during obfuscation.
@@ -197,6 +200,39 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   var additionalPlatforms = listOf<String>()
   var platformOptions = mapOf<String, String>()
   var outputSuffix = "obfuscated"
+
+  internal val customProfiles = linkedMapOf<String, Action<ObfarynExtension>>()
+
+  /**
+   * Registers a named bundle of recommended defaults selectable with [profile]. Register a profile
+   * before the `profile = "..."` assignment that uses it (for example from a convention or platform
+   * plugin applied first). A built-in profile name cannot be redefined.
+   */
+  fun registerProfile(name: String, action: Action<ObfarynExtension>) {
+    val key = name.trim().lowercase()
+    require(key.isNotEmpty()) { "Profile name must not be blank" }
+    require(key !in ObfarynProfiles.builtIn) { "Cannot redefine the built-in profile '$name'" }
+    customProfiles[key] = action
+  }
+
+  /**
+   * Applies a named bundle of recommended defaults (`minimal`, `balanced`, `aggressive`, or one
+   * added with [registerProfile]) as a baseline. A profile is applied the instant it is assigned
+   * and sets ordinary options, so set `profile` first and override specifics afterwards. `null` or
+   * `"none"` selects no profile.
+   */
+  var profile: String? = null
+    set(value) {
+      field = value
+      val key = value?.trim()?.lowercase()
+      if (key == null || key.isEmpty() || key == "none") return
+      val apply = ObfarynProfiles.builtIn[key] ?: customProfiles[key]?.let { action -> { e: ObfarynExtension -> action.execute(e) } }
+      requireNotNull(apply) {
+        "Unknown obfaryn profile '$value'. Available: " +
+          (ObfarynProfiles.builtIn.keys + customProfiles.keys).sorted().joinToString(", ")
+      }
+      apply(this)
+    }
 
   var stringEncryption = true
   var numberObfuscation = true

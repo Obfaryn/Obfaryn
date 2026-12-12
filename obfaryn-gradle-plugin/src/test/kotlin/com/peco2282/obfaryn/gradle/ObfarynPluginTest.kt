@@ -172,6 +172,94 @@ class ObfarynPluginTest {
     assertEquals(1, extension.protectionRules.size)
   }
 
+  @Test fun profilesApplyRecommendedDefaultsAndStayOverridable() {
+    fun extension() = ProjectBuilder.builder().build().extensions.create("obfaryn", ObfarynExtension::class.java)
+
+    // minimal: literal hiding only, no renaming or structural change.
+    extension().apply {
+      profile = "minimal"
+      assertTrue(stringEncryption); assertTrue(numberObfuscation)
+      assertFalse(rename.classes); assertFalse(rename.methods); assertFalse(rename.fields)
+      assertFalse(integerArithmetic); assertFalse(callIndirection)
+      assertEquals("none", controlFlowMode)
+      assertEquals("standard", protection)
+    }
+    // aggressive: strong protection with the full OSS pass set.
+    extension().apply {
+      profile = "aggressive"
+      assertEquals("strong", protection)
+      assertTrue(rename.classes); assertTrue(integerArithmetic); assertTrue(callIndirection)
+      assertEquals("dispatch", controlFlowMode); assertTrue(verifyOutput)
+    }
+    // A profile is a baseline: options set after it win.
+    extension().apply {
+      profile = "aggressive"
+      callIndirection = false
+      rename.classes = false
+      assertFalse(callIndirection); assertFalse(rename.classes)
+      assertEquals("strong", protection) // untouched options keep the profile's value
+    }
+    // Case-insensitive; null and "none" select nothing.
+    extension().apply { profile = "BALANCED"; assertTrue(integerArithmetic) }
+    extension().apply { profile = "none"; assertFalse(integerArithmetic) }
+    // An unknown name fails with the available names listed.
+    val unknown = assertThrows(IllegalArgumentException::class.java) { extension().profile = "nope" }
+    assertTrue(unknown.message!!.contains("aggressive") && unknown.message!!.contains("balanced"), unknown.message)
+
+    // registerProfile adds a resolvable name; a built-in name cannot be redefined.
+    extension().apply {
+      registerProfile("api-only") { it.rename.methods = false; it.targetPackage = "hidden" }
+      profile = "api-only"
+      assertFalse(rename.methods); assertEquals("hidden", targetPackage)
+    }
+    assertThrows(IllegalArgumentException::class.java) {
+      extension().registerProfile("balanced") { }
+    }
+  }
+
+  @Test fun profileSelectsDefaultsThroughTheGroovyAndKotlinDsl() {
+    for (kotlin in listOf(true, false)) {
+      val project = dir.resolve(if (kotlin) "k" else "g")
+      Files.createDirectories(project)
+      Files.writeString(project.resolve(if (kotlin) "settings.gradle.kts" else "settings.gradle"), "rootProject.name = \"sample\"")
+      val build = if (kotlin) """
+        plugins { java; id("com.peco2282.obfaryn") }
+        obfaryn {
+          platform = "generic"
+          applicationPackages = listOf("example")
+          profile = "aggressive"
+          rename { classes = false } // overrides the profile
+        }
+      """ else """
+        plugins { id 'java'; id 'com.peco2282.obfaryn' }
+        obfaryn {
+          platform = 'generic'
+          applicationPackages = ['example']
+          profile = 'aggressive'
+          rename { classes = false }
+        }
+      """
+      Files.writeString(project.resolve(if (kotlin) "build.gradle.kts" else "build.gradle"), build.trimIndent())
+      val source = project.resolve("src/main/java/example/App.java")
+      Files.createDirectories(source.parent)
+      Files.writeString(source, "package example; public class App { public static String message() { return \"Secret\"; } public static int sh(int a, int b) { return a << b; } }")
+      val result = GradleRunner.create().withProjectDir(project.toFile()).withPluginClasspath()
+        .withArguments("obfuscateJar", "--stacktrace").build()
+      // "aggressive" turns on integer arithmetic and control flow; the run reports them.
+      assertTrue(result.output.contains("Obfaryn integer-arithmetic"), result.output)
+      val output = project.resolve("build/libs/sample-obfuscated.jar")
+      JarFile(output.toFile()).use { jar ->
+        val text = String(jar.getInputStream(jar.getJarEntry("example/App.class")).readBytes(), Charsets.ISO_8859_1)
+        assertFalse(text.contains("Secret"), "strings should be encrypted under the profile")
+      }
+      java.net.URLClassLoader(arrayOf(output.toUri().toURL()), ClassLoader.getPlatformClassLoader()).use {
+        // rename.classes=false override held, so the class keeps its name and still runs.
+        assertEquals("Secret", it.loadClass("example.App").getMethod("message").invoke(null))
+        assertEquals(1 shl 3, it.loadClass("example.App").getMethod("sh", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType).invoke(null, 1, 3))
+      }
+    }
+  }
+
   @Test fun appliedMappingsResolveAgainstProjectAndReachConfiguration() {
     val project = ProjectBuilder.builder().build()
     val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)

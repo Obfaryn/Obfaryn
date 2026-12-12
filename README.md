@@ -420,6 +420,25 @@ The nested `string` / `number` `enabled` flags and `metadata` properties share v
 
 `output.directory` / `fileName` customize the output folder and name. An explicit `output.file = "dist/protected.jar"` takes precedence over both. An omitted `mapping` is placed beside the output JAR. Paths are project-relative or absolute. The default directory follows Gradle's `buildDirectory`, and the existing `outputSuffix` still applies to default names. Input, output, and mapping paths must differ. Because custom strategy and random-generator state cannot be reliably fingerprinted, `obfuscateJar` runs on every invocation.
 
+### Profiles: recommended default bundles
+
+`profile = "..."` applies a named bundle of recommended defaults so a project does not reinvent a full configuration. Three platform-neutral profiles are built in:
+
+- `minimal` — literal hiding only (string/number encryption), no renaming or structural change. Lowest risk and easiest to debug.
+- `balanced` — renaming plus literal and integer-arithmetic obfuscation at the standard level, output verification on. No control flow or call indirection, so it stays broadly compatible.
+- `aggressive` — strong protection with keyed switch dispatch, call indirection and integer arithmetic on top of renaming and literal obfuscation. Highest analysis cost; more likely to stress a fragile input, so verify the result in the real runtime.
+
+A profile is a **baseline, not a lock**: it runs the moment `profile` is assigned and sets ordinary options, so anything set after it wins. Put `profile` first, then override specifics:
+
+```kotlin
+obfaryn {
+  profile = "aggressive"   // baseline
+  callIndirection = false  // override one knob from the profile
+}
+```
+
+Register your own named bundle (for example from a convention or platform plugin) with `registerProfile("name") { ... }`, before the `profile = "name"` that uses it; a built-in name cannot be redefined. Platform-specific bundles are supplied this way by a platform provider rather than hard-coded here. Selecting a profile is optional; without one the defaults above apply. The same works in Groovy DSL.
+
 ### Cross-artifact assembly (experimental)
 
 For a multi-module build where an internal API, its implementation, and the application are separate subprojects, obfuscating each JAR on its own breaks the references between them. The `obfarynAssembly` block obfuscates several subproject JARs in **one naming universe**, so a renamed API symbol stays consistent across every artifact. Apply the plugin on the aggregating project (usually the root) and list the participating subprojects; each subproject keeps configuring its **own** body passes through its own `obfaryn { }` block, while renaming is decided once for the whole program here. See [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) for the design.

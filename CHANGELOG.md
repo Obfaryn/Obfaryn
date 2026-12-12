@@ -12,6 +12,17 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Gradle DSL: `profile = "..."` applies a named bundle of recommended defaults. Three
+  platform-neutral profiles are built in — `minimal` (literal hiding only), `balanced` (renaming
+  plus literal and integer-arithmetic obfuscation with output verification) and `aggressive` (strong
+  protection with control-flow dispatch, call indirection and integer arithmetic). A profile is a
+  baseline applied the moment it is assigned, so options set after it win; set `profile` first and
+  override specifics. `registerProfile("name") { ... }` adds a named bundle (for example a
+  platform-specific one supplied by a provider), resolved the same way; a built-in name cannot be
+  redefined.
+
 ## [1.7.3]
 
 ### Added
