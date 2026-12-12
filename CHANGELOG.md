@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.4]
+
 ### Added
 
 - New `obfaryn consistency-check` subcommand: a post-build audit that reads several already-built
