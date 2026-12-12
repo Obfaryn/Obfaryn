@@ -28,7 +28,7 @@ dependencies {
   implementation(project(":obfaryn-annotations"))
   implementation(libs.asm.commons)
   implementation(libs.asm.util)
-  implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.4.21")
+  implementation("org.jetbrains.kotlin:kotlin-metadata-jvm:2.5.0")
   testImplementation(platform(libs.junit5.bom))
   testImplementation(kotlin("reflect"))
   testImplementation(kotlin("compiler-embeddable"))
@@ -38,8 +38,8 @@ dependencies {
   testImplementation(libs.kotlinx.coroutines.core)
   testImplementation(libs.junit.jupiter)
   testRuntimeOnly(libs.junit.platform.launcher)
-  serializationCompiler("org.jetbrains.kotlin:kotlin-compiler-embeddable:2.4.21")
-  serializationCompiler("org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.4.21")
+  serializationCompiler("org.jetbrains.kotlin:kotlin-compiler-embeddable:2.5.0")
+  serializationCompiler("org.jetbrains.kotlin:kotlin-serialization-compiler-plugin-embeddable:2.5.0")
   serializationCompiler(libs.kotlinx.serialization.json)
 }
 publishing { publications { create<MavenPublication>("mavenJava") { from(components["java"]); artifact(dokkaJavadocJar) } } }
