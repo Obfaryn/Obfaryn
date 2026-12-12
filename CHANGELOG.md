@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.3]
+
 ### Added
 
 - `integerArithmetic` / `--integer-arithmetic` now also diversifies the shift count of the six shift
