@@ -6710,6 +6710,30 @@
       ],
       "highRisk": false
     },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/insert-before.html#paragraph-0": {
+      "source": "Moves this body's instructions in <em>before</em>ZXQOBFARYN0QXZ in ZXQOBFARYN1QXZ and adds its handler table, with the same once-only semantics as ZXQOBFARYN2QXZ. Use this (rather than ZXQOBFARYN3QXZ) when replacing or splicing a body mid-method, so a ZXQOBFARYN4QXZ handler table is not left behind. ZXQOBFARYN5QXZ must belong to ZXQOBFARYN6QXZ.",
+      "sourceHash": "5ad1ef7fb525d0147a33bf1c40948d143c42e6641f0ab71edcbb7f7f0fb504b1",
+      "protectedNodes": [
+        "<code class=\"lang-java\">location</code>",
+        "<code class=\"lang-java\">methodNode</code>",
+        "<a href=\"apply-to.html\">applyTo</a>",
+        "<code class=\"lang-java\">methodNode.instructions.insertBefore(location, built.instructions())</code>",
+        "<code class=\"lang-java\">tryCatch</code>",
+        "<code class=\"lang-java\">location</code>",
+        "<code class=\"lang-java\">methodNode</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/insert-before.html#paragraph-1": {
+      "source": "if this ZXQOBFARYN0QXZ has already been applied.",
+      "sourceHash": "e8962697c5ad3aac6574f8e4947b2b3e828cbbb14f7c3071e8d239f4228b7aaa",
+      "protectedNodes": [
+        "<code class=\"lang-java\">BuiltMethod</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/instructions.html#paragraph-0": {
       "source": "The assembled instruction list.",
       "sourceHash": "032802d9b9cb96d33f08895cdb9835f5371481e67f1d58e086432d174af2cf30",
@@ -7156,6 +7180,185 @@
       ],
       "highRisk": false
     },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-0": {
+      "source": "In-place edits to an existing <span data-unresolved-link=\"@\">MethodNode</span>'s instruction list, with the two idioms the engine repeats everywhere: take a stable ZXQOBFARYN0QXZ to iterate while editing, and ZXQOBFARYN1QXZ a matched instruction (or ZXQOBFARYN2QXZ / ZXQOBFARYN3QXZ one) with a new sequence.",
+      "sourceHash": "982440113e263cc8e6b1e83dcc32933125748003630734c0a8d314e0c7d355e7",
+      "protectedNodes": [
+        "<a href=\"snapshot.html\">snapshot</a>",
+        "<a href=\"replace.html\">replace</a>",
+        "<a href=\"prepend.html\">prepend</a>",
+        "<a href=\"remove.html\">remove</a>"
+      ],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/MethodNode///PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-1": {
+      "source": "Why a snapshot: editing ZXQOBFARYN0QXZ while iterating it live would visit the instructions just inserted (and re-process them) or skip past removed ones. ZXQOBFARYN1QXZ copies the current nodes into a list, so a loop that replaces or removes as it goes sees each original instruction exactly once — the universal ZXQOBFARYN2QXZ pattern, named.",
+      "sourceHash": "aac1d19d16db90735961a4a082924f2cd2cfd41a465328af3a4037d60d3bc711",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">method.instructions</code>",
+        "<a href=\"snapshot.html\">snapshot</a>",
+        "<code class=\"lang-kotlin\">for (insn in method.instructions.toArray()) { … }</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-2": {
+      "source": "Why go through here for a ZXQOBFARYN0QXZ: ASM keeps a ZXQOBFARYN1QXZ body's handler table on the <span data-unresolved-link=\"@\">MethodNode</span>, not in the <span data-unresolved-link=\"@\">InsnList</span>. Splicing ZXQOBFARYN2QXZ in by hand drops that table; ZXQOBFARYN3QXZ (and ZXQOBFARYN4QXZ) move the handlers along with the instructions, once.",
+      "sourceHash": "d37eda0a8bcee1d43405b069db356ac5f7dac4b75e53010c230a35a39a015b6b",
+      "protectedNodes": [
+        "<a href=\"../-built-method/index.html\">BuiltMethod</a>",
+        "<code class=\"lang-kotlin\">tryCatch</code>",
+        "<code class=\"lang-kotlin\">built.instructions()</code>",
+        "<a href=\"replace.html\">replace</a>",
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/insert-before.html\">BuiltMethod.insertBefore</a>"
+      ],
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/MethodNode///PointingToDeclaration/",
+        "org.objectweb.asm.tree/InsnList///PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-3": {
+      "source": "This is a mechanical editor: it does not recompute frames or ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ. A caller that changes stack or local usage updates those (or requests frame recomputation) as it does today.",
+      "sourceHash": "016d3ed092b0c3d94b791df3ef81fe40d732b518aaadab74da4112ef001b82fd",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">maxStack</code>",
+        "<code class=\"lang-kotlin\">maxLocals</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-4": {
+      "source": "Inserts ZXQOBFARYN0QXZ at the start of ZXQOBFARYN1QXZ's body (before its first instruction).",
+      "sourceHash": "01507d253a935a50d03873a8d02c062d40ec154ab92aedd139967fe0954a190b",
+      "protectedNodes": [
+        "<a href=\"prepend.html\">instructions</a>",
+        "<a href=\"prepend.html\">method</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-5": {
+      "source": "Removes ZXQOBFARYN0QXZ from ZXQOBFARYN1QXZ's body.",
+      "sourceHash": "92e6a66d4a79f8c16f56357e3247491831a60732fd880f32bfdb5fc2299f7fdd",
+      "protectedNodes": [
+        "<a href=\"remove.html\">target</a>",
+        "<a href=\"remove.html\">method</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-6": {
+      "source": "Replaces ZXQOBFARYN0QXZ with a built body, carrying its ZXQOBFARYN1QXZ handler table onto ZXQOBFARYN2QXZ. The ZXQOBFARYN3QXZ is consumed (applies once), like ZXQOBFARYN4QXZ.",
+      "sourceHash": "f44a91bb8837185dfcf3dc864795782aa4daaa95faa41534d6ee8d06a7b83113",
+      "protectedNodes": [
+        "<a href=\"replace.html\">target</a>",
+        "<code class=\"lang-kotlin\">tryCatch</code>",
+        "<a href=\"replace.html\">method</a>",
+        "<a href=\"../-built-method/index.html\">BuiltMethod</a>",
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/apply-to.html\">BuiltMethod.applyTo</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-7": {
+      "source": "Replaces the single node ZXQOBFARYN0QXZ with the single node ZXQOBFARYN1QXZ.",
+      "sourceHash": "90c7a8aae039b60776db3694b95d287313a3d602b870580e86f788a0eaab4d00",
+      "protectedNodes": [
+        "<a href=\"replace.html\">target</a>",
+        "<a href=\"replace.html\">replacement</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-8": {
+      "source": "Replaces ZXQOBFARYN0QXZ with ZXQOBFARYN1QXZ (moved in before ZXQOBFARYN2QXZ, then ZXQOBFARYN3QXZ removed).",
+      "sourceHash": "a03024448f914f8b9e9e3df558a24c9f54b45ca7c342cafe0cc48a39787104ed",
+      "protectedNodes": [
+        "<a href=\"replace.html\">target</a>",
+        "<a href=\"replace.html\">replacement</a>",
+        "<a href=\"replace.html\">target</a>",
+        "<a href=\"replace.html\">target</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/index.html#paragraph-9": {
+      "source": "The method's instructions as a stable list, safe to iterate while ZXQOBFARYN0QXZ is being edited.",
+      "sourceHash": "b3a78986e92ff2f75aad3e3a97c3b306da960095766fbdc8e47ee955a911d469",
+      "protectedNodes": [
+        "<a href=\"snapshot.html\">method</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/prepend.html#paragraph-0": {
+      "source": "Inserts ZXQOBFARYN0QXZ at the start of ZXQOBFARYN1QXZ's body (before its first instruction).",
+      "sourceHash": "01507d253a935a50d03873a8d02c062d40ec154ab92aedd139967fe0954a190b",
+      "protectedNodes": [
+        "<a href=\"prepend.html\">instructions</a>",
+        "<a href=\"prepend.html\">method</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/remove.html#paragraph-0": {
+      "source": "Removes ZXQOBFARYN0QXZ from ZXQOBFARYN1QXZ's body.",
+      "sourceHash": "92e6a66d4a79f8c16f56357e3247491831a60732fd880f32bfdb5fc2299f7fdd",
+      "protectedNodes": [
+        "<a href=\"remove.html\">target</a>",
+        "<a href=\"remove.html\">method</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/replace.html#paragraph-0": {
+      "source": "Replaces ZXQOBFARYN0QXZ with ZXQOBFARYN1QXZ (moved in before ZXQOBFARYN2QXZ, then ZXQOBFARYN3QXZ removed).",
+      "sourceHash": "a03024448f914f8b9e9e3df558a24c9f54b45ca7c342cafe0cc48a39787104ed",
+      "protectedNodes": [
+        "<a href=\"replace.html\">target</a>",
+        "<a href=\"replace.html\">replacement</a>",
+        "<a href=\"replace.html\">target</a>",
+        "<a href=\"replace.html\">target</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/replace.html#paragraph-1": {
+      "source": "Replaces the single node ZXQOBFARYN0QXZ with the single node ZXQOBFARYN1QXZ.",
+      "sourceHash": "90c7a8aae039b60776db3694b95d287313a3d602b870580e86f788a0eaab4d00",
+      "protectedNodes": [
+        "<a href=\"replace.html\">target</a>",
+        "<a href=\"replace.html\">replacement</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/replace.html#paragraph-2": {
+      "source": "Replaces ZXQOBFARYN0QXZ with a built body, carrying its ZXQOBFARYN1QXZ handler table onto ZXQOBFARYN2QXZ. The ZXQOBFARYN3QXZ is consumed (applies once), like ZXQOBFARYN4QXZ.",
+      "sourceHash": "f44a91bb8837185dfcf3dc864795782aa4daaa95faa41534d6ee8d06a7b83113",
+      "protectedNodes": [
+        "<a href=\"replace.html\">target</a>",
+        "<code class=\"lang-kotlin\">tryCatch</code>",
+        "<a href=\"replace.html\">method</a>",
+        "<a href=\"../-built-method/index.html\">BuiltMethod</a>",
+        "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-built-method/apply-to.html\">BuiltMethod.applyTo</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-editor/snapshot.html#paragraph-0": {
+      "source": "The method's instructions as a stable list, safe to iterate while ZXQOBFARYN0QXZ is being edited.",
+      "sourceHash": "b3a78986e92ff2f75aad3e3a97c3b306da960095766fbdc8e47ee955a911d469",
+      "protectedNodes": [
+        "<a href=\"snapshot.html\">method</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-switch-builder/index.html#paragraph-0": {
       "source": "Collects the cases of a ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ. Each case body is a ZXQOBFARYN2QXZ that receives the parent ZXQOBFARYN3QXZ; the enclosing switch call lays the bodies out after the switch instruction and manages their labels, the trailing break jumps and the ZXQOBFARYN4QXZ wiring.",
       "sourceHash": "103e66286bf1007bb800ca25c6b9a8bf9109f9583c24d677d7484480252dc94c",
@@ -7236,6 +7439,20 @@
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-0": {
+      "source": "In-place edits to an existing <span data-unresolved-link=\"@\">MethodNode</span>'s instruction list, with the two idioms the engine repeats everywhere: take a stable ZXQOBFARYN0QXZ to iterate while editing, and ZXQOBFARYN1QXZ a matched instruction (or ZXQOBFARYN2QXZ / ZXQOBFARYN3QXZ one) with a new sequence.",
+      "sourceHash": "982440113e263cc8e6b1e83dcc32933125748003630734c0a8d314e0c7d355e7",
+      "protectedNodes": [
+        "<a href=\"-instruction-editor/snapshot.html\">snapshot</a>",
+        "<a href=\"-instruction-editor/replace.html\">replace</a>",
+        "<a href=\"-instruction-editor/prepend.html\">prepend</a>",
+        "<a href=\"-instruction-editor/remove.html\">remove</a>"
+      ],
+      "highRisk": false,
+      "unresolvedLinks": [
+        "org.objectweb.asm.tree/MethodNode///PointingToDeclaration/"
+      ]
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-1": {
       "source": "Builds a ZXQOBFARYN0QXZ from a receiver-lambda block. Equivalent to ZXQOBFARYN1QXZ. Apply it with ZXQOBFARYN2QXZ, or take ZXQOBFARYN3QXZ when no ZXQOBFARYN4QXZ is used.",
       "sourceHash": "6b8311af0fd92ee83b339908adb7639e66f2307766a469359eda1a3decaaae71",
       "protectedNodes": [
@@ -7247,7 +7464,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-1": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-2": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
       "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
       "protectedNodes": [
@@ -7255,7 +7472,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-2": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-3": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
       "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
       "protectedNodes": [
@@ -7263,7 +7480,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-3": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-4": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ. Inside the config lambda of ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ the collector is the ZXQOBFARYN3QXZ parameter, so a case reads ZXQOBFARYN4QXZ.",
       "sourceHash": "e6835fc9a08da67b2d49d31fc2af855d9e6870b1c2d76642aec48896dd0a6cc2",
       "protectedNodes": [
@@ -7275,7 +7492,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-4": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-5": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
       "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
       "protectedNodes": [
@@ -7283,7 +7500,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-5": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-6": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
       "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
       "protectedNodes": [
@@ -7291,12 +7508,13 @@
       ],
       "highRisk": false
     },
-    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-6": {
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/index.html#paragraph-7": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ.",
       "sourceHash": "a65b164d601d62dd4edd69d2c5b49b25d22582ddba221a222a80150f830e02d2",
       "protectedNodes": [
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/-instruction-builder/while-loop.html\">InstructionBuilder.whileLoop</a>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode.asm/on.html#paragraph-0": {
@@ -10009,14 +10227,12 @@
         "<a href=\"profile.html\">profile</a>",
         "<code class=\"lang-kotlin\">profile = \"...\"</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-36": {
       "source": "Supply an API-only recipe directly from a build or convention plugin.",
       "sourceHash": "a5075ec5d47d0af7ad4a29e7ecf693c135a074486d893c2b3409f6b4393a73d3",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-4": {
@@ -10081,7 +10297,6 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<code class=\"lang-kotlin\">\"none\"</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/protection.html#paragraph-0": {
@@ -10097,7 +10312,6 @@
         "<a href=\"profile.html\">profile</a>",
         "<code class=\"lang-kotlin\">profile = \"...\"</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/transformation-package.html#paragraph-0": {
