@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.7.5]
+
 ### Added
 
 - `obfaryn-bytecode` gains `InstructionEditor` for editing an existing method body: `snapshot(method)`
