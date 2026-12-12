@@ -39,7 +39,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/docs-i18n/requirements.txt
       - uses: gradle/actions/setup-gradle@c0152e9a6b68fc2b5c1f256331f2e8f82b68ad62 # v6
+      # scripts/tests/test_docs_i18n.py loads scripts/docs-i18n/docs_i18n.py, which needs bs4.
+      - run: python -m pip install -r scripts/docs-i18n/requirements.txt
       - run: python3 -m unittest discover -s scripts/tests -p 'test_*.py'
       - run: ./gradlew test :obfaryn-cli:installDist :platforms:springboot:jar :platforms:mc-mod:jar
       - run: python3 scripts/verify-cli-distribution.py
