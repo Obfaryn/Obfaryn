@@ -9905,56 +9905,64 @@
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-21": {
+      "source": "Applies a named bundle of recommended defaults (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, or one added with ZXQOBFARYN3QXZ) as a baseline. A profile is applied the instant it is assigned and sets ordinary options, so set ZXQOBFARYN4QXZ first and override specifics afterwards. ZXQOBFARYN5QXZ or ZXQOBFARYN6QXZ selects no profile.",
+      "sourceHash": "6b52e6eea95c0ac12d6470d9723550010154533c62479bc57d29008fdc7dcbef",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">minimal</code>",
+        "<code class=\"lang-kotlin\">balanced</code>",
+        "<code class=\"lang-kotlin\">aggressive</code>",
+        "<a href=\"register-profile.html\">registerProfile</a>",
+        "<code class=\"lang-kotlin\">profile</code>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">\"none\"</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-22": {
       "source": "standard or strong; strong adds application control flow, checks, and reporting; VM selection stays explicit.",
       "sourceHash": "a77efa121dd071177f57c30a1af6a9bc52c0ee7a6b365305d054d8a55a15bd32",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-22": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-23": {
       "source": "Recomputes stack frames for the obfuscated bytecode if enabled.",
       "sourceHash": "44626e464ceee4b4e3fa3c1853cfb71e39bee92de4e78ae4005a6366678fc0bf",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-23": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-24": {
       "source": "Encapsulates options for renaming classes, methods, and fields.",
       "sourceHash": "aa4fb42f8873f04f7279d57701eb2b67bdb3e3d43251baf560799865edccafb2",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-24": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-25": {
       "source": "Ensures that the obfuscation process produces consistent outputs for identical inputs.",
       "sourceHash": "faf9a6b5506dfcf172bfc9c8ff51ce4477d2cb913e195a82524bc387dcda9b0d",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-25": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-26": {
       "source": "An optional seed value for initializing the random number generator used in obfuscation.",
       "sourceHash": "ccdd6e53d6f9ec8d04f63150ae6500f213195d245d0230cc1491a87261b337ce",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-26": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-27": {
       "source": "Determines whether string literals should be encrypted during obfuscation.",
       "sourceHash": "3256eec5b1b852dc193ec034ab6d5b919fda24dd25194972897ce00c733b6792",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-27": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-28": {
       "source": "Indicates whether debug information, such as line numbers and local variable tables, should be removed from the bytecode.",
       "sourceHash": "87fd72ff2db7ad22830252d6bffa6cab624446914b5f76b06312ad2bb54f8b6b",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-28": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-29": {
       "source": "Indicates whether generic type signatures should be stripped from bytecode.",
       "sourceHash": "e1e020daa4a2f1e62358e48809ad44da88e8a5a8036b92697819163c4c4a59ac",
-      "protectedNodes": [],
-      "highRisk": false
-    },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-29": {
-      "source": "Indicates whether Kotlin-specific metadata annotations should be removed.",
-      "sourceHash": "acbf982f87b79d34ff70ea8b166a4309acd07e16823fe554be22f66a6201b414",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -9965,33 +9973,50 @@
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-30": {
+      "source": "Indicates whether Kotlin-specific metadata annotations should be removed.",
+      "sourceHash": "acbf982f87b79d34ff70ea8b166a4309acd07e16823fe554be22f66a6201b414",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-31": {
       "source": "Indicates whether method parameter names should be removed.",
       "sourceHash": "0b4bfb088ef856f02a7c6939a8f9857a999980c81ad96a34d4271876b3f2de44",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-31": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-32": {
       "source": "Specifies the target package for relocating renamed classes.",
       "sourceHash": "f99340356c70b34deba8d7117462a164301da31d1da10ebd8f87467856e82d8b",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-32": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-33": {
       "source": "Enables verification of the output bytecode to ensure correctness.",
       "sourceHash": "37dfd78d95e3a6531d57ab4250463053617521b75f57cb2ad44493b7cc2f80a5",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-33": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-34": {
       "source": "Configures a fresh registry per execution; create stateful passes inside this block.",
       "sourceHash": "f26e27ae87b3b967e58a69a6cd3102ae6cc078d1cdbcc0ac928a3e3bd798036e",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-34": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-35": {
+      "source": "Registers a named bundle of recommended defaults selectable with ZXQOBFARYN0QXZ. Register a profile before the ZXQOBFARYN1QXZ assignment that uses it (for example from a convention or platform plugin applied first). A built-in profile name cannot be redefined.",
+      "sourceHash": "292123f43b77830bd79b5d9a6a339f5aad5a1645a5a3c2e9433b0e263b22b719",
+      "protectedNodes": [
+        "<a href=\"profile.html\">profile</a>",
+        "<code class=\"lang-kotlin\">profile = \"...\"</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-36": {
       "source": "Supply an API-only recipe directly from a build or convention plugin.",
       "sourceHash": "a5075ec5d47d0af7ad4a29e7ecf693c135a074486d893c2b3409f6b4393a73d3",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-4": {
@@ -10044,10 +10069,35 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/profile.html#paragraph-0": {
+      "source": "Applies a named bundle of recommended defaults (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, or one added with ZXQOBFARYN3QXZ) as a baseline. A profile is applied the instant it is assigned and sets ordinary options, so set ZXQOBFARYN4QXZ first and override specifics afterwards. ZXQOBFARYN5QXZ or ZXQOBFARYN6QXZ selects no profile.",
+      "sourceHash": "6b52e6eea95c0ac12d6470d9723550010154533c62479bc57d29008fdc7dcbef",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">minimal</code>",
+        "<code class=\"lang-kotlin\">balanced</code>",
+        "<code class=\"lang-kotlin\">aggressive</code>",
+        "<a href=\"register-profile.html\">registerProfile</a>",
+        "<code class=\"lang-kotlin\">profile</code>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">\"none\"</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/protection.html#paragraph-0": {
       "source": "standard or strong; strong adds application control flow, checks, and reporting; VM selection stays explicit.",
       "sourceHash": "a77efa121dd071177f57c30a1af6a9bc52c0ee7a6b365305d054d8a55a15bd32",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/register-profile.html#paragraph-0": {
+      "source": "Registers a named bundle of recommended defaults selectable with ZXQOBFARYN0QXZ. Register a profile before the ZXQOBFARYN1QXZ assignment that uses it (for example from a convention or platform plugin applied first). A built-in profile name cannot be redefined.",
+      "sourceHash": "292123f43b77830bd79b5d9a6a339f5aad5a1645a5a3c2e9433b0e263b22b719",
+      "protectedNodes": [
+        "<a href=\"profile.html\">profile</a>",
+        "<code class=\"lang-kotlin\">profile = \"...\"</code>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/transformation-package.html#paragraph-0": {
