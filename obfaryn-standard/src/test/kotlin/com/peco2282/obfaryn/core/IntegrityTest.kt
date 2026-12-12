@@ -11,6 +11,7 @@ import java.nio.file.Path
 import java.security.KeyFactory
 import java.security.KeyPairGenerator
 import java.security.spec.PKCS8EncodedKeySpec
+import java.util.Base64
 import java.util.jar.JarEntry
 import java.util.jar.JarFile
 import java.util.jar.JarOutputStream
@@ -151,6 +152,40 @@ class IntegrityTest {
     }
     val error = assertThrows(ExceptionInInitializerError::class.java) { execute(exploded) }
     assertInstanceOf(SecurityException::class.java, error.cause)
+  }
+
+  @Test fun distinguishesUnverifiableLaunchPathsFromMissingMetadata() {
+    val key = Base64.getEncoder().encodeToString(
+      KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair().public.encoded)
+    val plain = input() // Sample.class + data.txt, never sealed
+    // (a) the JAR opens but carries no integrity metadata — a genuine "not sealed" case.
+    val fromJar = assertThrows(SecurityException::class.java) {
+      URLClassLoader(arrayOf(plain.toUri().toURL()), platformClassLoader()).use {
+        com.peco2282.obfaryn.core.integrity.IntegrityRuntime.verify(it.loadClass("Sample"), key)
+      }
+    }
+    assertTrue(fromJar.message!!.contains("No Obfaryn integrity metadata"), fromJar.message)
+    assertTrue(fromJar.message!!.contains("integrity.bin"), fromJar.message)
+    assertFalse(fromJar.message!!.contains("does not resolve to a JAR file"), fromJar.message)
+    // (b) the anchor's code source resolves to a directory, not the sealed JAR (e.g. an exploded
+    // plugin, or a launch path that loads the plugin by a path other than its real JAR). This must
+    // read as "cannot verify on this launch path", distinct from (a).
+    val exploded = dir.resolve("classes")
+    JarFile(plain.toFile()).use { jar ->
+      for (entry in jar.entries().toList().filterNot { it.isDirectory }) {
+        val path = exploded.resolve(entry.name)
+        Files.createDirectories(path.parent)
+        jar.getInputStream(entry).use { Files.copy(it, path) }
+      }
+    }
+    val fromDir = assertThrows(SecurityException::class.java) {
+      URLClassLoader(arrayOf(exploded.toUri().toURL()), platformClassLoader()).use {
+        com.peco2282.obfaryn.core.integrity.IntegrityRuntime.verify(it.loadClass("Sample"), key)
+      }
+    }
+    assertTrue(fromDir.message!!.contains("does not resolve to a JAR file"), fromDir.message)
+    assertTrue(fromDir.message!!.contains("directory"), fromDir.message)
+    assertFalse(fromDir.message!!.contains("No Obfaryn integrity metadata"), fromDir.message)
   }
 
   @Test fun requiresMatchingKeyPair() {

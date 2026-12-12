@@ -7,6 +7,7 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.security.CodeSource;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
 import java.security.PublicKey;
@@ -35,13 +36,31 @@ public final class IntegrityRuntime {
 
   public static synchronized void verify(Class<?> anchor, String publicKeyBase64) {
     try {
-      URL location = anchor.getProtectionDomain().getCodeSource().getLocation();
-      if (location == null || !"file".equals(location.getProtocol())) {
-        throw new SecurityException("Integrity anchor must originate from a local JAR");
+      CodeSource codeSource = anchor.getProtectionDomain().getCodeSource();
+      URL location = codeSource == null ? null : codeSource.getLocation();
+      if (location == null) {
+        throw new SecurityException(
+            "Cannot verify integrity: the anchor class " + anchor.getName()
+                + " has no code-source location, so this launch path does not expose a JAR to verify."
+                + " This is not a sealing failure; integrity verification is unsupported on this launch path.");
+      }
+      if (!"file".equals(location.getProtocol())) {
+        throw new SecurityException(
+            "Cannot verify integrity: the anchor class " + anchor.getName()
+                + " was loaded from a non-file code source <" + location + ">,"
+                + " which cannot be resolved to a local JAR on this launch path."
+                + " This is not a sealing failure; integrity verification needs a file-backed JAR.");
       }
       File file = new File(location.toURI());
       if (!file.isFile()) {
-        throw new SecurityException("Integrity anchor must originate from a JAR file");
+        throw new SecurityException(
+            "Cannot verify integrity: the code source <" + location + "> of the anchor class "
+                + anchor.getName() + " does not resolve to a JAR file (it is "
+                + (file.isDirectory()
+                    ? "a directory, e.g. an exploded/unpacked plugin or a classes directory"
+                    : "absent or not a regular file")
+                + "). This is not a sealing failure; this launch path does not load the sealed JAR"
+                + " (for example a loader that supplies the plugin by a path other than its real JAR).");
       }
       String identity = file.getCanonicalPath() + '\n' + file.length() + '\n' + file.lastModified() + '\n' + publicKeyBase64;
       if (VERIFIED.contains(identity)) return;
@@ -69,7 +88,11 @@ public final class IntegrityRuntime {
         }
         if (manifestEntry == null || signatureEntry == null
             || manifestEntry.isDirectory() || signatureEntry.isDirectory()) {
-          throw new SecurityException("Missing integrity metadata");
+          throw new SecurityException(
+              "No Obfaryn integrity metadata in " + file + " ("
+                  + describeMissingMetadata(manifestEntry, signatureEntry)
+                  + "): the JAR opened but is not sealed, or this launch path loaded a JAR that is"
+                  + " not the sealed artifact.");
         }
         byte[] manifest = readBytes(jar, manifestEntry);
         byte[] signature = readBytes(jar, signatureEntry);
@@ -126,6 +149,15 @@ public final class IntegrityRuntime {
     } catch (Exception exception) {
       throw new SecurityException("JAR integrity verification failed", exception);
     }
+  }
+
+  private static String describeMissingMetadata(JarEntry manifest, JarEntry signature) {
+    boolean noManifest = manifest == null || manifest.isDirectory();
+    boolean noSignature = signature == null || signature.isDirectory();
+    if (noManifest && noSignature) {
+      return "neither " + MANIFEST + " nor " + SIGNATURE + " is present";
+    }
+    return (noManifest ? MANIFEST : SIGNATURE) + " is missing";
   }
 
   private static byte[] readBytes(JarFile jar, JarEntry entry) throws IOException {

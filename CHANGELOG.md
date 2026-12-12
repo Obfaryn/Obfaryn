@@ -12,6 +12,17 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Changed
+
+- Integrity verification failures now distinguish the cause instead of a single "Missing integrity
+  metadata" message. The `SecurityException` says explicitly when the anchor class's code source
+  does not resolve to the sealed JAR — a non-`file` location, or a directory such as an
+  exploded/unpacked plugin or a classes directory (as a server that side-loads plugins by a path
+  other than their real JAR produces) — and reports that resolved code-source location, so an
+  unverifiable launch path is no longer reported as if the JAR were tampered with or unsealed. When
+  the JAR does open but carries no metadata, the message names which of `integrity.bin` /
+  `integrity.sig` is absent.
+
 ## [1.7.1]
 
 ### Fixed
