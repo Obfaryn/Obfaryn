@@ -300,6 +300,7 @@ source ./obfaryn-completion.zsh
 | `--recompute-frames` | StackMap フレームを再計算。 |
 | `--application-package package` | アプリケーションパッケージルートを追加（複数指定可能）。 |
 | `--strip-generic-signatures`, `--keep-method-parameters` | シグネチャおよびメソッドパラメータのメタデータを制御。 |
+| `--strip-parameter-names` | Kotlin の `Intrinsics` null チェックや lateinit アクセスエラーに埋め込まれる名前を空文字化。opt-in。該当例外メッセージが変わるため、それをリフレクションで読むクラスは keep すること。 |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | 各難読化パスを個別に無効化。 |
 | `--stacktrace` | 失敗時に1行のエラーだけでなく、原因チェーン全体とスタックトレースを出力する。`--preset`と同様、解析前に消費される通常のオプションではない。 |
 
@@ -437,6 +438,7 @@ obfaryn {
     kotlinMetadataMode = "auto" // auto, preserve, strip
     stripGenericSignatures = false
     stripMethodParameters = true
+    stripParameterNames = false // Intrinsics の null チェック/lateinit 名を空文字化。aggressive プロファイルでは既定 ON
   }
   output {
     directory = "build/obfaryn"
@@ -467,7 +469,7 @@ obfaryn {
 
 - `minimal` — リテラル秘匿のみ（文字列/数値の暗号化）。リネームや構造変更は行いません。最も低リスクでデバッグが容易です。
 - `balanced` — リネームに加えてリテラルと整数演算の難読化を standard レベルで適用し、出力検証を有効化。制御フローや呼び出し間接化は使わないため互換性が広く保たれます。
-- `aggressive` — strong 保護に加え、キー付き switch ディスパッチ・呼び出し間接化・整数演算を、リネーム／リテラル難読化の上に適用。解析コストは最大ですが壊れやすい入力に負荷をかけやすいため、実際のランタイムで検証してください。
+- `aggressive` — strong 保護に加え、キー付き switch ディスパッチ・呼び出し間接化・整数演算を、リネーム／リテラル難読化の上に適用。さらに Kotlin メタデータ除去と `stripParameterNames`（デコンパイラが容易に読む可読性の痕跡を除去）も有効化します。解析コストは最大で、壊れやすい入力に負荷をかけやすく、Keep 依存のリフレクションや `kotlinx.serialization` を壊し得るため、実際のランタイムで検証してください。
 
 プロファイルは**ロックではなくベースライン**です。`profile` を代入した瞬間に通常のオプションを設定するので、後から設定したものが優先されます。`profile` を先に書き、個別設定で上書きしてください。
 

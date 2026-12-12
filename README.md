@@ -265,6 +265,7 @@ Keep the generated file and source it from `.bashrc` / `.zshrc` for subsequent s
 | `--recompute-frames` | Recalculate StackMap frames. |
 | `--application-package package` | Add an application package root; repeat as needed. |
 | `--strip-generic-signatures`, `--keep-method-parameters` | Control signature and parameter metadata. |
+| `--strip-parameter-names` | Blank the names baked into Kotlin `Intrinsics` null checks and lateinit access errors. Opt-in; changes those exception messages, so keep classes that reflect on them. |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | Disable individual passes. |
 | `--stacktrace` | Print the full cause chain and stack trace on failure, instead of just the one-line error. Consumed before parsing, like `--preset`; not an ordinary option. |
 
@@ -402,6 +403,7 @@ obfaryn {
     kotlinMetadataMode = "auto" // auto, preserve, strip
     stripGenericSignatures = false
     stripMethodParameters = true
+    stripParameterNames = false // blank Intrinsics null-check / lateinit names; on under the aggressive profile
   }
   output {
     directory = "build/obfaryn"
@@ -432,7 +434,7 @@ The nested `string` / `number` `enabled` flags and `metadata` properties share v
 
 - `minimal` — literal hiding only (string/number encryption), no renaming or structural change. Lowest risk and easiest to debug.
 - `balanced` — renaming plus literal and integer-arithmetic obfuscation at the standard level, output verification on. No control flow or call indirection, so it stays broadly compatible.
-- `aggressive` — strong protection with keyed switch dispatch, call indirection and integer arithmetic on top of renaming and literal obfuscation. Highest analysis cost; more likely to stress a fragile input, so verify the result in the real runtime.
+- `aggressive` — strong protection with keyed switch dispatch, call indirection and integer arithmetic on top of renaming and literal obfuscation. Also turns on Kotlin metadata stripping and `stripParameterNames`, which remove readability evidence a decompiler reads for free. Highest analysis cost; more likely to stress a fragile input or to break Keep-dependent reflection and `kotlinx.serialization`, so verify the result in the real runtime.
 
 A profile is a **baseline, not a lock**: it runs the moment `profile` is assigned and sets ordinary options, so anything set after it wins. Put `profile` first, then override specifics:
 

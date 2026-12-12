@@ -104,6 +104,9 @@ open class MetadataOptions internal constructor(private val extension: ObfarynEx
   var stripMethodParameters: Boolean
     get() = extension.stripMethodParameters
     set(value) { extension.stripMethodParameters = value }
+  var stripParameterNames: Boolean
+    get() = extension.stripParameterNames
+    set(value) { extension.stripParameterNames = value }
 }
 
 /** Output paths resolve relative to the project, not the shell's working directory. */
@@ -156,6 +159,8 @@ open class VirtualizationOptions {
  * @property applicationPackages A list of application package prefixes used to identify classes to obfuscate.
  * @property stripGenericSignatures Indicates whether generic type signatures should be stripped from bytecode.
  * @property stripMethodParameters Indicates whether method parameter names should be removed.
+ * @property stripParameterNames Blanks the names baked into Kotlin `Intrinsics` null checks and lateinit
+ * access errors; opt-in because it alters those exception messages. Default on under the `aggressive` profile.
  * @property verifyOutput Enables verification of the output bytecode to ensure correctness.
  * @property reproducible Ensures that the obfuscation process produces consistent outputs for identical inputs.
  * @property recomputeFrames Recomputes stack frames for the obfuscated bytecode if enabled.
@@ -242,6 +247,7 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   var applicationPackages = listOf<String>()
   var stripGenericSignatures = false
   var stripMethodParameters = true
+  var stripParameterNames = false
   var verifyOutput = false
   var reproducible = true
   var recomputeFrames = false

@@ -70,6 +70,9 @@ enum class ProtectionLevel { STANDARD, STRONG }
  * @property reproducible Write deterministic JAR entry ordering and timestamps.
  * @property stripGenericSignatures Remove generic signature attributes.
  * @property stripMethodParameters Remove method parameter-name metadata.
+ * @property stripParameterNames Blank the name/message strings baked into `Intrinsics` null checks
+ *   and lateinit access errors, so original parameter, expression and property names stop leaking
+ *   as plaintext. Opt-in; keep classes that reflect on these exception messages.
  * @property verifyOutput Validate emitted classes with ASM.
  * @property dryRun Analyze and transform in memory without writing a JAR or mapping.
  * @property classpath External JARs or directories needed for hierarchy and frame resolution.
@@ -118,6 +121,7 @@ data class ObfuscationConfig(
   val reproducible: Boolean = true,
   val stripGenericSignatures: Boolean = false,
   val stripMethodParameters: Boolean = true,
+  val stripParameterNames: Boolean = false,
   val verifyOutput: Boolean = false,
   /**
    * Opt-in, experimental: also warn (without keeping anything) when a `Class.forName` /

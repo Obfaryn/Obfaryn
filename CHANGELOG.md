@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Readability stripping for Kotlin outputs. A new `null-check-message-strip` pass blanks the source
+  identifiers the Kotlin compiler bakes into `Intrinsics` null checks (`checkNotNullParameter`,
+  `checkNotNullExpressionValue` and siblings) and lateinit access errors
+  (`throwUninitializedPropertyAccessException`), which otherwise survive renaming as plaintext
+  parameter, expression and property names. Enable with `stripParameterNames` (Gradle, also under
+  `metadata { }`) or `--strip-parameter-names` (CLI). It is opt-in because it changes those exception
+  messages; keep classes that reflect on them. The Gradle `aggressive` profile now turns this on
+  together with Kotlin metadata stripping (`stripKotlinMetadata = true`); the other profiles and all
+  plain defaults leave both off. Stripping may break Keep-dependent reflection or
+  `kotlinx.serialization`, so verify the result in the target runtime.
+
 ## [1.7.5]
 
 ### Added

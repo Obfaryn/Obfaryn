@@ -190,7 +190,11 @@ class ObfarynPluginTest {
       assertEquals("strong", protection)
       assertTrue(rename.classes); assertTrue(integerArithmetic); assertTrue(callIndirection)
       assertEquals("dispatch", controlFlowMode); assertTrue(verifyOutput)
+      // Readability stripping is on by default only under aggressive.
+      assertTrue(stripKotlinMetadata); assertTrue(stripParameterNames)
     }
+    // The other profiles leave readability stripping at its opt-in default.
+    extension().apply { profile = "balanced"; assertFalse(stripKotlinMetadata); assertFalse(stripParameterNames) }
     // A profile is a baseline: options set after it win.
     extension().apply {
       profile = "aggressive"

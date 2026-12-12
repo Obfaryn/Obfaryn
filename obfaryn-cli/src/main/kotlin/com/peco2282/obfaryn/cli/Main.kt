@@ -298,6 +298,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var stripGenericSignatures = false
   @Option(names = ["--keep-method-parameters"], description = ["Preserve method parameter-name metadata."])
   var keepMethodParameters = false
+  @Option(names = ["--strip-parameter-names"], description = ["Blank the names baked into Kotlin Intrinsics null checks and lateinit access errors; may change exception messages, so keep classes that reflect on them."])
+  var stripParameterNames = false
 
   internal fun configuration(): ObfuscationConfig {
     require(virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
@@ -312,6 +314,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       seed = seed, platform = platform, additionalPlatforms = additionalPlatforms.toList(), platformOptions = platformOptions.associate { it.key to it.value }, keep = keep,
       verifyOutput = verifyOutput, experimentalReflectionScan = experimentalReflectionScan, dryRun = dryRun,
       stripGenericSignatures = stripGenericSignatures, stripMethodParameters = !keepMethodParameters,
+      stripParameterNames = stripParameterNames,
       classpath = classpath, appliedMappings = appliedMappings, recomputeFrames = recomputeFrames,
       excludeClasses = excludeClasses, excludeResources = excludeResources, excludeRenaming = excludeRenaming,
       targetPackage = targetPackage, flattenPackages = flattenPackages, controlFlow = controlFlow,

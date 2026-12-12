@@ -88,6 +88,7 @@ class StandardPackage internal constructor(
         stripGenericSignatures = config.stripGenericSignatures, stripMethodParameters = config.stripMethodParameters)
         .takeIf { config.stripDebugInfo || config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP ||
           config.stripGenericSignatures || config.stripMethodParameters },
+      NullCheckMessageTransformer().takeIf { config.stripParameterNames },
       ConstantFieldTransformer(strings = config.stringEncryption && config.stringConstantFields,
         numbers = config.numberObfuscation && config.numberConstantFields).takeIf { hasScope &&
         (config.stringEncryption && config.stringConstantFields || config.numberObfuscation && config.numberConstantFields) },
