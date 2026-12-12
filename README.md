@@ -289,6 +289,12 @@ Two read-only subcommands turn a build's artifacts into actionable answers witho
 obfaryn diagnose --transformation-report report.json --mapping output.mapping.txt --jar output.jar com.example.App#handle
 ```
 
+`diagnose-set` is the N-artifact form: give it several artifacts' reports (and mappings) and one class/method, and it lines up how each artifact treated that member — `applied` / `rejected` / `skipped` / `absent` — marking a pass `DIVERGENT` when the artifacts that contain the member do not all give it the same status. A member hardened in one jar of a release but silently not in another is the per-artifact counterpart of `residual-leak-scan --release-set`'s uniform-vs-partial split. `--fail-on-divergence` exits non-zero for CI; `--json` emits the per-artifact cells.
+
+```shell
+obfaryn diagnose-set --artifact api.report.json=api.mapping.txt --artifact app.report.json=app.mapping.txt com.example.Shared#check
+```
+
 `abi-diff` compares the public/protected surface of a previous output JAR and the current one, reporting members a consumer compiled against the previous JAR would no longer resolve — a rename, a dropped or hidden member, or a changed JVM descriptor — as breaking, and additions as compatible. It exits non-zero on any break for CI gating; `--json` emits machine output.
 
 ```shell

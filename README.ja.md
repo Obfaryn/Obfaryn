@@ -324,6 +324,12 @@ obfaryn deobfuscate-stacktrace --mapping output.mapping.txt stacktrace.txt
 obfaryn diagnose --transformation-report report.json --mapping output.mapping.txt --jar output.jar com.example.App#handle
 ```
 
+`diagnose-set` はその N アーティファクト版です。複数アーティファクトのレポート(とマッピング)と 1 つのクラス/メソッドを与えると、各アーティファクトがそのメンバーをどう扱ったか（`applied`／`rejected`／`skipped`／`absent`）を並べ、メンバーを含むアーティファクト間で状態が揃わないパスを `DIVERGENT` として示します。あるリリースの一方の jar では強化されたのに他方では黙って強化されていないメンバーは、`residual-leak-scan --release-set` の uniform/partial 判定のアーティファクト別版です。`--fail-on-divergence` は CI 用に非ゼロ終了、`--json` はアーティファクト別セルを出力します。
+
+```shell
+obfaryn diagnose-set --artifact api.report.json=api.mapping.txt --artifact app.report.json=app.mapping.txt com.example.Shared#check
+```
+
 `abi-diff` は前回と今回の出力 JAR の public/protected 表面を比較し、旧 JAR に対してコンパイルした利用者が解決できなくなるメンバー(リネーム・削除・可視性低下・JVM ディスクリプタ変更)を破壊的、追加を互換として報告します。破壊があれば CI ゲート用に非ゼロ終了し、`--json` で機械可読出力になります。
 
 ```shell

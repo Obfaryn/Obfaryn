@@ -14,6 +14,14 @@ changes made after the latest such tag.
 
 ### Added
 
+- `obfaryn diagnose-set`, the N-artifact form of `diagnose`: given several artifacts' transformation
+  reports (and optional mappings) and one original class/method, it lines up how each artifact of a
+  release set treated that member (`applied` / `rejected` / `skipped` / `absent`) and marks a pass
+  `DIVERGENT` when the artifacts that contain the member do not all give it the same status — the
+  per-artifact counterpart of `residual-leak-scan --release-set`'s uniform-vs-partial name split.
+  `--fail-on-divergence` exits non-zero for CI; `--json` emits the per-artifact cells. Like
+  `diagnose`, it reads original names, so keep its inputs out of distributed artifacts.
+
 - Readability stripping for Kotlin outputs. A new `null-check-message-strip` pass blanks the source
   identifiers the Kotlin compiler bakes into `Intrinsics` null checks (`checkNotNullParameter`,
   `checkNotNullExpressionValue` and siblings) and lateinit access errors
