@@ -12,6 +12,24 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- `integerArithmetic` / `--integer-arithmetic` now also diversifies the shift count of the six shift
+  operators (`<<`, `>>`, `>>>` on `int` and `long`). It adds a multiple of the JVM shift-mask width
+  (32 for int shifts, 64 for long shifts) to the count, which the shift masks away (`count & 0x1f` /
+  `count & 0x3f`), so the result is identical. Like the existing add/subtract/XOR identities it
+  transforms only the top operand, so operand evaluation order, side effects and JVM overflow are
+  preserved and no operand is duplicated. Floating-point, multiplication, division and remainder are
+  still left unchanged.
+
+### Documented
+
+- `docs/protection.md` (and its Japanese translation) now records the prelink ↔ call-indirection
+  coupling: `prelinkCalls` requires `callIndirection`, the generated preparation entry and the
+  `ProtectionRuntime` API are a matched pair (so a caller of `ProtectionRuntime.prelink` takes a
+  compile-time `obfaryn-runtime` dependency), and a recipe that replaces how call sites are linked
+  cannot be combined with this prelink.
+
 ## [1.7.2]
 
 ### Changed

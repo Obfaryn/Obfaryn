@@ -165,7 +165,7 @@ String/number transformations, constant extraction, control flow, integer arithm
 
 ## Integer expressions
 
-`integerArithmetic = true` / `--integer-arithmetic` rewrites bounded int/long addition, subtraction and XOR with keyed modular identities. It preserves JVM overflow, left-to-right operand evaluation and side effects. It does not rewrite floating-point expressions, multiplication, division, remainder or shifts. Constructors, initializers and synthetic methods are excluded. There is no interpreter, boxing or added method invocation in the generated expression. Extra instructions can still affect execution and JIT decisions; the JIT may simplify them and an analyst can recover the identity.
+`integerArithmetic = true` / `--integer-arithmetic` rewrites bounded int/long addition, subtraction and XOR with keyed modular identities, and diversifies the shift count of the six shift operators (`<<`, `>>`, `>>>` on int and long) by adding a multiple of the JVM shift-mask width (32 for int shifts, 64 for long shifts), which the shift masks away (`count & 0x1f` / `count & 0x3f`) so the result is unchanged. It preserves JVM overflow, the masked shift result, left-to-right operand evaluation and side effects, and never duplicates an operand. It does not rewrite floating-point expressions, multiplication, division or remainder. Constructors, initializers and synthetic methods are excluded. There is no interpreter, boxing or added method invocation in the generated expression. Extra instructions can still affect execution and JIT decisions; the JIT may simplify them and an analyst can recover the identity.
 
 ## Explicit call preparation
 
@@ -192,6 +192,8 @@ while (true) {
 ```
 
 `prelink(caller, startSite, maxSites)` returns the number of sites processed in that stable range. `prelink(caller, maxSites)` starts at zero. Repeated calls are safe but do not advance an implicit cursor. Arguments must be non-negative. A class without a generated entry returns zero.
+
+Prelink targets the built-in call-indirection scheme only (`prelinkCalls` requires `callIndirection`). The generated preparation entry and the `ProtectionRuntime` API are a matched pair: a program that calls `ProtectionRuntime.prelink` takes a compile-time dependency on `obfaryn-runtime` even though the engine embeds the API into the output. A recipe that replaces how call sites are linked — rather than extending Obfaryn's built-in indirection — cannot be combined with this prelink; such a recipe supplies its own preparation (or none) in place of it.
 
 This API **does not invoke call targets**. It loads their classes without initialization, resolves handles using the original caller's lookup, and caches constant call sites. Invoking the generated entry **does initialize the selected caller**; choose its lifecycle point explicitly. Resolution may fail if a dependency, member or access permission is unavailable, even for a path the application would not yet execute. Failures propagate; no silent success is reported. One resolved site can load dependencies and take substantial time: a site-count limit is not a time limit.
 
