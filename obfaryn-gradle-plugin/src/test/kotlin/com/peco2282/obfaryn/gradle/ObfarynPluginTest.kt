@@ -524,4 +524,72 @@ class ObfarynPluginTest {
       assertFalse(String(contents, Charsets.ISO_8859_1).contains("Secret"))
     }
   }
+
+  @Test fun smokeTestTaskRunsTheObfuscatedJarInKotlinAndGroovyBuilds() {
+    for (kotlin in listOf(true, false)) {
+      val project = dir.resolve(if (kotlin) "smoke-k" else "smoke-g")
+      Files.createDirectories(project)
+      Files.writeString(project.resolve(if (kotlin) "settings.gradle.kts" else "settings.gradle"), "rootProject.name = \"sample\"")
+      // String encryption stays on so the "ok" literal is decrypted at runtime by the obfuscated
+      // class; the entry point keeps its name (apps keep their launcher) so the smoke run can find it.
+      val build = if (kotlin) """
+        plugins { java; id("com.peco2282.obfaryn") }
+        obfaryn {
+          platform = "generic"
+          applicationPackages = listOf("example")
+          stringEncryption = true
+          numberObfuscation = true
+          rename { classes = false; methods = false }
+          smokeTest { mainClass = "example.Main"; args = listOf("ok") }
+        }
+      """ else """
+        plugins { id 'java'; id 'com.peco2282.obfaryn' }
+        obfaryn {
+          platform = 'generic'
+          applicationPackages = ['example']
+          stringEncryption = true
+          numberObfuscation = true
+          rename { classes = false; methods = false }
+          smokeTest { mainClass = 'example.Main'; args = ['ok'] }
+        }
+      """
+      Files.writeString(project.resolve(if (kotlin) "build.gradle.kts" else "build.gradle"), build.trimIndent())
+      val source = project.resolve("src/main/java/example/Main.java")
+      Files.createDirectories(source.parent)
+      // Exits non-zero unless the argument round-trips through an obfuscated string literal, so the
+      // smoke run only passes if the obfuscated classes actually load, verify and execute correctly.
+      Files.writeString(source, """
+        package example;
+        public class Main {
+          static String token() { return "ok"; }
+          public static void main(String[] args) {
+            if (args.length != 1 || !token().equals(args[0])) System.exit(3);
+            System.out.println("SMOKE-OK");
+          }
+        }
+      """.trimIndent())
+      val result = GradleRunner.create().withProjectDir(project.toFile()).withPluginClasspath()
+        .withArguments("smokeTestObfuscatedJar", "--stacktrace").build()
+      assertEquals(org.gradle.testkit.runner.TaskOutcome.SUCCESS,
+        result.task(":smokeTestObfuscatedJar")?.outcome, result.output)
+      assertTrue(result.output.contains("SMOKE-OK"), result.output)
+    }
+  }
+
+  @Test fun smokeTestTaskIsSkippedWithoutAMainClass() {
+    val project = dir.resolve("smoke-skip")
+    Files.createDirectories(project)
+    Files.writeString(project.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
+    Files.writeString(project.resolve("build.gradle.kts"), """
+      plugins { java; id("com.peco2282.obfaryn") }
+      obfaryn { platform = "generic"; applicationPackages = listOf("example") }
+    """.trimIndent())
+    val source = project.resolve("src/main/java/example/Lib.java")
+    Files.createDirectories(source.parent)
+    Files.writeString(source, "package example; public class Lib { public static int answer() { return 42; } }")
+    val result = GradleRunner.create().withProjectDir(project.toFile()).withPluginClasspath()
+      .withArguments("smokeTestObfuscatedJar", "--stacktrace").build()
+    assertEquals(org.gradle.testkit.runner.TaskOutcome.SKIPPED,
+      result.task(":smokeTestObfuscatedJar")?.outcome, result.output)
+  }
 }

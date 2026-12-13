@@ -21,6 +21,32 @@ changes made after the latest such tag.
   generation-side structural tool (carrying no obfuscation policy), shared by Obfaryn's own passes and
   external recipes; `jsr`/`ret` methods are refused (`ofOrNull` returns `null`, `of` throws) rather
   than mismodelled. Additive: no existing API changes.
+- Paper `ConfigurationSerializable` keep rules. `obfaryn-platform-paper` now preserves Bukkit's
+  reflective serialization contract: for a `ConfigurationSerializable` type in the plugin's own
+  packages it keeps the `public static deserialize(Map)` / `valueOf(Map)` method name Bukkit looks up
+  by reflection, and keeps the class name unless the type carries an explicit `@SerializableAs` alias
+  (an un-aliased type is stored in YAML under its own name). Field and other member names stay
+  renameable. A new `keep-configuration-serializable` platform option (default `true`) disables it.
+- Spring Boot `@Bean` method keep rule. `obfaryn-platform-springboot` now keeps the names of `@Bean`
+  factory methods in the application's own classes. A `@Bean` method's name is the default id of the
+  bean it produces, so renaming it breaks name-based lookup (`@Qualifier`, `getBean(String)`,
+  `@DependsOn`, SpEL `@beanName`). A new `keep-bean-method-names` platform option (default `true`)
+  disables it.
+- Paper custom-event `getHandlerList` keep rule. `obfaryn-platform-paper` now keeps the
+  `public static getHandlerList()` accessor of a custom `org.bukkit.event.Event` subclass in the
+  plugin's own packages, which Bukkit invokes by reflection when registering the event; renaming it
+  previously broke event registration. A new `keep-event-handler-list` platform option (default
+  `true`) disables it.
+- Gradle smoke-test task. A new `smokeTestObfuscatedJar` task runs the obfuscated JAR in a forked
+  JVM so the real class loader verifies every class it loads and a configured entry point actually
+  runs — an end-to-end execution check on the shipped artifact, complementing `verifyOutput`'s
+  in-process bytecode verification. Configure it with a `smokeTest { mainClass = "..."; args = [...];
+  jvmArgs = [...]; additionalClasspath = [...] }` block in the `obfaryn` extension. The task depends
+  on `obfuscateJar`, runs `mainClass` against the obfuscated JAR plus the project's resolved
+  `runtimeClasspath`, and keeps the original project JAR off that classpath so the run cannot fall
+  back to the un-obfuscated classes; it is skipped when `mainClass` is unset (e.g. a library with no
+  entry point). Being a smoke test, it exercises only the reachable path and does not establish live
+  platform behavior.
 
 ## [1.10.0]
 

@@ -129,6 +129,88 @@ class PaperPlatformTest {
   }
 
   @Test
+  fun keepsConfigurationSerializableReflectiveContract() {
+    val serializable = "org/bukkit/configuration/serialization/ConfigurationSerializable"
+    fun serializableClass(name: String, deserializer: Pair<String, String>?, aliased: Boolean) =
+      ClassNode().apply {
+        version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; this.name = name
+        superName = "java/lang/Object"; interfaces = mutableListOf(serializable)
+        if (aliased) visibleAnnotations =
+          mutableListOf(AnnotationNode("Lorg/bukkit/configuration/serialization/SerializableAs;"))
+        methods.add(MethodNode(Opcodes.ACC_PUBLIC, "serialize", "()Ljava/util/Map;", null, null))
+        methods.add(MethodNode(Opcodes.ACC_PRIVATE, "value", "()I", null, null))
+        deserializer?.let { (m, desc) -> methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, m, desc, null, null)) }
+      }
+
+    val region = serializableClass("sample/Region", "deserialize" to "(Ljava/util/Map;)Lsample/Region;", aliased = false)
+    val vec = serializableClass("sample/Vec", "valueOf" to "(Ljava/util/Map;)Lsample/Vec;", aliased = true)
+    val ctorOnly = serializableClass("sample/CtorOnly", null, aliased = false).apply {
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC, "<init>", "(Ljava/util/Map;)V", null, null))
+    }
+    val plain = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; name = "sample/Plain"; superName = "java/lang/Object"
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "deserialize", "(Ljava/util/Map;)Lsample/Plain;", null, null))
+    }
+    val context = object : PlatformContext {
+      override val classes = listOf(region, vec, ctorOnly, plain).associateBy { it.name }
+      override val resources = mapOf("plugin.yml" to ResourceEntry("plugin.yml", "main: sample.Main".toByteArray()))
+    }
+    val keep = KeepRules()
+    platform.configure(context, MapPlatformOptions(), keep)
+
+    // Un-aliased type: reflective deserializer name and class name both kept; other members renameable.
+    assertTrue(keep.method("sample/Region", "deserialize", "(Ljava/util/Map;)Lsample/Region;"))
+    assertTrue(keep.className("sample/Region"))
+    assertFalse(keep.method("sample/Region", "value", "()I"))
+    // Aliased type: deserializer kept, but the class name may still be renamed.
+    assertTrue(keep.method("sample/Vec", "valueOf", "(Ljava/util/Map;)Lsample/Vec;"))
+    assertFalse(keep.className("sample/Vec"))
+    // (Map) constructor form needs no name kept; a non-serializable class is untouched.
+    assertFalse(keep.className("sample/CtorOnly"))
+    assertFalse(keep.className("sample/Plain"))
+    assertFalse(keep.method("sample/Plain", "deserialize", "(Ljava/util/Map;)Lsample/Plain;"))
+
+    // Opt-out leaves the serializable contract unprotected.
+    val off = KeepRules()
+    platform.configure(context, MapPlatformOptions(mapOf("keep-configuration-serializable" to "false")), off)
+    assertFalse(off.method("sample/Region", "deserialize", "(Ljava/util/Map;)Lsample/Region;"))
+    assertFalse(off.className("sample/Region"))
+  }
+
+  @Test
+  fun keepsCustomEventGetHandlerListAccessor() {
+    fun eventClass(name: String, superName: String, withAccessor: Boolean) = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; this.name = name; this.superName = superName
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC, "getHandlers", "()Lorg/bukkit/event/HandlerList;", null, null))
+      if (withAccessor) methods.add(
+        MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "getHandlerList", "()Lorg/bukkit/event/HandlerList;", null, null)
+      )
+    }
+    // Direct event, an event subclass whose accessor lives on its parent, and a non-event class.
+    val base = eventClass("sample/BaseEvent", "org/bukkit/event/Event", withAccessor = true)
+    val child = eventClass("sample/ChildEvent", "sample/BaseEvent", withAccessor = false)
+    val plain = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; name = "sample/NotAnEvent"; superName = "java/lang/Object"
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "getHandlerList", "()Lorg/bukkit/event/HandlerList;", null, null))
+    }
+    val context = object : PlatformContext {
+      override val classes = listOf(base, child, plain).associateBy { it.name }
+      override val resources = mapOf("plugin.yml" to ResourceEntry("plugin.yml", "main: sample.Main".toByteArray()))
+    }
+    val keep = KeepRules()
+    platform.configure(context, MapPlatformOptions(), keep)
+    assertTrue(keep.method("sample/BaseEvent", "getHandlerList", "()Lorg/bukkit/event/HandlerList;"))
+    // The instance override is not kept by this rule (rename handles external overrides itself).
+    assertFalse(keep.method("sample/BaseEvent", "getHandlers", "()Lorg/bukkit/event/HandlerList;"))
+    // A non-event class with a same-named static method is untouched.
+    assertFalse(keep.method("sample/NotAnEvent", "getHandlerList", "()Lorg/bukkit/event/HandlerList;"))
+
+    val off = KeepRules()
+    platform.configure(context, MapPlatformOptions(mapOf("keep-event-handler-list" to "false")), off)
+    assertFalse(off.method("sample/BaseEvent", "getHandlerList", "()Lorg/bukkit/event/HandlerList;"))
+  }
+
+  @Test
   fun serviceProviderIsAppliedDuringRealObfuscation() {
     val input = dir.resolve("paper.jar")
     JarOutputStream(Files.newOutputStream(input)).use { jar ->

@@ -42,7 +42,37 @@ class SpringBootPlatform(override val metadata: PlatformMetadata) : Platform {
   override fun configure(context: PlatformContext, options: PlatformOptions, target: PlatformConfiguration) {
     entrypoints(context, options).forEach(target::keepClassNameOnly)
     configureConfigurationProperties(context, target)
+    configureBeanMethods(context, options, target)
     configurePerformanceSensitiveMethods(context, options, target)
+  }
+
+  /**
+   * Classes rooted under an entrypoint's package (the application's own code). When no entrypoint is
+   * known the whole input is in scope. Auto-configuration and other third-party classes live outside
+   * the application's root package and so are not renamed; keep rules do not need to reach them.
+   */
+  private fun applicationScope(context: PlatformContext, options: PlatformOptions): (ClassNode) -> Boolean {
+    val applicationRoots = entrypoints(context, options)
+      .mapNotNull { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) }.distinct()
+    return { owner ->
+      applicationRoots.isEmpty() || applicationRoots.any { owner.name == it || owner.name.startsWith("$it/") }
+    }
+  }
+
+  /**
+   * Keeps the names of `@Bean` factory methods in the application's own classes. A `@Bean` method's
+   * name is the default id of the bean it produces, so renaming it changes that id and breaks any
+   * name-based lookup (`@Qualifier`, `getBean(String)`, `@DependsOn`, SpEL `@beanName`). The names
+   * are kept whether or not the annotation also sets an explicit name, since reading the intended id
+   * out of every reference is undecidable here; keeping a few factory-method names costs little
+   * obfuscation. Scoped to the application's packages (third-party auto-config is not renamed).
+   */
+  private fun configureBeanMethods(context: PlatformContext, options: PlatformOptions, config: PlatformConfiguration) {
+    if (!options.boolean("keep-bean-method-names", true)) return
+    val inScope = applicationScope(context, options)
+    for (owner in context.classes.values.filter(inScope))
+      for (method in owner.methods)
+        if (method.isAnnotatedWith(BEAN)) config.keepMethod(owner.name, method.name, method.desc)
   }
 
   private fun configureConfigurationProperties(context: PlatformContext, target: PlatformConfiguration) {
@@ -71,11 +101,7 @@ class SpringBootPlatform(override val metadata: PlatformMetadata) : Platform {
     if (!options.boolean("virtualization-protect-hot-paths", true)) return
 
     val entrypoints = entrypoints(context, options)
-    val applicationRoots =
-      entrypoints.mapNotNull { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) }.distinct()
-    val inScope: (ClassNode) -> Boolean = { owner ->
-      applicationRoots.isEmpty() || applicationRoots.any { owner.name == it || owner.name.startsWith("$it/") }
-    }
+    val inScope = applicationScope(context, options)
 
     val reasons = linkedMapOf<MemberKey, String>()
     for (owner in context.classes.values.filter(inScope)) for (method in owner.methods) {
@@ -106,5 +132,6 @@ class SpringBootPlatform(override val metadata: PlatformMetadata) : Platform {
     const val EVENT_LISTENER = "org.springframework.context.event.EventListener"
     const val ASYNC = "org.springframework.scheduling.annotation.Async"
     const val CONFIGURATION_PROPERTIES = "org.springframework.boot.context.properties.ConfigurationProperties"
+    const val BEAN = "org.springframework.context.annotation.Bean"
   }
 }

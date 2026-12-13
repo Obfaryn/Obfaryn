@@ -115,6 +115,36 @@ class SpringBootPlatformTest {
   }
 
   @Test
+  fun keepsBeanFactoryMethodNamesInApplicationClassesOnly() {
+    val bean = "Lorg/springframework/context/annotation/Bean;"
+    val app = applicationClass("sample/Application")
+    val config = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; name = "sample/AppConfig"; superName = "java/lang/Object"
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC, "dataSource", "()Lsample/Ds;", null, null).apply {
+        visibleAnnotations = mutableListOf(AnnotationNode(bean))
+      })
+      methods.add(MethodNode(Opcodes.ACC_PRIVATE, "helper", "()V", null, null))
+    }
+    // An out-of-scope third-party auto-configuration class: its @Bean method is not renamed anyway.
+    val vendor = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; name = "vendor/AutoConfig"; superName = "java/lang/Object"
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC, "clock", "()Lvendor/Clock;", null, null).apply {
+        visibleAnnotations = mutableListOf(AnnotationNode(bean))
+      })
+    }
+    val ctx = context(listOf(app, config, vendor).associateBy { it.name })
+    val keep = KeepRules()
+    platform.configure(ctx, MapPlatformOptions(), keep)
+    assertTrue(keep.method("sample/AppConfig", "dataSource", "()Lsample/Ds;"))
+    assertFalse(keep.method("sample/AppConfig", "helper", "()V"))
+    assertFalse(keep.method("vendor/AutoConfig", "clock", "()Lvendor/Clock;"))
+
+    val off = KeepRules()
+    platform.configure(ctx, MapPlatformOptions(mapOf("keep-bean-method-names" to "false")), off)
+    assertFalse(off.method("sample/AppConfig", "dataSource", "()Lsample/Ds;"))
+  }
+
+  @Test
   fun excludesHotCallbacksAndTheirApplicationDependenciesFromVirtualization() {
     fun method(access: Int, name: String, descriptor: String, call: Triple<String, String, String>? = null) =
       MethodNode(access, name, descriptor, null, null).apply {

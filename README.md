@@ -113,10 +113,16 @@ obfaryn {
 ```
 `obfarynPlatform` resolves from the same release repository as the plugin itself; it is not added to the application's own classpath or the output JAR. CLI equivalent: download the platform's JAR yourself and pass it with `--extension`, e.g. `obfaryn input.jar --extension obfaryn-platform-paper-1.2.0.jar --platform paper`. See [Discover an extension JAR](docs/assembly.md#discover-an-extension-jar).
 
+`obfaryn-platform-paper` detects a plugin from a `plugin.yml` or `paper-plugin.yml` descriptor, keeps those resources and the entrypoint class names (`main`, `bootstrapper`, `loader`) they reference, and keeps event handlers (`@EventHandler`), scheduler callbacks (`BukkitRunnable`/`Runnable.run`) and plugin lifecycle methods (`onLoad`/`onEnable`/`onDisable`), plus whatever they call, as plain bytecode rather than virtualizing them. It also preserves Bukkit's reflective `ConfigurationSerializable` contract: for a serializable type in the plugin's own packages it keeps the `public static deserialize(Map)` / `valueOf(Map)` method name Bukkit looks up by reflection, and — unless the type carries an explicit `@SerializableAs` alias — keeps its class name, since an un-aliased type is stored in YAML under its own name. Field and other member names stay renameable. Set the platform option `keep-configuration-serializable=false` (e.g. `--platform-option keep-configuration-serializable=false`, or `platformOptions = mapOf("keep-configuration-serializable" to "false")`) to opt out. It likewise keeps the `public static getHandlerList()` accessor of a custom `Event` subclass, which Bukkit invokes by reflection when registering the event; opt out with `keep-event-handler-list=false`.
+
 `obfaryn-platform-springboot` detects a Spring Boot application from an `@SpringBootApplication` class or a `META-INF/MANIFEST.MF` `Start-Class` attribute alone — it does not require the Spring Boot/Framework jars on the classpath, and does not unpack a Spring Boot executable jar's nested `BOOT-INF/classes`/`BOOT-INF/lib` layout; point it at an already-exploded set of classes or a plain (non-fat) jar. It protects `@Scheduled`/`@EventListener`/`@Async` methods and the application's `main` method, plus whatever they call, from virtualization the same way `obfaryn-platform-paper` protects event handlers and tick callbacks.
 Types annotated with `@ConfigurationProperties` retain their class name and public member names so
 external property keys continue to bind; private implementation members remain renameable. For an
 annotated factory method, its method name and the application return type's public contract are kept.
+`@Bean` factory methods in the application's own classes keep their names, since a `@Bean` method's
+name is the default id of the bean it produces and name-based lookup (`@Qualifier`, `getBean(String)`,
+`@DependsOn`, SpEL `@beanName`) depends on it; opt out with the platform option
+`keep-bean-method-names=false`.
 
 `obfaryn-platform-mc-mod` adds three Minecraft mod-loader providers — `fabric`, `forge` and
 `neoforge` — detected from a loader descriptor (`fabric.mod.json`, `META-INF/mods.toml`,
@@ -433,6 +439,27 @@ To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebu
 The nested `string` / `number` `enabled` flags and `metadata` properties share values with the existing flat properties (`stringEncryption`, `numberObfuscation`, `stripDebugInfo`, etc.); the last assignment wins. The same blocks work in Groovy DSL. `includeConstantFields = false` disables extraction only for that constant type. Both literal blocks accept an optional `random` generator; omitted generators follow the existing `seed`. To customize one, add `import java.util.Random` and set `random = Random(10)`. `string.strategy` accepts `StringEncryptionCodec`, pairing encryption with runtime decoder generation. Numeric customization uses `number.strategy` and `number.selector`.
 
 `output.directory` / `fileName` customize the output folder and name. An explicit `output.file = "dist/protected.jar"` takes precedence over both. An omitted `mapping` is placed beside the output JAR. Paths are project-relative or absolute. The default directory follows Gradle's `buildDirectory`, and the existing `outputSuffix` still applies to default names. Input, output, and mapping paths must differ. Because custom strategy and random-generator state cannot be reliably fingerprinted, `obfuscateJar` runs on every invocation.
+
+### Smoke-testing the obfuscated JAR
+
+The `smokeTestObfuscatedJar` task runs the obfuscated JAR in a forked JVM, so the real class loader verifies every class it loads and the configured entry point actually runs. This complements `verifyOutput` (in-process ASM bytecode verification at obfuscation time) by adding an end-to-end *execution* check on the artifact exactly as it ships — the JVM verifies application classes on load by default, and running the entry point exercises the reachable path, including runtime-generated code such as string decoders.
+
+```kotlin
+obfaryn {
+  smokeTest {
+    mainClass = "com.example.App"   // required; the task is skipped when unset
+    args = listOf("--selftest")      // optional program arguments
+    jvmArgs = listOf("-Xverify:all") // optional; forces verification of every loaded class
+    additionalClasspath = listOf("test-fixtures.jar") // optional extra runtime entries
+  }
+}
+```
+
+```bash
+./gradlew smokeTestObfuscatedJar
+```
+
+The task depends on `obfuscateJar` and runs its `mainClass` against the obfuscated JAR plus the project's resolved `runtimeClasspath` (external dependencies). The original project JAR is deliberately kept off that classpath so the run cannot silently fall back to the un-obfuscated classes; a non-zero exit fails the build. Name the entry point as it exists in the obfuscated JAR — keep your launcher class unrenamed (the usual case) or give its renamed name. Libraries with no entry point leave `mainClass` unset and the task is skipped; validate those with `verifyOutput` and consumer tests instead. Being a smoke test, it exercises only the reachable path, not every class, and does not establish live platform behavior.
 
 ### Profiles: recommended default bundles
 

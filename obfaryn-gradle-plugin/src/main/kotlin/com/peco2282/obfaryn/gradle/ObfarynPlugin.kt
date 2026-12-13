@@ -24,7 +24,9 @@ import org.gradle.api.Project
 import org.gradle.api.attributes.Usage
 import org.gradle.api.model.ObjectFactory
 import org.gradle.api.tasks.ClasspathNormalizer
+import org.gradle.api.tasks.JavaExec
 import org.gradle.api.tasks.bundling.AbstractArchiveTask
+import org.gradle.process.CommandLineArgumentProvider
 import javax.inject.Inject
 import java.util.Random
 
@@ -119,6 +121,28 @@ open class OutputOptions {
   var file: String? = null
   /** Explicit mapping path; null puts the mapping beside the output JAR. */
   var mapping: String? = null
+}
+
+/**
+ * Settings for the `smokeTestObfuscatedJar` task, which runs the obfuscated JAR in a forked JVM so
+ * the real class loader verifies every class it loads and the configured entry point actually runs.
+ *
+ * This is an execution check, complementing (not replacing) in-process bytecode verification
+ * (`verifyOutput`): the JVM verifies application classes as it loads them by default, so no extra
+ * flag is needed, and running [mainClass] exercises the reachable path end to end. It is opt-in:
+ * the task is skipped unless [mainClass] is set. The original project JAR is kept off the forked
+ * classpath on purpose, so the run cannot silently fall back to the un-obfuscated classes; the
+ * obfuscated JAR plus the project's resolved `runtimeClasspath` (external dependencies) are used.
+ */
+open class SmokeTestOptions {
+  /** Fully-qualified main class to run against the obfuscated JAR. Null (default) skips the task. */
+  var mainClass: String? = null
+  /** Program arguments passed to [mainClass]. */
+  var args = listOf<String>()
+  /** Extra JVM arguments for the forked run (e.g. `-Xverify:all` to force verification of every class). */
+  var jvmArgs = listOf<String>()
+  /** Extra runtime classpath entries resolved against the project directory (e.g. a test harness JAR). */
+  var additionalClasspath = listOf<String>()
 }
 
 /**
@@ -300,12 +324,15 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   val number = NumberOptions(this)
   val metadata = MetadataOptions(this)
   val output = OutputOptions()
+  val smokeTest = SmokeTestOptions()
   internal val virtualization = VirtualizationOptions()
   fun rename(action: Action<RenameOptions>) = action.execute(rename)
   fun string(action: Action<StringOptions>) = action.execute(string)
   fun number(action: Action<NumberOptions>) = action.execute(number)
   fun metadata(action: Action<MetadataOptions>) = action.execute(metadata)
   fun output(action: Action<OutputOptions>) = action.execute(output)
+  /** Configures the `smokeTestObfuscatedJar` task; set [SmokeTestOptions.mainClass] to enable it. */
+  fun smokeTest(action: Action<SmokeTestOptions>) = action.execute(smokeTest)
 
   @VirtualizeOptIn
   fun virtualize(action: Action<VirtualizationOptions>) = action.execute(virtualization)
@@ -360,29 +387,29 @@ class ObfarynPlugin : Plugin<Project> {
       project.afterEvaluate {
         val source = (project.tasks.findByName("shadowJar") ?: project.tasks.findByName("jar")) as? AbstractArchiveTask
           ?: return@afterEvaluate
-        project.tasks.register("obfuscateJar") { task ->
+        val outDir = project.provider {
+          extension.output.directory?.let(project::file) ?: project.layout.buildDirectory.dir("libs").get().asFile
+        }
+        val outputFile = project.provider {
+          extension.output.file?.let { path ->
+            require(path.isNotBlank()) { "output.file must not be blank" }
+            return@provider project.file(path)
+          }
+          val fileName = extension.output.fileName
+            ?: (source.archiveFile.get().asFile.name.removeSuffix(".jar") + "-${extension.outputSuffix}.jar")
+          require(fileName.isNotBlank() && '/' !in fileName && '\\' !in fileName && fileName.endsWith(".jar")) {
+            "output.fileName must be a JAR file name; use output.file for a full path"
+          }
+          outDir.get().resolve(fileName)
+        }
+        val mappingFile = project.provider {
+          extension.output.mapping?.let(project::file)
+            ?: outputFile.get().parentFile.resolve(outputFile.get().name.removeSuffix(".jar") + ".mapping.txt")
+        }
+        val obfuscateJar = project.tasks.register("obfuscateJar") { task ->
           task.group = "build"
           task.description = "Obfuscates the output of ${source.name}"
           task.dependsOn(source)
-          val outDir = project.provider {
-            extension.output.directory?.let(project::file) ?: project.layout.buildDirectory.dir("libs").get().asFile
-          }
-          val outputFile = project.provider {
-            extension.output.file?.let { path ->
-              require(path.isNotBlank()) { "output.file must not be blank" }
-              return@provider project.file(path)
-            }
-            val fileName = extension.output.fileName
-              ?: (source.archiveFile.get().asFile.name.removeSuffix(".jar") + "-${extension.outputSuffix}.jar")
-            require(fileName.isNotBlank() && '/' !in fileName && '\\' !in fileName && fileName.endsWith(".jar")) {
-              "output.fileName must be a JAR file name; use output.file for a full path"
-            }
-            outDir.get().resolve(fileName)
-          }
-          val mappingFile = project.provider {
-            extension.output.mapping?.let(project::file)
-              ?: outputFile.get().parentFile.resolve(outputFile.get().name.removeSuffix(".jar") + ".mapping.txt")
-          }
           task.inputs.files(platformClasspath).withPropertyName("obfarynPlatform").withNormalizer(ClasspathNormalizer::class.java)
           task.inputs.file(source.archiveFile)
           task.outputs.files(outputFile, mappingFile)
@@ -416,6 +443,31 @@ class ObfarynPlugin : Plugin<Project> {
               project.logger.lifecycle("Obfaryn ${pass.id}: ${pass.metrics}")
             }
             result.warnings.forEach { project.logger.warn("Obfaryn: $it") }
+          }
+        }
+        project.tasks.register("smokeTestObfuscatedJar", JavaExec::class.java) { task ->
+          task.group = "verification"
+          task.description = "Runs the obfuscated JAR in a forked JVM (verifies loaded classes and runs smokeTest.mainClass)."
+          task.dependsOn(obfuscateJar)
+          // Keep the original project JAR off the classpath so the run cannot fall back to the
+          // un-obfuscated classes; use the obfuscated JAR plus resolved external dependencies.
+          val original = project.provider { source.archiveFile.get().asFile }
+          task.classpath(
+            project.files(outputFile),
+            project.provider {
+              (project.configurations.findByName("runtimeClasspath")?.files ?: emptySet())
+                .filterNot { it == original.get() }
+            },
+            project.provider { extension.smokeTest.additionalClasspath.map(project::file) },
+          )
+          task.mainClass.set(project.provider { extension.smokeTest.mainClass ?: "" })
+          task.argumentProviders.add(CommandLineArgumentProvider { extension.smokeTest.args })
+          task.jvmArgumentProviders.add(CommandLineArgumentProvider { extension.smokeTest.jvmArgs })
+          // Opt-in: a library with no entry point leaves mainClass null and the task is skipped.
+          task.onlyIf { !extension.smokeTest.mainClass.isNullOrBlank() }
+          task.doFirst {
+            if (extension.smokeTest.mainClass.isNullOrBlank()) return@doFirst
+            project.logger.lifecycle("Obfaryn smoke test: running ${extension.smokeTest.mainClass} against ${outputFile.get()}")
           }
         }
       }

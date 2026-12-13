@@ -113,10 +113,15 @@ obfaryn {
 ```
 `obfarynPlatform`はplugin自身と同じリリースリポジトリから解決され、アプリケーション自身のクラスパスや出力JARには追加されません。CLIで同じことをするには、プラットフォームのJARを自分でダウンロードし`--extension`で渡します: `obfaryn input.jar --extension obfaryn-platform-paper-1.2.0.jar --platform paper`。[拡張JARの読み込み](docs/assembly.ja.md#拡張jarとして配る)を参照してください。
 
+`obfaryn-platform-paper`は`plugin.yml`または`paper-plugin.yml`からプラグインを検出し、それらのリソースと、そこで参照されるエントリポイントのクラス名（`main`・`bootstrapper`・`loader`）を保持します。さらにイベントハンドラ（`@EventHandler`）、スケジューラーコールバック（`BukkitRunnable`/`Runnable.run`）、プラグインのライフサイクルメソッド（`onLoad`/`onEnable`/`onDisable`）とそれらが呼び出す先を、VM化せず素のバイトコードとして保持します。加えてBukkitのリフレクティブな`ConfigurationSerializable`契約も保護します。プラグイン自身のパッケージにあるシリアライズ可能型について、Bukkitがリフレクションで探す`public static deserialize(Map)` / `valueOf(Map)`メソッド名を保持し、明示的な`@SerializableAs`エイリアスを持たない型についてはそのクラス名も保持します（エイリアスのない型はYAML上で自身のクラス名で保存されるため）。フィールドなど他のメンバー名はリネーム対象のままです。プラットフォームオプション`keep-configuration-serializable=false`（例: `--platform-option keep-configuration-serializable=false`、または`platformOptions = mapOf("keep-configuration-serializable" to "false")`）で無効化できます。同様に、カスタム`Event`サブクラスの`public static getHandlerList()`アクセサ（Bukkitがイベント登録時にリフレクションで呼び出す）も保持します。無効化は`keep-event-handler-list=false`です。
+
 `obfaryn-platform-springboot`は`@SpringBootApplication`クラスか`META-INF/MANIFEST.MF`の`Start-Class`属性だけからSpring Bootアプリケーションを検出します。Spring Boot/Frameworkのjarをクラスパスに置く必要はありません。Spring Boot実行可能jarの`BOOT-INF/classes`/`BOOT-INF/lib`というネストされたレイアウトは展開しないため、展開済みのクラス群か、素の(fatでない)jarを対象にしてください。`@Scheduled`/`@EventListener`/`@Async`メソッドとアプリケーションの`main`メソッド、およびそれらが呼び出す先をVM化から保護する点は、`obfaryn-platform-paper`がイベントハンドラやtickコールバックを保護するのと同じ仕組みです。
 `@ConfigurationProperties`を付けた型は、外部property keyからのbindを維持するため、クラス名とpublic
 member名を保持します。private実装memberは引き続き改名できます。factory methodに付けた場合は、その
-method名とアプリケーション内の戻り値型のpublic契約を保持します。
+method名とアプリケーション内の戻り値型のpublic契約を保持します。アプリケーション自身のクラスにある
+`@Bean`ファクトリメソッドは名前を保持します。`@Bean`メソッド名は生成されるBeanの既定IDであり、名前による
+参照（`@Qualifier`・`getBean(String)`・`@DependsOn`・SpELの`@beanName`）がそれに依存するためです。
+プラットフォームオプション`keep-bean-method-names=false`で無効化できます。
 
 `obfaryn-platform-mc-mod`はMinecraftのmod-loaderプロバイダーを3つ追加します(`fabric`/`forge`/
 `neoforge`)。loaderのディスクリプタ(`fabric.mod.json`/`META-INF/mods.toml`/
@@ -468,6 +473,27 @@ obfaryn {
 ネストされた `string` / `number` の `enabled` フラグおよび `metadata` のプロパティは、既存のフラットプロパティ（`stringEncryption`、`numberObfuscation`、`stripDebugInfo` など）と値を共有し、後に代入された設定が優先されます。Groovy DSL でも同じブロックが機能します。`includeConstantFields = false` はその定数種別に対する展開処理のみを無効化します。両方のリテラルブロックは任意の `random` ジェネレーターを受け付けます。省略した場合は既存の `seed` に従います。個別にカスタマイズする場合は `import java.util.Random` を追加し、`random = Random(10)` を設定します。`string.strategy` は暗号化と復号コード生成を対にする `StringEncryptionCodec` を受け付けます。数値には `number.strategy` と `number.selector` を指定できます。
 
 `output.directory` / `fileName` で出力先フォルダーと名前をカスタマイズできます。明示的な `output.file = "dist/protected.jar"` は両方の設定に優先します。`mapping` を省略した場合は出力 JAR の隣に配置されます。パスはプロジェクト相対または絶対パスです。既定のディレクトリは Gradle の `buildDirectory` に従い、既存の `outputSuffix` も既定名に適用されます。入力 JAR、出力 JAR、およびマッピングのパスはすべて異なる必要があります。カスタム戦略や乱数ジェネレーターの状態を確実にフィンガープリントできないため、`obfuscateJar` は実行ごとに毎回実行されます。
+
+### 難読化 JAR のスモークテスト
+
+`smokeTestObfuscatedJar` タスクは、難読化後の JAR をフォーク JVM 上で実行します。実際のクラスローダーが読み込む各クラスを検証し、設定したエントリポイントが実際に動作します。これは `verifyOutput`（難読化時のインプロセス ASM バイトコード検証）を補完するもので、出荷されるのと同じ成果物に対してエンドツーエンドの*実行*チェックを加えます。JVM は既定でアプリケーションクラスをロード時に検証し、エントリポイントの実行で到達可能な経路（文字列デコーダーなど実行時生成コードを含む）を実際に通します。
+
+```kotlin
+obfaryn {
+  smokeTest {
+    mainClass = "com.example.App"   // 必須。未設定ならタスクはスキップ
+    args = listOf("--selftest")      // 任意のプログラム引数
+    jvmArgs = listOf("-Xverify:all") // 任意。全ロードクラスの検証を強制
+    additionalClasspath = listOf("test-fixtures.jar") // 任意の追加ランタイムエントリ
+  }
+}
+```
+
+```bash
+./gradlew smokeTestObfuscatedJar
+```
+
+このタスクは `obfuscateJar` に依存し、難読化 JAR とプロジェクトの解決済み `runtimeClasspath`（外部依存）に対して `mainClass` を実行します。元のプロジェクト JAR は意図的にそのクラスパスから除外され、未難読化クラスへ暗黙にフォールバックしないようにしています。非ゼロ終了はビルドを失敗させます。エントリポイントは難読化 JAR 内に存在する名前で指定してください（通常どおりランチャークラスをリネーム対象外にするか、リネーム後の名前を指定）。エントリポイントを持たないライブラリは `mainClass` を未設定にしてスキップし、`verifyOutput` とコンシューマーテストで検証してください。スモークテストの性質上、到達可能な経路のみを通し全クラスは通しません。またライブのプラットフォーム挙動を保証するものではありません。
 
 ### プロファイル: 推奨デフォルトの束
 
