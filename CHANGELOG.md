@@ -20,6 +20,11 @@ changes made after the latest such tag.
   by reflection, and keeps the class name unless the type carries an explicit `@SerializableAs` alias
   (an un-aliased type is stored in YAML under its own name). Field and other member names stay
   renameable. A new `keep-configuration-serializable` platform option (default `true`) disables it.
+- Spring Boot `@Bean` method keep rule. `obfaryn-platform-springboot` now keeps the names of `@Bean`
+  factory methods in the application's own classes. A `@Bean` method's name is the default id of the
+  bean it produces, so renaming it breaks name-based lookup (`@Qualifier`, `getBean(String)`,
+  `@DependsOn`, SpEL `@beanName`). A new `keep-bean-method-names` platform option (default `true`)
+  disables it.
 - Paper custom-event `getHandlerList` keep rule. `obfaryn-platform-paper` now keeps the
   `public static getHandlerList()` accessor of a custom `org.bukkit.event.Event` subclass in the
   plugin's own packages, which Bukkit invokes by reflection when registering the event; renaming it

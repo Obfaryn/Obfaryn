@@ -119,6 +119,10 @@ obfaryn {
 Types annotated with `@ConfigurationProperties` retain their class name and public member names so
 external property keys continue to bind; private implementation members remain renameable. For an
 annotated factory method, its method name and the application return type's public contract are kept.
+`@Bean` factory methods in the application's own classes keep their names, since a `@Bean` method's
+name is the default id of the bean it produces and name-based lookup (`@Qualifier`, `getBean(String)`,
+`@DependsOn`, SpEL `@beanName`) depends on it; opt out with the platform option
+`keep-bean-method-names=false`.
 
 `obfaryn-platform-mc-mod` adds three Minecraft mod-loader providers — `fabric`, `forge` and
 `neoforge` — detected from a loader descriptor (`fabric.mod.json`, `META-INF/mods.toml`,

@@ -118,7 +118,10 @@ obfaryn {
 `obfaryn-platform-springboot`は`@SpringBootApplication`クラスか`META-INF/MANIFEST.MF`の`Start-Class`属性だけからSpring Bootアプリケーションを検出します。Spring Boot/Frameworkのjarをクラスパスに置く必要はありません。Spring Boot実行可能jarの`BOOT-INF/classes`/`BOOT-INF/lib`というネストされたレイアウトは展開しないため、展開済みのクラス群か、素の(fatでない)jarを対象にしてください。`@Scheduled`/`@EventListener`/`@Async`メソッドとアプリケーションの`main`メソッド、およびそれらが呼び出す先をVM化から保護する点は、`obfaryn-platform-paper`がイベントハンドラやtickコールバックを保護するのと同じ仕組みです。
 `@ConfigurationProperties`を付けた型は、外部property keyからのbindを維持するため、クラス名とpublic
 member名を保持します。private実装memberは引き続き改名できます。factory methodに付けた場合は、その
-method名とアプリケーション内の戻り値型のpublic契約を保持します。
+method名とアプリケーション内の戻り値型のpublic契約を保持します。アプリケーション自身のクラスにある
+`@Bean`ファクトリメソッドは名前を保持します。`@Bean`メソッド名は生成されるBeanの既定IDであり、名前による
+参照（`@Qualifier`・`getBean(String)`・`@DependsOn`・SpELの`@beanName`）がそれに依存するためです。
+プラットフォームオプション`keep-bean-method-names=false`で無効化できます。
 
 `obfaryn-platform-mc-mod`はMinecraftのmod-loaderプロバイダーを3つ追加します(`fabric`/`forge`/
 `neoforge`)。loaderのディスクリプタ(`fabric.mod.json`/`META-INF/mods.toml`/
