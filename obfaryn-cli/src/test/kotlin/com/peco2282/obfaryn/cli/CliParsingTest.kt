@@ -321,7 +321,7 @@ class CliParsingTest {
       "--target-package", "hidden", "--flatten-packages", "--control-flow", "--call-indirection", "--prelink-calls", "--integer-arithmetic", "--arithmetic-operations", "4",
       "--max-input-instructions", "1000", "--max-input-branches", "64", "--max-added-instructions", "128",
       "--max-growth-percent", "200", "--growth-allowance-instructions", "48", "--max-output-code-bytes", "60000", "--transformation-report", "methods.json",
-      "--integrity-private-key", "private.der", "--integrity-public-key", "public.der", "--integrity-key-binding", "key", "--chained-keys", "linear",
+      "--integrity-private-key", "private.der", "--integrity-public-key", "public.der", "--integrity-key-binding", "key", "--chained-keys", "linear", "--split-key-material",
       "--virtualize-method", "example/Calc.*", "--exclude-virtualization", ".*skip.*", "--virtualization-mode", "eligible",
       "--virtualization-analyze-only", "--virtualization-report", "analysis.json", "--virtualization-runtime-group-size", "3",
       "--classpath", "one.jar", "--classpath", "two", "--apply-mapping", "api.map", "--apply-mapping", "lib.map",
@@ -360,6 +360,7 @@ class CliParsingTest {
     assertEquals("public.der", config.integrityPublicKey.toString())
     assertEquals(com.peco2282.obfaryn.core.IntegrityKeyBinding.KEY, config.integrityKeyBinding)
     assertEquals(com.peco2282.obfaryn.core.ChainedKeys.LINEAR, config.chainedKeys)
+    assertTrue(config.splitKeyMaterial)
     assertEquals(listOf("example/Calc.*"), config.virtualizeMethods)
     assertEquals(listOf(".*skip.*"), config.excludeVirtualization)
     assertEquals(VirtualizationSelectionMode.ELIGIBLE, config.virtualizationSelectionMode)

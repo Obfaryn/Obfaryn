@@ -301,6 +301,14 @@ class ObfarynPluginTest {
     assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
   }
 
+  @Test fun splitKeyMaterialDefaultsOffAndMapsThrough() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertFalse(extension.toObfuscationConfig(project, emptyList()).splitKeyMaterial)
+    extension.splitKeyMaterial = true
+    assertTrue(extension.toObfuscationConfig(project, emptyList()).splitKeyMaterial)
+  }
+
   @Test fun nestedDslConfiguresTransformationsAndOutputPaths() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     Files.writeString(dir.resolve("build.gradle.kts"), """

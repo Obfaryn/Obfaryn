@@ -242,6 +242,8 @@ internal open class ObfuscateCommand : Callable<Int> {
 
   @Option(names = ["--chained-keys"], paramLabel = "MODE", completionCandidates = ChainedKeysCandidates::class, converter = [ChainedKeysConverter::class], description = ["Chain string-decryption keys to execution order so a decode lifted out of its flow recovers the wrong key: off (default), or linear (straight-line runs)."])
   var chainedKeys: ChainedKeys = ChainedKeys.OFF
+  @Option(names = ["--split-key-material"], description = ["Disperse a shipped decryption-key resource across shards (no single key resource) and let a provider codec bind the reassembled key to runtime context. Off by default; the standard pipeline ships no key resource, so it affects provider codecs (e.g. pro:hardened-*)."])
+  var splitKeyMaterial = false
   @Option(names = ["--virtualize-method"], paramLabel = "REGEX", description = ["Select methods for virtualization; repeatable."])
   var virtualizeMethods = mutableListOf<String>()
   @Option(names = ["--exclude-virtualization"], paramLabel = "REGEX", description = ["Exclude methods from virtualization; repeatable."])
@@ -336,6 +338,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       integrityPrivateKey = integrityPrivateKey, integrityPublicKey = integrityPublicKey,
       integrityKeyBinding = integrityKeyBinding,
       chainedKeys = chainedKeys,
+      splitKeyMaterial = splitKeyMaterial,
       virtualizationRuntimeGroupSize = virtualizationRuntimeGroupSize,
       virtualizationSelectionMode = virtualizationMode, virtualizationReport = virtualizationReport,
       virtualizationAnalyzeOnly = virtualizationAnalyzeOnly,

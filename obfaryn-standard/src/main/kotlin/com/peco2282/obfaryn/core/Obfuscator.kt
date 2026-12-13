@@ -16,6 +16,7 @@ import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.jar.JarReader
 import com.peco2282.obfaryn.core.jar.JarWriter
 import com.peco2282.obfaryn.core.io.ArtifactPaths.sameFile
+import com.peco2282.obfaryn.core.chain.RandomKeyShardWriter
 import com.peco2282.obfaryn.core.chain.SyntheticKeyChainMixer
 import com.peco2282.obfaryn.core.integrity.IntegrityKeyBindingSource
 import com.peco2282.obfaryn.core.keep.KeepNamePreservation
@@ -255,6 +256,11 @@ class Obfuscator(
       ChainedKeys.LINEAR -> SyntheticKeyChainMixer()
       ChainedKeys.DOMINATOR -> error("chainedKeys=DOMINATOR is not yet implemented; use LINEAR")
     }
+    // Key-material splitting: a weak XOR-shard writer a provider codec can use to disperse its
+    // shipped key resource and bind the reassembled key to runtime context. Disabled leaves output
+    // byte-identical (the standard pipeline ships no key resource; nothing calls it). Shares the
+    // assembly generator; it consumes nothing until a codec calls disperse().
+    val keyShardWriter = if (config.splitKeyMaterial) RandomKeyShardWriter(random) else null
     context.transformationInputs = object : TransformationInputs {
       override fun isApplicationClass(internalName: String) =
         applicationRoots.any { (context.originalClassNames[internalName] ?: internalName).startsWith("$it/") }
@@ -286,6 +292,7 @@ class Obfuscator(
       override fun outputProcessor(processor: OutputProcessor) { processors += processor }
       override val keySeed = keySeedSource
       override val keyChain = keyChainMixer
+      override val keyShards = keyShardWriter
     }
     val orderedPipeline = TransformerPipeline().apply {
       if (customTransformers != null) customTransformers!!.forEach(::add)

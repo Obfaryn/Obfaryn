@@ -126,6 +126,10 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  *   integrity keys. Bypassed under [dryRun]. See `IntegrityKeyBinding`.
  * @property chainedKeys Chains string-decryption keys to execution order. `OFF` is byte-identical;
  *   `LINEAR` makes a single decode lifted out of its flow recover the wrong key. See `ChainedKeys`.
+ * @property splitKeyMaterial Disperse a shipped decryption-key resource across several shards (no
+ *   single key resource) and let a provider bind the key to runtime context. `false` is
+ *   byte-identical. The standard pipeline ships no key resource, so it is a seam for provider codecs
+ *   (e.g. paid-tier `pro:hardened-*`) via `AssemblyContext.keyShards`.
  * @property virtualizationRuntimeGroupSize Maximum methods per same-package runtime group; must be positive.
  * @property virtualizationMode Legacy selection mode; prefer [virtualizationSelectionMode].
  * @property virtualizationReport Optional JSON eligibility-report destination.
@@ -181,6 +185,7 @@ data class ObfuscationConfig(
   val integrityPublicKey: Path? = null,
   val integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF,
   val chainedKeys: ChainedKeys = ChainedKeys.OFF,
+  val splitKeyMaterial: Boolean = false,
   val virtualizationRuntimeGroupSize: Int = 8,
   val virtualizationMode: VirtualizationSelectionMode = VirtualizationSelectionMode.STRICT,
   val virtualizationReport: Path? = null,

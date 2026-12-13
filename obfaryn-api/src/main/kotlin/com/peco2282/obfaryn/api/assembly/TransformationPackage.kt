@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.api.assembly
 
 import com.peco2282.obfaryn.api.*
 import com.peco2282.obfaryn.api.transformer.KeyChainMixer
+import com.peco2282.obfaryn.api.transformer.KeyShardWriter
 import com.peco2282.obfaryn.api.transformer.KeySeedSource
 import com.peco2282.obfaryn.api.transformer.TransformerRegistry
 import java.nio.file.Path
@@ -75,6 +76,14 @@ interface AssemblyContext {
    * Default null for hosts that do not expose one.
    */
   val keyChain: KeyChainMixer? get() = null
+
+  /**
+   * Active key-shard writer when the host enabled key-material splitting (`splitKeyMaterial`), else
+   * null. A codec that ships a decryption-key resource disperses it through this writer (see
+   * [KeyShardWriter]) instead of shipping one resource, and binds the reassembled key to runtime
+   * context so a lifted or headless decode fails. Default null for hosts that do not expose one.
+   */
+  val keyShards: KeyShardWriter? get() = null
 }
 
 /** Optional archive lifecycle work, supplied by packages rather than hard-coded in the engine. */

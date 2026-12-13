@@ -185,6 +185,9 @@ open class VirtualizationOptions {
  *   (default), `detect` (verify only), or `key` (bind; requires integrity keys).
  * @property chainedKeys Chains string-decryption keys to execution order so a decode lifted out of
  *   its flow recovers the wrong key: `off` (default, byte-identical) or `linear` (straight-line runs).
+ * @property splitKeyMaterial Disperse a shipped decryption-key resource across shards and let a
+ *   provider codec bind the reassembled key to runtime context; `false` by default (byte-identical).
+ *   The standard pipeline ships no key resource, so it affects provider codecs (e.g. `pro:hardened-*`).
  * @property rename Encapsulates options for renaming classes, methods, and fields.
  *
  * @constructor Creates a Gradle extension with default configuration values.
@@ -291,6 +294,7 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   var integrityPublicKey: String? = null
   var integrityKeyBinding: String = "off"
   var chainedKeys: String = "off"
+  var splitKeyMaterial: Boolean = false
   val rename = RenameOptions()
   val string = StringOptions(this)
   val number = NumberOptions(this)

@@ -12,6 +12,18 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Key-material splitting. A new `splitKeyMaterial` option (`false` default; `--split-key-material` on
+  the CLI, `splitKeyMaterial` in the Gradle DSL) exposes a `KeyShardWriter`
+  (`AssemblyContext.keyShards`) that disperses a shipped decryption-key resource across several XOR
+  shards, so there is no single key resource to lift, and lets a provider codec bind the reassembled
+  key to a runtime-context term so a decode lifted out of its normal flow or run headlessly recovers
+  the wrong key. `false` is byte-identical. The standard pipeline ships no key resource of its own, so
+  the flag is a seam for provider codecs (for example the paid-tier `pro:hardened-*` string, number
+  and call protections); XOR reassembly is a weak base, the strength coming from the provider's
+  runtime-context binding. Not secrecy by itself.
+
 ## [1.9.0]
 
 ### Added

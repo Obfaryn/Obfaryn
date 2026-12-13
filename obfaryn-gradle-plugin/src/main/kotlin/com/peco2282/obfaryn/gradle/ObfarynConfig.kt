@@ -87,4 +87,5 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
       "dominator" -> error("chainedKeys=dominator is not yet implemented; use linear")
       else -> error("chainedKeys must be off or linear")
     },
+    splitKeyMaterial = splitKeyMaterial,
   )
