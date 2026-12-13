@@ -23,8 +23,9 @@ changes made after the latest such tag.
   tampering with the archive leaves a wrong key and corrupts decryption, rather than being a single
   call an attacker can NOP out. `key` requires integrity keys and is bypassed under dry-run; `off` and
   `detect` are byte-identical to previous builds. This raises the cost of local, single-site reversal;
-  it is not a secrecy or anti-tamper guarantee. Extensions can supply their own binding through the
-  new `KeySeedSource` SPI. Number obfuscation uses inline arithmetic (no runtime key) and is unaffected.
+  it is not a secrecy or anti-tamper guarantee. Extension recipes read the active source from
+  `AssemblyContext.keySeed` and fold it into their own keyed passes through the new `KeySeedSource`
+  SPI. Number obfuscation uses inline arithmetic (no runtime key) and is unaffected.
 
 - `obfaryn diagnose-set`, the N-artifact form of `diagnose`: given several artifacts' transformation
   reports (and optional mappings) and one original class/method, it lines up how each artifact of a

@@ -39,19 +39,10 @@ class StandardPackage internal constructor(
     val random = context.random
     val input = context.context
     val exclusions = keep.virtualizationExclusions()
-    // Integrity key binding (KEY mode): allocate the runtime helper name up front so the string key
-    // path can reference its keySeed() entry, and fold a per-build secret into stored keys. Bypassed
-    // under dry-run (no sealed archive to recompute the digest from) and requires integrity keys.
-    val keyBindingEnabled = config.integrityKeyBinding == IntegrityKeyBinding.KEY && !config.dryRun
-    require(!keyBindingEnabled || config.integrityPrivateKey != null) {
-      "integrityKeyBinding=KEY requires integrity keys (integrityPrivateKey/integrityPublicKey)"
-    }
-    val keySeedSource = if (keyBindingEnabled) {
-      var helperName: String
-      do { helperName = "obfaryn/integrity/V" + java.lang.Long.toUnsignedString(random.nextLong(), 36) }
-      while (input.hasClass(helperName) || input.hasResource("$helperName.class"))
-      IntegrityKeyBindingSource(random.nextInt(), helperName)
-    } else null
+    // Integrity key binding (KEY mode): the host allocated the source (helper name + per-build secret)
+    // and exposes it here, so the string key path and any extension share one source. Null under
+    // OFF/DETECT or dry-run, leaving behavior byte-identical to builds without the option.
+    val keySeedSource = context.keySeed as? IntegrityKeyBindingSource
     val strings = StringEncryptionTransformer(config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource)
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
     val hasScope = context.applicationPackages.isNotEmpty()
