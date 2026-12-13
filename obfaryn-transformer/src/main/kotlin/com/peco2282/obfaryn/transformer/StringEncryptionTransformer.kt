@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.KeyChainMixer
 import com.peco2282.obfaryn.api.transformer.KeySeedSource
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
@@ -21,6 +22,13 @@ class StringEncryptionTransformer(
    * original, digest-independent behavior exactly.
    */
   private val keySeed: KeySeedSource? = null,
+  /**
+   * When set, chains decode keys to execution order: within each straight-line run of >=2 decode
+   * sites a per-method accumulator (seeded/advanced by this mixer) is folded into every stored key,
+   * so a site lifted out of its flow recovers the wrong key. Null keeps the original behavior exactly
+   * (byte-identical output).
+   */
+  private val keyChain: KeyChainMixer? = null,
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.STRINGS
   override val transformedCount: Int get() = count
@@ -61,6 +69,16 @@ class StringEncryptionTransformer(
       for (method in node.methods) {
         if (!context.transformationPolicy.canTransformBody(node, method, BodyFeature.STRINGS)) continue
         desugarStringConcats(method)
+        // Key chaining (keyChain != null only): group inline decode sites by straight-line basic
+        // block so a run of >=2 shares a per-method accumulator. Computed on the post-desugar,
+        // pre-replacement instructions; the snapshot below holds the same LDC nodes as keys.
+        val blockOf: Map<AbstractInsnNode, Int> = if (keyChain != null) basicBlockIds(method) else emptyMap()
+        val stringsInBlock = HashMap<Int, Int>()
+        if (keyChain != null) for (insn in method.instructions)
+          if (insn is LdcInsnNode && insn.cst is String) stringsInBlock.merge(blockOf.getValue(insn), 1, Int::plus)
+        val chains = HashMap<Int, BlockChain>()
+        var accLocal = -1
+        var decodedLocal = -1
         for (insn in InstructionEditor.snapshot(method)) {
           if (insn !is LdcInsnNode || insn.cst !is String) continue
           val value = insn.cst as String
@@ -76,11 +94,44 @@ class StringEncryptionTransformer(
           val keyShare = encrypted.key xor context xor (keySeed?.secret ?: 0)
           val inInterface = node.access and Opcodes.ACC_INTERFACE != 0
           if (modifiedUtf8Size(encrypted.payload) <= 65535) {
-            replacement.add(LdcInsnNode(encrypted.payload))
-            replacement.add(LdcInsnNode(keyShare))
-            replacement.add(LdcInsnNode(slot))
-            replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
-              "(Ljava/lang/String;II)Ljava/lang/String;", inInterface))
+            val block = if (keyChain != null) blockOf.getValue(insn) else -1
+            // Chain only when at least two inline-eligible string sites share one straight-line block.
+            if (keyChain != null && (stringsInBlock[block] ?: 0) >= 2) {
+              if (accLocal < 0) {
+                accLocal = method.maxLocals; method.maxLocals += 2
+                decodedLocal = method.maxLocals; method.maxLocals += 1
+              }
+              val chain = chains.getOrPut(block) { BlockChain(nonZero(random.nextInt())) }
+              val contribution = keyChain.accumulatorAt(
+                chain.runSalt, chain.siteSalts.toIntArray(), chain.plaintexts, chain.index)
+              // Seed the accumulator once, right before the run's first decode, so it re-seeds on
+              // every entry to the block (loops included).
+              if (chain.index == 0) keyChain.emitSeed(replacement, accLocal, chain.runSalt)
+              replacement.add(LdcInsnNode(encrypted.payload))
+              // Stored key is `keyShare ^ contribution`; the live accumulator is XORed back here, so
+              // an in-order run cancels to keyShare while a lifted/out-of-order site stays corrupted.
+              replacement.add(LdcInsnNode(keyShare xor contribution))
+              replacement.add(VarInsnNode(Opcodes.LLOAD, accLocal))
+              replacement.add(InsnNode(Opcodes.L2I))
+              replacement.add(InsnNode(Opcodes.IXOR))
+              replacement.add(LdcInsnNode(slot))
+              replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
+                "(Ljava/lang/String;II)Ljava/lang/String;", inInterface))
+              // Expose the decoded value so a strong mixer can fold it into the next advance.
+              replacement.add(InsnNode(Opcodes.DUP))
+              replacement.add(VarInsnNode(Opcodes.ASTORE, decodedLocal))
+              val siteSalt = nonZero(random.nextInt())
+              keyChain.emitAdvance(replacement, accLocal, siteSalt, decodedLocal)
+              chain.siteSalts.add(siteSalt)
+              chain.plaintexts.add(value)
+              chain.index++
+            } else {
+              replacement.add(LdcInsnNode(encrypted.payload))
+              replacement.add(LdcInsnNode(keyShare))
+              replacement.add(LdcInsnNode(slot))
+              replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
+                "(Ljava/lang/String;II)Ljava/lang/String;", inInterface))
+            }
           } else {
             var name: String
             do { name = uniqueName(node) } while (!reserved.add(name))
@@ -353,6 +404,35 @@ class StringEncryptionTransformer(
     var name: String
     do { name = "v$" + java.lang.Long.toUnsignedString(random.nextLong(), 36) } while (node.methods.any { it.name == name })
     return name
+  }
+
+  /** Per-method accumulator state for one straight-line run of chained decode sites. */
+  private class BlockChain(val runSalt: Int) {
+    val siteSalts = mutableListOf<Int>()
+    val plaintexts = mutableListOf<String>()
+    var index = 0
+  }
+
+  private fun nonZero(value: Int): Int = if (value == 0) 1 else value
+
+  /**
+   * Assigns each instruction a basic-block id. A new block begins at every [LabelNode] (so no block
+   * has an alternate entry point) and after every branch/switch/return/throw. Within a block,
+   * instructions run strictly in order whenever the block is entered, which is what makes a chained
+   * run's accumulator value deterministic at build time. Conservative (over-splitting is safe).
+   */
+  private fun basicBlockIds(method: MethodNode): Map<AbstractInsnNode, Int> {
+    val ids = HashMap<AbstractInsnNode, Int>()
+    var block = 0
+    var afterBoundary = false
+    for (insn in method.instructions) {
+      if (insn is LabelNode) block++ else if (afterBoundary) block++
+      ids[insn] = block
+      afterBoundary = insn is JumpInsnNode || insn is TableSwitchInsnNode || insn is LookupSwitchInsnNode ||
+        (insn is InsnNode && insn.opcode in intArrayOf(Opcodes.IRETURN, Opcodes.LRETURN, Opcodes.FRETURN,
+          Opcodes.DRETURN, Opcodes.ARETURN, Opcodes.RETURN, Opcodes.ATHROW))
+    }
+    return ids
   }
 
 }

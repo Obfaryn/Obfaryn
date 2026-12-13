@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.api.assembly
 
 import com.peco2282.obfaryn.api.*
+import com.peco2282.obfaryn.api.transformer.KeyChainMixer
 import com.peco2282.obfaryn.api.transformer.KeySeedSource
 import com.peco2282.obfaryn.api.transformer.TransformerRegistry
 import java.nio.file.Path
@@ -64,6 +65,16 @@ interface AssemblyContext {
    * carrier after the archive's digest is known. Default null for hosts that do not expose one.
    */
   val keySeed: KeySeedSource? get() = null
+
+  /**
+   * Active key-chain mixer when the host enabled execution-order key chaining (`chainedKeys` other
+   * than `OFF`), else null. The string pass threads a per-method accumulator through straight-line
+   * decode runs and routes its seed/advance and stored-key folding through this mixer (see
+   * [KeyChainMixer]), so a decode lifted out of its flow recovers the wrong key. The host supplies a
+   * weak, constant-based mixer; a provider may expose a stronger one that folds real decoded values.
+   * Default null for hosts that do not expose one.
+   */
+  val keyChain: KeyChainMixer? get() = null
 }
 
 /** Optional archive lifecycle work, supplied by packages rather than hard-coded in the engine. */

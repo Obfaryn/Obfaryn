@@ -16,6 +16,7 @@ import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.jar.JarReader
 import com.peco2282.obfaryn.core.jar.JarWriter
 import com.peco2282.obfaryn.core.io.ArtifactPaths.sameFile
+import com.peco2282.obfaryn.core.chain.SyntheticKeyChainMixer
 import com.peco2282.obfaryn.core.integrity.IntegrityKeyBindingSource
 import com.peco2282.obfaryn.core.keep.KeepNamePreservation
 import com.peco2282.obfaryn.core.keep.KeepRules
@@ -246,6 +247,14 @@ class Obfuscator(
       while (context.hasClass(helperName) || context.hasResource("$helperName.class"))
       IntegrityKeyBindingSource(random.nextInt(), helperName)
     } else null
+    // Execution-order key chaining: a weak, constant-based mixer for LINEAR; DOMINATOR is not built
+    // yet. OFF allocates nothing and leaves output byte-identical. Independent of dry-run (pure
+    // bytecode, no archive dependency).
+    val keyChainMixer = when (config.chainedKeys) {
+      ChainedKeys.OFF -> null
+      ChainedKeys.LINEAR -> SyntheticKeyChainMixer()
+      ChainedKeys.DOMINATOR -> error("chainedKeys=DOMINATOR is not yet implemented; use LINEAR")
+    }
     context.transformationInputs = object : TransformationInputs {
       override fun isApplicationClass(internalName: String) =
         applicationRoots.any { (context.originalClassNames[internalName] ?: internalName).startsWith("$it/") }
@@ -276,6 +285,7 @@ class Obfuscator(
       override val random = random
       override fun outputProcessor(processor: OutputProcessor) { processors += processor }
       override val keySeed = keySeedSource
+      override val keyChain = keyChainMixer
     }
     val orderedPipeline = TransformerPipeline().apply {
       if (customTransformers != null) customTransformers!!.forEach(::add)

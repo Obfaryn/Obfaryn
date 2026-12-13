@@ -183,6 +183,8 @@ open class VirtualizationOptions {
  * @property integrityPublicKey The path to the public key file used for verifying integrity checks.
  * @property integrityKeyBinding Couples the integrity digest to the string-encryption key: `off`
  *   (default), `detect` (verify only), or `key` (bind; requires integrity keys).
+ * @property chainedKeys Chains string-decryption keys to execution order so a decode lifted out of
+ *   its flow recovers the wrong key: `off` (default, byte-identical) or `linear` (straight-line runs).
  * @property rename Encapsulates options for renaming classes, methods, and fields.
  *
  * @constructor Creates a Gradle extension with default configuration values.
@@ -288,6 +290,7 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   var integrityPrivateKey: String? = null
   var integrityPublicKey: String? = null
   var integrityKeyBinding: String = "off"
+  var chainedKeys: String = "off"
   val rename = RenameOptions()
   val string = StringOptions(this)
   val number = NumberOptions(this)

@@ -12,6 +12,20 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Execution-order key chaining. A new `chainedKeys` option (`off` default / `linear`;
+  `--chained-keys` on the CLI, `chainedKeys` in the Gradle DSL) threads a hidden per-method `long`
+  accumulator through each straight-line run of two or more string-decode sites, folding it into the
+  stored key and XORing the live accumulator back at the call site. An in-order run decodes exactly as
+  before; a decode lifted out of its flow (copied into a scratch program, or the decoder invoked
+  headlessly) recovers the wrong key. `off` is byte-identical to builds without the option. The OSS
+  accumulator mixes only per-build constants (a weak, constant-foldable base); the new `KeyChainMixer`
+  extension point (`AssemblyContext.keyChain`) lets a provider fold real decoded values in so a later
+  site's key cannot be recovered without decoding the earlier ones in order. Raises the cost of
+  lifting a single decode; not secrecy, and removable by whole-program normalization. The cross-block
+  `dominator` mode is reserved and not yet implemented.
+
 ## [1.8.0]
 
 ### Added

@@ -43,7 +43,8 @@ class StandardPackage internal constructor(
     // and exposes it here, so the string key path and any extension share one source. Null under
     // OFF/DETECT or dry-run, leaving behavior byte-identical to builds without the option.
     val keySeedSource = context.keySeed as? IntegrityKeyBindingSource
-    val strings = StringEncryptionTransformer(config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource)
+    val strings = StringEncryptionTransformer(
+      config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
     val hasScope = context.applicationPackages.isNotEmpty()
     require(!(config.protectionLevel == ProtectionLevel.STRONG || config.callIndirection || config.integerArithmetic) || hasScope) {

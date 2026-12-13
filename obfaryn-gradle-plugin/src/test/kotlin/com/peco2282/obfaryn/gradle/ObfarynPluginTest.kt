@@ -287,6 +287,20 @@ class ObfarynPluginTest {
     assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
   }
 
+  @Test fun chainedKeysMapsCaseInsensitivelyAndRejectsUnknown() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertEquals(com.peco2282.obfaryn.core.ChainedKeys.OFF,
+      extension.toObfuscationConfig(project, emptyList()).chainedKeys)
+    extension.chainedKeys = "Linear"
+    assertEquals(com.peco2282.obfaryn.core.ChainedKeys.LINEAR,
+      extension.toObfuscationConfig(project, emptyList()).chainedKeys)
+    extension.chainedKeys = "dominator"
+    assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
+    extension.chainedKeys = "nonsense"
+    assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
+  }
+
   @Test fun nestedDslConfiguresTransformationsAndOutputPaths() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     Files.writeString(dir.resolve("build.gradle.kts"), """

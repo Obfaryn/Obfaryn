@@ -48,6 +48,24 @@ enum class ProtectionLevel { STANDARD, STRONG }
 enum class IntegrityKeyBinding { OFF, DETECT, KEY }
 
 /**
+ * Chains string-decryption keys to execution order so a decode lifted out of its normal flow
+ * recovers the wrong key.
+ *
+ * `OFF` keeps today's behavior and produces byte-identical output. `LINEAR` threads a hidden,
+ * per-method `long` accumulator through each maximal straight-line run of string-decode sites: a
+ * site's stored key is baked against the run's build-time-deterministic accumulator value, and the
+ * live accumulator is folded back at the call site, so an in-order run recovers the true key while a
+ * single site invoked standalone or out of order (as a headless script or a lifted snippet would)
+ * gets a corrupted key. `DOMINATOR` (not yet implemented) will extend the chain across basic blocks
+ * via a dominator analysis.
+ *
+ * The OSS accumulator is a synthetic, constant-foldable base; a paid-tier provider folds real
+ * decoded/branch values into it so the chain is not statically recoverable. This raises the cost of
+ * lifting a single decode; it is not secrecy and does not survive whole-program normalization.
+ */
+enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
+
+/**
  * Options for one [Obfuscator.obfuscate] invocation.
  *
  * Defaults enable metadata/debug cleanup and conservative literal and name transformations.
@@ -106,6 +124,8 @@ enum class IntegrityKeyBinding { OFF, DETECT, KEY }
  * @property integrityKeyBinding Couples the integrity digest to the string-encryption key path.
  *   `OFF`/`DETECT` keep today's behavior; `KEY` binds the key to a whole-archive digest and requires
  *   integrity keys. Bypassed under [dryRun]. See `IntegrityKeyBinding`.
+ * @property chainedKeys Chains string-decryption keys to execution order. `OFF` is byte-identical;
+ *   `LINEAR` makes a single decode lifted out of its flow recover the wrong key. See `ChainedKeys`.
  * @property virtualizationRuntimeGroupSize Maximum methods per same-package runtime group; must be positive.
  * @property virtualizationMode Legacy selection mode; prefer [virtualizationSelectionMode].
  * @property virtualizationReport Optional JSON eligibility-report destination.
@@ -160,6 +180,7 @@ data class ObfuscationConfig(
   val integrityPrivateKey: Path? = null,
   val integrityPublicKey: Path? = null,
   val integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF,
+  val chainedKeys: ChainedKeys = ChainedKeys.OFF,
   val virtualizationRuntimeGroupSize: Int = 8,
   val virtualizationMode: VirtualizationSelectionMode = VirtualizationSelectionMode.STRICT,
   val virtualizationReport: Path? = null,
