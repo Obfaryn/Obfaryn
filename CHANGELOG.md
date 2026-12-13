@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.10.0]
+
 ### Added
 
 - Key-material splitting. A new `splitKeyMaterial` option (`false` default; `--split-key-material` on
