@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.8.0]
+
 ### Added
 
 - Integrity key binding. A new `integrityKeyBinding` option (`off` default / `detect` / `key`;
