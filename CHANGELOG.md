@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.9.0]
+
 ### Added
 
 - Execution-order key chaining. A new `chainedKeys` option (`off` default / `linear`;
