@@ -719,21 +719,18 @@
       "source": "Hide a resource entry from resource-rewriting passes.",
       "sourceHash": "7cd5cd32a32dd03125bfccf1c9ed57d980dbd9e0dd8826e69297c6b925360522",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.assembly/-assembly-context/index.html#paragraph-15": {
       "source": "Registers output work in package order. afterWrite is never called for dry runs.",
       "sourceHash": "e8361acaceee493144e8796fafcf3009867bf84e12140b949b43d753d93d90f0",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.assembly/-assembly-context/index.html#paragraph-16": {
       "source": "Protect a dependency/key from being overwritten by the host's artifact destinations.",
       "sourceHash": "36e2d94967b558682a72dd7b8e7daa54920dfd6d2cd62166c53d233dc7e4405c",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.assembly/-assembly-context/index.html#paragraph-2": {
@@ -809,7 +806,6 @@
         "<code class=\"lang-kotlin\">OFF</code>",
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html\">KeyChainMixer</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.assembly/-assembly-context/key-seed.html#paragraph-0": {
@@ -820,7 +816,6 @@
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-key-seed-source/secret.html\">KeySeedSource.secret</a>",
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-key-seed-source/emit-seed-correction.html\">KeySeedSource.emitSeedCorrection</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.assembly/-assembly-context/key-shards.html#paragraph-0": {
@@ -830,7 +825,6 @@
         "<code class=\"lang-kotlin\">splitKeyMaterial</code>",
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-key-shard-writer/index.html\">KeyShardWriter</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.assembly/-assembly-context/options.html#paragraph-0": {
@@ -1107,6 +1101,474 @@
       "source": "ServiceLoader entry point. Merely installing a provider never selects its package.",
       "sourceHash": "878f1ed3e8a7b8fbfe8857f8775f2a7f451949cd362063c7a3a829ad418fcdb5",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/first.html#paragraph-0": {
+      "source": "The first instruction node (may be a pseudo-node such as a label).",
+      "sourceHash": "67c5ae44de3067fe88ad569ba6806ed1adb36544af686918032e70a3c24a3591",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-0": {
+      "source": "A basic block: a maximal run of instructions entered only at its first instruction and left only at its last. ZXQOBFARYN0QXZ are references into the original method (not copies), in document order, and include pseudo-nodes (labels, line numbers, frames); leader and terminal decisions look only at real instructions (opcode ZXQOBFARYN1QXZ).",
+      "sourceHash": "bed945ed77aa4a9c7cd7d7c469aa64e6001d531f6691334f7ab8f1c0d9728677",
+      "protectedNodes": [
+        "<a href=\"instructions.html\">instructions</a>",
+        "<code class=\"lang-kotlin\">&gt;= 0</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-1": {
+      "source": "The first instruction node (may be a pseudo-node such as a label).",
+      "sourceHash": "67c5ae44de3067fe88ad569ba6806ed1adb36544af686918032e70a3c24a3591",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-2": {
+      "source": "stable position of this block in the owning graph's ZXQOBFARYN0QXZ, assigned in document order (ascending by the block's first instruction).",
+      "sourceHash": "315f9673e38b0a4497b2cb714ed64bf3f163abd7ca86c12e97e866d765973e05",
+      "protectedNodes": [
+        "<a href=\"../-control-flow-graph/blocks.html\">ControlFlowGraph.blocks</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-3": {
+      "source": "the block's instruction nodes, in document order.",
+      "sourceHash": "6c39f975f4a3598febf2ec5b8453e28a4918dce0261a398075f5ef9eff08594f",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-4": {
+      "source": "Whether this is the method's entry block (contains the first instruction).",
+      "sourceHash": "0910abcd531c6586cf81ac17bbf1dbfbb40d1fb14ff6ad9a47967d5f1974657a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-5": {
+      "source": "Whether this block ends the method: its last real instruction is a ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ.",
+      "sourceHash": "749c8866c140e1f40d548ef374af20dd169d6a7660e21197ffb4da28931956b7",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">return</code>",
+        "<code class=\"lang-kotlin\">athrow</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-6": {
+      "source": "Whether this block is reachable from the entry via forward edges (exception edges included).",
+      "sourceHash": "68929a25d0dc00b7c25bebf9a3c12e48c022d837ed5a5776f59a110738296993",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-7": {
+      "source": "The last <strong>real</strong> instruction (opcode ZXQOBFARYN0QXZ) that ends the block, or ZXQOBFARYN1QXZ if it has none.",
+      "sourceHash": "a8a9ed57dcf17fcd783246be67dce15d2f6432070a3017c9d19045b9543a0aeb",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">&gt;= 0</code>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-8": {
+      "source": "Incoming edges. Order follows the owning blocks' ZXQOBFARYN0QXZ order.",
+      "sourceHash": "32fb562f1ba8b0c15694a3094295a6ac361bb30ef6de82d2de518d3b4e4c96f1",
+      "protectedNodes": [
+        "<a href=\"--index--.html\">index</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/index.html#paragraph-9": {
+      "source": "Outgoing edges, in a stable order (fall-through/jump order, then switch cases, then exceptions).",
+      "sourceHash": "f8877f52c75b9e684b9edd13e33d6cfe2cf85992b17e61dd919df0a1c1da2636",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/is-entry.html#paragraph-0": {
+      "source": "Whether this is the method's entry block (contains the first instruction).",
+      "sourceHash": "0910abcd531c6586cf81ac17bbf1dbfbb40d1fb14ff6ad9a47967d5f1974657a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/is-exit.html#paragraph-0": {
+      "source": "Whether this block ends the method: its last real instruction is a ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ.",
+      "sourceHash": "749c8866c140e1f40d548ef374af20dd169d6a7660e21197ffb4da28931956b7",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">return</code>",
+        "<code class=\"lang-kotlin\">athrow</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/is-reachable.html#paragraph-0": {
+      "source": "Whether this block is reachable from the entry via forward edges (exception edges included).",
+      "sourceHash": "68929a25d0dc00b7c25bebf9a3c12e48c022d837ed5a5776f59a110738296993",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/last.html#paragraph-0": {
+      "source": "The last <strong>real</strong> instruction (opcode ZXQOBFARYN0QXZ) that ends the block, or ZXQOBFARYN1QXZ if it has none.",
+      "sourceHash": "a8a9ed57dcf17fcd783246be67dce15d2f6432070a3017c9d19045b9543a0aeb",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">&gt;= 0</code>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/predecessors.html#paragraph-0": {
+      "source": "Incoming edges. Order follows the owning blocks' ZXQOBFARYN0QXZ order.",
+      "sourceHash": "32fb562f1ba8b0c15694a3094295a6ac361bb30ef6de82d2de518d3b4e4c96f1",
+      "protectedNodes": [
+        "<a href=\"--index--.html\">index</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-basic-block/successors.html#paragraph-0": {
+      "source": "Outgoing edges, in a stable order (fall-through/jump order, then switch cases, then exceptions).",
+      "sourceHash": "f8877f52c75b9e684b9edd13e33d6cfe2cf85992b17e61dd919df0a1c1da2636",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-edge/index.html#paragraph-0": {
+      "source": "A control-flow edge from ZXQOBFARYN0QXZ to ZXQOBFARYN1QXZ of the given ZXQOBFARYN2QXZ. For an ZXQOBFARYN3QXZ edge, ZXQOBFARYN4QXZ is the caught type in JVM internal form (e.g. ZXQOBFARYN5QXZ), or ZXQOBFARYN6QXZ for a ZXQOBFARYN7QXZ/catch-all handler; it is ZXQOBFARYN8QXZ for every non-exception edge.",
+      "sourceHash": "043ec9cb76fdf183402cd19a3d2b9ce99a9a9b163f50f5df12df3cdeaa5ad71c",
+      "protectedNodes": [
+        "<a href=\"from.html\">from</a>",
+        "<a href=\"to.html\">to</a>",
+        "<a href=\"kind.html\">kind</a>",
+        "<a href=\"../-edge-kind/-e-x-c-e-p-t-i-o-n/index.html\">EdgeKind.EXCEPTION</a>",
+        "<a href=\"handler-type.html\">handlerType</a>",
+        "<code class=\"lang-kotlin\">java/lang/Exception</code>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">finally</code>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-edge/index.html#paragraph-1": {
+      "source": "the source block.",
+      "sourceHash": "d3c8534f9816ab16fff7718f0d4718e589275277f66c6257495ba6286668a274",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-edge/index.html#paragraph-2": {
+      "source": "the handler's caught type for an exception edge, else ZXQOBFARYN0QXZ.",
+      "sourceHash": "1348344786522e54b1c44724f7517e5b21acad50e0ea6ea08889504a03857e0a",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-edge/index.html#paragraph-3": {
+      "source": "why control moves along this edge.",
+      "sourceHash": "9d7ea00971fb6718695535fd91ef6b78b7065f7438a432cb6c6c92a95a7a45dd",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-edge/index.html#paragraph-4": {
+      "source": "the target block.",
+      "sourceHash": "b624ec96f553a3d33e83a98ee1afa1bd3059be4b683a6573e55937add9bb46b7",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/-companion/index.html#paragraph-0": {
+      "source": "Builds the CFG of ZXQOBFARYN0QXZ without modifying it. Throws ZXQOBFARYN1QXZ if the method uses the deprecated ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ subroutine instructions, which are not modelled; use ZXQOBFARYN4QXZ to get ZXQOBFARYN5QXZ in that case instead of an exception.",
+      "sourceHash": "f761852eb0e696e5a6c555da0d1918e8256b3a4bf288442c0ced63ba4484cdb8",
+      "protectedNodes": [
+        "<a href=\"of.html\">method</a>",
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html\">IllegalArgumentException</a>",
+        "<code class=\"lang-kotlin\">jsr</code>",
+        "<code class=\"lang-kotlin\">ret</code>",
+        "<a href=\"of-or-null.html\">ofOrNull</a>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/-companion/index.html#paragraph-1": {
+      "source": "Like ZXQOBFARYN0QXZ, but returns ZXQOBFARYN1QXZ for a method using ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ (the one case ZXQOBFARYN4QXZ rejects) rather than throwing. A body-less or empty method still yields an empty graph (not ZXQOBFARYN5QXZ).",
+      "sourceHash": "5474e369be7d94268e3a3f436511885c83ac5dae510960acf250e5886514993c",
+      "protectedNodes": [
+        "<a href=\"of.html\">of</a>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">jsr</code>",
+        "<code class=\"lang-kotlin\">ret</code>",
+        "<a href=\"of.html\">of</a>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/-companion/of-or-null.html#paragraph-0": {
+      "source": "Like ZXQOBFARYN0QXZ, but returns ZXQOBFARYN1QXZ for a method using ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ (the one case ZXQOBFARYN4QXZ rejects) rather than throwing. A body-less or empty method still yields an empty graph (not ZXQOBFARYN5QXZ).",
+      "sourceHash": "5474e369be7d94268e3a3f436511885c83ac5dae510960acf250e5886514993c",
+      "protectedNodes": [
+        "<a href=\"of.html\">of</a>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">jsr</code>",
+        "<code class=\"lang-kotlin\">ret</code>",
+        "<a href=\"of.html\">of</a>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/-companion/of.html#paragraph-0": {
+      "source": "Builds the CFG of ZXQOBFARYN0QXZ without modifying it. Throws ZXQOBFARYN1QXZ if the method uses the deprecated ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ subroutine instructions, which are not modelled; use ZXQOBFARYN4QXZ to get ZXQOBFARYN5QXZ in that case instead of an exception.",
+      "sourceHash": "f761852eb0e696e5a6c555da0d1918e8256b3a4bf288442c0ced63ba4484cdb8",
+      "protectedNodes": [
+        "<a href=\"of.html\">method</a>",
+        "<a href=\"https://kotlinlang.org/api/core/kotlin-stdlib/kotlin/-illegal-argument-exception/index.html\">IllegalArgumentException</a>",
+        "<code class=\"lang-kotlin\">jsr</code>",
+        "<code class=\"lang-kotlin\">ret</code>",
+        "<a href=\"of-or-null.html\">ofOrNull</a>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/block-containing.html#paragraph-0": {
+      "source": "The block that contains ZXQOBFARYN0QXZ, or ZXQOBFARYN1QXZ if ZXQOBFARYN2QXZ is not an instruction of the method this graph was built from.",
+      "sourceHash": "1a61b06ab1fcd7cd78a3a31c9f55e605d231e823362b607d056ae39e0fdf0946",
+      "protectedNodes": [
+        "<a href=\"block-containing.html\">insn</a>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<a href=\"block-containing.html\">insn</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/index.html#paragraph-0": {
+      "source": "The control-flow graph of one method, built by ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ and immutable thereafter. Blocks are listed in document order (so ZXQOBFARYN2QXZ, when present, is ZXQOBFARYN3QXZ). The graph is a snapshot: editing the method's instruction list afterwards invalidates it and it must be rebuilt.",
+      "sourceHash": "be343f2894c141c90f683c76409bf4a9a1221bb0522adad4a5a85ebc193cf123",
+      "protectedNodes": [
+        "<a href=\"-companion/of.html\">of</a>",
+        "<a href=\"-companion/of-or-null.html\">ofOrNull</a>",
+        "<a href=\"entry.html\">entry</a>",
+        "<code class=\"lang-kotlin\">blocks.first()</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/index.html#paragraph-1": {
+      "source": "all basic blocks, in ascending ZXQOBFARYN0QXZ (document) order.",
+      "sourceHash": "9a09643cc9ee2fb7fe6cf45a2334e6d587f4f6a7bfb48edc6b2b8b0062d78590",
+      "protectedNodes": [
+        "<a href=\"../-basic-block/--index--.html\">BasicBlock.index</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/index.html#paragraph-2": {
+      "source": "the entry block, or ZXQOBFARYN0QXZ for a body-less or empty method.",
+      "sourceHash": "41b68259b8b8ca16eb7ed75bbea5d8ce99961d4ef93da048442c427f7dba9f70",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/index.html#paragraph-3": {
+      "source": "the blocks not reachable from ZXQOBFARYN0QXZ (a subset of ZXQOBFARYN1QXZ).",
+      "sourceHash": "3421badb77803e21973c1784e22c0ada542dfa749d4a75b88ca173bd8ec5eaba",
+      "protectedNodes": [
+        "<a href=\"entry.html\">entry</a>",
+        "<a href=\"blocks.html\">blocks</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-control-flow-graph/index.html#paragraph-4": {
+      "source": "The block that contains ZXQOBFARYN0QXZ, or ZXQOBFARYN1QXZ if ZXQOBFARYN2QXZ is not an instruction of the method this graph was built from.",
+      "sourceHash": "1a61b06ab1fcd7cd78a3a31c9f55e605d231e823362b607d056ae39e0fdf0946",
+      "protectedNodes": [
+        "<a href=\"block-containing.html\">insn</a>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<a href=\"block-containing.html\">insn</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/-c-o-n-d-i-t-i-o-n-a-l/index.html#paragraph-0": {
+      "source": "One side of a conditional jump (ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ).",
+      "sourceHash": "92ecd38d4e71ccdfae97d29f106defd32b29b81cc6da20f0b56d849450eabfd9",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">ifxx</code>",
+        "<code class=\"lang-kotlin\">if_icmpxx</code>",
+        "<code class=\"lang-kotlin\">if_acmpxx</code>",
+        "<code class=\"lang-kotlin\">ifnull</code>",
+        "<code class=\"lang-kotlin\">ifnonnull</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/-e-x-c-e-p-t-i-o-n/index.html#paragraph-0": {
+      "source": "From a block inside a ZXQOBFARYN0QXZ range to a ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ handler entry.",
+      "sourceHash": "d2f76ef1258e71718a5e7d6dfea7e5ba3147eadf795504cabd6a8ec7391148d7",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">try</code>",
+        "<code class=\"lang-kotlin\">catch</code>",
+        "<code class=\"lang-kotlin\">finally</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/-f-a-l-l_-t-h-r-o-u-g-h/index.html#paragraph-0": {
+      "source": "Falls straight into the next block (the instruction after a non-jumping block tail).",
+      "sourceHash": "10b45cbdc2aafe85af168884f879dc29605a3c7b42bcebaafb30084f1c2f9cf6",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/-s-w-i-t-c-h/index.html#paragraph-0": {
+      "source": "One case or the ZXQOBFARYN0QXZ of a ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ.",
+      "sourceHash": "6fd332e948824d0c20e10884856f6bdfb990a405550c85dad0aa5d08f1453ba4",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">default</code>",
+        "<code class=\"lang-kotlin\">tableswitch</code>",
+        "<code class=\"lang-kotlin\">lookupswitch</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/-u-n-c-o-n-d-i-t-i-o-n-a-l/index.html#paragraph-0": {
+      "source": "An unconditional ZXQOBFARYN0QXZ to its single target.",
+      "sourceHash": "ba61e381f04e0b12181b03b4a98bc0117825ee8bd68261b5fcab785cbdc9c48a",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">goto</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/index.html#paragraph-0": {
+      "source": "The kind of control transfer a ZXQOBFARYN0QXZ represents. ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ terminals have no successor and so produce no edge.",
+      "sourceHash": "aea409f74af14ef8b67778f8cfaf3aeb66927155f5668d359d20d19aa96387f6",
+      "protectedNodes": [
+        "<a href=\"../-control-flow-edge/index.html\">ControlFlowEdge</a>",
+        "<code class=\"lang-kotlin\">return</code>",
+        "<code class=\"lang-kotlin\">athrow</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/index.html#paragraph-1": {
+      "source": "Falls straight into the next block (the instruction after a non-jumping block tail).",
+      "sourceHash": "10b45cbdc2aafe85af168884f879dc29605a3c7b42bcebaafb30084f1c2f9cf6",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/index.html#paragraph-2": {
+      "source": "An unconditional ZXQOBFARYN0QXZ to its single target.",
+      "sourceHash": "ba61e381f04e0b12181b03b4a98bc0117825ee8bd68261b5fcab785cbdc9c48a",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">goto</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/index.html#paragraph-3": {
+      "source": "One side of a conditional jump (ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ).",
+      "sourceHash": "92ecd38d4e71ccdfae97d29f106defd32b29b81cc6da20f0b56d849450eabfd9",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">ifxx</code>",
+        "<code class=\"lang-kotlin\">if_icmpxx</code>",
+        "<code class=\"lang-kotlin\">if_acmpxx</code>",
+        "<code class=\"lang-kotlin\">ifnull</code>",
+        "<code class=\"lang-kotlin\">ifnonnull</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/index.html#paragraph-4": {
+      "source": "One case or the ZXQOBFARYN0QXZ of a ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ.",
+      "sourceHash": "6fd332e948824d0c20e10884856f6bdfb990a405550c85dad0aa5d08f1453ba4",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">default</code>",
+        "<code class=\"lang-kotlin\">tableswitch</code>",
+        "<code class=\"lang-kotlin\">lookupswitch</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/-edge-kind/index.html#paragraph-5": {
+      "source": "From a block inside a ZXQOBFARYN0QXZ range to a ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ handler entry.",
+      "sourceHash": "d2f76ef1258e71718a5e7d6dfea7e5ba3147eadf795504cabd6a8ec7391148d7",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">try</code>",
+        "<code class=\"lang-kotlin\">catch</code>",
+        "<code class=\"lang-kotlin\">finally</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/index.html#paragraph-0": {
+      "source": "A basic block: a maximal run of instructions entered only at its first instruction and left only at its last. ZXQOBFARYN0QXZ are references into the original method (not copies), in document order, and include pseudo-nodes (labels, line numbers, frames); leader and terminal decisions look only at real instructions (opcode ZXQOBFARYN1QXZ).",
+      "sourceHash": "bed945ed77aa4a9c7cd7d7c469aa64e6001d531f6691334f7ab8f1c0d9728677",
+      "protectedNodes": [
+        "<a href=\"-basic-block/instructions.html\">instructions</a>",
+        "<code class=\"lang-kotlin\">&gt;= 0</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/index.html#paragraph-1": {
+      "source": "A control-flow edge from ZXQOBFARYN0QXZ to ZXQOBFARYN1QXZ of the given ZXQOBFARYN2QXZ. For an ZXQOBFARYN3QXZ edge, ZXQOBFARYN4QXZ is the caught type in JVM internal form (e.g. ZXQOBFARYN5QXZ), or ZXQOBFARYN6QXZ for a ZXQOBFARYN7QXZ/catch-all handler; it is ZXQOBFARYN8QXZ for every non-exception edge.",
+      "sourceHash": "043ec9cb76fdf183402cd19a3d2b9ce99a9a9b163f50f5df12df3cdeaa5ad71c",
+      "protectedNodes": [
+        "<a href=\"-control-flow-edge/from.html\">from</a>",
+        "<a href=\"-control-flow-edge/to.html\">to</a>",
+        "<a href=\"-control-flow-edge/kind.html\">kind</a>",
+        "<a href=\"-edge-kind/-e-x-c-e-p-t-i-o-n/index.html\">EdgeKind.EXCEPTION</a>",
+        "<a href=\"-control-flow-edge/handler-type.html\">handlerType</a>",
+        "<code class=\"lang-kotlin\">java/lang/Exception</code>",
+        "<code class=\"lang-kotlin\">null</code>",
+        "<code class=\"lang-kotlin\">finally</code>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/index.html#paragraph-2": {
+      "source": "The control-flow graph of one method, built by ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ and immutable thereafter. Blocks are listed in document order (so ZXQOBFARYN2QXZ, when present, is ZXQOBFARYN3QXZ). The graph is a snapshot: editing the method's instruction list afterwards invalidates it and it must be rebuilt.",
+      "sourceHash": "be343f2894c141c90f683c76409bf4a9a1221bb0522adad4a5a85ebc193cf123",
+      "protectedNodes": [
+        "<a href=\"-control-flow-graph/-companion/of.html\">of</a>",
+        "<a href=\"-control-flow-graph/-companion/of-or-null.html\">ofOrNull</a>",
+        "<a href=\"-control-flow-graph/entry.html\">entry</a>",
+        "<code class=\"lang-kotlin\">blocks.first()</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.cfg/index.html#paragraph-3": {
+      "source": "The kind of control transfer a ZXQOBFARYN0QXZ represents. ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ terminals have no successor and so produce no edge.",
+      "sourceHash": "aea409f74af14ef8b67778f8cfaf3aeb66927155f5668d359d20d19aa96387f6",
+      "protectedNodes": [
+        "<a href=\"-control-flow-edge/index.html\">ControlFlowEdge</a>",
+        "<code class=\"lang-kotlin\">return</code>",
+        "<code class=\"lang-kotlin\">athrow</code>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.context/-resource-entry/index.html#paragraph-0": {
@@ -1584,7 +2046,6 @@
         "<code class=\"lang-kotlin\">j</code>",
         "<code class=\"lang-kotlin\">j &lt; index</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/emit-advance.html#paragraph-0": {
@@ -1599,7 +2060,6 @@
         "<a href=\"emit-advance.html\">accLocal</a>",
         "<a href=\"emit-advance.html\">decodedLocal</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/emit-seed.html#paragraph-0": {
@@ -1611,7 +2071,6 @@
         "<a href=\"emit-seed.html\">accLocal</a>",
         "<a href=\"emit-seed.html\">runSalt</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-0": {
@@ -1620,7 +2079,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">ObfuscationConfig.ChainedKeys</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-1": {
@@ -1629,7 +2087,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">long</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-2": {
@@ -1639,7 +2096,6 @@
         "<a href=\"emit-seed.html\">emitSeed</a>",
         "<code class=\"lang-kotlin\">accLocal</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-3": {
@@ -1648,7 +2104,6 @@
       "protectedNodes": [
         "<a href=\"accumulator-at.html\">accumulatorAt</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-4": {
@@ -1659,7 +2114,6 @@
         "<code class=\"lang-kotlin\">decodedLocal</code>",
         "<a href=\"emit-advance.html\">emitAdvance</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-5": {
@@ -1672,7 +2126,6 @@
         "<a href=\"accumulator-at.html\">accumulatorAt</a>",
         "<a href=\"../-key-seed-source/index.html\">KeySeedSource</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-6": {
@@ -1684,7 +2137,6 @@
         "<a href=\"accumulator-at.html\">accumulatorAt</a>",
         "<code class=\"lang-kotlin\">priorPlaintexts</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-7": {
@@ -1702,7 +2154,6 @@
         "<code class=\"lang-kotlin\">j</code>",
         "<code class=\"lang-kotlin\">j &lt; index</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-8": {
@@ -1717,7 +2168,6 @@
         "<a href=\"emit-advance.html\">accLocal</a>",
         "<a href=\"emit-advance.html\">decodedLocal</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html#paragraph-9": {
@@ -1729,7 +2179,6 @@
         "<a href=\"emit-seed.html\">accLocal</a>",
         "<a href=\"emit-seed.html\">runSalt</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/emit-seed-correction.html#paragraph-0": {
@@ -1743,14 +2192,12 @@
         "<a href=\"emit-seed-correction.html\">carrier</a>",
         "<code class=\"lang-kotlin\">maxStack</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-0": {
       "source": "Binds an encryption key path to a whole-program integrity digest, so that a single decryption site cannot be reversed in isolation and the runtime seed term cannot be stripped without corrupting the key.",
       "sourceHash": "b7fda096d73c5589c01706661d332a4dc6eaf8459838866371c15d0e0fcbc2d2",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-1": {
@@ -1767,7 +2214,6 @@
         "<code class=\"lang-kotlin\">D_runtime == D_build</code>",
         "<code class=\"lang-kotlin\">D_runtime != D_build</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-2": {
@@ -1781,14 +2227,12 @@
         "<code class=\"lang-kotlin\">^ keySeed()</code>",
         "<code class=\"lang-kotlin\">trueKey ^ D_build</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-3": {
       "source": "This raises the cost of local, single-site reversal (it now requires faithfully recomputing the whole-archive digest); it does <strong>not</strong> make reversal impossible and makes no secrecy guarantee.",
       "sourceHash": "79eb1276f2a945ccda222b9b18887b862dd65d54390910f4a7330765737af0f6",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-4": {
@@ -1798,7 +2242,6 @@
         "<a href=\"secret.html\">secret</a>",
         "<code class=\"lang-kotlin\">D_build</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-5": {
@@ -1808,7 +2251,6 @@
         "<code class=\"lang-kotlin\">stored = trueKey ^ secret</code>",
         "<code class=\"lang-kotlin\">D_build</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html#paragraph-6": {
@@ -1822,7 +2264,6 @@
         "<a href=\"emit-seed-correction.html\">carrier</a>",
         "<code class=\"lang-kotlin\">maxStack</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/secret.html#paragraph-0": {
@@ -1832,7 +2273,6 @@
         "<code class=\"lang-kotlin\">stored = trueKey ^ secret</code>",
         "<code class=\"lang-kotlin\">D_build</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-shard-writer/disperse.html#paragraph-0": {
@@ -1844,7 +2284,6 @@
         "<a href=\"disperse.html\">baseName</a>",
         "<a href=\"disperse.html\">key</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-shard-writer/index.html#paragraph-0": {
@@ -1857,14 +2296,12 @@
         "<a href=\"../-key-shard/index.html\">KeyShard</a>",
         "<code class=\"lang-kotlin\">key</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-shard-writer/index.html#paragraph-1": {
       "source": "This is the weak-reference base: reassembly is a pure function an analyst can follow by reading every shard. The strength of making a lifted/headless decode fail comes from the provider also binding the reassembled key to a runtime-context term (an init-injected value, the integrity digest, a debugger-detection result) that a decode out of its normal flow does not reproduce. It raises the cost of lifting the key; it is not secrecy by itself.",
       "sourceHash": "5098e9e8f249ef99c2046f185f5b8c9442430150c31f8ba4c0b2e6d8f0808e38",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-shard-writer/index.html#paragraph-2": {
@@ -1876,7 +2313,6 @@
         "<a href=\"disperse.html\">baseName</a>",
         "<a href=\"disperse.html\">key</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-shard/index.html#paragraph-0": {
@@ -1886,7 +2322,6 @@
         "<a href=\"path.html\">path</a>",
         "<a href=\"bytes.html\">bytes</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-mapping-format/-f-o-r-m-a-t_-v-e-r-s-i-o-n.html#paragraph-0": {
@@ -3762,28 +4197,24 @@
       "source": "A positive relative selection weight.",
       "sourceHash": "363836c7a6faae4cfab09d2cdfa2f5bec08a66c3b1add5aefd53b8f2f5935ddd",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/index.html#paragraph-24": {
       "source": "Visits a snapshot of classes and methods allowed by the host's body policy. Newly added methods are not visited. This checks permission, not bytecode eligibility; callers must still check constructors, abstract/native methods and supported instructions.",
       "sourceHash": "dd9bc9103d81eb7fb3c06d43ea1836ccda91f07201464ff5944d518e1e0eacce",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/index.html#paragraph-25": {
       "source": "Feature-aware variant; legacy policy restrictions always remain in force.",
       "sourceHash": "0f289a3d41da08927c063b2c6650c7a09d260ad8c842552c44f2801c0afb0798",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/index.html#paragraph-26": {
       "source": "Finds an unused method name, conservatively avoiding every existing overload.",
       "sourceHash": "7c943d965be90f231a0a2b269720b5f6474e55b8ae744de307e61968cfe24fd9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/index.html#paragraph-3": {
@@ -10652,14 +11083,12 @@
       "source": "Enables verification of the output bytecode to ensure correctness.",
       "sourceHash": "37dfd78d95e3a6531d57ab4250463053617521b75f57cb2ad44493b7cc2f80a5",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-38": {
       "source": "Configures a fresh registry per execution; create stateful passes inside this block.",
       "sourceHash": "f26e27ae87b3b967e58a69a6cd3102ae6cc078d1cdbcc0ac928a3e3bd798036e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-39": {
@@ -10669,7 +11098,6 @@
         "<a href=\"profile.html\">profile</a>",
         "<code class=\"lang-kotlin\">profile = \"...\"</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-4": {
@@ -10681,6 +11109,15 @@
       "highRisk": true
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-40": {
+      "source": "Configures the ZXQOBFARYN0QXZ task; set ZXQOBFARYN1QXZ to enable it.",
+      "sourceHash": "09afb086cdc96507547b942f57b27727765666c75b43b652cb3f7dcbd8ce1108",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">smokeTestObfuscatedJar</code>",
+        "<a href=\"../-smoke-test-options/main-class.html\">SmokeTestOptions.mainClass</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-41": {
       "source": "Supply an API-only recipe directly from a build or convention plugin.",
       "sourceHash": "a5075ec5d47d0af7ad4a29e7ecf693c135a074486d893c2b3409f6b4393a73d3",
       "protectedNodes": [],
@@ -10759,6 +11196,16 @@
         "<a href=\"profile.html\">profile</a>",
         "<code class=\"lang-kotlin\">profile = \"...\"</code>"
       ],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/smoke-test.html#paragraph-0": {
+      "source": "Configures the ZXQOBFARYN0QXZ task; set ZXQOBFARYN1QXZ to enable it.",
+      "sourceHash": "09afb086cdc96507547b942f57b27727765666c75b43b652cb3f7dcbd8ce1108",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">smokeTestObfuscatedJar</code>",
+        "<a href=\"../-smoke-test-options/main-class.html\">SmokeTestOptions.mainClass</a>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/transformation-package.html#paragraph-0": {
@@ -10898,6 +11345,91 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/additional-classpath.html#paragraph-0": {
+      "source": "Extra runtime classpath entries resolved against the project directory (e.g. a test harness JAR).",
+      "sourceHash": "816c60c3aab2baf7d18cf6245cc737c4405318c7b12d010cbcd252f4e9ac524c",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/args.html#paragraph-0": {
+      "source": "Program arguments passed to ZXQOBFARYN0QXZ.",
+      "sourceHash": "474ed841c348f28f2019171c209642935d916cee7847d1eadc58586a84adb909",
+      "protectedNodes": [
+        "<a href=\"main-class.html\">mainClass</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/index.html#paragraph-0": {
+      "source": "Settings for the ZXQOBFARYN0QXZ task, which runs the obfuscated JAR in a forked JVM so the real class loader verifies every class it loads and the configured entry point actually runs.",
+      "sourceHash": "8c76d9c01c0c7338d1abfa5cad6e20bf1a73bfc46d5c69eabb6fe66762236b6c",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">smokeTestObfuscatedJar</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/index.html#paragraph-1": {
+      "source": "This is an execution check, complementing (not replacing) in-process bytecode verification (ZXQOBFARYN0QXZ): the JVM verifies application classes as it loads them by default, so no extra flag is needed, and running ZXQOBFARYN1QXZ exercises the reachable path end to end. It is opt-in: the task is skipped unless ZXQOBFARYN2QXZ is set. The original project JAR is kept off the forked classpath on purpose, so the run cannot silently fall back to the un-obfuscated classes; the obfuscated JAR plus the project's resolved ZXQOBFARYN3QXZ (external dependencies) are used.",
+      "sourceHash": "79272b30b73dad4c7d533e9b27e84cdcfb8b653978cbccb9307af2fec1e7aad5",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">verifyOutput</code>",
+        "<a href=\"main-class.html\">mainClass</a>",
+        "<a href=\"main-class.html\">mainClass</a>",
+        "<code class=\"lang-kotlin\">runtimeClasspath</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/index.html#paragraph-2": {
+      "source": "Extra runtime classpath entries resolved against the project directory (e.g. a test harness JAR).",
+      "sourceHash": "816c60c3aab2baf7d18cf6245cc737c4405318c7b12d010cbcd252f4e9ac524c",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/index.html#paragraph-3": {
+      "source": "Program arguments passed to ZXQOBFARYN0QXZ.",
+      "sourceHash": "474ed841c348f28f2019171c209642935d916cee7847d1eadc58586a84adb909",
+      "protectedNodes": [
+        "<a href=\"main-class.html\">mainClass</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/index.html#paragraph-4": {
+      "source": "Extra JVM arguments for the forked run (e.g. ZXQOBFARYN0QXZ to force verification of every class).",
+      "sourceHash": "bb1b78b6deca3246b3da0d87384bcd03b2fb0114ceeabbb1b4fdada2080aabd0",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">-Xverify:all</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/index.html#paragraph-5": {
+      "source": "Fully-qualified main class to run against the obfuscated JAR. Null (default) skips the task.",
+      "sourceHash": "5de9707e78203c449b739800725926a8e355075a317950d3b2a6ce01a8f4174f",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/jvm-args.html#paragraph-0": {
+      "source": "Extra JVM arguments for the forked run (e.g. ZXQOBFARYN0QXZ to force verification of every class).",
+      "sourceHash": "bb1b78b6deca3246b3da0d87384bcd03b2fb0114ceeabbb1b4fdada2080aabd0",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">-Xverify:all</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-smoke-test-options/main-class.html#paragraph-0": {
+      "source": "Fully-qualified main class to run against the obfuscated JAR. Null (default) skips the task.",
+      "sourceHash": "5de9707e78203c449b739800725926a8e355075a317950d3b2a6ce01a8f4174f",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/index.html#paragraph-0": {
       "source": "String options; ZXQOBFARYN0QXZ shares its value with the legacy extension property.",
       "sourceHash": "b64cc56730373acf08e989f424093148b02721b487572d06c7fc47ea20227e85",
@@ -10986,6 +11518,14 @@
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-12": {
+      "source": "Settings for the ZXQOBFARYN0QXZ task, which runs the obfuscated JAR in a forked JVM so the real class loader verifies every class it loads and the configured entry point actually runs.",
+      "sourceHash": "8c76d9c01c0c7338d1abfa5cad6e20bf1a73bfc46d5c69eabb6fe66762236b6c",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">smokeTestObfuscatedJar</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-13": {
       "source": "String options; ZXQOBFARYN0QXZ shares its value with the legacy extension property.",
       "sourceHash": "b64cc56730373acf08e989f424093148b02721b487572d06c7fc47ea20227e85",
       "protectedNodes": [
@@ -10993,7 +11533,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-13": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-14": {
       "source": "Advanced pattern-based virtualization settings; prefer source-level ZXQOBFARYN0QXZ.",
       "sourceHash": "92ebafdac0924d6f3a575d9ae5bd1c6c6f93f6a89b44d6fa8fd11c558f50e437",
       "protectedNodes": [
@@ -11001,10 +11541,11 @@
       ],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-14": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-15": {
       "source": "An annotation used to mark experimental APIs that require explicit opt-in to utilize.",
       "sourceHash": "f8dfcb1b1589f2cb9a41a694f2a833ae1396e65961b428cfbd242a8000d722aa",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/index.html#paragraph-2": {
@@ -13390,7 +13931,6 @@
         "<a href=\"../../../obfaryn-standard/com.peco2282.obfaryn.core.chain/-random-key-shard-writer/shard-count.html\">shardCount</a>",
         "<code class=\"lang-kotlin\">shardCount - 1</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.chain/-synthetic-key-chain-mixer/index.html#paragraph-0": {
@@ -13400,7 +13940,6 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html\">KeyChainMixer</a>",
         "<code class=\"lang-kotlin\">long</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.chain/index.html#paragraph-0": {
@@ -13411,7 +13950,6 @@
         "<a href=\"../../obfaryn-standard/com.peco2282.obfaryn.core.chain/-random-key-shard-writer/shard-count.html\">shardCount</a>",
         "<code class=\"lang-kotlin\">shardCount - 1</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.chain/index.html#paragraph-1": {
@@ -13421,7 +13959,6 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/index.html\">KeyChainMixer</a>",
         "<code class=\"lang-kotlin\">long</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/bake.html#paragraph-0": {
@@ -13430,7 +13967,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">secret ^ dBuild</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/carrier-class-nodes.html#paragraph-0": {
@@ -13439,21 +13975,18 @@
       "protectedNodes": [
         "<a href=\"bake.html\">bake</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/carrier-classes.html#paragraph-0": {
       "source": "Internal names of the carrier classes registered so far; excluded from the build digest.",
       "sourceHash": "535fd10145ddbd0a7bc0bdf5637cdf284586f8441a49043502faae821dd15ba2",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/excluded-entry-names.html#paragraph-0": {
       "source": "Entry names the runtime digest must skip: this helper and every carrier class.",
       "sourceHash": "b0421a59e099d353d9d7e82cf97afc95fe2d4100fb15178eed6f3d2ff6a56e7b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-0": {
@@ -13464,7 +13997,6 @@
         "<code class=\"lang-kotlin\">D_build</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-seed-source/index.html\">KeySeedSource</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-1": {
@@ -13479,14 +14011,12 @@
         "<a href=\"carrier-class-nodes.html\">carrierClassNodes</a>",
         "<a href=\"carrier-classes.html\">carrierClasses</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-2": {
       "source": "Internal names of the carrier classes registered so far; excluded from the build digest.",
       "sourceHash": "535fd10145ddbd0a7bc0bdf5637cdf284586f8441a49043502faae821dd15ba2",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-3": {
@@ -13495,7 +14025,6 @@
       "protectedNodes": [
         "<a href=\"bake.html\">bake</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-4": {
@@ -13504,14 +14033,12 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">keySeed()I</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-5": {
       "source": "per-build secret folded into stored key material.",
       "sourceHash": "625f30ba62fe517fcaf7944311b027d9ec09f9613831cba14927817f8bc5fdc8",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-6": {
@@ -13520,14 +14047,12 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">secret ^ dBuild</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-7": {
       "source": "Entry names the runtime digest must skip: this helper and every carrier class.",
       "sourceHash": "b0421a59e099d353d9d7e82cf97afc95fe2d4100fb15178eed6f3d2ff6a56e7b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/bake-key-seed.html#paragraph-0": {
@@ -13541,7 +14066,6 @@
         "<a href=\"bake-key-seed.html\">keyBinding</a>",
         "<a href=\"seal.html\">seal</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/index.html#paragraph-0": {
@@ -13584,7 +14108,6 @@
       "protectedNodes": [
         "<a href=\"seal.html\">output</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/inject.html#paragraph-0": {
@@ -13603,7 +14126,6 @@
         "<a href=\"bake-key-seed.html\">bakeKeySeed</a>",
         "<a href=\"seal.html\">seal</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/seal.html#paragraph-0": {
@@ -13629,21 +14151,18 @@
         "<code class=\"lang-java\">D_runtime == D_build</code>",
         "<a href=\"verify.html\">verify</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-runtime/key-seed.html#paragraph-1": {
       "source": "class whose code source locates the archive to digest.",
       "sourceHash": "c5df91c65c0f06aeb687e36a4b432c6e6f45fba4e0d6b8dbaee89f9a30725d3b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-runtime/key-seed.html#paragraph-2": {
       "source": "entry names to skip (the carrier classes and this helper); metadata is always skipped.",
       "sourceHash": "f3c7021bb855c2fe3771b38911a4ef86444bc1a4391164ce38d39734f8f85747",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/index.html#paragraph-0": {
@@ -13660,7 +14179,6 @@
       "source": "Adds self-contained integrity checks and signs the final JAR entry manifest.",
       "sourceHash": "4e3810e4e457c93672f230995c9ced104be09b2f84c5721bb4341186dd7bbb3a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.mapping/-mapped-member/index.html#paragraph-0": {
@@ -14351,7 +14869,6 @@
       "source": "Chains string-decryption keys to execution order so a decode lifted out of its normal flow recovers the wrong key.",
       "sourceHash": "cfd50ceb40ccc2df99b68c36ecaedc5d72ad71511b68c415dc5539f43c4a1d68",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-chained-keys/index.html#paragraph-1": {
@@ -14363,21 +14880,18 @@
         "<code class=\"lang-kotlin\">long</code>",
         "<code class=\"lang-kotlin\">DOMINATOR</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-chained-keys/index.html#paragraph-2": {
       "source": "The OSS accumulator is a synthetic, constant-foldable base; a paid-tier provider folds real decoded/branch values into it so the chain is not statically recoverable. This raises the cost of lifting a single decode; it is not secrecy and does not survive whole-program normalization.",
       "sourceHash": "3bc10bb8ca7679f7547e72863628581be60a7cc99d31854e561d40e6dfb9acbf",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-integrity-key-binding/index.html#paragraph-0": {
       "source": "How the integrity digest is coupled to encryption keys.",
       "sourceHash": "22303fc58732ad2212628bca372e116f79e4bd73e76540dfc98b98af8305938f",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-integrity-key-binding/index.html#paragraph-1": {
@@ -14393,14 +14907,12 @@
         "<a href=\"-k-e-y/index.html\">KEY</a>",
         "<a href=\"-o-f-f/index.html\">OFF</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-integrity-key-binding/index.html#paragraph-2": {
       "source": "This raises the cost of reversal; it does not make it impossible and guarantees no secrecy.",
       "sourceHash": "494034d6f4dbeff3bfb25a01fa49a7cb625badf7a190181e86dee1ba02aacb14",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-kotlin-metadata-mode/entries.html#paragraph-0": {
@@ -14919,28 +15431,24 @@
       "source": "Optional JSON eligibility-report destination.",
       "sourceHash": "b94b2dbbb3972636c9064aab2ef321a9818d98fb0b8b14cb83b241b35d3b1542",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-54": {
       "source": "Maximum methods per same-package runtime group; must be positive.",
       "sourceHash": "32aa390fe6dd7ed7e10c4573d92a2da0b7dc932800ffd0822a8e2c058ae430aa",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-55": {
       "source": "Strict failure, eligible-only conversion, or analysis-only mode.",
       "sourceHash": "83e7fc5145752351f8a1597fead9fc7c188df07d5f876828e7cf8eadaf64458a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-56": {
       "source": "Full-match method regexes selecting interpreter conversion.",
       "sourceHash": "5f3981030b27a8563eae7d69a2ce53d5201a9ee1c5c636160e1eeae7f9194c11",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-6": {
@@ -15329,14 +15837,12 @@
       "source": "Warns when a renamed application class's <strong>original</strong> name survives verbatim in a retained text resource.",
       "sourceHash": "a9a32844d9f5b6240873c3466c3dbd7436afe11b11d67e8e9705307a401c31c3",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/index.html#paragraph-9": {
       "source": "Configuration checks and diagnostics that the single-artifact and the assembly paths must report identically.",
       "sourceHash": "30d3fa941861f2048a6206732f0374c78f5fc464760a0a0fa15730a6fb2e3046",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.standard/-assembly-module/index.html#paragraph-0": {
@@ -16062,7 +16568,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">kotlin.jvm.internal.Intrinsics</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-null-check-message-transformer/index.html#paragraph-1": {
@@ -16073,14 +16578,12 @@
         "<code class=\"lang-kotlin\">throwUninitializedPropertyAccessException(\"name\")</code>",
         "<code class=\"lang-kotlin\">\"\"</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-null-check-message-transformer/index.html#paragraph-2": {
       "source": "Opt-in: enabled by com.peco2282.obfaryn.core.ObfuscationConfig.stripParameterNames. Code that reflects on these messages (rare) should keep the carrying classes.",
       "sourceHash": "498e651fed2d83fad49a43bae702e2083db443118fca9aea36ebc372d1a98a20",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-rolling-string-encryption-codec/index.html#paragraph-0": {
@@ -16133,7 +16636,6 @@
       "source": "Per-literal keyed masking with ciphertext feedback; obfuscation, not cryptographic secrecy.",
       "sourceHash": "277c676c3065c9555e550a85e75604c00d4a5bed8cfe1caeeb6345d88edfd5f9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "platforms/mc-mod/com.peco2282.obfaryn.platform.mcmod/-base-platform/index.html#paragraph-0": {
