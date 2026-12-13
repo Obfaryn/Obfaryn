@@ -12,6 +12,16 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Public control-flow-graph API. A read-only `ControlFlowGraph` (with `BasicBlock`, `ControlFlowEdge`
+  and `EdgeKind`) under `com.peco2282.obfaryn.api.cfg` builds the basic-block/edge structure of one
+  `MethodNode` — fall-through, (un)conditional jumps, `tableswitch`/`lookupswitch`, exception-handler
+  edges, and explicit unreachable-block detection — without modifying the method. It is a
+  generation-side structural tool (carrying no obfuscation policy), shared by Obfaryn's own passes and
+  external recipes; `jsr`/`ret` methods are refused (`ofOrNull` returns `null`, `of` throws) rather
+  than mismodelled. Additive: no existing API changes.
+
 ## [1.10.0]
 
 ### Added
