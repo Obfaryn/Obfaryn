@@ -7,6 +7,7 @@ import com.peco2282.obfaryn.platformkit.isSubtypeOf
 import com.peco2282.obfaryn.platformkit.methodCallClosure
 import com.peco2282.obfaryn.bytecode.toInternalName
 import org.objectweb.asm.Opcodes
+import org.objectweb.asm.Type
 import org.objectweb.asm.tree.ClassNode
 
 class PaperPlatform(override val metadata: PlatformMetadata) : Platform {
@@ -38,6 +39,32 @@ class PaperPlatform(override val metadata: PlatformMetadata) : Platform {
     entrypoints(context, options).forEach(target::keepClassNameOnly)
     configurePerformanceSensitiveMethods(context, options, target)
     configureConfigurationSerializable(context, options, target)
+    configureEventHandlerLists(context, options, target)
+  }
+
+  /**
+   * Preserves the reflective `getHandlerList()` contract of custom Bukkit events. Bukkit registers
+   * and unregisters an event by invoking a `public static getHandlerList()` on the event class (or
+   * the nearest ancestor that declares it) found by exact name, so renaming it breaks registration.
+   * The instance `getHandlers()` override is kept automatically because it overrides the external
+   * `Event` method; only the static accessor is at risk. Scoped to the plugin's own classes.
+   */
+  private fun configureEventHandlerLists(
+    context: PlatformContext,
+    options: PlatformOptions,
+    config: PlatformConfiguration,
+  ) {
+    if (!options.boolean("keep-event-handler-list", true)) return
+    val inScope = applicationScope(context, options)
+    for (owner in context.classes.values.filter(inScope)) {
+      if (!context.isSubtypeOf(owner.name, "org.bukkit.event.Event")) continue
+      for (method in owner.methods) {
+        if ((method.access and Opcodes.ACC_STATIC) != 0 && method.name == "getHandlerList" &&
+          Type.getArgumentTypes(method.desc).isEmpty()) {
+          config.keepMethod(owner.name, method.name, method.desc)
+        }
+      }
+    }
   }
 
   /**

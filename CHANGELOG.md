@@ -20,6 +20,11 @@ changes made after the latest such tag.
   by reflection, and keeps the class name unless the type carries an explicit `@SerializableAs` alias
   (an un-aliased type is stored in YAML under its own name). Field and other member names stay
   renameable. A new `keep-configuration-serializable` platform option (default `true`) disables it.
+- Paper custom-event `getHandlerList` keep rule. `obfaryn-platform-paper` now keeps the
+  `public static getHandlerList()` accessor of a custom `org.bukkit.event.Event` subclass in the
+  plugin's own packages, which Bukkit invokes by reflection when registering the event; renaming it
+  previously broke event registration. A new `keep-event-handler-list` platform option (default
+  `true`) disables it.
 - Gradle smoke-test task. A new `smokeTestObfuscatedJar` task runs the obfuscated JAR in a forked
   JVM so the real class loader verifies every class it loads and a configured entry point actually
   runs — an end-to-end execution check on the shipped artifact, complementing `verifyOutput`'s

@@ -178,6 +178,39 @@ class PaperPlatformTest {
   }
 
   @Test
+  fun keepsCustomEventGetHandlerListAccessor() {
+    fun eventClass(name: String, superName: String, withAccessor: Boolean) = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; this.name = name; this.superName = superName
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC, "getHandlers", "()Lorg/bukkit/event/HandlerList;", null, null))
+      if (withAccessor) methods.add(
+        MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "getHandlerList", "()Lorg/bukkit/event/HandlerList;", null, null)
+      )
+    }
+    // Direct event, an event subclass whose accessor lives on its parent, and a non-event class.
+    val base = eventClass("sample/BaseEvent", "org/bukkit/event/Event", withAccessor = true)
+    val child = eventClass("sample/ChildEvent", "sample/BaseEvent", withAccessor = false)
+    val plain = ClassNode().apply {
+      version = Opcodes.V17; access = Opcodes.ACC_PUBLIC; name = "sample/NotAnEvent"; superName = "java/lang/Object"
+      methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "getHandlerList", "()Lorg/bukkit/event/HandlerList;", null, null))
+    }
+    val context = object : PlatformContext {
+      override val classes = listOf(base, child, plain).associateBy { it.name }
+      override val resources = mapOf("plugin.yml" to ResourceEntry("plugin.yml", "main: sample.Main".toByteArray()))
+    }
+    val keep = KeepRules()
+    platform.configure(context, MapPlatformOptions(), keep)
+    assertTrue(keep.method("sample/BaseEvent", "getHandlerList", "()Lorg/bukkit/event/HandlerList;"))
+    // The instance override is not kept by this rule (rename handles external overrides itself).
+    assertFalse(keep.method("sample/BaseEvent", "getHandlers", "()Lorg/bukkit/event/HandlerList;"))
+    // A non-event class with a same-named static method is untouched.
+    assertFalse(keep.method("sample/NotAnEvent", "getHandlerList", "()Lorg/bukkit/event/HandlerList;"))
+
+    val off = KeepRules()
+    platform.configure(context, MapPlatformOptions(mapOf("keep-event-handler-list" to "false")), off)
+    assertFalse(off.method("sample/BaseEvent", "getHandlerList", "()Lorg/bukkit/event/HandlerList;"))
+  }
+
+  @Test
   fun serviceProviderIsAppliedDuringRealObfuscation() {
     val input = dir.resolve("paper.jar")
     JarOutputStream(Files.newOutputStream(input)).use { jar ->
