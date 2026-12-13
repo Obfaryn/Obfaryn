@@ -113,6 +113,8 @@ obfaryn {
 ```
 `obfarynPlatform`はplugin自身と同じリリースリポジトリから解決され、アプリケーション自身のクラスパスや出力JARには追加されません。CLIで同じことをするには、プラットフォームのJARを自分でダウンロードし`--extension`で渡します: `obfaryn input.jar --extension obfaryn-platform-paper-1.2.0.jar --platform paper`。[拡張JARの読み込み](docs/assembly.ja.md#拡張jarとして配る)を参照してください。
 
+`obfaryn-platform-paper`は`plugin.yml`または`paper-plugin.yml`からプラグインを検出し、それらのリソースと、そこで参照されるエントリポイントのクラス名（`main`・`bootstrapper`・`loader`）を保持します。さらにイベントハンドラ（`@EventHandler`）、スケジューラーコールバック（`BukkitRunnable`/`Runnable.run`）、プラグインのライフサイクルメソッド（`onLoad`/`onEnable`/`onDisable`）とそれらが呼び出す先を、VM化せず素のバイトコードとして保持します。加えてBukkitのリフレクティブな`ConfigurationSerializable`契約も保護します。プラグイン自身のパッケージにあるシリアライズ可能型について、Bukkitがリフレクションで探す`public static deserialize(Map)` / `valueOf(Map)`メソッド名を保持し、明示的な`@SerializableAs`エイリアスを持たない型についてはそのクラス名も保持します（エイリアスのない型はYAML上で自身のクラス名で保存されるため）。フィールドなど他のメンバー名はリネーム対象のままです。プラットフォームオプション`keep-configuration-serializable=false`（例: `--platform-option keep-configuration-serializable=false`、または`platformOptions = mapOf("keep-configuration-serializable" to "false")`）で無効化できます。
+
 `obfaryn-platform-springboot`は`@SpringBootApplication`クラスか`META-INF/MANIFEST.MF`の`Start-Class`属性だけからSpring Bootアプリケーションを検出します。Spring Boot/Frameworkのjarをクラスパスに置く必要はありません。Spring Boot実行可能jarの`BOOT-INF/classes`/`BOOT-INF/lib`というネストされたレイアウトは展開しないため、展開済みのクラス群か、素の(fatでない)jarを対象にしてください。`@Scheduled`/`@EventListener`/`@Async`メソッドとアプリケーションの`main`メソッド、およびそれらが呼び出す先をVM化から保護する点は、`obfaryn-platform-paper`がイベントハンドラやtickコールバックを保護するのと同じ仕組みです。
 `@ConfigurationProperties`を付けた型は、外部property keyからのbindを維持するため、クラス名とpublic
 member名を保持します。private実装memberは引き続き改名できます。factory methodに付けた場合は、その

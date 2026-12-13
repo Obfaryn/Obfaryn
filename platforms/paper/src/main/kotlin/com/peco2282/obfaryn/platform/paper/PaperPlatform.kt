@@ -6,6 +6,7 @@ import com.peco2282.obfaryn.bytecode.isAnnotatedWith
 import com.peco2282.obfaryn.platformkit.isSubtypeOf
 import com.peco2282.obfaryn.platformkit.methodCallClosure
 import com.peco2282.obfaryn.bytecode.toInternalName
+import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
 
 class PaperPlatform(override val metadata: PlatformMetadata) : Platform {
@@ -36,6 +37,52 @@ class PaperPlatform(override val metadata: PlatformMetadata) : Platform {
     for (path in listOf("plugin.yml", "paper-plugin.yml")) if (path in context.resources) target.keepResource(path)
     entrypoints(context, options).forEach(target::keepClassNameOnly)
     configurePerformanceSensitiveMethods(context, options, target)
+    configureConfigurationSerializable(context, options, target)
+  }
+
+  /**
+   * Classes rooted under an entrypoint's package (the plugin's own code). When no entrypoint is
+   * known the whole input is in scope. Shaded third-party packages fall outside, so platform keep
+   * rules do not reach into bundled libraries unless they share the plugin's root package.
+   */
+  private fun applicationScope(context: PlatformContext, options: PlatformOptions): (ClassNode) -> Boolean {
+    val applicationRoots = entrypoints(context, options)
+      .mapNotNull { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) }.distinct()
+    return { owner ->
+      applicationRoots.isEmpty() || applicationRoots.any { owner.name == it || owner.name.startsWith("$it/") }
+    }
+  }
+
+  /**
+   * Preserves Bukkit's reflective `ConfigurationSerializable` contract. Bukkit deserializes a
+   * registered serializable type by calling a `public static deserialize(Map)` or `valueOf(Map)`
+   * method found by exact name, so renaming it breaks YAML loading; those methods are kept by name.
+   * A type registered without an explicit `@SerializableAs` alias is stored under its own class
+   * name, so its class name is kept too (an aliased type may still be renamed). Field names carry
+   * no meaning for serialization (the map keys are literals), so members other than the
+   * deserialize/valueOf methods stay renameable. Scoped to the plugin's own classes.
+   */
+  private fun configureConfigurationSerializable(
+    context: PlatformContext,
+    options: PlatformOptions,
+    config: PlatformConfiguration,
+  ) {
+    if (!options.boolean("keep-configuration-serializable", true)) return
+    val inScope = applicationScope(context, options)
+    for (owner in context.classes.values.filter(inScope)) {
+      if (!context.isSubtypeOf(owner.name, "org.bukkit.configuration.serialization.ConfigurationSerializable")) continue
+      val deserializers = owner.methods.filter { method ->
+        (method.access and Opcodes.ACC_STATIC) != 0 &&
+          (method.name == "deserialize" || method.name == "valueOf") &&
+          method.desc.startsWith("(Ljava/util/Map;)")
+      }
+      if (deserializers.isEmpty()) continue // (Map) constructor form needs no name kept
+      deserializers.forEach { config.keepMethod(owner.name, it.name, it.desc) }
+      // No @SerializableAs alias means the stored type token is the class name itself.
+      if (!owner.isAnnotatedWith("org.bukkit.configuration.serialization.SerializableAs")) {
+        config.keepClassNameOnly(owner.name)
+      }
+    }
   }
 
   private fun configurePerformanceSensitiveMethods(
@@ -46,11 +93,7 @@ class PaperPlatform(override val metadata: PlatformMetadata) : Platform {
     if (!options.boolean("virtualization-protect-hot-paths", true)) return
 
     val entrypoints = entrypoints(context, options)
-    val applicationRoots =
-      entrypoints.mapNotNull { it.substringBeforeLast('/', "").takeIf(String::isNotEmpty) }.distinct()
-    val inScope: (ClassNode) -> Boolean = { owner ->
-      applicationRoots.isEmpty() || applicationRoots.any { owner.name == it || owner.name.startsWith("$it/") }
-    }
+    val inScope = applicationScope(context, options)
 
     val reasons = linkedMapOf<MemberKey, String>()
     for (owner in context.classes.values.filter(inScope)) for (method in owner.methods) {

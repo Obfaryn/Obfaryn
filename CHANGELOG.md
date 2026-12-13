@@ -14,6 +14,12 @@ changes made after the latest such tag.
 
 ### Added
 
+- Paper `ConfigurationSerializable` keep rules. `obfaryn-platform-paper` now preserves Bukkit's
+  reflective serialization contract: for a `ConfigurationSerializable` type in the plugin's own
+  packages it keeps the `public static deserialize(Map)` / `valueOf(Map)` method name Bukkit looks up
+  by reflection, and keeps the class name unless the type carries an explicit `@SerializableAs` alias
+  (an un-aliased type is stored in YAML under its own name). Field and other member names stay
+  renameable. A new `keep-configuration-serializable` platform option (default `true`) disables it.
 - Gradle smoke-test task. A new `smokeTestObfuscatedJar` task runs the obfuscated JAR in a forked
   JVM so the real class loader verifies every class it loads and a configured entry point actually
   runs — an end-to-end execution check on the shipped artifact, complementing `verifyOutput`'s
