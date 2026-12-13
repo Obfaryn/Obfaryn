@@ -7,6 +7,7 @@ import com.peco2282.obfaryn.api.transformer.*
 import com.peco2282.obfaryn.api.protection.ControlFlowMode
 import com.peco2282.obfaryn.core.*
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
+import com.peco2282.obfaryn.core.integrity.IntegrityKeyBindingSource
 import com.peco2282.obfaryn.core.integrity.IntegrityProtection
 import com.peco2282.obfaryn.core.keep.KeepRules
 import com.peco2282.obfaryn.core.rename.RenameTransformer
@@ -38,7 +39,20 @@ class StandardPackage internal constructor(
     val random = context.random
     val input = context.context
     val exclusions = keep.virtualizationExclusions()
-    val strings = StringEncryptionTransformer(config.stringRandom ?: random, config.stringEncryptionStrategy)
+    // Integrity key binding (KEY mode): allocate the runtime helper name up front so the string key
+    // path can reference its keySeed() entry, and fold a per-build secret into stored keys. Bypassed
+    // under dry-run (no sealed archive to recompute the digest from) and requires integrity keys.
+    val keyBindingEnabled = config.integrityKeyBinding == IntegrityKeyBinding.KEY && !config.dryRun
+    require(!keyBindingEnabled || config.integrityPrivateKey != null) {
+      "integrityKeyBinding=KEY requires integrity keys (integrityPrivateKey/integrityPublicKey)"
+    }
+    val keySeedSource = if (keyBindingEnabled) {
+      var helperName: String
+      do { helperName = "obfaryn/integrity/V" + java.lang.Long.toUnsignedString(random.nextLong(), 36) }
+      while (input.hasClass(helperName) || input.hasResource("$helperName.class"))
+      IntegrityKeyBindingSource(random.nextInt(), helperName)
+    } else null
+    val strings = StringEncryptionTransformer(config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource)
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
     val hasScope = context.applicationPackages.isNotEmpty()
     require(!(config.protectionLevel == ProtectionLevel.STRONG || config.callIndirection || config.integerArithmetic) || hasScope) {
@@ -65,8 +79,11 @@ class StandardPackage internal constructor(
       context.protectInput(config.integrityPublicKey!!)
       val integrity = IntegrityProtection(privateKey, config.integrityPublicKey)
       context.outputProcessor(object : OutputProcessor {
-        override fun beforeWrite(context: ObfuscationContext) { integrity.inject(context, excluded, random) }
-        override fun afterWrite(output: Path) { integrity.seal(output, context.reproducible) }
+        override fun beforeWrite(context: ObfuscationContext) { integrity.inject(context, excluded, random, keySeedSource) }
+        override fun afterWrite(output: Path) {
+          keySeedSource?.let { integrity.bakeKeySeed(output, it, context.reproducible) }
+          integrity.seal(output, context.reproducible)
+        }
       })
     }
     if (preparedKeep == null) keep.applyTo(context.configuration)

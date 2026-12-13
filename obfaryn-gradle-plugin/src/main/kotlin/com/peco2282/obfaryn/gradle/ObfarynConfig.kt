@@ -1,5 +1,6 @@
 package com.peco2282.obfaryn.gradle
 
+import com.peco2282.obfaryn.core.IntegrityKeyBinding
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.ProtectionLevel
@@ -73,4 +74,10 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
     virtualizationReport = virtualization.report?.let { project.file(it).toPath() },
     integrityPrivateKey = integrityPrivateKey?.let { project.file(it).toPath() },
     integrityPublicKey = integrityPublicKey?.let { project.file(it).toPath() },
+    integrityKeyBinding = when (integrityKeyBinding.lowercase()) {
+      "off" -> IntegrityKeyBinding.OFF
+      "detect" -> IntegrityKeyBinding.DETECT
+      "key" -> IntegrityKeyBinding.KEY
+      else -> error("integrityKeyBinding must be off, detect or key")
+    },
   )

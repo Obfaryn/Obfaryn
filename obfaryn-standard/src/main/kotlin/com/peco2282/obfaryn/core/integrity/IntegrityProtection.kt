@@ -3,6 +3,7 @@ package com.peco2282.obfaryn.core.integrity
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.core.jar.jarDirectoryNames
 import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.commons.ClassRemapper
@@ -48,15 +49,33 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
     }) { "Integrity private/public keys do not match" }
   }
 
-  /** Adds verification calls and a public-key-only runtime helper before archive writing. */
-  fun inject(context: ObfuscationContext, excluded: Set<String>, random: Random) {
+  /**
+   * Adds verification calls and a public-key-only runtime helper before archive writing.
+   *
+   * When [keyBinding] is supplied the helper's name is fixed to the pre-allocated
+   * [IntegrityKeyBindingSource.helperName] (so the key path can already reference it) and a no-arg
+   * `keySeed()I` entry point is added that recomputes the archive digest over every entry except the
+   * integrity metadata, this helper and the registered carrier classes. [bakeKeySeed] must then run
+   * after the archive is written and before [seal].
+   */
+  fun inject(context: ObfuscationContext, excluded: Set<String>, random: Random,
+    keyBinding: IntegrityKeyBindingSource? = null) {
     require(context.resources.keys.none { it == MANIFEST || it == SIGNATURE }) { "Input already contains integrity metadata" }
-    val targets = context.classes.values.filter { it.name !in excluded && it.name != "module-info" }
+    // Carrier classes hold key material and are excluded from the digest, so they must not self-verify.
+    val verifyExcluded = excluded + (keyBinding?.carrierClasses ?: emptySet())
+    val targets = context.classes.values.filter { it.name !in verifyExcluded && it.name != "module-info" }
     require(targets.isNotEmpty()) { "Integrity verification requires at least one non-excluded class" }
     val original = "com/peco2282/obfaryn/core/integrity/IntegrityRuntime"
-    var name: String
-    do { name = "obfaryn/integrity/V" + java.lang.Long.toUnsignedString(random.nextLong(), 36) }
-    while (context.hasClass(name) || context.hasResource("$name.class"))
+    val name: String
+    if (keyBinding != null) {
+      name = keyBinding.helperName
+      require(!context.hasClass(name) && !context.hasResource("$name.class")) { "Integrity helper name collision: $name" }
+    } else {
+      var candidate: String
+      do { candidate = "obfaryn/integrity/V" + java.lang.Long.toUnsignedString(random.nextLong(), 36) }
+      while (context.hasClass(candidate) || context.hasResource("$candidate.class"))
+      name = candidate
+    }
     val helper = ClassNode()
     val runtime = javaClass.getResourceAsStream("/$original.class")
       ?: error("Missing integrity runtime resource: /$original.class")
@@ -64,6 +83,7 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
       ClassReader(it).accept(ClassRemapper(helper, SimpleRemapper(original, name)), 0)
     }
     helper.version = Opcodes.V1_8
+    if (keyBinding != null) addKeySeedGlue(helper, name, keyBinding.excludedEntryNames())
     for (node in targets) {
       val initializer = node.methods.firstOrNull { it.name == "<clinit>" } ?: MethodNode(
         Opcodes.ACC_STATIC, "<clinit>", "()V", null, null,
@@ -118,6 +138,90 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
       }
       Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING)
     } finally { Files.deleteIfExists(temporary) }
+  }
+
+  /**
+   * Computes the build digest `D_build` from the written [output] (over the same entries the runtime
+   * `keySeed()` digests: all non-directory entries except the integrity metadata, this helper and the
+   * carriers), bakes `secret ^ D_build` into [keyBinding]'s carrier constants, and rewrites the
+   * carrier class entries with the baked value. Run after the archive is written and before [seal].
+   */
+  fun bakeKeySeed(output: Path, keyBinding: IntegrityKeyBindingSource, reproducible: Boolean) {
+    val excluded = keyBinding.excludedEntryNames().toSet() + setOf(MANIFEST, SIGNATURE)
+    val dBuild = JarFile(output.toFile()).use { jar ->
+      val names = jar.entries().toList().filterNot { it.isDirectory }.map { it.name }
+        .filterNot { it in excluded }.sorted()
+      var accumulator = 0
+      val digest = MessageDigest.getInstance("SHA-256")
+      for (entryName in names) {
+        digest.reset()
+        jar.getInputStream(jar.getJarEntry(entryName)).use { input ->
+          val buffer = ByteArray(8192)
+          while (true) { val n = input.read(buffer); if (n < 0) break; digest.update(buffer, 0, n) }
+        }
+        val hash = digest.digest()
+        val contentInt = ((hash[0].toInt() and 0xFF) shl 24) or ((hash[1].toInt() and 0xFF) shl 16) or
+          ((hash[2].toInt() and 0xFF) shl 8) or (hash[3].toInt() and 0xFF)
+        accumulator = seedMix(accumulator, entryName.hashCode())
+        accumulator = seedMix(accumulator, contentInt)
+      }
+      accumulator
+    }
+    keyBinding.bake(dBuild)
+    val overrides = keyBinding.carrierClassNodes.associate { node ->
+      "${node.name}.class" to ClassWriter(ClassWriter.COMPUTE_MAXS).also { node.accept(it) }.toByteArray()
+    }
+    if (overrides.isNotEmpty()) rewriteEntries(output, overrides, reproducible)
+  }
+
+  // Must stay bit-identical to IntegrityRuntime.seedMix so D_build == D_runtime.
+  private fun seedMix(accumulator: Int, value: Int): Int = Integer.rotateLeft(accumulator xor value, 7) * -1640531527
+
+  private fun rewriteEntries(output: Path, overrides: Map<String, ByteArray>, reproducible: Boolean) {
+    val temporary = Files.createTempFile(output.toAbsolutePath().parent, "obfaryn-keyseed-", ".jar")
+    try {
+      JarFile(output.toFile()).use { jar ->
+        JarOutputStream(Files.newOutputStream(temporary)).use { out ->
+          for (entry in jar.entries()) {
+            out.putNextEntry(JarEntry(entry.name).apply { time = if (reproducible) 0 else entry.time })
+            if (!entry.isDirectory) {
+              val replacement = overrides[entry.name]
+              if (replacement != null) out.write(replacement)
+              else jar.getInputStream(entry).use { it.copyTo(out) }
+            }
+            out.closeEntry()
+          }
+        }
+      }
+      Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING)
+    } finally { Files.deleteIfExists(temporary) }
+  }
+
+  private fun addKeySeedGlue(helper: ClassNode, name: String, excluded: List<String>) {
+    val glue = MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_SYNTHETIC,
+      "keySeed", "()I", null, null)
+    val insns = glue.instructions
+    insns.add(LdcInsnNode(Type.getObjectType(name)))
+    insns.add(intConstant(excluded.size))
+    insns.add(TypeInsnNode(Opcodes.ANEWARRAY, "java/lang/String"))
+    excluded.forEachIndexed { index, entry ->
+      insns.add(InsnNode(Opcodes.DUP))
+      insns.add(intConstant(index))
+      insns.add(LdcInsnNode(entry))
+      insns.add(InsnNode(Opcodes.AASTORE))
+    }
+    insns.add(MethodInsnNode(Opcodes.INVOKESTATIC, name, "keySeed", "(Ljava/lang/Class;[Ljava/lang/String;)I", false))
+    insns.add(InsnNode(Opcodes.IRETURN))
+    glue.maxStack = 5
+    glue.maxLocals = 0
+    helper.methods.add(glue)
+  }
+
+  private fun intConstant(value: Int): AbstractInsnNode = when (value) {
+    in -1..5 -> InsnNode(Opcodes.ICONST_0 + value)
+    in Byte.MIN_VALUE.toInt()..Byte.MAX_VALUE.toInt() -> IntInsnNode(Opcodes.BIPUSH, value)
+    in Short.MIN_VALUE.toInt()..Short.MAX_VALUE.toInt() -> IntInsnNode(Opcodes.SIPUSH, value)
+    else -> LdcInsnNode(value)
   }
 
   private fun sign(data: ByteArray): ByteArray = Signature.getInstance("SHA256withRSA").run {

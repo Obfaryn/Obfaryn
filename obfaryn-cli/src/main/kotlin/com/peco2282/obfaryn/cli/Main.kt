@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.cli
 
 import com.peco2282.obfaryn.api.MapPlatformOptions
 import com.peco2282.obfaryn.core.ObfuscationConfig
+import com.peco2282.obfaryn.core.IntegrityKeyBinding
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.ProtectionLevel
 import com.peco2282.obfaryn.core.Obfuscator
@@ -235,6 +236,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var integrityPrivateKey: Path? = null
   @Option(names = ["--integrity-public-key"], paramLabel = "FILE", description = ["X.509 RSA public key; requires a private key."])
   var integrityPublicKey: Path? = null
+  @Option(names = ["--integrity-key-binding"], paramLabel = "MODE", completionCandidates = IntegrityKeyBindingCandidates::class, converter = [IntegrityKeyBindingConverter::class], description = ["Couple the integrity digest to the string-encryption key: off (default), detect (verify only), or key (bind; requires integrity keys)."])
+  var integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF
   @Option(names = ["--virtualize-method"], paramLabel = "REGEX", description = ["Select methods for virtualization; repeatable."])
   var virtualizeMethods = mutableListOf<String>()
   @Option(names = ["--exclude-virtualization"], paramLabel = "REGEX", description = ["Exclude methods from virtualization; repeatable."])
@@ -327,6 +330,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       virtualizeMethods = virtualizeMethods,
       excludeVirtualization = excludeVirtualization,
       integrityPrivateKey = integrityPrivateKey, integrityPublicKey = integrityPublicKey,
+      integrityKeyBinding = integrityKeyBinding,
       virtualizationRuntimeGroupSize = virtualizationRuntimeGroupSize,
       virtualizationSelectionMode = virtualizationMode, virtualizationReport = virtualizationReport,
       virtualizationAnalyzeOnly = virtualizationAnalyzeOnly,
@@ -439,6 +443,16 @@ internal class VirtualizationModeConverter : CommandLine.ITypeConverter<Virtuali
     "strict" -> VirtualizationSelectionMode.STRICT
     "eligible" -> VirtualizationSelectionMode.ELIGIBLE
     else -> throw CommandLine.TypeConversionException("Virtualization mode must be strict or eligible")
+  }
+}
+
+internal class IntegrityKeyBindingCandidates : ArrayList<String>(listOf("off", "detect", "key"))
+internal class IntegrityKeyBindingConverter : CommandLine.ITypeConverter<IntegrityKeyBinding> {
+  override fun convert(value: String): IntegrityKeyBinding = when (value.lowercase()) {
+    "off" -> IntegrityKeyBinding.OFF
+    "detect" -> IntegrityKeyBinding.DETECT
+    "key" -> IntegrityKeyBinding.KEY
+    else -> throw CommandLine.TypeConversionException("Integrity key binding must be off, detect or key")
   }
 }
 

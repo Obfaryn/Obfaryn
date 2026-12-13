@@ -275,6 +275,18 @@ class ObfarynPluginTest {
     )
   }
 
+  @Test fun integrityKeyBindingMapsCaseInsensitivelyAndRejectsUnknown() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertEquals(com.peco2282.obfaryn.core.IntegrityKeyBinding.OFF,
+      extension.toObfuscationConfig(project, emptyList()).integrityKeyBinding)
+    extension.integrityKeyBinding = "Key"
+    assertEquals(com.peco2282.obfaryn.core.IntegrityKeyBinding.KEY,
+      extension.toObfuscationConfig(project, emptyList()).integrityKeyBinding)
+    extension.integrityKeyBinding = "nonsense"
+    assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
+  }
+
   @Test fun nestedDslConfiguresTransformationsAndOutputPaths() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     Files.writeString(dir.resolve("build.gradle.kts"), """

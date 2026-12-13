@@ -34,6 +34,20 @@ enum class KotlinMetadataMode { AUTO, PRESERVE, STRIP }
 enum class ProtectionLevel { STANDARD, STRONG }
 
 /**
+ * How the integrity digest is coupled to encryption keys.
+ *
+ * [OFF] and [DETECT] produce byte-identical output to builds without this option: [OFF] adds no
+ * binding, [DETECT] keeps only the existing `<clinit>` verification call. [KEY] additionally folds a
+ * whole-archive build digest into the standard string-encryption key path (see [KeySeedSource]), so
+ * that stripping the integrity check or tampering with the archive corrupts decryption instead of
+ * being a single removable call. [KEY] requires integrity keys and is bypassed under [dryRun]
+ * (treated as [OFF], since dry runs write no sealed archive to recompute the digest from).
+ *
+ * This raises the cost of reversal; it does not make it impossible and guarantees no secrecy.
+ */
+enum class IntegrityKeyBinding { OFF, DETECT, KEY }
+
+/**
  * Options for one [Obfuscator.obfuscate] invocation.
  *
  * Defaults enable metadata/debug cleanup and conservative literal and name transformations.
@@ -89,6 +103,9 @@ enum class ProtectionLevel { STANDARD, STRONG }
  * @property excludeVirtualization Full-match method regexes taking priority over selection.
  * @property integrityPrivateKey PKCS#8 RSA private key; requires [integrityPublicKey].
  * @property integrityPublicKey X.509 RSA public key embedded in the result.
+ * @property integrityKeyBinding Couples the integrity digest to the string-encryption key path.
+ *   `OFF`/`DETECT` keep today's behavior; `KEY` binds the key to a whole-archive digest and requires
+ *   integrity keys. Bypassed under [dryRun]. See `IntegrityKeyBinding`.
  * @property virtualizationRuntimeGroupSize Maximum methods per same-package runtime group; must be positive.
  * @property virtualizationMode Legacy selection mode; prefer [virtualizationSelectionMode].
  * @property virtualizationReport Optional JSON eligibility-report destination.
@@ -142,6 +159,7 @@ data class ObfuscationConfig(
   val excludeVirtualization: List<String> = emptyList(),
   val integrityPrivateKey: Path? = null,
   val integrityPublicKey: Path? = null,
+  val integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF,
   val virtualizationRuntimeGroupSize: Int = 8,
   val virtualizationMode: VirtualizationSelectionMode = VirtualizationSelectionMode.STRICT,
   val virtualizationReport: Path? = null,

@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.KeySeedSource
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.Transformer
@@ -14,6 +15,12 @@ import java.util.Random
 class StringEncryptionTransformer(
   private val random: Random,
   private val codec: StringEncryptionCodec = RollingStringEncryptionCodec(),
+  /**
+   * When set, binds every effective key to a whole-archive integrity digest: the per-build secret is
+   * folded into each stored key and the mixer gains a load-bearing runtime seed term. Null keeps the
+   * original, digest-independent behavior exactly.
+   */
+  private val keySeed: KeySeedSource? = null,
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.STRINGS
   override val transformedCount: Int get() = count
@@ -64,7 +71,9 @@ class StringEncryptionTransformer(
           // Slots are unique within the owning class, so this binds the effective key to both
           // class and literal site without adding another argument at every use site.
           val context = literalContext(node.name, slot)
-          val keyShare = encrypted.key xor context
+          // Fold the per-build secret in; it is digest-independent, so stored constants stay stable
+          // and the mixer's runtime seed term (added in keyMixer) cancels it only when untampered.
+          val keyShare = encrypted.key xor context xor (keySeed?.secret ?: 0)
           val inInterface = node.access and Opcodes.ACC_INTERFACE != 0
           if (modifiedUtf8Size(encrypted.payload) <= 65535) {
             replacement.add(LdcInsnNode(encrypted.payload))
@@ -225,28 +234,36 @@ class StringEncryptionTransformer(
   private fun literalContext(owner: String, slot: Int): Int =
     Integer.rotateLeft(owner.hashCode() xor slot * 0x3C6EF35F, 13) * -1640531527
 
-  private fun keyMixer(owner: String, name: String): ClassNode = ClassNode().apply {
-    version = Opcodes.V1_8
-    access = Opcodes.ACC_PUBLIC or Opcodes.ACC_FINAL or Opcodes.ACC_SUPER or Opcodes.ACC_SYNTHETIC
-    this.name = owner
-    superName = "java/lang/Object"
-    methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_SYNTHETIC,
-      name, "(III)I", null, null).apply {
-      instructions.add(VarInsnNode(Opcodes.ILOAD, 0))
-      instructions.add(VarInsnNode(Opcodes.ILOAD, 1))
-      instructions.add(VarInsnNode(Opcodes.ILOAD, 2))
-      instructions.add(LdcInsnNode(0x3C6EF35F))
-      instructions.add(InsnNode(Opcodes.IMUL))
-      instructions.add(InsnNode(Opcodes.IXOR))
-      instructions.add(LdcInsnNode(13))
-      instructions.add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "rotateLeft", "(II)I", false))
-      instructions.add(LdcInsnNode(-1640531527))
-      instructions.add(InsnNode(Opcodes.IMUL))
-      instructions.add(InsnNode(Opcodes.IXOR))
-      instructions.add(InsnNode(Opcodes.IRETURN))
-      maxStack = 4
-      maxLocals = 3
-    })
+  private fun keyMixer(owner: String, name: String): ClassNode {
+    val node = ClassNode().apply {
+      version = Opcodes.V1_8
+      access = Opcodes.ACC_PUBLIC or Opcodes.ACC_FINAL or Opcodes.ACC_SUPER or Opcodes.ACC_SYNTHETIC
+      this.name = owner
+      superName = "java/lang/Object"
+    }
+    val method = MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_SYNTHETIC,
+      name, "(III)I", null, null)
+    method.instructions.apply {
+      add(VarInsnNode(Opcodes.ILOAD, 0))
+      add(VarInsnNode(Opcodes.ILOAD, 1))
+      add(VarInsnNode(Opcodes.ILOAD, 2))
+      add(LdcInsnNode(0x3C6EF35F))
+      add(InsnNode(Opcodes.IMUL))
+      add(InsnNode(Opcodes.IXOR))
+      add(LdcInsnNode(13))
+      add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "rotateLeft", "(II)I", false))
+      add(LdcInsnNode(-1640531527))
+      add(InsnNode(Opcodes.IMUL))
+      add(InsnNode(Opcodes.IXOR))
+    }
+    // The stack now holds `keyShare ^ context`. In key-binding mode fold in `^ carrier ^ keySeed()`
+    // so the key is recovered only against an intact archive; the term is load-bearing, not a gate.
+    keySeed?.emitSeedCorrection(node, method)
+    method.instructions.add(InsnNode(Opcodes.IRETURN))
+    method.maxStack = 4
+    method.maxLocals = 3
+    node.methods.add(method)
+    return node
   }
 
   private fun emitEffectiveKey(code: InsnList, owner: String, mixerOwner: String, mixerName: String,

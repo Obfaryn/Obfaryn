@@ -14,6 +14,18 @@ changes made after the latest such tag.
 
 ### Added
 
+- Integrity key binding. A new `integrityKeyBinding` option (`off` default / `detect` / `key`;
+  `--integrity-key-binding` on the CLI) can couple the signed integrity digest to the standard
+  string-encryption key path. Under `key`, a whole-archive build digest is folded into every
+  effective key through the existing key-mixer carrier, and a runtime `keySeed()` recomputes the same
+  digest from the running JAR. Because the seed term is load-bearing — the stored key is
+  `trueKey ^ secret` and the carrier holds `secret ^ D_build` — removing the integrity check or
+  tampering with the archive leaves a wrong key and corrupts decryption, rather than being a single
+  call an attacker can NOP out. `key` requires integrity keys and is bypassed under dry-run; `off` and
+  `detect` are byte-identical to previous builds. This raises the cost of local, single-site reversal;
+  it is not a secrecy or anti-tamper guarantee. Extensions can supply their own binding through the
+  new `KeySeedSource` SPI. Number obfuscation uses inline arithmetic (no runtime key) and is unaffected.
+
 - `obfaryn diagnose-set`, the N-artifact form of `diagnose`: given several artifacts' transformation
   reports (and optional mappings) and one original class/method, it lines up how each artifact of a
   release set treated that member (`applied` / `rejected` / `skipped` / `absent`) and marks a pass

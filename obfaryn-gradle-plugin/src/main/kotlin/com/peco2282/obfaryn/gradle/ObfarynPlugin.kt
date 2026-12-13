@@ -181,6 +181,8 @@ open class VirtualizationOptions {
  * @property virtualizationRuntimeGroupSize The group size for runtime virtualization of methods.
  * @property integrityPrivateKey The path to the private key file used for generating integrity checks.
  * @property integrityPublicKey The path to the public key file used for verifying integrity checks.
+ * @property integrityKeyBinding Couples the integrity digest to the string-encryption key: `off`
+ *   (default), `detect` (verify only), or `key` (bind; requires integrity keys).
  * @property rename Encapsulates options for renaming classes, methods, and fields.
  *
  * @constructor Creates a Gradle extension with default configuration values.
@@ -285,6 +287,7 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   fun rules(action: Action<ProtectionRulesOptions>) = action.execute(rules)
   var integrityPrivateKey: String? = null
   var integrityPublicKey: String? = null
+  var integrityKeyBinding: String = "off"
   val rename = RenameOptions()
   val string = StringOptions(this)
   val number = NumberOptions(this)
