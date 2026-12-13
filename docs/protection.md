@@ -126,6 +126,26 @@ For repeatable invocations, put one argument per line in an `@args.txt` file, qu
 arguments that contain spaces. Use JVM internal names (`/`) in method regexes and
 package names (`.`) in application roots. Structural limits are counts, not time limits.
 
+## Feature-off byte identity
+
+Selecting no feature changes nothing. When a transformation feature is not enabled — whether a
+built-in control (feature policy leaves it off, `controlFlowMode = NONE`, an arithmetic/call feature
+disabled) or an out-of-tree recipe's `BodyFeature` that no rule or default turns on — the pass is not
+registered, runs no rewrite, and the emitted bytecode is **byte-for-byte identical** to a build
+without that feature. A pass registered but matching no method likewise emits its inputs unchanged.
+This holds for custom features too: they follow the same original-name rules, rollback and reporting
+as built-in ones, and an unselected custom `BodyFeature` is as absent from the output as an unselected
+built-in one.
+
+This is a load-bearing invariant, not a convenience. Every A/B comparison in the project depends on
+it: the strength-evaluation controls (`oss-strong` and the single-pass diagnostics) and the
+decompiler-resilience harness measure a feature by diffing its output against the same build with the
+feature off, so an off feature that perturbed even one byte would corrupt every such baseline.
+Equally, a transformation that cannot produce verifiable bytecode (frame recomputation fails) is
+discarded and the class restored to its pre-pass bytes (see [Structural budgets](#structural-budgets)),
+so a declined transformation is indistinguishable from the feature being off. Regression coverage
+exercises the off path as its own case; a feature whose off build is not byte-identical is a bug.
+
 ## Structural budgets
 
 ```kotlin
