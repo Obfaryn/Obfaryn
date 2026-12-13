@@ -190,7 +190,11 @@ class ObfarynPluginTest {
       assertEquals("strong", protection)
       assertTrue(rename.classes); assertTrue(integerArithmetic); assertTrue(callIndirection)
       assertEquals("dispatch", controlFlowMode); assertTrue(verifyOutput)
+      // Readability stripping is on by default only under aggressive.
+      assertTrue(stripKotlinMetadata); assertTrue(stripParameterNames)
     }
+    // The other profiles leave readability stripping at its opt-in default.
+    extension().apply { profile = "balanced"; assertFalse(stripKotlinMetadata); assertFalse(stripParameterNames) }
     // A profile is a baseline: options set after it win.
     extension().apply {
       profile = "aggressive"
@@ -269,6 +273,40 @@ class ObfarynPluginTest {
       listOf(project.file("api.mapping.txt").toPath(), project.file("lib/mapping.txt").toPath()),
       config.appliedMappings,
     )
+  }
+
+  @Test fun integrityKeyBindingMapsCaseInsensitivelyAndRejectsUnknown() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertEquals(com.peco2282.obfaryn.core.IntegrityKeyBinding.OFF,
+      extension.toObfuscationConfig(project, emptyList()).integrityKeyBinding)
+    extension.integrityKeyBinding = "Key"
+    assertEquals(com.peco2282.obfaryn.core.IntegrityKeyBinding.KEY,
+      extension.toObfuscationConfig(project, emptyList()).integrityKeyBinding)
+    extension.integrityKeyBinding = "nonsense"
+    assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
+  }
+
+  @Test fun chainedKeysMapsCaseInsensitivelyAndRejectsUnknown() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertEquals(com.peco2282.obfaryn.core.ChainedKeys.OFF,
+      extension.toObfuscationConfig(project, emptyList()).chainedKeys)
+    extension.chainedKeys = "Linear"
+    assertEquals(com.peco2282.obfaryn.core.ChainedKeys.LINEAR,
+      extension.toObfuscationConfig(project, emptyList()).chainedKeys)
+    extension.chainedKeys = "dominator"
+    assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
+    extension.chainedKeys = "nonsense"
+    assertThrows(IllegalStateException::class.java) { extension.toObfuscationConfig(project, emptyList()) }
+  }
+
+  @Test fun splitKeyMaterialDefaultsOffAndMapsThrough() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertFalse(extension.toObfuscationConfig(project, emptyList()).splitKeyMaterial)
+    extension.splitKeyMaterial = true
+    assertTrue(extension.toObfuscationConfig(project, emptyList()).splitKeyMaterial)
   }
 
   @Test fun nestedDslConfiguresTransformationsAndOutputPaths() {

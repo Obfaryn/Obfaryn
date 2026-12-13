@@ -1,6 +1,9 @@
 package com.peco2282.obfaryn.api.assembly
 
 import com.peco2282.obfaryn.api.*
+import com.peco2282.obfaryn.api.transformer.KeyChainMixer
+import com.peco2282.obfaryn.api.transformer.KeyShardWriter
+import com.peco2282.obfaryn.api.transformer.KeySeedSource
 import com.peco2282.obfaryn.api.transformer.TransformerRegistry
 import java.nio.file.Path
 import java.util.Random
@@ -54,6 +57,33 @@ interface AssemblyContext {
 
   /** Registers output work in package order. afterWrite is never called for dry runs. */
   fun outputProcessor(processor: OutputProcessor)
+
+  /**
+   * Active integrity key-seed source when the host enabled key binding (`integrityKeyBinding=KEY`),
+   * else null. Keyed passes fold its [KeySeedSource.secret] into stored keys and call
+   * [KeySeedSource.emitSeedCorrection] on their per-build carrier, so a decryption site is reversible
+   * only against an intact archive. The host allocates one source per run and bakes every registered
+   * carrier after the archive's digest is known. Default null for hosts that do not expose one.
+   */
+  val keySeed: KeySeedSource? get() = null
+
+  /**
+   * Active key-chain mixer when the host enabled execution-order key chaining (`chainedKeys` other
+   * than `OFF`), else null. The string pass threads a per-method accumulator through straight-line
+   * decode runs and routes its seed/advance and stored-key folding through this mixer (see
+   * [KeyChainMixer]), so a decode lifted out of its flow recovers the wrong key. The host supplies a
+   * weak, constant-based mixer; a provider may expose a stronger one that folds real decoded values.
+   * Default null for hosts that do not expose one.
+   */
+  val keyChain: KeyChainMixer? get() = null
+
+  /**
+   * Active key-shard writer when the host enabled key-material splitting (`splitKeyMaterial`), else
+   * null. A codec that ships a decryption-key resource disperses it through this writer (see
+   * [KeyShardWriter]) instead of shipping one resource, and binds the reassembled key to runtime
+   * context so a lifted or headless decode fails. Default null for hosts that do not expose one.
+   */
+  val keyShards: KeyShardWriter? get() = null
 }
 
 /** Optional archive lifecycle work, supplied by packages rather than hard-coded in the engine. */

@@ -104,6 +104,9 @@ open class MetadataOptions internal constructor(private val extension: ObfarynEx
   var stripMethodParameters: Boolean
     get() = extension.stripMethodParameters
     set(value) { extension.stripMethodParameters = value }
+  var stripParameterNames: Boolean
+    get() = extension.stripParameterNames
+    set(value) { extension.stripParameterNames = value }
 }
 
 /** Output paths resolve relative to the project, not the shell's working directory. */
@@ -156,6 +159,8 @@ open class VirtualizationOptions {
  * @property applicationPackages A list of application package prefixes used to identify classes to obfuscate.
  * @property stripGenericSignatures Indicates whether generic type signatures should be stripped from bytecode.
  * @property stripMethodParameters Indicates whether method parameter names should be removed.
+ * @property stripParameterNames Blanks the names baked into Kotlin `Intrinsics` null checks and lateinit
+ * access errors; opt-in because it alters those exception messages. Default on under the `aggressive` profile.
  * @property verifyOutput Enables verification of the output bytecode to ensure correctness.
  * @property reproducible Ensures that the obfuscation process produces consistent outputs for identical inputs.
  * @property recomputeFrames Recomputes stack frames for the obfuscated bytecode if enabled.
@@ -176,6 +181,13 @@ open class VirtualizationOptions {
  * @property virtualizationRuntimeGroupSize The group size for runtime virtualization of methods.
  * @property integrityPrivateKey The path to the private key file used for generating integrity checks.
  * @property integrityPublicKey The path to the public key file used for verifying integrity checks.
+ * @property integrityKeyBinding Couples the integrity digest to the string-encryption key: `off`
+ *   (default), `detect` (verify only), or `key` (bind; requires integrity keys).
+ * @property chainedKeys Chains string-decryption keys to execution order so a decode lifted out of
+ *   its flow recovers the wrong key: `off` (default, byte-identical) or `linear` (straight-line runs).
+ * @property splitKeyMaterial Disperse a shipped decryption-key resource across shards and let a
+ *   provider codec bind the reassembled key to runtime context; `false` by default (byte-identical).
+ *   The standard pipeline ships no key resource, so it affects provider codecs (e.g. `pro:hardened-*`).
  * @property rename Encapsulates options for renaming classes, methods, and fields.
  *
  * @constructor Creates a Gradle extension with default configuration values.
@@ -242,6 +254,7 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   var applicationPackages = listOf<String>()
   var stripGenericSignatures = false
   var stripMethodParameters = true
+  var stripParameterNames = false
   var verifyOutput = false
   var reproducible = true
   var recomputeFrames = false
@@ -279,6 +292,9 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   fun rules(action: Action<ProtectionRulesOptions>) = action.execute(rules)
   var integrityPrivateKey: String? = null
   var integrityPublicKey: String? = null
+  var integrityKeyBinding: String = "off"
+  var chainedKeys: String = "off"
+  var splitKeyMaterial: Boolean = false
   val rename = RenameOptions()
   val string = StringOptions(this)
   val number = NumberOptions(this)

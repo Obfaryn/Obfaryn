@@ -2,6 +2,8 @@ package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.protection.BodyFeature
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.KeyChainMixer
+import com.peco2282.obfaryn.api.transformer.KeySeedSource
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.StringEncryptionCodec
 import com.peco2282.obfaryn.api.transformer.Transformer
@@ -14,6 +16,19 @@ import java.util.Random
 class StringEncryptionTransformer(
   private val random: Random,
   private val codec: StringEncryptionCodec = RollingStringEncryptionCodec(),
+  /**
+   * When set, binds every effective key to a whole-archive integrity digest: the per-build secret is
+   * folded into each stored key and the mixer gains a load-bearing runtime seed term. Null keeps the
+   * original, digest-independent behavior exactly.
+   */
+  private val keySeed: KeySeedSource? = null,
+  /**
+   * When set, chains decode keys to execution order: within each straight-line run of >=2 decode
+   * sites a per-method accumulator (seeded/advanced by this mixer) is folded into every stored key,
+   * so a site lifted out of its flow recovers the wrong key. Null keeps the original behavior exactly
+   * (byte-identical output).
+   */
+  private val keyChain: KeyChainMixer? = null,
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.STRINGS
   override val transformedCount: Int get() = count
@@ -54,6 +69,16 @@ class StringEncryptionTransformer(
       for (method in node.methods) {
         if (!context.transformationPolicy.canTransformBody(node, method, BodyFeature.STRINGS)) continue
         desugarStringConcats(method)
+        // Key chaining (keyChain != null only): group inline decode sites by straight-line basic
+        // block so a run of >=2 shares a per-method accumulator. Computed on the post-desugar,
+        // pre-replacement instructions; the snapshot below holds the same LDC nodes as keys.
+        val blockOf: Map<AbstractInsnNode, Int> = if (keyChain != null) basicBlockIds(method) else emptyMap()
+        val stringsInBlock = HashMap<Int, Int>()
+        if (keyChain != null) for (insn in method.instructions)
+          if (insn is LdcInsnNode && insn.cst is String) stringsInBlock.merge(blockOf.getValue(insn), 1, Int::plus)
+        val chains = HashMap<Int, BlockChain>()
+        var accLocal = -1
+        var decodedLocal = -1
         for (insn in InstructionEditor.snapshot(method)) {
           if (insn !is LdcInsnNode || insn.cst !is String) continue
           val value = insn.cst as String
@@ -64,14 +89,49 @@ class StringEncryptionTransformer(
           // Slots are unique within the owning class, so this binds the effective key to both
           // class and literal site without adding another argument at every use site.
           val context = literalContext(node.name, slot)
-          val keyShare = encrypted.key xor context
+          // Fold the per-build secret in; it is digest-independent, so stored constants stay stable
+          // and the mixer's runtime seed term (added in keyMixer) cancels it only when untampered.
+          val keyShare = encrypted.key xor context xor (keySeed?.secret ?: 0)
           val inInterface = node.access and Opcodes.ACC_INTERFACE != 0
           if (modifiedUtf8Size(encrypted.payload) <= 65535) {
-            replacement.add(LdcInsnNode(encrypted.payload))
-            replacement.add(LdcInsnNode(keyShare))
-            replacement.add(LdcInsnNode(slot))
-            replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
-              "(Ljava/lang/String;II)Ljava/lang/String;", inInterface))
+            val block = if (keyChain != null) blockOf.getValue(insn) else -1
+            // Chain only when at least two inline-eligible string sites share one straight-line block.
+            if (keyChain != null && (stringsInBlock[block] ?: 0) >= 2) {
+              if (accLocal < 0) {
+                accLocal = method.maxLocals; method.maxLocals += 2
+                decodedLocal = method.maxLocals; method.maxLocals += 1
+              }
+              val chain = chains.getOrPut(block) { BlockChain(nonZero(random.nextInt())) }
+              val contribution = keyChain.accumulatorAt(
+                chain.runSalt, chain.siteSalts.toIntArray(), chain.plaintexts, chain.index)
+              // Seed the accumulator once, right before the run's first decode, so it re-seeds on
+              // every entry to the block (loops included).
+              if (chain.index == 0) keyChain.emitSeed(replacement, accLocal, chain.runSalt)
+              replacement.add(LdcInsnNode(encrypted.payload))
+              // Stored key is `keyShare ^ contribution`; the live accumulator is XORed back here, so
+              // an in-order run cancels to keyShare while a lifted/out-of-order site stays corrupted.
+              replacement.add(LdcInsnNode(keyShare xor contribution))
+              replacement.add(VarInsnNode(Opcodes.LLOAD, accLocal))
+              replacement.add(InsnNode(Opcodes.L2I))
+              replacement.add(InsnNode(Opcodes.IXOR))
+              replacement.add(LdcInsnNode(slot))
+              replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
+                "(Ljava/lang/String;II)Ljava/lang/String;", inInterface))
+              // Expose the decoded value so a strong mixer can fold it into the next advance.
+              replacement.add(InsnNode(Opcodes.DUP))
+              replacement.add(VarInsnNode(Opcodes.ASTORE, decodedLocal))
+              val siteSalt = nonZero(random.nextInt())
+              keyChain.emitAdvance(replacement, accLocal, siteSalt, decodedLocal)
+              chain.siteSalts.add(siteSalt)
+              chain.plaintexts.add(value)
+              chain.index++
+            } else {
+              replacement.add(LdcInsnNode(encrypted.payload))
+              replacement.add(LdcInsnNode(keyShare))
+              replacement.add(LdcInsnNode(slot))
+              replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
+                "(Ljava/lang/String;II)Ljava/lang/String;", inInterface))
+            }
           } else {
             var name: String
             do { name = uniqueName(node) } while (!reserved.add(name))
@@ -225,28 +285,36 @@ class StringEncryptionTransformer(
   private fun literalContext(owner: String, slot: Int): Int =
     Integer.rotateLeft(owner.hashCode() xor slot * 0x3C6EF35F, 13) * -1640531527
 
-  private fun keyMixer(owner: String, name: String): ClassNode = ClassNode().apply {
-    version = Opcodes.V1_8
-    access = Opcodes.ACC_PUBLIC or Opcodes.ACC_FINAL or Opcodes.ACC_SUPER or Opcodes.ACC_SYNTHETIC
-    this.name = owner
-    superName = "java/lang/Object"
-    methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_SYNTHETIC,
-      name, "(III)I", null, null).apply {
-      instructions.add(VarInsnNode(Opcodes.ILOAD, 0))
-      instructions.add(VarInsnNode(Opcodes.ILOAD, 1))
-      instructions.add(VarInsnNode(Opcodes.ILOAD, 2))
-      instructions.add(LdcInsnNode(0x3C6EF35F))
-      instructions.add(InsnNode(Opcodes.IMUL))
-      instructions.add(InsnNode(Opcodes.IXOR))
-      instructions.add(LdcInsnNode(13))
-      instructions.add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "rotateLeft", "(II)I", false))
-      instructions.add(LdcInsnNode(-1640531527))
-      instructions.add(InsnNode(Opcodes.IMUL))
-      instructions.add(InsnNode(Opcodes.IXOR))
-      instructions.add(InsnNode(Opcodes.IRETURN))
-      maxStack = 4
-      maxLocals = 3
-    })
+  private fun keyMixer(owner: String, name: String): ClassNode {
+    val node = ClassNode().apply {
+      version = Opcodes.V1_8
+      access = Opcodes.ACC_PUBLIC or Opcodes.ACC_FINAL or Opcodes.ACC_SUPER or Opcodes.ACC_SYNTHETIC
+      this.name = owner
+      superName = "java/lang/Object"
+    }
+    val method = MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC or Opcodes.ACC_SYNTHETIC,
+      name, "(III)I", null, null)
+    method.instructions.apply {
+      add(VarInsnNode(Opcodes.ILOAD, 0))
+      add(VarInsnNode(Opcodes.ILOAD, 1))
+      add(VarInsnNode(Opcodes.ILOAD, 2))
+      add(LdcInsnNode(0x3C6EF35F))
+      add(InsnNode(Opcodes.IMUL))
+      add(InsnNode(Opcodes.IXOR))
+      add(LdcInsnNode(13))
+      add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Integer", "rotateLeft", "(II)I", false))
+      add(LdcInsnNode(-1640531527))
+      add(InsnNode(Opcodes.IMUL))
+      add(InsnNode(Opcodes.IXOR))
+    }
+    // The stack now holds `keyShare ^ context`. In key-binding mode fold in `^ carrier ^ keySeed()`
+    // so the key is recovered only against an intact archive; the term is load-bearing, not a gate.
+    keySeed?.emitSeedCorrection(node, method)
+    method.instructions.add(InsnNode(Opcodes.IRETURN))
+    method.maxStack = 4
+    method.maxLocals = 3
+    node.methods.add(method)
+    return node
   }
 
   private fun emitEffectiveKey(code: InsnList, owner: String, mixerOwner: String, mixerName: String,
@@ -336,6 +404,35 @@ class StringEncryptionTransformer(
     var name: String
     do { name = "v$" + java.lang.Long.toUnsignedString(random.nextLong(), 36) } while (node.methods.any { it.name == name })
     return name
+  }
+
+  /** Per-method accumulator state for one straight-line run of chained decode sites. */
+  private class BlockChain(val runSalt: Int) {
+    val siteSalts = mutableListOf<Int>()
+    val plaintexts = mutableListOf<String>()
+    var index = 0
+  }
+
+  private fun nonZero(value: Int): Int = if (value == 0) 1 else value
+
+  /**
+   * Assigns each instruction a basic-block id. A new block begins at every [LabelNode] (so no block
+   * has an alternate entry point) and after every branch/switch/return/throw. Within a block,
+   * instructions run strictly in order whenever the block is entered, which is what makes a chained
+   * run's accumulator value deterministic at build time. Conservative (over-splitting is safe).
+   */
+  private fun basicBlockIds(method: MethodNode): Map<AbstractInsnNode, Int> {
+    val ids = HashMap<AbstractInsnNode, Int>()
+    var block = 0
+    var afterBoundary = false
+    for (insn in method.instructions) {
+      if (insn is LabelNode) block++ else if (afterBoundary) block++
+      ids[insn] = block
+      afterBoundary = insn is JumpInsnNode || insn is TableSwitchInsnNode || insn is LookupSwitchInsnNode ||
+        (insn is InsnNode && insn.opcode in intArrayOf(Opcodes.IRETURN, Opcodes.LRETURN, Opcodes.FRETURN,
+          Opcodes.DRETURN, Opcodes.ARETURN, Opcodes.RETURN, Opcodes.ATHROW))
+    }
+    return ids
   }
 
 }

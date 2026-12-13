@@ -34,6 +34,38 @@ enum class KotlinMetadataMode { AUTO, PRESERVE, STRIP }
 enum class ProtectionLevel { STANDARD, STRONG }
 
 /**
+ * How the integrity digest is coupled to encryption keys.
+ *
+ * [OFF] and [DETECT] produce byte-identical output to builds without this option: [OFF] adds no
+ * binding, [DETECT] keeps only the existing `<clinit>` verification call. [KEY] additionally folds a
+ * whole-archive build digest into the standard string-encryption key path (see [KeySeedSource]), so
+ * that stripping the integrity check or tampering with the archive corrupts decryption instead of
+ * being a single removable call. [KEY] requires integrity keys and is bypassed under [dryRun]
+ * (treated as [OFF], since dry runs write no sealed archive to recompute the digest from).
+ *
+ * This raises the cost of reversal; it does not make it impossible and guarantees no secrecy.
+ */
+enum class IntegrityKeyBinding { OFF, DETECT, KEY }
+
+/**
+ * Chains string-decryption keys to execution order so a decode lifted out of its normal flow
+ * recovers the wrong key.
+ *
+ * `OFF` keeps today's behavior and produces byte-identical output. `LINEAR` threads a hidden,
+ * per-method `long` accumulator through each maximal straight-line run of string-decode sites: a
+ * site's stored key is baked against the run's build-time-deterministic accumulator value, and the
+ * live accumulator is folded back at the call site, so an in-order run recovers the true key while a
+ * single site invoked standalone or out of order (as a headless script or a lifted snippet would)
+ * gets a corrupted key. `DOMINATOR` (not yet implemented) will extend the chain across basic blocks
+ * via a dominator analysis.
+ *
+ * The OSS accumulator is a synthetic, constant-foldable base; a paid-tier provider folds real
+ * decoded/branch values into it so the chain is not statically recoverable. This raises the cost of
+ * lifting a single decode; it is not secrecy and does not survive whole-program normalization.
+ */
+enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
+
+/**
  * Options for one [Obfuscator.obfuscate] invocation.
  *
  * Defaults enable metadata/debug cleanup and conservative literal and name transformations.
@@ -70,6 +102,9 @@ enum class ProtectionLevel { STANDARD, STRONG }
  * @property reproducible Write deterministic JAR entry ordering and timestamps.
  * @property stripGenericSignatures Remove generic signature attributes.
  * @property stripMethodParameters Remove method parameter-name metadata.
+ * @property stripParameterNames Blank the name/message strings baked into `Intrinsics` null checks
+ *   and lateinit access errors, so original parameter, expression and property names stop leaking
+ *   as plaintext. Opt-in; keep classes that reflect on these exception messages.
  * @property verifyOutput Validate emitted classes with ASM.
  * @property dryRun Analyze and transform in memory without writing a JAR or mapping.
  * @property classpath External JARs or directories needed for hierarchy and frame resolution.
@@ -86,6 +121,15 @@ enum class ProtectionLevel { STANDARD, STRONG }
  * @property excludeVirtualization Full-match method regexes taking priority over selection.
  * @property integrityPrivateKey PKCS#8 RSA private key; requires [integrityPublicKey].
  * @property integrityPublicKey X.509 RSA public key embedded in the result.
+ * @property integrityKeyBinding Couples the integrity digest to the string-encryption key path.
+ *   `OFF`/`DETECT` keep today's behavior; `KEY` binds the key to a whole-archive digest and requires
+ *   integrity keys. Bypassed under [dryRun]. See `IntegrityKeyBinding`.
+ * @property chainedKeys Chains string-decryption keys to execution order. `OFF` is byte-identical;
+ *   `LINEAR` makes a single decode lifted out of its flow recover the wrong key. See `ChainedKeys`.
+ * @property splitKeyMaterial Disperse a shipped decryption-key resource across several shards (no
+ *   single key resource) and let a provider bind the key to runtime context. `false` is
+ *   byte-identical. The standard pipeline ships no key resource, so it is a seam for provider codecs
+ *   (e.g. paid-tier `pro:hardened-*`) via `AssemblyContext.keyShards`.
  * @property virtualizationRuntimeGroupSize Maximum methods per same-package runtime group; must be positive.
  * @property virtualizationMode Legacy selection mode; prefer [virtualizationSelectionMode].
  * @property virtualizationReport Optional JSON eligibility-report destination.
@@ -118,6 +162,7 @@ data class ObfuscationConfig(
   val reproducible: Boolean = true,
   val stripGenericSignatures: Boolean = false,
   val stripMethodParameters: Boolean = true,
+  val stripParameterNames: Boolean = false,
   val verifyOutput: Boolean = false,
   /**
    * Opt-in, experimental: also warn (without keeping anything) when a `Class.forName` /
@@ -138,6 +183,9 @@ data class ObfuscationConfig(
   val excludeVirtualization: List<String> = emptyList(),
   val integrityPrivateKey: Path? = null,
   val integrityPublicKey: Path? = null,
+  val integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF,
+  val chainedKeys: ChainedKeys = ChainedKeys.OFF,
+  val splitKeyMaterial: Boolean = false,
   val virtualizationRuntimeGroupSize: Int = 8,
   val virtualizationMode: VirtualizationSelectionMode = VirtualizationSelectionMode.STRICT,
   val virtualizationReport: Path? = null,

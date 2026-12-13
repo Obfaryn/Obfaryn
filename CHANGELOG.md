@@ -12,6 +12,72 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.10.0]
+
+### Added
+
+- Key-material splitting. A new `splitKeyMaterial` option (`false` default; `--split-key-material` on
+  the CLI, `splitKeyMaterial` in the Gradle DSL) exposes a `KeyShardWriter`
+  (`AssemblyContext.keyShards`) that disperses a shipped decryption-key resource across several XOR
+  shards, so there is no single key resource to lift, and lets a provider codec bind the reassembled
+  key to a runtime-context term so a decode lifted out of its normal flow or run headlessly recovers
+  the wrong key. `false` is byte-identical. The standard pipeline ships no key resource of its own, so
+  the flag is a seam for provider codecs (for example the paid-tier `pro:hardened-*` string, number
+  and call protections); XOR reassembly is a weak base, the strength coming from the provider's
+  runtime-context binding. Not secrecy by itself.
+
+## [1.9.0]
+
+### Added
+
+- Execution-order key chaining. A new `chainedKeys` option (`off` default / `linear`;
+  `--chained-keys` on the CLI, `chainedKeys` in the Gradle DSL) threads a hidden per-method `long`
+  accumulator through each straight-line run of two or more string-decode sites, folding it into the
+  stored key and XORing the live accumulator back at the call site. An in-order run decodes exactly as
+  before; a decode lifted out of its flow (copied into a scratch program, or the decoder invoked
+  headlessly) recovers the wrong key. `off` is byte-identical to builds without the option. The OSS
+  accumulator mixes only per-build constants (a weak, constant-foldable base); the new `KeyChainMixer`
+  extension point (`AssemblyContext.keyChain`) lets a provider fold real decoded values in so a later
+  site's key cannot be recovered without decoding the earlier ones in order. Raises the cost of
+  lifting a single decode; not secrecy, and removable by whole-program normalization. The cross-block
+  `dominator` mode is reserved and not yet implemented.
+
+## [1.8.0]
+
+### Added
+
+- Integrity key binding. A new `integrityKeyBinding` option (`off` default / `detect` / `key`;
+  `--integrity-key-binding` on the CLI) can couple the signed integrity digest to the standard
+  string-encryption key path. Under `key`, a whole-archive build digest is folded into every
+  effective key through the existing key-mixer carrier, and a runtime `keySeed()` recomputes the same
+  digest from the running JAR. Because the seed term is load-bearing — the stored key is
+  `trueKey ^ secret` and the carrier holds `secret ^ D_build` — removing the integrity check or
+  tampering with the archive leaves a wrong key and corrupts decryption, rather than being a single
+  call an attacker can NOP out. `key` requires integrity keys and is bypassed under dry-run; `off` and
+  `detect` are byte-identical to previous builds. This raises the cost of local, single-site reversal;
+  it is not a secrecy or anti-tamper guarantee. Extension recipes read the active source from
+  `AssemblyContext.keySeed` and fold it into their own keyed passes through the new `KeySeedSource`
+  SPI. Number obfuscation uses inline arithmetic (no runtime key) and is unaffected.
+
+- `obfaryn diagnose-set`, the N-artifact form of `diagnose`: given several artifacts' transformation
+  reports (and optional mappings) and one original class/method, it lines up how each artifact of a
+  release set treated that member (`applied` / `rejected` / `skipped` / `absent`) and marks a pass
+  `DIVERGENT` when the artifacts that contain the member do not all give it the same status — the
+  per-artifact counterpart of `residual-leak-scan --release-set`'s uniform-vs-partial name split.
+  `--fail-on-divergence` exits non-zero for CI; `--json` emits the per-artifact cells. Like
+  `diagnose`, it reads original names, so keep its inputs out of distributed artifacts.
+
+- Readability stripping for Kotlin outputs. A new `null-check-message-strip` pass blanks the source
+  identifiers the Kotlin compiler bakes into `Intrinsics` null checks (`checkNotNullParameter`,
+  `checkNotNullExpressionValue` and siblings) and lateinit access errors
+  (`throwUninitializedPropertyAccessException`), which otherwise survive renaming as plaintext
+  parameter, expression and property names. Enable with `stripParameterNames` (Gradle, also under
+  `metadata { }`) or `--strip-parameter-names` (CLI). It is opt-in because it changes those exception
+  messages; keep classes that reflect on them. The Gradle `aggressive` profile now turns this on
+  together with Kotlin metadata stripping (`stripKotlinMetadata = true`); the other profiles and all
+  plain defaults leave both off. Stripping may break Keep-dependent reflection or
+  `kotlinx.serialization`, so verify the result in the target runtime.
+
 ## [1.7.5]
 
 ### Added

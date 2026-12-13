@@ -1,5 +1,7 @@
 package com.peco2282.obfaryn.gradle
 
+import com.peco2282.obfaryn.core.ChainedKeys
+import com.peco2282.obfaryn.core.IntegrityKeyBinding
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.ProtectionLevel
@@ -23,6 +25,7 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
     applicationPackages = applicationPackages,
     stripGenericSignatures = stripGenericSignatures,
     stripMethodParameters = stripMethodParameters,
+    stripParameterNames = stripParameterNames,
     verifyOutput = verifyOutput,
     reproducible = reproducible,
     recomputeFrames = recomputeFrames,
@@ -72,4 +75,17 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
     virtualizationReport = virtualization.report?.let { project.file(it).toPath() },
     integrityPrivateKey = integrityPrivateKey?.let { project.file(it).toPath() },
     integrityPublicKey = integrityPublicKey?.let { project.file(it).toPath() },
+    integrityKeyBinding = when (integrityKeyBinding.lowercase()) {
+      "off" -> IntegrityKeyBinding.OFF
+      "detect" -> IntegrityKeyBinding.DETECT
+      "key" -> IntegrityKeyBinding.KEY
+      else -> error("integrityKeyBinding must be off, detect or key")
+    },
+    chainedKeys = when (chainedKeys.lowercase()) {
+      "off" -> ChainedKeys.OFF
+      "linear" -> ChainedKeys.LINEAR
+      "dominator" -> error("chainedKeys=dominator is not yet implemented; use linear")
+      else -> error("chainedKeys must be off or linear")
+    },
+    splitKeyMaterial = splitKeyMaterial,
   )

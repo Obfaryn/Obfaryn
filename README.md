@@ -265,6 +265,7 @@ Keep the generated file and source it from `.bashrc` / `.zshrc` for subsequent s
 | `--recompute-frames` | Recalculate StackMap frames. |
 | `--application-package package` | Add an application package root; repeat as needed. |
 | `--strip-generic-signatures`, `--keep-method-parameters` | Control signature and parameter metadata. |
+| `--strip-parameter-names` | Blank the names baked into Kotlin `Intrinsics` null checks and lateinit access errors. Opt-in; changes those exception messages, so keep classes that reflect on them. |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | Disable individual passes. |
 | `--stacktrace` | Print the full cause chain and stack trace on failure, instead of just the one-line error. Consumed before parsing, like `--preset`; not an ordinary option. |
 
@@ -286,6 +287,12 @@ Two read-only subcommands turn a build's artifacts into actionable answers witho
 
 ```shell
 obfaryn diagnose --transformation-report report.json --mapping output.mapping.txt --jar output.jar com.example.App#handle
+```
+
+`diagnose-set` is the N-artifact form: give it several artifacts' reports (and mappings) and one class/method, and it lines up how each artifact treated that member — `applied` / `rejected` / `skipped` / `absent` — marking a pass `DIVERGENT` when the artifacts that contain the member do not all give it the same status. A member hardened in one jar of a release but silently not in another is the per-artifact counterpart of `residual-leak-scan --release-set`'s uniform-vs-partial split. `--fail-on-divergence` exits non-zero for CI; `--json` emits the per-artifact cells.
+
+```shell
+obfaryn diagnose-set --artifact api.report.json=api.mapping.txt --artifact app.report.json=app.mapping.txt com.example.Shared#check
 ```
 
 `abi-diff` compares the public/protected surface of a previous output JAR and the current one, reporting members a consumer compiled against the previous JAR would no longer resolve — a rename, a dropped or hidden member, or a changed JVM descriptor — as breaking, and additions as compatible. It exits non-zero on any break for CI gating; `--json` emits machine output.
@@ -402,6 +409,7 @@ obfaryn {
     kotlinMetadataMode = "auto" // auto, preserve, strip
     stripGenericSignatures = false
     stripMethodParameters = true
+    stripParameterNames = false // blank Intrinsics null-check / lateinit names; on under the aggressive profile
   }
   output {
     directory = "build/obfaryn"
@@ -432,7 +440,7 @@ The nested `string` / `number` `enabled` flags and `metadata` properties share v
 
 - `minimal` — literal hiding only (string/number encryption), no renaming or structural change. Lowest risk and easiest to debug.
 - `balanced` — renaming plus literal and integer-arithmetic obfuscation at the standard level, output verification on. No control flow or call indirection, so it stays broadly compatible.
-- `aggressive` — strong protection with keyed switch dispatch, call indirection and integer arithmetic on top of renaming and literal obfuscation. Highest analysis cost; more likely to stress a fragile input, so verify the result in the real runtime.
+- `aggressive` — strong protection with keyed switch dispatch, call indirection and integer arithmetic on top of renaming and literal obfuscation. Also turns on Kotlin metadata stripping and `stripParameterNames`, which remove readability evidence a decompiler reads for free. Highest analysis cost; more likely to stress a fragile input or to break Keep-dependent reflection and `kotlinx.serialization`, so verify the result in the real runtime.
 
 A profile is a **baseline, not a lock**: it runs the moment `profile` is assigned and sets ordinary options, so anything set after it wins. Put `profile` first, then override specifics:
 
@@ -787,6 +795,18 @@ The Gradle extension and core configuration use `integrityPrivateKey` and `integ
 Obfaryn signs a SHA-256 list of final JAR entry paths and contents with SHA256withRSA and embeds only the public key. Verification runs at the first eligible class initialization and throws `SecurityException` for altered, missing, added, or duplicate files. The two integrity metadata entries are excluded from their own hash list. Directory entries, compression method, and timestamps are not checked. Signed input cannot be processed again, and at least one non-excluded class is required. Verification needs a file-backed JAR, with no server or Obfaryn runtime. It does not continuously monitor files or memory. An attacker who can replace the verifier and embedded public key can bypass it. When the anchor class's code source does not resolve to the sealed JAR — an exploded/unpacked plugin or classes directory, a non-`file` location, or a launch path that loads the plugin by a path other than its real JAR (for example a server that side-loads plugins) — the `SecurityException` message says so explicitly and distinguishes it from a JAR that opened but was never sealed, so an unverifiable launch path is not mistaken for tampering. Seal and deploy the real JAR on the path the runtime actually loads.
 
 Environments that transform JARs after Obfaryn writes them must sign the final deployable artifact or the check will fail. Standard `jarsigner` is an alternative, but an application then needs to read every protected entry and pin a trusted certificate or public key; a signature by itself does not reject every unsigned addition.
+
+### Binding the integrity digest to decryption keys
+
+By default the integrity check is a standalone verifier: an attacker who NOPs the single `verify` call disables it and the rest of the obfuscation still decodes. `--integrity-key-binding key` (Gradle/core `integrityKeyBinding = "key"`) couples the digest to the string-encryption key instead. Obfaryn computes a whole-archive build digest `D_build` (over every entry except the integrity metadata and the key-material carriers), folds it into the effective key through the existing per-build key-mixer, and a runtime `keySeed()` recomputes the same digest from the running JAR. The term is load-bearing: the stored key is `trueKey ^ secret` and the carrier holds `secret ^ D_build`, so removing the `keySeed()` term or tampering with any digested entry yields a wrong key and garbled strings rather than a check that can simply be deleted. `key` requires integrity keys and a file-backed sealed JAR (the same launch-path requirement as verification) and is bypassed under dry-run; `off` (default) and `detect` leave output byte-identical to builds without the option. This raises the cost of reversing a single decryption site in isolation — it now requires faithfully recomputing the whole-archive digest — but it is not a secrecy or anti-tamper guarantee, and an attacker who re-derives the digest can still recover keys. Custom recipes can provide their own binding through the `KeySeedSource` extension point. Number obfuscation emits inline arithmetic with no runtime key, so it is not bound.
+
+### Chaining decryption keys to execution order
+
+`--chained-keys linear` (Gradle/core `chainedKeys = "linear"`) binds string-decryption keys to execution order, so a decode lifted out of its normal flow — one site copied into a scratch program, or the decoder invoked headlessly — recovers the wrong key. Within each straight-line run of two or more decode sites in a method, Obfaryn threads a hidden `long` accumulator: it stores each site's key folded against the run's build-time accumulator value and XORs the live accumulator back in at the call site, so an in-order run cancels the two and decodes exactly as before, while a site reached with the wrong accumulator gets a corrupted key. `off` (default) is byte-identical to builds without the option. The OSS accumulator mixes only per-build constants, so an analyst can fold it away; it is the execution-order plumbing, and the `KeyChainMixer` extension point lets a paid-tier provider fold real decoded values into the accumulator so a later site's key cannot be recovered without actually decoding the earlier ones in order. This raises the cost of lifting a single decode out of context; it is not secrecy and does not survive whole-program normalization. Only the straight-line `linear` mode is implemented; a cross-block `dominator` mode is reserved. As with key binding, number obfuscation has no runtime key and is not chained.
+
+### Splitting key material across shards
+
+`--split-key-material` (Gradle/core `splitKeyMaterial = true`) exposes a `KeyShardWriter` through `AssemblyContext.keyShards` that disperses a shipped decryption-key resource across several XOR shards — there is no single key resource to lift — and lets a provider codec bind the reassembled key to a runtime-context term (a value injected at startup, the integrity digest, a debugger-detection result) so a decode lifted out of its normal flow or run headlessly recovers the wrong key. `false` (default) is byte-identical. The standard pipeline ships no key resource of its own, so the flag has no effect on a standard build on its own; it is a seam for provider codecs such as the paid-tier `pro:hardened-*` string, number and call protections. XOR reassembly is a pure function an analyst can follow — the weak base — with the strength coming from the provider's runtime-context binding. It raises the cost of lifting the key; it is not secrecy by itself.
 
 ## Safety and current limits
 

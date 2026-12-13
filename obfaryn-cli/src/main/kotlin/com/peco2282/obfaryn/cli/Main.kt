@@ -2,6 +2,8 @@ package com.peco2282.obfaryn.cli
 
 import com.peco2282.obfaryn.api.MapPlatformOptions
 import com.peco2282.obfaryn.core.ObfuscationConfig
+import com.peco2282.obfaryn.core.ChainedKeys
+import com.peco2282.obfaryn.core.IntegrityKeyBinding
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.ProtectionLevel
 import com.peco2282.obfaryn.core.Obfuscator
@@ -152,7 +154,7 @@ internal class Version: CommandLine.IVersionProvider {
     "Add --stacktrace to print the full cause chain and stack trace on failure, instead of just " +
       "the one-line error; like --preset, it is consumed before parsing, not an ordinary option."],
   versionProvider = Version::class,
-  subcommands = [ObfuscateCommand::class, AssembleCommand::class, DeobfuscateCommand::class, DiagnoseCommand::class, AbiDiffCommand::class, ConsistencyCheckCommand::class, ListExtensionsCommand::class, ListPresetsCommand::class, CompletionCommand::class],
+  subcommands = [ObfuscateCommand::class, AssembleCommand::class, DeobfuscateCommand::class, DiagnoseCommand::class, DiagnoseSetCommand::class, AbiDiffCommand::class, ConsistencyCheckCommand::class, ListExtensionsCommand::class, ListPresetsCommand::class, CompletionCommand::class],
 )
 internal class RootCommand : Callable<Int> {
   @Mixin var obfuscation = ObfuscateCommand()
@@ -235,6 +237,13 @@ internal open class ObfuscateCommand : Callable<Int> {
   var integrityPrivateKey: Path? = null
   @Option(names = ["--integrity-public-key"], paramLabel = "FILE", description = ["X.509 RSA public key; requires a private key."])
   var integrityPublicKey: Path? = null
+  @Option(names = ["--integrity-key-binding"], paramLabel = "MODE", completionCandidates = IntegrityKeyBindingCandidates::class, converter = [IntegrityKeyBindingConverter::class], description = ["Couple the integrity digest to the string-encryption key: off (default), detect (verify only), or key (bind; requires integrity keys)."])
+  var integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF
+
+  @Option(names = ["--chained-keys"], paramLabel = "MODE", completionCandidates = ChainedKeysCandidates::class, converter = [ChainedKeysConverter::class], description = ["Chain string-decryption keys to execution order so a decode lifted out of its flow recovers the wrong key: off (default), or linear (straight-line runs)."])
+  var chainedKeys: ChainedKeys = ChainedKeys.OFF
+  @Option(names = ["--split-key-material"], description = ["Disperse a shipped decryption-key resource across shards (no single key resource) and let a provider codec bind the reassembled key to runtime context. Off by default; the standard pipeline ships no key resource, so it affects provider codecs (e.g. pro:hardened-*)."])
+  var splitKeyMaterial = false
   @Option(names = ["--virtualize-method"], paramLabel = "REGEX", description = ["Select methods for virtualization; repeatable."])
   var virtualizeMethods = mutableListOf<String>()
   @Option(names = ["--exclude-virtualization"], paramLabel = "REGEX", description = ["Exclude methods from virtualization; repeatable."])
@@ -298,6 +307,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var stripGenericSignatures = false
   @Option(names = ["--keep-method-parameters"], description = ["Preserve method parameter-name metadata."])
   var keepMethodParameters = false
+  @Option(names = ["--strip-parameter-names"], description = ["Blank the names baked into Kotlin Intrinsics null checks and lateinit access errors; may change exception messages, so keep classes that reflect on them."])
+  var stripParameterNames = false
 
   internal fun configuration(): ObfuscationConfig {
     require(virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
@@ -312,6 +323,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       seed = seed, platform = platform, additionalPlatforms = additionalPlatforms.toList(), platformOptions = platformOptions.associate { it.key to it.value }, keep = keep,
       verifyOutput = verifyOutput, experimentalReflectionScan = experimentalReflectionScan, dryRun = dryRun,
       stripGenericSignatures = stripGenericSignatures, stripMethodParameters = !keepMethodParameters,
+      stripParameterNames = stripParameterNames,
       classpath = classpath, appliedMappings = appliedMappings, recomputeFrames = recomputeFrames,
       excludeClasses = excludeClasses, excludeResources = excludeResources, excludeRenaming = excludeRenaming,
       targetPackage = targetPackage, flattenPackages = flattenPackages, controlFlow = controlFlow,
@@ -324,6 +336,9 @@ internal open class ObfuscateCommand : Callable<Int> {
       virtualizeMethods = virtualizeMethods,
       excludeVirtualization = excludeVirtualization,
       integrityPrivateKey = integrityPrivateKey, integrityPublicKey = integrityPublicKey,
+      integrityKeyBinding = integrityKeyBinding,
+      chainedKeys = chainedKeys,
+      splitKeyMaterial = splitKeyMaterial,
       virtualizationRuntimeGroupSize = virtualizationRuntimeGroupSize,
       virtualizationSelectionMode = virtualizationMode, virtualizationReport = virtualizationReport,
       virtualizationAnalyzeOnly = virtualizationAnalyzeOnly,
@@ -436,6 +451,26 @@ internal class VirtualizationModeConverter : CommandLine.ITypeConverter<Virtuali
     "strict" -> VirtualizationSelectionMode.STRICT
     "eligible" -> VirtualizationSelectionMode.ELIGIBLE
     else -> throw CommandLine.TypeConversionException("Virtualization mode must be strict or eligible")
+  }
+}
+
+internal class IntegrityKeyBindingCandidates : ArrayList<String>(listOf("off", "detect", "key"))
+internal class IntegrityKeyBindingConverter : CommandLine.ITypeConverter<IntegrityKeyBinding> {
+  override fun convert(value: String): IntegrityKeyBinding = when (value.lowercase()) {
+    "off" -> IntegrityKeyBinding.OFF
+    "detect" -> IntegrityKeyBinding.DETECT
+    "key" -> IntegrityKeyBinding.KEY
+    else -> throw CommandLine.TypeConversionException("Integrity key binding must be off, detect or key")
+  }
+}
+
+internal class ChainedKeysCandidates : ArrayList<String>(listOf("off", "linear"))
+internal class ChainedKeysConverter : CommandLine.ITypeConverter<ChainedKeys> {
+  override fun convert(value: String): ChainedKeys = when (value.lowercase()) {
+    "off" -> ChainedKeys.OFF
+    "linear" -> ChainedKeys.LINEAR
+    "dominator" -> throw CommandLine.TypeConversionException("chained-keys=dominator is not yet implemented; use linear")
+    else -> throw CommandLine.TypeConversionException("Chained keys must be off or linear")
   }
 }
 

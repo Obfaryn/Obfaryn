@@ -7,6 +7,7 @@ import com.peco2282.obfaryn.api.transformer.*
 import com.peco2282.obfaryn.api.protection.ControlFlowMode
 import com.peco2282.obfaryn.core.*
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
+import com.peco2282.obfaryn.core.integrity.IntegrityKeyBindingSource
 import com.peco2282.obfaryn.core.integrity.IntegrityProtection
 import com.peco2282.obfaryn.core.keep.KeepRules
 import com.peco2282.obfaryn.core.rename.RenameTransformer
@@ -38,7 +39,12 @@ class StandardPackage internal constructor(
     val random = context.random
     val input = context.context
     val exclusions = keep.virtualizationExclusions()
-    val strings = StringEncryptionTransformer(config.stringRandom ?: random, config.stringEncryptionStrategy)
+    // Integrity key binding (KEY mode): the host allocated the source (helper name + per-build secret)
+    // and exposes it here, so the string key path and any extension share one source. Null under
+    // OFF/DETECT or dry-run, leaving behavior byte-identical to builds without the option.
+    val keySeedSource = context.keySeed as? IntegrityKeyBindingSource
+    val strings = StringEncryptionTransformer(
+      config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
     val hasScope = context.applicationPackages.isNotEmpty()
     require(!(config.protectionLevel == ProtectionLevel.STRONG || config.callIndirection || config.integerArithmetic) || hasScope) {
@@ -65,8 +71,11 @@ class StandardPackage internal constructor(
       context.protectInput(config.integrityPublicKey!!)
       val integrity = IntegrityProtection(privateKey, config.integrityPublicKey)
       context.outputProcessor(object : OutputProcessor {
-        override fun beforeWrite(context: ObfuscationContext) { integrity.inject(context, excluded, random) }
-        override fun afterWrite(output: Path) { integrity.seal(output, context.reproducible) }
+        override fun beforeWrite(context: ObfuscationContext) { integrity.inject(context, excluded, random, keySeedSource) }
+        override fun afterWrite(output: Path) {
+          keySeedSource?.let { integrity.bakeKeySeed(output, it, context.reproducible) }
+          integrity.seal(output, context.reproducible)
+        }
       })
     }
     if (preparedKeep == null) keep.applyTo(context.configuration)
@@ -88,6 +97,7 @@ class StandardPackage internal constructor(
         stripGenericSignatures = config.stripGenericSignatures, stripMethodParameters = config.stripMethodParameters)
         .takeIf { config.stripDebugInfo || config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP ||
           config.stripGenericSignatures || config.stripMethodParameters },
+      NullCheckMessageTransformer().takeIf { config.stripParameterNames },
       ConstantFieldTransformer(strings = config.stringEncryption && config.stringConstantFields,
         numbers = config.numberObfuscation && config.numberConstantFields).takeIf { hasScope &&
         (config.stringEncryption && config.stringConstantFields || config.numberObfuscation && config.numberConstantFields) },

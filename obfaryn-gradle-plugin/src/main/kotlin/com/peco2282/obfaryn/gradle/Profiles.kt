@@ -47,8 +47,10 @@ internal object ObfarynProfiles {
       e.verifyOutput = true
     },
     // Maximum analysis cost from the OSS passes: strong protection with keyed switch dispatch, call
-    // indirection and integer arithmetic on top of renaming and literal obfuscation. More likely to
-    // stress a fragile input, so output verification stays on; test the result in the real runtime.
+    // indirection and integer arithmetic on top of renaming and literal obfuscation. Also strips the
+    // readability evidence a decompiler reads for free — Kotlin metadata and the names baked into
+    // Intrinsics null checks. More likely to stress a fragile input or to break Keep-dependent
+    // reflection/serialization, so output verification stays on; test the result in the real runtime.
     "aggressive" to { e ->
       e.protection = "strong"
       e.stringEncryption = true
@@ -59,6 +61,8 @@ internal object ObfarynProfiles {
       e.rename.classes = true
       e.rename.methods = true
       e.rename.fields = true
+      e.stripKotlinMetadata = true
+      e.stripParameterNames = true
       e.verifyOutput = true
     },
   )

@@ -151,6 +151,82 @@ public final class IntegrityRuntime {
     }
   }
 
+  /**
+   * Recomputes this archive's integrity digest from its own bytes and folds it into an int key seed.
+   *
+   * This is the simple reference implementation: it XOR-folds the SHA-256 of each eligible entry
+   * (every non-directory entry except the integrity metadata and the listed key-material carriers)
+   * in sorted order. A build computes the same value as {@code D_build} and bakes {@code secret ^
+   * D_build} into the carrier, so an untampered archive yields {@code D_runtime == D_build} and the
+   * seed term cancels; any tampering changes the digest and corrupts every key derived through it.
+   * Key material carriers and this helper are excluded so the digest does not depend on values that
+   * are themselves derived from it. Requires a file-backed archive, like {@link #verify}.
+   *
+   * @param anchor class whose code source locates the archive to digest.
+   * @param excluded entry names to skip (the carrier classes and this helper); metadata is always skipped.
+   */
+  public static synchronized int keySeed(Class<?> anchor, String[] excluded) {
+    try {
+      CodeSource codeSource = anchor.getProtectionDomain().getCodeSource();
+      URL location = codeSource == null ? null : codeSource.getLocation();
+      if (location == null || !"file".equals(location.getProtocol())) {
+        throw new SecurityException(
+            "Cannot derive the integrity key seed: the anchor class " + anchor.getName()
+                + " has no file-backed code source, so integrity key binding is unsupported on this launch path.");
+      }
+      File file = new File(location.toURI());
+      if (!file.isFile()) {
+        throw new SecurityException(
+            "Cannot derive the integrity key seed: the code source <" + location + "> of the anchor class "
+                + anchor.getName() + " does not resolve to a JAR file on this launch path.");
+      }
+      Set<String> skip = new HashSet<>(Arrays.asList(excluded));
+      skip.add(MANIFEST);
+      skip.add(SIGNATURE);
+      try (JarFile jar = new JarFile(file, false)) {
+        List<String> names = new ArrayList<>();
+        Enumeration<JarEntry> enumeration = jar.entries();
+        while (enumeration.hasMoreElements()) {
+          JarEntry entry = enumeration.nextElement();
+          if (entry.isDirectory()) {
+            continue;
+          }
+          String name = entry.getName();
+          if (!skip.contains(name)) {
+            names.add(name);
+          }
+        }
+        Collections.sort(names);
+        int accumulator = 0;
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        byte[] buffer = new byte[8192];
+        for (String name : names) {
+          digest.reset();
+          try (InputStream content = jar.getInputStream(jar.getJarEntry(name))) {
+            int length;
+            while ((length = content.read(buffer)) != -1) {
+              digest.update(buffer, 0, length);
+            }
+          }
+          byte[] hash = digest.digest();
+          int contentInt = ((hash[0] & 0xFF) << 24) | ((hash[1] & 0xFF) << 16)
+              | ((hash[2] & 0xFF) << 8) | (hash[3] & 0xFF);
+          accumulator = seedMix(accumulator, name.hashCode());
+          accumulator = seedMix(accumulator, contentInt);
+        }
+        return accumulator;
+      }
+    } catch (SecurityException exception) {
+      throw exception;
+    } catch (Exception exception) {
+      throw new SecurityException("Integrity key-seed derivation failed", exception);
+    }
+  }
+
+  private static int seedMix(int accumulator, int value) {
+    return Integer.rotateLeft(accumulator ^ value, 7) * -1640531527;
+  }
+
   private static String describeMissingMetadata(JarEntry manifest, JarEntry signature) {
     boolean noManifest = manifest == null || manifest.isDirectory();
     boolean noSignature = signature == null || signature.isDirectory();

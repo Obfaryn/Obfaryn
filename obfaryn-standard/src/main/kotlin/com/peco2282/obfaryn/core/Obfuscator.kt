@@ -16,6 +16,9 @@ import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.jar.JarReader
 import com.peco2282.obfaryn.core.jar.JarWriter
 import com.peco2282.obfaryn.core.io.ArtifactPaths.sameFile
+import com.peco2282.obfaryn.core.chain.RandomKeyShardWriter
+import com.peco2282.obfaryn.core.chain.SyntheticKeyChainMixer
+import com.peco2282.obfaryn.core.integrity.IntegrityKeyBindingSource
 import com.peco2282.obfaryn.core.keep.KeepNamePreservation
 import com.peco2282.obfaryn.core.keep.KeepRules
 import com.peco2282.obfaryn.core.platform.CompositePlatform
@@ -233,6 +236,31 @@ class Obfuscator(
           "exclude the resource to let them rename."
     }
     val random = Random(config.seed ?: SecureRandom().nextLong())
+    // Integrity key binding (KEY mode): allocate the runtime helper name and per-build secret up
+    // front so keyed passes (standard and extension) can reference the same source through the
+    // assembly context. Requires integrity keys; bypassed under dry-run. OFF/DETECT allocate nothing.
+    val keySeedSource = if (config.integrityKeyBinding == IntegrityKeyBinding.KEY && !config.dryRun) {
+      requireNotNull(config.integrityPrivateKey) {
+        "integrityKeyBinding=KEY requires integrity keys (integrityPrivateKey/integrityPublicKey)"
+      }
+      var helperName: String
+      do { helperName = "obfaryn/integrity/V" + java.lang.Long.toUnsignedString(random.nextLong(), 36) }
+      while (context.hasClass(helperName) || context.hasResource("$helperName.class"))
+      IntegrityKeyBindingSource(random.nextInt(), helperName)
+    } else null
+    // Execution-order key chaining: a weak, constant-based mixer for LINEAR; DOMINATOR is not built
+    // yet. OFF allocates nothing and leaves output byte-identical. Independent of dry-run (pure
+    // bytecode, no archive dependency).
+    val keyChainMixer = when (config.chainedKeys) {
+      ChainedKeys.OFF -> null
+      ChainedKeys.LINEAR -> SyntheticKeyChainMixer()
+      ChainedKeys.DOMINATOR -> error("chainedKeys=DOMINATOR is not yet implemented; use LINEAR")
+    }
+    // Key-material splitting: a weak XOR-shard writer a provider codec can use to disperse its
+    // shipped key resource and bind the reassembled key to runtime context. Disabled leaves output
+    // byte-identical (the standard pipeline ships no key resource; nothing calls it). Shares the
+    // assembly generator; it consumes nothing until a codec calls disperse().
+    val keyShardWriter = if (config.splitKeyMaterial) RandomKeyShardWriter(random) else null
     context.transformationInputs = object : TransformationInputs {
       override fun isApplicationClass(internalName: String) =
         applicationRoots.any { (context.originalClassNames[internalName] ?: internalName).startsWith("$it/") }
@@ -262,6 +290,9 @@ class Obfuscator(
       override val classpath = config.classpath
       override val random = random
       override fun outputProcessor(processor: OutputProcessor) { processors += processor }
+      override val keySeed = keySeedSource
+      override val keyChain = keyChainMixer
+      override val keyShards = keyShardWriter
     }
     val orderedPipeline = TransformerPipeline().apply {
       if (customTransformers != null) customTransformers!!.forEach(::add)

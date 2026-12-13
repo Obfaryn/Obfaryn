@@ -149,7 +149,14 @@ def renamed_pairs(mapping, min_length: int):
   return unique
 
 
-def scan(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int, top: int):
+def scan_sets(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int):
+  """Raw leak sets for one artifact, before any truncation.
+
+  Returns the full sets the summary and the cross-artifact classification both need:
+  `leakedNames` (renamed originals still present verbatim), `renamedChecked` (how many renamed
+  names were examined), `survivingStrings`/`survivingInts` and the original literal counts.
+  `mappingProvided` is False when no mapping was supplied, so name-leak detection was skipped.
+  """
   with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     original_classes = extract(original_jar, tmp / 'original')
@@ -159,45 +166,184 @@ def scan(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_
     obfuscated_strings, obfuscated_ints = constant_literals(obfuscated_classes)
     obfuscated_text = jar_text(obfuscated_classes)
 
-    surviving_strings = sorted(original_strings & obfuscated_strings)
-    surviving_ints = sorted(original_ints & obfuscated_ints)
-
     mapping = read_mapping(mapping_path)
-    name_section = None
     if mapping:
       pairs = renamed_pairs(mapping, min_name_length)
-      leaked = sorted(
+      leaked_names = {
         original for original, _ in pairs
         if re.search(rf'(?<![\w$]){re.escape(original)}(?![\w$])', obfuscated_text)
-      )
-      name_section = {
-        'mappingProvided': True,
-        'renamedChecked': len(pairs),
-        'leakedVerbatim': leaked[:top],
-        'leakedCount': len(leaked),
       }
+      renamed_checked = {original for original, _ in pairs}
     else:
-      name_section = {
-        'mappingProvided': False,
-        'note': 'No --mapping supplied; renamed-name leak detection skipped (see tool help).',
-      }
+      leaked_names, renamed_checked = set(), set()
 
     return {
-      'originalJar': str(original_jar),
-      'obfuscatedJar': str(obfuscated_jar),
-      'names': name_section,
-      'strings': {
-        'originalCount': len(original_strings),
-        'survivingVerbatim': surviving_strings[:top],
-        'survivingCount': len(surviving_strings),
-      },
-      'integers': {
-        'originalCount': len(original_ints),
-        'survivingVerbatim': surviving_ints[:top],
-        'survivingCount': len(surviving_ints),
-        'note': 'Advisory: many integers are legitimately kept; a non-zero count is not a defect.',
-      },
+      'mappingProvided': bool(mapping),
+      'leakedNames': leaked_names,
+      'renamedChecked': renamed_checked,
+      'survivingStrings': original_strings & obfuscated_strings,
+      'survivingInts': original_ints & obfuscated_ints,
+      'originalStringCount': len(original_strings),
+      'originalIntCount': len(original_ints),
     }
+
+
+def scan(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int, top: int):
+  sets = scan_sets(original_jar, obfuscated_jar, mapping_path, min_name_length)
+  surviving_strings = sorted(sets['survivingStrings'])
+  surviving_ints = sorted(sets['survivingInts'])
+
+  if sets['mappingProvided']:
+    leaked = sorted(sets['leakedNames'])
+    name_section = {
+      'mappingProvided': True,
+      'renamedChecked': len(sets['renamedChecked']),
+      'leakedVerbatim': leaked[:top],
+      'leakedCount': len(leaked),
+    }
+  else:
+    name_section = {
+      'mappingProvided': False,
+      'note': 'No --mapping supplied; renamed-name leak detection skipped (see tool help).',
+    }
+
+  return {
+    'originalJar': str(original_jar),
+    'obfuscatedJar': str(obfuscated_jar),
+    'names': name_section,
+    'strings': {
+      'originalCount': sets['originalStringCount'],
+      'survivingVerbatim': surviving_strings[:top],
+      'survivingCount': len(surviving_strings),
+    },
+    'integers': {
+      'originalCount': sets['originalIntCount'],
+      'survivingVerbatim': surviving_ints[:top],
+      'survivingCount': len(surviving_ints),
+      'note': 'Advisory: many integers are legitimately kept; a non-zero count is not a defect.',
+    },
+  }
+
+
+def read_manifest(path: Path):
+  """A release set's artifacts, from a JSON array or a `{"artifacts": [...]}` object.
+
+  Each entry is `{"name"?, "original", "obfuscated", "mapping"?}`; paths resolve relative to the
+  manifest's own directory so a set file is portable. A missing `name` defaults to the obfuscated
+  file's stem. Validated eagerly so a typo fails before any (slow) javap work begins.
+  """
+  data = json.loads(path.read_text())
+  entries = data['artifacts'] if isinstance(data, dict) else data
+  if not isinstance(entries, list) or not entries:
+    raise ValueError(f'{path}: expected a non-empty JSON array of artifacts (or {{"artifacts": [...]}})')
+  base = path.parent
+  artifacts = []
+  seen_names = set()
+  for index, entry in enumerate(entries):
+    if not isinstance(entry, dict) or 'original' not in entry or 'obfuscated' not in entry:
+      raise ValueError(f'{path}: artifact #{index} needs at least "original" and "obfuscated"')
+    original = (base / entry['original']).resolve()
+    obfuscated = (base / entry['obfuscated']).resolve()
+    mapping = (base / entry['mapping']).resolve() if entry.get('mapping') else None
+    name = entry.get('name') or obfuscated.stem
+    if name in seen_names:
+      raise ValueError(f'{path}: duplicate artifact name {name!r}')
+    seen_names.add(name)
+    for jar in (original, obfuscated):
+      if not jar.is_file():
+        raise ValueError(f'{path}: artifact {name!r}: not a file: {jar}')
+    if mapping is not None and not mapping.is_file():
+      raise ValueError(f'{path}: artifact {name!r}: not a file: {mapping}')
+    artifacts.append({'name': name, 'original': original, 'obfuscated': obfuscated, 'mapping': mapping})
+  return artifacts
+
+
+def classify_cross_artifact(per_artifact):
+  """Split leaks shared across a release set into intended-keep vs genuine per-artifact bug.
+
+  A renamed original name that leaks in **every** artifact that renamed it is `uniform`: the
+  renamer treated it consistently, so it reads as a deliberately kept/shared reference (an exported
+  API, a name pinned by a service file or `@Metadata`) rather than a bug. A name that the renamer
+  rewrote cleanly in some artifacts but left behind in others is `partial`: an inconsistency that is
+  a real leak in the artifacts where it survived. Surviving strings are split the same way, over the
+  artifacts whose original JAR contained the string.
+  """
+  renamed_in, name_leaked_in = {}, {}
+  had_string, string_survived_in = {}, {}
+  for art in per_artifact:
+    name = art['name']
+    sets = art['sets']
+    for original in sets['renamedChecked']:
+      renamed_in.setdefault(original, set()).add(name)
+    for original in sets['leakedNames']:
+      name_leaked_in.setdefault(original, set()).add(name)
+    # Reconstruct which originals this artifact *could* leak (present in its own original JAR):
+    # survivingStrings is already (original & obfuscated), so presence in the original is implied.
+    for value in sets['survivingStrings']:
+      string_survived_in.setdefault(value, set()).add(name)
+      had_string.setdefault(value, set()).add(name)
+
+  def split(leaked_in, population):
+    uniform, partial = [], []
+    for key, leaked_names in sorted(leaked_in.items()):
+      checked = population.get(key, set())
+      clean = sorted(checked - leaked_names)
+      row = {'value': key, 'leakedIn': sorted(leaked_names)}
+      if clean:
+        row['cleanIn'] = clean
+        partial.append(row)
+      else:
+        uniform.append(row)
+    return uniform, partial
+
+  name_uniform, name_partial = split(name_leaked_in, renamed_in)
+  # Strings have no cross-artifact "rename" population; a string is partial only when it survived in
+  # some artifacts that contained it and was absent from others' outputs despite being in theirs.
+  string_uniform, string_partial = split(string_survived_in, had_string)
+  return {
+    'names': {
+      'uniform': name_uniform, 'uniformCount': len(name_uniform),
+      'partial': name_partial, 'partialCount': len(name_partial),
+      'note': 'uniform = leaked in every artifact that renamed it (likely an intended keep); '
+              'partial = rewritten in some artifacts but leaked in others (a genuine leak).',
+    },
+    'strings': {
+      'partial': string_partial, 'partialCount': len(string_partial),
+      'uniformCount': len(string_uniform),
+    },
+  }
+
+
+def scan_release_set(artifacts, min_name_length: int, top: int):
+  per_artifact = []
+  for art in artifacts:
+    sets = scan_sets(art['original'], art['obfuscated'], art['mapping'], min_name_length)
+    summary = scan(art['original'], art['obfuscated'], art['mapping'], min_name_length, top)
+    per_artifact.append({'name': art['name'], 'sets': sets, 'summary': summary})
+  cross = classify_cross_artifact(per_artifact)
+  return {
+    'mode': 'release-set',
+    'artifacts': [{'name': a['name'], **a['summary']} for a in per_artifact],
+    'crossArtifact': cross,
+  }
+
+
+def render_release_set_text(result) -> str:
+  lines = ['Residual-leak scan (release set)', f"  artifacts: {len(result['artifacts'])}"]
+  for art in result['artifacts']:
+    names = art['names']
+    leaked = names.get('leakedCount', 0) if names['mappingProvided'] else '-'
+    lines.append(f"  - {art['name']}: names leaked={leaked}, strings surviving={art['strings']['survivingCount']}")
+  cross = result['crossArtifact']['names']
+  lines.append(f"  cross-artifact name leaks: {cross['partialCount']} partial (bug), "
+               f"{cross['uniformCount']} uniform (likely intended keep)")
+  for row in cross['partial']:
+    lines.append(f"    PARTIAL {row['value']}: leaked in {row['leakedIn']}, clean in {row['cleanIn']}")
+  for row in cross['uniform']:
+    lines.append(f"    uniform {row['value']}: leaked in {row['leakedIn']}")
+  strings = result['crossArtifact']['strings']
+  lines.append(f"  cross-artifact string survivors: {strings['partialCount']} partial, {strings['uniformCount']} uniform")
+  return '\n'.join(lines)
 
 
 def render_text(result) -> str:
@@ -299,8 +445,83 @@ def self_test() -> int:
     no_mapping = scan(original, original, None, min_name_length=4, top=20)
     assert no_mapping['names']['mappingProvided'] is False
 
+    _release_set_self_test(work)
+
   print('self-test OK')
   return 0
+
+
+def _release_set_self_test(work: Path):
+  """Two artifacts share two renamed names; one leaks in both (uniform), one in only one (partial).
+
+  `keptRef` is renamed in both artifacts yet appears verbatim in both outputs, so it classifies as a
+  uniform leak (a consistently kept/shared reference, not a per-artifact bug). `partialRef` is
+  renamed in both but leaks only in the second artifact, so it is a partial leak: the renamer missed
+  it in one artifact while rewriting it cleanly in the other.
+  """
+  shared = _compile_jar(work, 'rs-original', 'app', 'Model', {
+    'app/Model.java': (
+      'package app;\n'
+      'public final class Model {\n'
+      '  private Model() {}\n'
+      '  public static String keptRef() { return "k"; }\n'
+      '  public static String partialRef() { return "p"; }\n'
+      '}\n'
+    ),
+  })
+  # Artifact 1 output: renamed away, but deliberately re-mentions the token keptRef (a kept
+  # reference) while leaving no partialRef token at all.
+  a1 = _compile_jar(work, 'rs-a1', 'a', 'X', {
+    'a/X.java': (
+      'package a;\n'
+      'public final class X {\n'
+      '  private X() {}\n'
+      '  public static String a() { return "keptRef"; }\n'
+      '  public static String c() { return "ok"; }\n'
+      '}\n'
+    ),
+  })
+  map1 = work / 'rs-map1.txt'
+  map1.write_text(
+    'app/Model -> a/X\n'
+    '  app/Model.keptRef()Ljava/lang/String; -> a\n'
+    '  app/Model.partialRef()Ljava/lang/String; -> c\n'
+  )
+  # Artifact 2 output: the original reused unchanged, so both renamed names leak verbatim.
+  map2 = work / 'rs-map2.txt'
+  map2.write_text(
+    'app/Model -> a2/Y\n'
+    '  app/Model.keptRef()Ljava/lang/String; -> q\n'
+    '  app/Model.partialRef()Ljava/lang/String; -> r\n'
+  )
+
+  manifest = work / 'rs-manifest.json'
+  manifest.write_text(json.dumps({'artifacts': [
+    {'name': 'one', 'original': shared.name, 'obfuscated': a1.name, 'mapping': map1.name},
+    {'name': 'two', 'original': shared.name, 'obfuscated': shared.name, 'mapping': map2.name},
+  ]}))
+
+  artifacts = read_manifest(manifest)
+  assert [a['name'] for a in artifacts] == ['one', 'two']
+  result = scan_release_set(artifacts, min_name_length=4, top=20)
+
+  names = result['crossArtifact']['names']
+  uniform = {row['value'] for row in names['uniform']}
+  partial = {row['value'] for row in names['partial']}
+  assert 'keptRef' in uniform, names
+  assert 'partialRef' in partial, names
+  # The partial row records exactly where it leaked and where it was clean.
+  partial_ref = next(row for row in names['partial'] if row['value'] == 'partialRef')
+  assert partial_ref['leakedIn'] == ['two'] and partial_ref['cleanIn'] == ['one'], partial_ref
+
+  # A manifest naming a missing file fails before any scan work.
+  bad = work / 'rs-bad.json'
+  bad.write_text(json.dumps([{'original': 'nope.jar', 'obfuscated': 'nope.jar'}]))
+  try:
+    read_manifest(bad)
+    raise AssertionError('expected a missing-file error')
+  except ValueError:
+    pass
 
 
 def main() -> int:
@@ -308,6 +529,11 @@ def main() -> int:
   parser.add_argument('--original', type=Path, help='the pre-obfuscation input JAR')
   parser.add_argument('--obfuscated', type=Path, help='the obfuscated output JAR to scan')
   parser.add_argument('--mapping', type=Path, help='the obfuscator --mapping file (enables name-leak detection)')
+  parser.add_argument('--release-set', type=Path,
+                      help='scan a set of artifacts from a JSON manifest and classify leaks shared across '
+                           'them: uniform (in every artifact that renamed the name; likely an intended keep) '
+                           'vs partial (rewritten in some, leaked in others; a genuine leak). '
+                           'Mutually exclusive with --original/--obfuscated.')
   parser.add_argument('--min-name-length', type=int, default=4, help='skip renamed names shorter than this (default 4)')
   parser.add_argument('--top', type=int, default=20, help='how many sample leaks to list per section (default 20)')
   parser.add_argument('--json', type=Path, help='write the machine-readable result here')
@@ -318,8 +544,30 @@ def main() -> int:
 
   if args.self_test:
     return self_test()
+
+  if args.release_set:
+    if args.original or args.obfuscated:
+      parser.error('--release-set is mutually exclusive with --original/--obfuscated')
+    if not args.release_set.is_file():
+      parser.error(f'not a file: {args.release_set}')
+    try:
+      artifacts = read_manifest(args.release_set)
+    except (ValueError, KeyError, json.JSONDecodeError) as error:
+      parser.error(str(error))
+    result = scan_release_set(artifacts, args.min_name_length, args.top)
+    print(render_release_set_text(result))
+    if args.json:
+      args.json.write_text(json.dumps(result, indent=2, sort_keys=True))
+    if args.fail_on_leak:
+      # A partial name leak is the genuine-bug signal; uniform leaks read as intended keeps and do
+      # not gate on their own. Any surviving string is still a miss and gates as in single-pair mode.
+      if result['crossArtifact']['names']['partialCount'] or \
+          any(a['strings']['survivingCount'] for a in result['artifacts']):
+        return 1
+    return 0
+
   if not args.original or not args.obfuscated:
-    parser.error('--original and --obfuscated are required (or use --self-test)')
+    parser.error('--original and --obfuscated are required (or use --release-set or --self-test)')
   for jar in (args.original, args.obfuscated):
     if not jar.is_file():
       parser.error(f'not a file: {jar}')
