@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Gradle smoke-test task. A new `smokeTestObfuscatedJar` task runs the obfuscated JAR in a forked
+  JVM so the real class loader verifies every class it loads and a configured entry point actually
+  runs — an end-to-end execution check on the shipped artifact, complementing `verifyOutput`'s
+  in-process bytecode verification. Configure it with a `smokeTest { mainClass = "..."; args = [...];
+  jvmArgs = [...]; additionalClasspath = [...] }` block in the `obfaryn` extension. The task depends
+  on `obfuscateJar`, runs `mainClass` against the obfuscated JAR plus the project's resolved
+  `runtimeClasspath`, and keeps the original project JAR off that classpath so the run cannot fall
+  back to the un-obfuscated classes; it is skipped when `mainClass` is unset (e.g. a library with no
+  entry point). Being a smoke test, it exercises only the reachable path and does not establish live
+  platform behavior.
+
 ## [1.10.0]
 
 ### Added

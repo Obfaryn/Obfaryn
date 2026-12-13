@@ -434,6 +434,27 @@ The nested `string` / `number` `enabled` flags and `metadata` properties share v
 
 `output.directory` / `fileName` customize the output folder and name. An explicit `output.file = "dist/protected.jar"` takes precedence over both. An omitted `mapping` is placed beside the output JAR. Paths are project-relative or absolute. The default directory follows Gradle's `buildDirectory`, and the existing `outputSuffix` still applies to default names. Input, output, and mapping paths must differ. Because custom strategy and random-generator state cannot be reliably fingerprinted, `obfuscateJar` runs on every invocation.
 
+### Smoke-testing the obfuscated JAR
+
+The `smokeTestObfuscatedJar` task runs the obfuscated JAR in a forked JVM, so the real class loader verifies every class it loads and the configured entry point actually runs. This complements `verifyOutput` (in-process ASM bytecode verification at obfuscation time) by adding an end-to-end *execution* check on the artifact exactly as it ships — the JVM verifies application classes on load by default, and running the entry point exercises the reachable path, including runtime-generated code such as string decoders.
+
+```kotlin
+obfaryn {
+  smokeTest {
+    mainClass = "com.example.App"   // required; the task is skipped when unset
+    args = listOf("--selftest")      // optional program arguments
+    jvmArgs = listOf("-Xverify:all") // optional; forces verification of every loaded class
+    additionalClasspath = listOf("test-fixtures.jar") // optional extra runtime entries
+  }
+}
+```
+
+```bash
+./gradlew smokeTestObfuscatedJar
+```
+
+The task depends on `obfuscateJar` and runs its `mainClass` against the obfuscated JAR plus the project's resolved `runtimeClasspath` (external dependencies). The original project JAR is deliberately kept off that classpath so the run cannot silently fall back to the un-obfuscated classes; a non-zero exit fails the build. Name the entry point as it exists in the obfuscated JAR — keep your launcher class unrenamed (the usual case) or give its renamed name. Libraries with no entry point leave `mainClass` unset and the task is skipped; validate those with `verifyOutput` and consumer tests instead. Being a smoke test, it exercises only the reachable path, not every class, and does not establish live platform behavior.
+
 ### Profiles: recommended default bundles
 
 `profile = "..."` applies a named bundle of recommended defaults so a project does not reinvent a full configuration. Three platform-neutral profiles are built in:
