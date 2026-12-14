@@ -514,6 +514,24 @@ obfaryn {
 
 独自の束は `registerProfile("name") { ... }` で登録できます（それを使う `profile = "name"` より前に。例えば先に適用される convention/platform プラグインから）。組み込み名は再定義できません。プラットフォーム固有の束はここにハードコードせず、この方法でプラットフォームプロバイダーが供給します。プロファイルの選択は任意で、指定しなければ上記のデフォルトが適用されます。Groovy DSL でも同様に動作します。
 
+具体例 — **公開 Paper プラグイン**向けの束。JAR はサーバーの `PluginClassLoader` が名前でロードするため、最大限の構造変更よりも検証とホットパスの軽さが重要になります。
+
+```kotlin
+obfaryn {
+  // `profile` 代入より前に一度登録する（ここで直接、または convention プラグインから）。
+  registerProfile("paper-plugin") {
+    profile = "balanced"       // リネーム＋リテラル/整数演算難読化、verifyOutput ON
+    platform = "paper"         // plugin.yml の `main`・イベント HandlerList・
+                               // ConfigurationSerializable（リフレクション依存でリネームに弱い）を自動 keep
+    callIndirection = false    // 毎tick/毎パケット経路に余計な間接化を入れない
+    controlFlowMode = "none"   // ホットループを軽く保つ。必要を計測したメソッドだけ個別に上げる
+  }
+  profile = "paper-plugin"
+}
+```
+
+公開 Paper プラグインで毎回導き直しがちな判断——プラットフォームのリフレクション契約 keep 付きのリネーム ON、出力検証 ON、ホットパスに効くノブは保守的に——を 1 つの選択可能なベースラインにまとめたものです。`profile` 行の後で任意の 1 ノブだけ上書きできます（上記のとおり）。
+
 ### 成果物横断アセンブリ（experimental）
 
 内部 API・その実装・アプリケーションが別々のサブプロジェクトであるマルチモジュールビルドでは、各 JAR を個別に難読化すると成果物間の参照が壊れます。`obfarynAssembly` ブロックは複数のサブプロジェクト JAR を**1 つの命名宇宙**で難読化し、改名された API 記号が全成果物で一貫するようにします。プラグインを集約プロジェクト（通常はルート）に適用して対象サブプロジェクトを列挙します。各サブプロジェクトは自分の `obfaryn { }` ブロックで**自分の** body 系を個別設定し、改名はここでプログラム全体に対して 1 回だけ決定されます。設計は [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) を参照してください。

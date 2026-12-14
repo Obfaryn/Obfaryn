@@ -480,6 +480,24 @@ obfaryn {
 
 Register your own named bundle (for example from a convention or platform plugin) with `registerProfile("name") { ... }`, before the `profile = "name"` that uses it; a built-in name cannot be redefined. Platform-specific bundles are supplied this way by a platform provider rather than hard-coded here. Selecting a profile is optional; without one the defaults above apply. The same works in Groovy DSL.
 
+A worked example — a bundle for a **public Paper plugin**, whose JAR is loaded by name by the server's `PluginClassLoader` and where verification and a cheap hot path matter more than maximum structural change:
+
+```kotlin
+obfaryn {
+  // Register once, before `profile` is assigned — here directly, or from a convention plugin.
+  registerProfile("paper-plugin") {
+    profile = "balanced"       // rename + literal/arithmetic obfuscation, verifyOutput on
+    platform = "paper"         // auto-keeps plugin.yml `main`, event HandlerLists and
+                               // ConfigurationSerializable contracts (reflective, renamer-fragile)
+    callIndirection = false    // no extra indirection on per-tick / per-packet paths
+    controlFlowMode = "none"   // keep hot loops cheap; raise per method only where you measure a need
+  }
+  profile = "paper-plugin"
+}
+```
+
+This captures the choices a public Paper plugin otherwise keeps re-deriving — renaming on with the platform's reflective-contract keeps, output verification on, and the hot-path-sensitive knobs left conservative — as one selectable baseline. Override any single knob after the `profile` line, as above.
+
 ### Cross-artifact assembly (experimental)
 
 For a multi-module build where an internal API, its implementation, and the application are separate subprojects, obfuscating each JAR on its own breaks the references between them. The `obfarynAssembly` block obfuscates several subproject JARs in **one naming universe**, so a renamed API symbol stays consistent across every artifact. Apply the plugin on the aggregating project (usually the root) and list the participating subprojects; each subproject keeps configuring its **own** body passes through its own `obfaryn { }` block, while renaming is decided once for the whole program here. See [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) for the design.

@@ -219,6 +219,27 @@ class ObfarynPluginTest {
     assertThrows(IllegalArgumentException::class.java) {
       extension().registerProfile("balanced") { }
     }
+
+    // A custom profile may compose a built-in as its own baseline and then override specifics —
+    // this is exactly the documented "paper-plugin" recipe (README "Profiles"), kept in step here so
+    // the documented bundle cannot silently drift from what the plugin actually produces.
+    extension().apply {
+      registerProfile("paper-plugin") {
+        it.profile = "balanced"        // compose the balanced bundle as a baseline
+        it.platform = "paper"
+        it.callIndirection = false     // no extra indirection on per-tick / per-packet paths
+        it.controlFlowMode = "none"    // keep hot loops cheap
+      }
+      profile = "paper-plugin"
+      // balanced's baseline survives where paper-plugin did not override it...
+      assertTrue(rename.classes); assertTrue(rename.methods); assertTrue(rename.fields)
+      assertTrue(stringEncryption); assertTrue(numberObfuscation); assertTrue(integerArithmetic)
+      assertEquals("standard", protection); assertTrue(verifyOutput)
+      // ...and the paper-plugin overrides win over balanced's values.
+      assertFalse(callIndirection)           // balanced already leaves this off; made explicit
+      assertEquals("none", controlFlowMode)  // balanced used "inherit"; overridden to "none"
+      assertEquals("paper", platform)
+    }
   }
 
   @Test fun profileSelectsDefaultsThroughTheGroovyAndKotlinDsl() {
