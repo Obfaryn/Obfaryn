@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.11.0]
+
 ### Added
 
 - Public control-flow-graph API. A read-only `ControlFlowGraph` (with `BasicBlock`, `ControlFlowEdge`
