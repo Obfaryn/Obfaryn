@@ -109,6 +109,14 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  *   `makeConcatWithConstants` recipe keeps only argument markers, dropping the original class- and
  *   field-name labels that otherwise survive renaming as plaintext. Field values still render (no
  *   separators); opt-in; keep classes whose `toString()` text is parsed at runtime.
+ * @property keepObfuscationAnnotations Keep Obfaryn's own build-time policy annotations
+ *   (`com.peco2282.obfaryn.annotations.*`) in the output. They are stripped by default because they
+ *   are `BINARY`-retained (invisible at runtime) yet reveal in plaintext which methods were protected.
+ *   A coarse toggle; [keepAnnotations] overrides it per annotation.
+ * @property keepAnnotations Annotation types (fully-qualified names or descriptors) never stripped
+ *   from the output, overriding every strip source including the core default.
+ * @property stripAnnotations Additional annotation types (fully-qualified names or descriptors)
+ *   stripped from the output. An entry listed in both [keepAnnotations] and this is rejected.
  * @property verifyOutput Validate emitted classes with ASM.
  * @property dryRun Analyze and transform in memory without writing a JAR or mapping.
  * @property classpath External JARs or directories needed for hierarchy and frame resolution.
@@ -168,6 +176,9 @@ data class ObfuscationConfig(
   val stripMethodParameters: Boolean = true,
   val stripParameterNames: Boolean = false,
   val stripDataClassToString: Boolean = false,
+  val keepObfuscationAnnotations: Boolean = false,
+  val keepAnnotations: List<String> = emptyList(),
+  val stripAnnotations: List<String> = emptyList(),
   val verifyOutput: Boolean = false,
   /**
    * Opt-in, experimental: also warn (without keeping anything) when a `Class.forName` /

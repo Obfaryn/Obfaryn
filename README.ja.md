@@ -306,6 +306,8 @@ source ./obfaryn-completion.zsh
 | `--application-package package` | アプリケーションパッケージルートを追加（複数指定可能）。 |
 | `--strip-generic-signatures`, `--keep-method-parameters` | シグネチャおよびメソッドパラメータのメタデータを制御。 |
 | `--strip-parameter-names` | Kotlin の `Intrinsics` null チェックや lateinit アクセスエラーに埋め込まれる名前を空文字化。opt-in。該当例外メッセージが変わるため、それをリフレクションで読むクラスは keep すること。 |
+| `--keep-obfuscation-annotations` | Obfaryn 自身のビルド時ポリシーアノテーションを出力に残す。既定では除去される（実行時には不可視だが、どのメソッドを保護対象としたかが平文で露見するため）。 |
+| `--keep-annotation ANNOTATION`, `--strip-annotation ANNOTATION` | 特定のアノテーション型（FQCN または descriptor）を出力で保持／追加で除去。繰り返し可。keep はすべての strip 指定に優先し、両方に挙げると拒否。 |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | 各難読化パスを個別に無効化。 |
 | `--stacktrace` | 失敗時に1行のエラーだけでなく、原因チェーン全体とスタックトレースを出力する。`--preset`と同様、解析前に消費される通常のオプションではない。 |
 
@@ -819,6 +821,21 @@ obfaryn {
 CLI の対応オプションは `--virtualize-method regex`、`--exclude-virtualization regex`、`--virtualization-runtime-group-size N`、`--virtualization-mode strict|eligible`、`--virtualization-analyze-only`、および `--virtualization-report path` です。明示的な除外が優先されます。`strict` モードは選択されたメソッドに対象外のものが含まれていた場合、変換前に処理を中断して失敗します。`eligible` モードは非対応メソッドを JVM バイトコードのまま残し、警告を出力します。解析専用（analyze-only）モードでは JAR、マッピング、ランタイム、ブリッジは生成されません。
 
 `@HotPath` はレイテンシに敏感な高頻度メソッドを仮想化から除外します。`@NoVirtualize` はクラスまたはメソッドを仮想化からのみ除外し、文字列暗号化・数値難読化・制御フローなどその他の本体変換は引き続き適用します。メソッドの `@Virtualize` はクラスの `@NoVirtualize` を、メソッドの `@NoVirtualize` はクラスの `@Virtualize` を上書きします。`@KeepName` は名前のみを保持します。`@RenameOnly` は名前変更を許可しますが本体変換を抑止します。`@NoObfuscation` は名前変更と本体変換の両方を抑止します。これらはバイナリ保持アノテーションであり、実行時依存関係は不要です。メソッドのアノテーションはクラスレベルの `@HotPath`、`@RenameOnly`、`@NoVirtualize`、または `@Virtualize` を上書きできますが、クラスレベルの `@NoObfuscation` は最終決定となります。同一宣言に対して矛盾するアノテーション（`@Virtualize` と `@NoVirtualize` の併用を含む）が指定された場合は検証でエラーとなります。
+
+これらのポリシーアノテーションはビルド時専用のため、**既定で出力から除去されます**。実行時リフレクションには出ませんが、残すと `javap`/デコンパイラにどのメソッドを保護したかが読み取られてしまうためです。残す場合は `--keep-obfuscation-annotations`（Gradle `keepObfuscationAnnotations = true`）、個別に保持／除去する場合は `--keep-annotation`／`--strip-annotation`（Gradle `keepAnnotations`／`stripAnnotations`）を使います。keep 指定はすべての strip 指定に優先します。
+
+繰り返し付けるアノテーションの束はバンドル化できます。自前の `annotation class` に `@ObfuscationBundle` と、束ねたいポリシーアノテーションを一緒に付けておくと、その1アノテーションで束全体を適用できます:
+
+```kotlin
+@ObfuscationBundle
+@Protection(stringEncryption = ProtectionMode.ENABLED, callIndirection = ProtectionMode.ENABLED)
+@HotPath
+annotation class SecureHot
+
+@SecureHot fun compute() { /* @Protection(...) @HotPath を書いたのと同じに解決される */ }
+```
+
+バンドル宣言は入力またはクラスパス上にあり、バイトコードに保持（`BINARY`/`RUNTIME`）されている必要があります。展開は opt-in（`@ObfuscationBundle` が付いたものだけ展開）で、固定引数値を運び、ネストしたバンドルへ再帰し、宣言に直接書いたアノテーションがバンドル由来の同種に優先します。バンドルは既存パスが理解するアノテーションを束ねるだけで、新しい変換挙動は生みません。
 
 ```kotlin
 @HotPath

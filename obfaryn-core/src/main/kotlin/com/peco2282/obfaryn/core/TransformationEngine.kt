@@ -4,6 +4,7 @@ import com.peco2282.obfaryn.api.*
 import com.peco2282.obfaryn.api.assembly.*
 import com.peco2282.obfaryn.api.protection.*
 import com.peco2282.obfaryn.api.transformer.*
+import com.peco2282.obfaryn.core.annotation.AnnotationBundleExpander
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.io.ArtifactPaths
 import com.peco2282.obfaryn.core.jar.*
@@ -57,6 +58,8 @@ class TransformationEngine(private val options: EngineOptions = EngineOptions())
     val platformOptions = MapPlatformOptions(options.platformOptions)
     val composite = CompositePlatform(selected)
     val applied = PlatformExtensionApplier.apply(composite, context, platformOptions)
+    AnnotationBundleExpander.expand(context.classes.values,
+      AnnotationBundleExpander.classpathResolver(context.classes, options.classpath))
     ObfuscationAnnotationPolicy.validate(context.classes.values)
     val keep = KeepRules()
     context.namePreservation = KeepNamePreservation(keep)

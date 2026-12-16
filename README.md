@@ -272,6 +272,8 @@ Keep the generated file and source it from `.bashrc` / `.zshrc` for subsequent s
 | `--application-package package` | Add an application package root; repeat as needed. |
 | `--strip-generic-signatures`, `--keep-method-parameters` | Control signature and parameter metadata. |
 | `--strip-parameter-names` | Blank the names baked into Kotlin `Intrinsics` null checks and lateinit access errors. Opt-in; changes those exception messages, so keep classes that reflect on them. |
+| `--keep-obfuscation-annotations` | Keep Obfaryn's own build-time policy annotations in the output. They are stripped by default: runtime-invisible, but they reveal in plaintext which methods were protected. |
+| `--keep-annotation ANNOTATION`, `--strip-annotation ANNOTATION` | Keep or additionally strip a specific annotation type (fully-qualified name or descriptor) from the output; repeatable. Keep overrides every strip source; an annotation in both is rejected. |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | Disable individual passes. |
 | `--stacktrace` | Print the full cause chain and stack trace on failure, instead of just the one-line error. Consumed before parsing, like `--preset`; not an ordinary option. |
 
@@ -788,6 +790,21 @@ obfaryn {
 The CLI equivalents are `--virtualize-method regex`, `--exclude-virtualization regex`, `--virtualization-runtime-group-size N`, `--virtualization-mode strict|eligible`, `--virtualization-analyze-only`, and `--virtualization-report path`. Explicit exclusions take priority. `strict` fails before transformation if any selected method is unsupported. `eligible` leaves unsupported methods as JVM bytecode and warns. Analysis-only mode creates no JAR, mapping, runtime, or bridges.
 
 `@HotPath` excludes latency-sensitive methods from virtualization. `@NoVirtualize` opts a class or method out of virtualization alone while still applying string encryption, numeric obfuscation, control flow and the other body passes; a method `@Virtualize` overrides a class `@NoVirtualize` and a method `@NoVirtualize` overrides a class `@Virtualize`. `@KeepName` retains the name only; `@RenameOnly` allows renaming but suppresses body passes; `@NoObfuscation` suppresses both. These binary-retained annotations add no runtime dependency. Method annotations can override class-level `@HotPath`, `@RenameOnly`, `@NoVirtualize`, or `@Virtualize`; class-level `@NoObfuscation` is final. Contradictory annotations on the same declaration, including `@Virtualize` with `@NoVirtualize`, fail validation.
+
+These policy annotations are build-time only, so they are **stripped from the output by default** — they are invisible to runtime reflection yet would otherwise let `javap`/decompilers read which methods were protected. Keep them with `--keep-obfuscation-annotations` (Gradle `keepObfuscationAnnotations = true`), or keep/strip individual annotation types with `--keep-annotation`/`--strip-annotation` (Gradle `keepAnnotations`/`stripAnnotations`); a keep entry overrides every strip source.
+
+Repeated annotation stacks can be bundled. Annotate your own `annotation class` with `@ObfuscationBundle` alongside the policy annotations it should stand for, and using that one annotation applies the whole set:
+
+```kotlin
+@ObfuscationBundle
+@Protection(stringEncryption = ProtectionMode.ENABLED, callIndirection = ProtectionMode.ENABLED)
+@HotPath
+annotation class SecureHot
+
+@SecureHot fun compute() { /* resolved as if @Protection(...) @HotPath were written here */ }
+```
+
+The bundle declaration must be in the input or on the classpath and retained in bytecode (`BINARY`/`RUNTIME`). Expansion is opt-in (only `@ObfuscationBundle`-marked annotations expand), carries fixed argument values, recurses into nested bundles, and lets an annotation written directly on a declaration win over the same one a bundle contributes. A bundle only composes annotations a pass already understands; it does not create new transformation behavior.
 
 ```kotlin
 @HotPath

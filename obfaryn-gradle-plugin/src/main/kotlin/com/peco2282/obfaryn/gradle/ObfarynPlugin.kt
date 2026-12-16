@@ -112,6 +112,15 @@ open class MetadataOptions internal constructor(private val extension: ObfarynEx
   var stripDataClassToString: Boolean
     get() = extension.stripDataClassToString
     set(value) { extension.stripDataClassToString = value }
+  var keepObfuscationAnnotations: Boolean
+    get() = extension.keepObfuscationAnnotations
+    set(value) { extension.keepObfuscationAnnotations = value }
+  var keepAnnotations: List<String>
+    get() = extension.keepAnnotations
+    set(value) { extension.keepAnnotations = value }
+  var stripAnnotations: List<String>
+    get() = extension.stripAnnotations
+    set(value) { extension.stripAnnotations = value }
 }
 
 /** Output paths resolve relative to the project, not the shell's working directory. */
@@ -190,6 +199,13 @@ open class VirtualizationOptions {
  * access errors; opt-in because it alters those exception messages. Default on under the `aggressive` profile.
  * @property stripDataClassToString Strips the original class/field-name labels from a Kotlin data class's
  * synthetic `toString()` (field values still render); opt-in. Default on under the `aggressive` profile.
+ * @property keepObfuscationAnnotations Keeps Obfaryn's own build-time policy annotations
+ * (`com.peco2282.obfaryn.annotations.*`) in the output. They are stripped by default: runtime-invisible,
+ * but they reveal in plaintext which methods were protected. Overridden per annotation by [keepAnnotations].
+ * @property keepAnnotations Annotation types (fully-qualified names or descriptors) never stripped from
+ * the output, overriding every strip source including the default.
+ * @property stripAnnotations Additional annotation types (fully-qualified names or descriptors) stripped
+ * from the output. An entry listed in both [keepAnnotations] and this is rejected.
  * @property verifyOutput Enables verification of the output bytecode to ensure correctness.
  * @property reproducible Ensures that the obfuscation process produces consistent outputs for identical inputs.
  * @property recomputeFrames Recomputes stack frames for the obfuscated bytecode if enabled.
@@ -285,6 +301,9 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   var stripMethodParameters = true
   var stripParameterNames = false
   var stripDataClassToString = false
+  var keepObfuscationAnnotations = false
+  var keepAnnotations = listOf<String>()
+  var stripAnnotations = listOf<String>()
   var verifyOutput = false
   var reproducible = true
   var recomputeFrames = false

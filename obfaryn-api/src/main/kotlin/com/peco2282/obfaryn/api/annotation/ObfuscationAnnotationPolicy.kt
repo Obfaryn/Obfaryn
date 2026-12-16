@@ -24,6 +24,14 @@ object ObfuscationAnnotationPolicy {
   const val RENAME_ONLY = "Lcom/peco2282/obfaryn/annotations/RenameOnly;"
   const val NO_OBFUSCATION = "Lcom/peco2282/obfaryn/annotations/NoObfuscation;"
   const val KEEP_NAME = "Lcom/peco2282/obfaryn/annotations/KeepName;"
+  const val OBFUSCATION_BUNDLE = "Lcom/peco2282/obfaryn/annotations/ObfuscationBundle;"
+
+  /**
+   * Internal-name prefix shared by every annotation declared in `obfaryn-annotations`
+   * (`Lcom/peco2282/obfaryn/annotations/...;`). Used to recognize Obfaryn's own policy annotations
+   * as a group, e.g. when stripping them from output.
+   */
+  const val ANNOTATION_DESCRIPTOR_PREFIX = "Lcom/peco2282/obfaryn/annotations/"
 
   fun has(node: ClassNode, descriptor: String) = has(node.visibleAnnotations, node.invisibleAnnotations, descriptor)
   fun has(node: MethodNode, descriptor: String) = has(node.visibleAnnotations, node.invisibleAnnotations, descriptor)

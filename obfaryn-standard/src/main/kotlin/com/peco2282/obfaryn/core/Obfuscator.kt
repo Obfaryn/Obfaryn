@@ -12,6 +12,8 @@ import com.peco2282.obfaryn.api.MapPlatformOptions
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.PipelineConfigurer
 import com.peco2282.obfaryn.api.transformer.TransformationInputs
+import com.peco2282.obfaryn.core.annotation.AnnotationBundleExpander
+import com.peco2282.obfaryn.core.annotation.AnnotationStripper
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.jar.JarReader
 import com.peco2282.obfaryn.core.jar.JarWriter
@@ -138,6 +140,8 @@ class Obfuscator(
       })
     val platformOptions = MapPlatformOptions(config.platformOptions)
     val appliedPlatformExtensions = PlatformExtensionApplier.apply(platform, context, platformOptions)
+    AnnotationBundleExpander.expand(context.classes.values,
+      AnnotationBundleExpander.classpathResolver(context.classes, config.classpath))
     ObfuscationAnnotationPolicy.validate(context.classes.values)
     val keep = KeepRules()
     context.namePreservation = KeepNamePreservation(keep)
@@ -325,6 +329,8 @@ class Obfuscator(
     warnings += ResourceReferenceScanner.scan(
       context.resources.filterKeys { it !in excludedResources }.mapValues { it.value.data },
       renamedApplicationClasses)
+    AnnotationStripper.strip(context.classes.values, AnnotationStripper.decider(
+      config.keepObfuscationAnnotations, config.keepAnnotations, config.stripAnnotations))
     processors.forEach { it.beforeWrite(context) }
     if (virtualizationRequested && count(StandardPassIds.VIRTUALIZATION) == 0)
       warnings += if (virtualizationAnalysis.selected == 0) "No methods virtualized: selectors matched no non-excluded methods"

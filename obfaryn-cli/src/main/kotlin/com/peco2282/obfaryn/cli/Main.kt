@@ -311,6 +311,12 @@ internal open class ObfuscateCommand : Callable<Int> {
   var stripParameterNames = false
   @Option(names = ["--strip-data-class-tostring"], description = ["Drop the original class/field-name labels from a Kotlin data class's synthetic toString() (field values still render); keep classes whose toString() text is parsed at runtime."])
   var stripDataClassToString = false
+  @Option(names = ["--keep-obfuscation-annotations"], description = ["Keep Obfaryn's own build-time policy annotations in the output. They are stripped by default: runtime-invisible, but they reveal in plaintext which methods were protected."])
+  var keepObfuscationAnnotations = false
+  @Option(names = ["--keep-annotation"], paramLabel = "ANNOTATION", description = ["Annotation type (FQCN or descriptor) to never strip from output; repeatable. Overrides --strip-annotation and the default."])
+  var keepAnnotations = mutableListOf<String>()
+  @Option(names = ["--strip-annotation"], paramLabel = "ANNOTATION", description = ["Additional annotation type (FQCN or descriptor) to strip from output; repeatable."])
+  var stripAnnotations = mutableListOf<String>()
 
   internal fun configuration(): ObfuscationConfig {
     require(virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
@@ -327,6 +333,8 @@ internal open class ObfuscateCommand : Callable<Int> {
       stripGenericSignatures = stripGenericSignatures, stripMethodParameters = !keepMethodParameters,
       stripParameterNames = stripParameterNames,
       stripDataClassToString = stripDataClassToString,
+      keepObfuscationAnnotations = keepObfuscationAnnotations,
+      keepAnnotations = keepAnnotations, stripAnnotations = stripAnnotations,
       classpath = classpath, appliedMappings = appliedMappings, recomputeFrames = recomputeFrames,
       excludeClasses = excludeClasses, excludeResources = excludeResources, excludeRenaming = excludeRenaming,
       targetPackage = targetPackage, flattenPackages = flattenPackages, controlFlow = controlFlow,

@@ -26,6 +26,8 @@ import com.peco2282.obfaryn.core.ReflectionScanner
 import com.peco2282.obfaryn.core.ResourceReferenceScanner
 import com.peco2282.obfaryn.core.TransformationPackages
 import com.peco2282.obfaryn.core.TransformerPipeline
+import com.peco2282.obfaryn.core.annotation.AnnotationBundleExpander
+import com.peco2282.obfaryn.core.annotation.AnnotationStripper
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.assembly.ArtifactSplitter
 import com.peco2282.obfaryn.core.assembly.AssemblyPaths
@@ -286,6 +288,8 @@ class AssemblySession(
       Platforms.select(id, context)
     })
     val applied = PlatformExtensionApplier.apply(platform, context, options)
+    AnnotationBundleExpander.expand(context.classes.values,
+      AnnotationBundleExpander.classpathResolver(context.classes, externalClasspath))
     ObfuscationAnnotationPolicy.validate(context.classes.values)
     context.namePreservation = KeepNamePreservation(keep)
     config.keep.forEach(keep::add)
@@ -419,6 +423,8 @@ class AssemblySession(
     // whole-program pass and is not part of any single artifact's report.
     // Staged and published with the JARs (see run) so a failed run leaves no report from it behind.
     if (config.transformationReport != null) pendingReports += module to moduleReports
+    AnnotationStripper.strip(context.classes.values, AnnotationStripper.decider(
+      renameConfig.keepObfuscationAnnotations, renameConfig.keepAnnotations, renameConfig.stripAnnotations))
     processors.forEach { it.beforeWrite(context) }
     outputProcessors[module.stableId] = processors.toList()
     applied.cleanup()

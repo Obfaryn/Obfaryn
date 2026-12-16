@@ -12,6 +12,32 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- `@ObfuscationBundle` meta-annotation (composite policy annotations). A new annotation in
+  `obfaryn-annotations`, applied to an `annotation class`, marks it as a *bundle*: a user-defined
+  composite that stands in for the Obfaryn (or extension) policy annotations placed on the same
+  declaration. Before policy resolution Obfaryn copies the bundle declaration's carried annotations
+  onto every class, method or field that uses the bundle, so the existing annotation-driven selection
+  — built-in passes and host-loaded extension recipes alike — resolves them unchanged. For example a
+  single `@SecureHot` can expand to `@Protection(STRONG) @HotPath`. It is opt-in (only annotations
+  carrying `@ObfuscationBundle` are expanded), resolves the declaration from the input or the
+  configured classpath (a declaration that cannot be found is left unexpanded), carries fixed argument
+  values, and recurses into nested bundles with a cycle guard. An annotation written directly on a
+  declaration takes precedence over the same annotation contributed by a bundle; a self-conflicting
+  bundle is rejected with a message naming it. The bundle composes annotations that already have
+  meaning to some pass; it does not create new transformation behavior (write a `Transformer` for that).
+- Obfaryn policy annotations are stripped from the output by default. Obfaryn's own build-time
+  annotations (`com.peco2282.obfaryn.annotations.*`, including `@ObfuscationBundle` and the annotations
+  a bundle carries) are `BINARY`-retained — invisible to runtime reflection, but plainly visible to
+  `javap`/decompilers, where `@Protection(STRONG)`/`@Virtualize` reveal which methods the author
+  considered sensitive. They are now removed as the final step before writing, after every pass and
+  policy query has read them (metadata only; no frame impact). New options tune this: a global
+  `keepObfuscationAnnotations` (`--keep-obfuscation-annotations`, Gradle `keepObfuscationAnnotations`;
+  default off) keeps the whole group; `keepAnnotations` (`--keep-annotation`) names annotations to
+  always keep and overrides every strip source; `stripAnnotations` (`--strip-annotation`) names extra
+  annotations to remove. An annotation listed in both keep and strip is rejected.
+
 ## [1.11.1]
 
 ### Added
