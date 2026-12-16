@@ -309,6 +309,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var keepMethodParameters = false
   @Option(names = ["--strip-parameter-names"], description = ["Blank the names baked into Kotlin Intrinsics null checks and lateinit access errors; may change exception messages, so keep classes that reflect on them."])
   var stripParameterNames = false
+  @Option(names = ["--strip-data-class-tostring"], description = ["Drop the original class/field-name labels from a Kotlin data class's synthetic toString() (field values still render); keep classes whose toString() text is parsed at runtime."])
+  var stripDataClassToString = false
 
   internal fun configuration(): ObfuscationConfig {
     require(virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
@@ -324,6 +326,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       verifyOutput = verifyOutput, experimentalReflectionScan = experimentalReflectionScan, dryRun = dryRun,
       stripGenericSignatures = stripGenericSignatures, stripMethodParameters = !keepMethodParameters,
       stripParameterNames = stripParameterNames,
+      stripDataClassToString = stripDataClassToString,
       classpath = classpath, appliedMappings = appliedMappings, recomputeFrames = recomputeFrames,
       excludeClasses = excludeClasses, excludeResources = excludeResources, excludeRenaming = excludeRenaming,
       targetPackage = targetPackage, flattenPackages = flattenPackages, controlFlow = controlFlow,

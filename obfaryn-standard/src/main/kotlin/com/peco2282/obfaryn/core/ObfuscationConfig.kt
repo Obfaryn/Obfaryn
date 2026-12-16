@@ -105,6 +105,10 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  * @property stripParameterNames Blank the name/message strings baked into `Intrinsics` null checks
  *   and lateinit access errors, so original parameter, expression and property names stop leaking
  *   as plaintext. Opt-in; keep classes that reflect on these exception messages.
+ * @property stripDataClassToString Rewrite a Kotlin `data class`'s synthetic `toString()` so its
+ *   `makeConcatWithConstants` recipe keeps only argument markers, dropping the original class- and
+ *   field-name labels that otherwise survive renaming as plaintext. Field values still render (no
+ *   separators); opt-in; keep classes whose `toString()` text is parsed at runtime.
  * @property verifyOutput Validate emitted classes with ASM.
  * @property dryRun Analyze and transform in memory without writing a JAR or mapping.
  * @property classpath External JARs or directories needed for hierarchy and frame resolution.
@@ -163,6 +167,7 @@ data class ObfuscationConfig(
   val stripGenericSignatures: Boolean = false,
   val stripMethodParameters: Boolean = true,
   val stripParameterNames: Boolean = false,
+  val stripDataClassToString: Boolean = false,
   val verifyOutput: Boolean = false,
   /**
    * Opt-in, experimental: also warn (without keeping anything) when a `Class.forName` /

@@ -98,6 +98,11 @@ class StandardPackage internal constructor(
         .takeIf { config.stripDebugInfo || config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP ||
           config.stripGenericSignatures || config.stripMethodParameters },
       NullCheckMessageTransformer().takeIf { config.stripParameterNames },
+      DataClassToStringTransformer().takeIf {
+        // Also honored via a platformOptions flag so a host that pins an older gradle-plugin shell
+        // (which lacks the DSL property) but substitutes this module can still enable the pass.
+        config.stripDataClassToString || config.platformOptions["strip-data-class-tostring"].toBoolean()
+      },
       ConstantFieldTransformer(strings = config.stringEncryption && config.stringConstantFields,
         numbers = config.numberObfuscation && config.numberConstantFields).takeIf { hasScope &&
         (config.stringEncryption && config.stringConstantFields || config.numberObfuscation && config.numberConstantFields) },

@@ -26,6 +26,7 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
     stripGenericSignatures = stripGenericSignatures,
     stripMethodParameters = stripMethodParameters,
     stripParameterNames = stripParameterNames,
+    stripDataClassToString = stripDataClassToString,
     verifyOutput = verifyOutput,
     reproducible = reproducible,
     recomputeFrames = recomputeFrames,

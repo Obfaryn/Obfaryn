@@ -63,6 +63,7 @@ internal object ObfarynProfiles {
       e.rename.fields = true
       e.stripKotlinMetadata = true
       e.stripParameterNames = true
+      e.stripDataClassToString = true
       e.verifyOutput = true
     },
   )
