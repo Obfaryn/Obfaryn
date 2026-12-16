@@ -5311,6 +5311,131 @@
       "source": "Keys supplied at construction, including keys unknown to the consuming platform. Returns a detached snapshot, so a caller (including a Java caller using the raw ZXQOBFARYN0QXZ) cannot remove a key through this set and so change what ZXQOBFARYN1QXZ later resolves.",
       "translation": "構築時に指定されたキーです。利用するプラットフォームが認識しないキーも含みます。切り離されたスナップショットを返すため、呼び出し側(生の ZXQOBFARYN0QXZ を使う Java 呼び出し側を含む)がこの集合を通じてキーを削除し、後続の ZXQOBFARYN1QXZ の解決結果を変えてしまうことはありません。",
       "status": "reviewed"
+    },
+    "2c5beb11fd9b1cfd1f50e88594ba37b62b4711868a600943ddd3064c8a31aaa0": {
+      "source": "Marks an annotation declaration as an Obfaryn <em>bundle</em>: a user-defined composite that stands in for the set of Obfaryn (or extension) policy annotations placed on the same declaration.",
+      "translation": "アノテーション宣言を Obfaryn の<em>バンドル</em>として印付けます。バンドルは、同じ宣言に付与された Obfaryn（または拡張）のポリシーアノテーション群の代わりとなる、ユーザー定義の合成アノテーションです。",
+      "status": "reviewed"
+    },
+    "41c806ce5a6da15171c726be2f4551670516bb86471dc2b4bbfe112a87305244": {
+      "source": "Works like ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ in spirit — it is a meta-marker, opted in explicitly, so Obfaryn only expands annotations that carry it and never crawls arbitrary annotations. Apply it to an ZXQOBFARYN2QXZ that also carries the policy annotations to bundle:",
+      "translation": "ZXQOBFARYN0QXZ や ZXQOBFARYN1QXZ と同じ発想のメタマーカーで、明示的に opt-in します。そのため Obfaryn はこれを持つアノテーションだけを展開し、任意のアノテーションを走査することはありません。束ねたいポリシーアノテーションを併せ持つ ZXQOBFARYN2QXZ に付与します:",
+      "status": "reviewed"
+    },
+    "78c3ad8a93893b6390330e1b3097daecc95456f4cbb354158b2de608a74f0d57": {
+      "source": "Before policy resolution Obfaryn copies the bundle declaration's own policy annotations onto every class, method or field that uses the bundle, so the existing annotation-driven selection (Obfaryn's built-in passes and host-loaded extension recipes alike) picks them up unchanged. A bundle may itself carry another bundle; expansion recurses with a cycle guard. An annotation written directly on a declaration takes precedence over the same annotation contributed by a bundle. The bundle only composes annotations that already have meaning to some pass; it does not create new transformation behavior.",
+      "translation": "ポリシー解決の前に、Obfaryn はバンドル宣言自身のポリシーアノテーションを、そのバンドルを使う全てのクラス・メソッド・フィールドにコピーします。そのため既存のアノテーション駆動の選択（Obfaryn 組み込みパスもホストロードの拡張レシピも）はそれらをそのまま認識します。バンドルは別のバンドルを内包でき、展開は循環ガード付きで再帰します。宣言に直接書いたアノテーションは、バンドルが寄与する同種のアノテーションより優先されます。バンドルは既にいずれかのパスが意味を持つアノテーションを束ねるだけで、新しい変換挙動は生みません。",
+      "status": "reviewed"
+    },
+    "91d5aa08a4635005213d9567a825b96f63797e3d1ce46a11078db30d0f937bc5": {
+      "source": "The bundle declaration must be reachable when obfuscating — in the input itself or on the configured classpath — and retained in bytecode (ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ; a ZXQOBFARYN2QXZ-retained annotation is not present to read). A declaration that cannot be found is left unexpanded.",
+      "translation": "バンドル宣言は、難読化時に到達可能（入力そのものか設定済みクラスパス上）で、かつバイトコードに保持されている必要があります（ZXQOBFARYN0QXZ または ZXQOBFARYN1QXZ。ZXQOBFARYN2QXZ 保持のアノテーションは読み取れるよう存在しません）。見つからない宣言は展開されずそのまま残ります。",
+      "status": "reviewed"
+    },
+    "dcd74831f29438280753cce6e7df1c4559441b5dd18c7bfd7c0ad70dd5834c68": {
+      "source": "Resolves an annotation declaration by internal name: first from the already-loaded ZXQOBFARYN0QXZ, then by reading ZXQOBFARYN1QXZ from each classpath entry (JAR or directory). Only class metadata is parsed. Caches hits and misses.",
+      "translation": "アノテーション宣言を内部名で解決します。まず既にロード済みの ZXQOBFARYN0QXZ から、次に各クラスパスエントリ（JAR またはディレクトリ）から ZXQOBFARYN1QXZ を読み取ります。クラスのメタデータのみを解析し、ヒット・ミスの双方をキャッシュします。",
+      "status": "reviewed"
+    },
+    "f9261d1d1d2444ec89ab932fa15d916335a05dfa7ff7a267e13257c6f62d4853": {
+      "source": "Mutates the annotation lists of ZXQOBFARYN0QXZ in place, expanding every bundle usage.",
+      "translation": "ZXQOBFARYN0QXZ のアノテーションリストをその場で変更し、全てのバンドル使用箇所を展開します。",
+      "status": "reviewed"
+    },
+    "33071bcd029e734c327df3e69bdd3c4a2dc631bc3efa3b2678da7940a1f9072c": {
+      "source": "maps an annotation's internal class name (e.g. ZXQOBFARYN0QXZ) to its declaring <span data-unresolved-link=\"@\">ClassNode</span>, or ZXQOBFARYN1QXZ when it cannot be found. Build one with ZXQOBFARYN2QXZ.",
+      "translation": "アノテーションの内部クラス名（例: ZXQOBFARYN0QXZ）を、その宣言 <span data-unresolved-link=\"@\">ClassNode</span> に対応付けます。見つからない場合は ZXQOBFARYN1QXZ を返します。ZXQOBFARYN2QXZ で生成します。",
+      "status": "reviewed"
+    },
+    "c930c573d2004c99d3114d0c4e649d57aefb0dec93ad992a05914080837dbd28": {
+      "source": "if a single bundle's contributed set is self-conflicting.",
+      "translation": "単一のバンドルが寄与する集合が自己矛盾している場合。",
+      "status": "reviewed"
+    },
+    "2dd5ec680f36fcdde2005904b4bfe13d6b55ee6d653102124d61808e810f82f4": {
+      "source": "Expands ZXQOBFARYN0QXZ-marked composite annotations before policy resolution.",
+      "translation": "ポリシー解決の前に、ZXQOBFARYN0QXZ で印付けられた合成アノテーションを展開します。",
+      "status": "reviewed"
+    },
+    "0e4ef30189c780f2e3cda4f43127bea28130a6eed46aecbcd89af0c99cb68efe": {
+      "source": "A <em>bundle</em> is a user-defined ZXQOBFARYN0QXZ carrying ZXQOBFARYN1QXZ together with the policy annotations it stands for. For every class, method or field that uses a bundle, this copies the bundle declaration's own policy annotations onto the using node (into its runtime-invisible list, matching the annotations' ZXQOBFARYN2QXZ retention). Downstream annotation-driven selection then sees the composed set unchanged — both Obfaryn's built-in passes and host-loaded extension recipes, including Pro, since the expander is agnostic about which concrete annotations it carries.",
+      "translation": "<em>バンドル</em>とは、ZXQOBFARYN0QXZ を持ち、代わりとなるポリシーアノテーションを併せ持つユーザー定義の ZXQOBFARYN1QXZ です。バンドルを使う全てのクラス・メソッド・フィールドに対し、バンドル宣言自身のポリシーアノテーションを使用ノードへコピーします（アノテーションの ZXQOBFARYN2QXZ 保持に合わせて runtime-invisible リストへ）。以降のアノテーション駆動の選択は合成済み集合をそのまま認識します — Obfaryn 組み込みパスもホストロードの拡張レシピ（Pro を含む）も、展開器は運ぶ具体アノテーションの種類に非依存だからです。",
+      "status": "reviewed"
+    },
+    "09e09762d2d1e809d52aa2d5556e5ca727966b86b2b6fceabeafeca50ac54522": {
+      "source": "Rules:",
+      "translation": "規則:",
+      "status": "reviewed"
+    },
+    "41219120198d3bf29b73ff1e7a22e9387e7b7aee38823d09a86e8ddfc545042c": {
+      "source": "<strong>Opt-in</strong>: only annotations whose declaration carries ZXQOBFARYN0QXZ are expanded.",
+      "translation": "<strong>Opt-in</strong>: 宣言が ZXQOBFARYN0QXZ を持つアノテーションのみ展開します。",
+      "status": "reviewed"
+    },
+    "709a746047b0e3d362a3c0fefac556d80fd3661b365b6d87f6f60a1f63597725": {
+      "source": "<strong>Direct wins</strong>: an annotation already written directly on the node is never overridden by a     bundle-contributed one of the same type.",
+      "translation": "<strong>直接優先</strong>: ノードに直接書かれたアノテーションは、バンドルが寄与する同種のものに上書きされません。",
+      "status": "reviewed"
+    },
+    "56347bd48f4f29661a9125eca2b98f7a6ac2c3dc4a0870aadea01c1d1eaf55e8": {
+      "source": "<strong>Recursive</strong>: a bundle may carry another bundle; expansion recurses with a visited-set and a     depth cap (ZXQOBFARYN0QXZ).",
+      "translation": "<strong>再帰</strong>: バンドルは別のバンドルを内包でき、展開は visited セットと深さ上限（ZXQOBFARYN0QXZ）付きで再帰します。",
+      "status": "reviewed"
+    },
+    "567652c178c1a6b80f91037cea3f263048c01f202f70fdafc3077bb0c174de1d": {
+      "source": "<strong>Structural meta excluded</strong>: ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ and the     bundle marker itself are not carried.",
+      "translation": "<strong>構造メタを除外</strong>: ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ とバンドルマーカー自身は運びません。",
+      "status": "reviewed"
+    },
+    "0894ba0864ecfdd20e61761853aabe3b3fb0b08ef40e59fed6f2696b71ec314b": {
+      "source": "<strong>Unresolved is opaque</strong>: an annotation whose declaration is not found (not in the input and not     on the classpath) is left unexpanded; ordinary non-bundle annotations resolve to non-bundles and     are ignored. Resolution results, positive and negative, are cached.",
+      "translation": "<strong>未解決は不透明</strong>: 宣言が見つからない（入力にもクラスパスにもない）アノテーションは展開せずそのまま残します。通常の非バンドルアノテーションは非バンドルとして解決され無視されます。解決結果は成否ともキャッシュされます。",
+      "status": "reviewed"
+    },
+    "9ec1552b70417d70cc87f7cbb6c0bfd833cc6e11e596879db14e312c01bf57d1": {
+      "source": "Run this before ZXQOBFARYN0QXZ so validation and all later resolution act on the expanded set.",
+      "translation": "これは ZXQOBFARYN0QXZ の前に実行してください。検証と以降の全ての解決が展開後の集合に対して行われるようにするためです。",
+      "status": "reviewed"
+    },
+    "672a070e40c9eab84de3f4baa43f32e5cd9dd0c1986e4d5d3b6899092092fb05": {
+      "source": "Builds the per-descriptor strip predicate from the resolution ladder.",
+      "translation": "解決ラダーに基づき、descriptor 単位の strip 述語を構築します。",
+      "status": "reviewed"
+    },
+    "686b04b79ba9b0583743aa9699ef3fb05142465aa3e67dfc4051ed735b42ab86": {
+      "source": "if a descriptor appears in both ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ.",
+      "translation": "descriptor が ZXQOBFARYN0QXZ と ZXQOBFARYN1QXZ の両方に現れる場合。",
+      "status": "reviewed"
+    },
+    "f1ea3c47ceede5c9b30e1737f19528c58bc9b221dec207aa11c21b9c81cb5057": {
+      "source": "Normalizes a fully-qualified class name or a descriptor to a descriptor ZXQOBFARYN0QXZ.",
+      "translation": "完全修飾クラス名または descriptor を、descriptor ZXQOBFARYN0QXZ へ正規化します。",
+      "status": "reviewed"
+    },
+    "27e122292cae9d8f0885ed4ceb0f4c062cdd056c047acf3dde2fd11ff8e7f4db": {
+      "source": "Removes build-time policy annotations from the output so they do not ride through to the shipped artifact.",
+      "translation": "ビルド時のポリシーアノテーションを出力から除去し、出荷アーティファクトへ持ち越さないようにします。",
+      "status": "reviewed"
+    },
+    "46027a5a9bb8b14256fec7f1df59471d70543cebcccfcf0b31809c7fcb44865d": {
+      "source": "Obfaryn's own annotations (ZXQOBFARYN0QXZ) are ZXQOBFARYN1QXZ-retained: nothing reads them at runtime, yet they stay visible to ZXQOBFARYN2QXZ/decompilers. ZXQOBFARYN3QXZ and the like effectively map the methods the author considered sensitive, so by default they are stripped. This also removes the ZXQOBFARYN4QXZ meta and the bundle declarations' carried policy annotations once expansion (ZXQOBFARYN5QXZ) and resolution have consumed them.",
+      "translation": "Obfaryn 自身のアノテーション（ZXQOBFARYN0QXZ）は ZXQOBFARYN1QXZ 保持で、実行時には誰も読みませんが、ZXQOBFARYN2QXZ/デコンパイラには見えたままです。ZXQOBFARYN3QXZ などは作者が機微と見なしたメソッドを実質的に指し示すため、既定で除去されます。ZXQOBFARYN4QXZ メタとバンドル宣言が運んだポリシーアノテーションも、展開（ZXQOBFARYN5QXZ）と解決がそれらを消費した後に併せて除去します。",
+      "status": "reviewed"
+    },
+    "0403ad829dbd7bef4d1ff08ee5469454a8770768f0a7abb6b26bcdc528b30815": {
+      "source": "The removal is the final mutation before writing, after every pass and policy query has read the annotations. It is metadata-only and never changes stack/frame shape.",
+      "translation": "除去は書き出し直前の最後の変更で、全てのパスとポリシー解決がアノテーションを読み終えた後に行われます。メタデータのみで、スタック/フレーム形状を変えることはありません。",
+      "status": "reviewed"
+    },
+    "d900f80ade82acfdf2bd7efef61b1ef99b9e167db1d102589796ffa5556fa6f4": {
+      "source": "Which descriptors are removed is a per-descriptor decision resolved by a specificity ladder (highest first): the user keep list (always kept) and strip list, then contributed strip sets (bundle, platform), then the coarse keep-all toggle for Obfaryn's own group, then the core default (Obfaryn's own group is stripped). Anything no source mentions — ordinary user annotations — is left untouched.",
+      "translation": "どの descriptor を除去するかは descriptor 単位の判断で、特異性ラダー（上位優先）で解決します: ユーザーの keep リスト（常に保持）と strip リスト、次に寄与された strip 集合（バンドル・プラットフォーム）、次に Obfaryn 自身の群に対する粗い keep-all トグル、最後に core 既定（Obfaryn 自身の群を除去）。どの供給元も言及しないもの — 通常のユーザーアノテーション — は手を付けません。",
+      "status": "reviewed"
+    },
+    "12732e6d7cf4cb614f7715d67a84ae46d342ca13d51d7ecf1d7f4b37ee02c5f4": {
+      "source": "Removes annotations matching ZXQOBFARYN0QXZ from every class, method and field in ZXQOBFARYN1QXZ.",
+      "translation": "ZXQOBFARYN0QXZ に一致するアノテーションを ZXQOBFARYN1QXZ の全てのクラス・メソッド・フィールドから除去します。",
+      "status": "reviewed"
     }
   }
 }

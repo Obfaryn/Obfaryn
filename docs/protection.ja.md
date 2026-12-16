@@ -43,6 +43,10 @@ class Physics {
 
 既存の「クラス側の `@HotPath` / `@RenameOnly` に対する、メソッドの明示的な `@Virtualize`」の扱いは維持します。新しい `Protection` だけで既存の制限を回避できません。`@NoVirtualize` は仮想化のみを除外し、その他の本体変換は維持します。メソッドのアノテーションはクラスの判定をどちらの方向にも上書きし、同一宣言での `@Virtualize` と `@NoVirtualize` の併用は検証でエラーとなります。`@KeepName` は名前の保持のみです。core では `tick` / `onTick` のような名前から処理頻度を推測しません。
 
+繰り返し付けるアノテーションの束は、自前の1アノテーションにまとめられます。`annotation class` に `@ObfuscationBundle` と束ねたいポリシーアノテーションを一緒に付けておくと、そのアノテーションを使ったクラス・メソッド・フィールドは、ポリシー解決前に、束の中身を直接書いたのと同じに解決されます。展開は opt-in（`@ObfuscationBundle` が付いた宣言のみ）、宣言は入力またはクラスパスから解決（見つからなければそのまま）、固定引数値を運び、ネストしたバンドルへ循環ガード付きで再帰し、宣言に直接書いたアノテーションがバンドル由来の同種に優先します。自己矛盾するバンドルはバンドル名付きで検証エラーになります。バンドルは既存パスが理解するアノテーションを束ねるだけで、新しい変換は生みません。
+
+これらのアノテーションはビルド時専用（`BINARY` 保持・実行時リフレクションに不可視）のため、**既定で出力から除去されます** — 残すと `javap`/デコンパイラにどのメソッドが `@Protection(STRONG)`/`@Virtualize` を持つか読み取られてしまうためです。除去は全パス・全ポリシー解決がアノテーションを読み終えた後、書き出し直前に行われ、スタック/フレームは変えません。調整は `keepObfuscationAnnotations`（`com.peco2282.obfaryn.annotations.*` 群をまとめて保持）、`keepAnnotations`（指定型を保持。すべての strip 指定に優先）、`stripAnnotations`（追加で除去する型）で行い、同じ型を keep と strip の両方に挙げると拒否されます。CLI: `--keep-obfuscation-annotations`、`--keep-annotation`、`--strip-annotation`。
+
 ソースを変更できない場合は API を使えます。
 
 ```kotlin
