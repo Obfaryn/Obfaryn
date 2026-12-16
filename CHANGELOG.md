@@ -12,6 +12,29 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.11.1]
+
+### Added
+
+- Kotlin data-class `toString()` label stripping. A new opt-in `stripDataClassToString` option
+  (`false` default; `--strip-data-class-tostring` on the CLI, `stripDataClassToString` in the Gradle
+  DSL) neutralizes the original class- and field-name labels the Kotlin compiler bakes into a
+  `data class`'s synthetic `toString()`. That text (`"Foo(bar=\u0001)"`) is an ordinary
+  `invokedynamic` string-concatenation recipe constant, so renaming, call indirection and even string
+  encryption leave it intact and the original model field names reappear verbatim the moment the
+  string layer is read — a documented self-analysis leak. The pass (`StandardPassIds.DATA_CLASS_TOSTRING`,
+  run before virtualization and string encryption) rewrites the recipe to keep only its control
+  markers, so `toString()` concatenates the same field *values* in the same order with no labels
+  (e.g. `"107"` for `Foo(bar=10, baz=7)`). It is tightly scoped — only `toString()Ljava/lang/String;`
+  on a class that declares `component1`, only recipes carrying the generated `name=\u0001` shape (a
+  hand-written `return "Player $n"` is left intact), and only bodies the policy allows — and touches
+  neither the indy descriptor/stack shape (no frame recomputation) nor `equals`/`hashCode`/`componentN`/`copy`.
+  Keep any class whose `toString()` output is parsed at runtime.
+- Public-API package documentation. `package-info.java` package summaries now ship for the
+  `obfaryn-api`, `obfaryn-annotations` and `obfaryn-transformer` public packages, so IDE package
+  quick-documentation describes each extension-contract package. Documentation only; no API or
+  behavior change.
+
 ## [1.11.0]
 
 ### Added
