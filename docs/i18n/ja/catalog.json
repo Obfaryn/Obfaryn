@@ -3020,7 +3020,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">toString()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-i-n-t-e-g-e-r_-a-r-i-t-h-m-e-t-i-c.html#paragraph-0": {
@@ -3118,7 +3117,6 @@
       "source": "Method-body virtualization.",
       "sourceHash": "f75997dd92c6276d7f23958a6552016974463f6061a0d43d0cd418cd89c27661",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-2": {
@@ -11101,7 +11099,6 @@
       "source": "Supply an API-only recipe directly from a build or convention plugin.",
       "sourceHash": "a5075ec5d47d0af7ad4a29e7ecf693c135a074486d893c2b3409f6b4393a73d3",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-extension/index.html#paragraph-5": {
@@ -15428,7 +15425,6 @@
       "source": "Full-match method regexes selecting interpreter conversion.",
       "sourceHash": "5f3981030b27a8563eae7d69a2ce53d5201a9ee1c5c636160e1eeae7f9194c11",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-6": {
@@ -16534,21 +16530,18 @@
       "source": "Passes that must run after recipes have been scrubbed.",
       "sourceHash": "f2d2fa6c8101272e3ca65a01720f3f639b69241840e1455a456165d6e0c8edd0",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/count.html#paragraph-0": {
       "source": "Recipes rewritten by the most recent invocation.",
       "sourceHash": "313ab5a69f5e5e4b9effa34df52d6544ac91350f09ed7d51b26a39d45d24992c",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/id.html#paragraph-0": {
       "source": "Stable identifier used to register and report this pass.",
       "sourceHash": "d5015b96b638f15957d6648bca6a4d8754d8f5e155be7c1b99fb6a157cf236a1",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-0": {
@@ -16558,7 +16551,6 @@
         "<code class=\"lang-kotlin\">data class</code>",
         "<code class=\"lang-kotlin\">toString()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-1": {
@@ -16572,42 +16564,36 @@
         "<code class=\"lang-kotlin\">\\u0001</code>",
         "<code class=\"lang-kotlin\">toString()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-10": {
       "source": "Passes that must run after recipes have been scrubbed.",
       "sourceHash": "f2d2fa6c8101272e3ca65a01720f3f639b69241840e1455a456165d6e0c8edd0",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-11": {
       "source": "Recipes rewritten by the most recent invocation.",
       "sourceHash": "313ab5a69f5e5e4b9effa34df52d6544ac91350f09ed7d51b26a39d45d24992c",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-12": {
       "source": "Stable identifier used to register and report this pass.",
       "sourceHash": "d5015b96b638f15957d6648bca6a4d8754d8f5e155be7c1b99fb6a157cf236a1",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-13": {
       "source": "Early execution priority for removing labels before body-rewriting passes.",
       "sourceHash": "9a487d55fa4b407c075c2e69e263818eac267742761e7dd90dceb00908d797e4",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-14": {
       "source": "Number of rewritten recipes, rather than classes or methods.",
       "sourceHash": "2da1d2f38a516ae4ecfb108b2118ef062330fcd45c07fed14b1d641f2854b882",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-15": {
@@ -16616,7 +16602,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">scrubbed</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-16": {
@@ -16626,7 +16611,6 @@
         "<a href=\"count.html\">count</a>",
         "<a href=\"transform.html\">context</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-2": {
@@ -16644,14 +16628,12 @@
         "<code class=\"lang-kotlin\">componentN</code>",
         "<code class=\"lang-kotlin\">copy</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-3": {
       "source": "Scope guards, so hand-written display strings survive:",
       "sourceHash": "4421a75d258c117ea04cfb93ff9699b6aa37e75a68181be3241660aa5df75210",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-4": {
@@ -16660,7 +16642,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">toString()Ljava/lang/String;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-5": {
@@ -16669,7 +16650,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">component1</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-6": {
@@ -16681,14 +16661,12 @@
         "<code class=\"lang-kotlin\">\"Player \\u0001\"</code>",
         "<code class=\"lang-kotlin\">=\\u0001</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-7": {
       "source": "only bodies the transformation policy allows.",
       "sourceHash": "74daccd91dae3f7ee29199ea380f257f42948a99d97b2818b066b851206ecc44",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-8": {
@@ -16698,7 +16676,6 @@
         "<a href=\"order.html\">order</a>",
         "<a href=\"before.html\">before</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-9": {
@@ -16707,14 +16684,12 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">toString()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/order.html#paragraph-0": {
       "source": "Early execution priority for removing labels before body-rewriting passes.",
       "sourceHash": "9a487d55fa4b407c075c2e69e263818eac267742761e7dd90dceb00908d797e4",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/report.html#paragraph-0": {
@@ -16723,7 +16698,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">scrubbed</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/transform.html#paragraph-0": {
@@ -16733,14 +16707,12 @@
         "<a href=\"count.html\">count</a>",
         "<a href=\"transform.html\">context</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/transformed-count.html#paragraph-0": {
       "source": "Number of rewritten recipes, rather than classes or methods.",
       "sourceHash": "2da1d2f38a516ae4ecfb108b2118ef062330fcd45c07fed14b1d641f2854b882",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-default-number-obfuscation-selector/index.html#paragraph-0": {
@@ -16838,7 +16810,6 @@
       "source": "Per-literal keyed masking with ciphertext feedback; obfuscation, not cryptographic secrecy.",
       "sourceHash": "277c676c3065c9555e550a85e75604c00d4a5bed8cfe1caeeb6345d88edfd5f9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "platforms/mc-mod/com.peco2282.obfaryn.platform.mcmod/-base-platform/index.html#paragraph-0": {
