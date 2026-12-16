@@ -43,6 +43,9 @@ object StandardPassIds {
   /** Optional prelink API injection; [Transformer.requires] [CALL_INDIRECTION]. */
   const val PRELINK_RUNTIME = "prelink-runtime"
 
+  /** Kotlin data-class `toString()` label stripping from eligible string-concatenation recipes. */
+  const val DATA_CLASS_TOSTRING = "data-class-tostring"
+
   /**
    * Every standard pass ID above. A [Transformer] whose [Transformer.id] is absent from this set is
    * a non-standard pass — supplied by an external recipe, a platform provider or a custom pass — so
@@ -51,5 +54,6 @@ object StandardPassIds {
   val all: Set<String> = setOf(
     RENAME, CONTROL_FLOW, VIRTUALIZATION, STRING_ENCRYPTION, NUMBER_OBFUSCATION,
     INTEGER_ARITHMETIC, CONSTANT_FIELDS, CALL_INDIRECTION, PRELINK_RUNTIME,
+    DATA_CLASS_TOSTRING,
   )
 }

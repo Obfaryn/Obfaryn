@@ -39,16 +39,26 @@ import org.objectweb.asm.tree.InvokeDynamicInsnNode
  * whose `toString()` output is parsed at runtime (rare for a data class).
  */
 class DataClassToStringTransformer : Transformer {
-  override val id: String = "data-class-tostring-scrub"
+  /** Stable identifier used to register and report this pass. */
+  override val id: String = StandardPassIds.DATA_CLASS_TOSTRING
+
+  /** Early execution priority for removing labels before body-rewriting passes. */
   override val order: Int = 4
+
+  /** Passes that must run after recipes have been scrubbed. */
   override val before: Set<String> = setOf(StandardPassIds.VIRTUALIZATION, StandardPassIds.STRING_ENCRYPTION)
 
   /** Recipes rewritten by the most recent invocation. */
   var count = 0
     private set
 
+  /** Number of rewritten recipes, rather than classes or methods. */
   override val transformedCount: Int get() = count
 
+  /**
+   * Resets [count] and strips labels from eligible concatenation recipes in [context].
+   * Recipes retain their argument and bootstrap-constant markers in their original order.
+   */
   override fun transform(context: ObfuscationContext) {
     count = 0
     for (owner in context.classes.values) {
@@ -78,6 +88,7 @@ class DataClassToStringTransformer : Transformer {
     }
   }
 
+  /** Reports the most recent invocation's rewritten-recipe count under the `scrubbed` metric. */
   override fun report(): TransformerReport =
     TransformerReport(id, metrics = mapOf("scrubbed" to count.toLong()))
 
