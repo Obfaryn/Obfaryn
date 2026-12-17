@@ -14,6 +14,22 @@ changes made after the latest such tag.
 
 ### Added
 
+- Preset discovery and authoring on the CLI. `obfaryn list-presets --show` prints each preset's
+  argument lines inline (names and paths only without it), and `obfaryn save-preset NAME
+  --from-profile PROFILE` writes a built-in profile's options to an editable `<dir>/NAME.args` preset
+  (project-local `.obfaryn/presets` by default, or `--preset-dir`; `--force` to overwrite), bridging
+  profiles and presets — start from a bundle, then tweak the file and apply it with `--preset NAME`.
+- Grouped Gradle DSL blocks for options that were only flat. `exclude { classes/resources/renaming }`,
+  `annotations { keepObfaryn/keep/strip }`, `integrity { privateKey/publicKey/keyBinding/chainedKeys/
+  splitKeyMaterial }` and `applyMapping { from("...") }` each group related settings; every block is
+  backed by the same values as the existing flat properties (either form works, last write wins), so
+  no existing build changes behavior.
+- `--profile NAME` on the CLI, plus `obfaryn list-profiles`. The `minimal`, `balanced` and
+  `aggressive` bundles the Gradle plugin offers as `profile = "..."` are now shared with the CLI from
+  a single definition, so a one-flag invocation reaches a sensible configuration. Like `--preset`,
+  `--profile` is consumed before parsing and is a baseline, not a lock — any explicit option after it
+  wins. `list-profiles` prints each built-in profile and the settings it applies. The Gradle
+  `registerProfile` (custom profiles) is unchanged.
 - `@ObfuscationBundle` meta-annotation (composite policy annotations). A new annotation in
   `obfaryn-annotations`, applied to an `annotation class`, marks it as a *bundle*: a user-defined
   composite that stands in for the Obfaryn (or extension) policy annotations placed on the same

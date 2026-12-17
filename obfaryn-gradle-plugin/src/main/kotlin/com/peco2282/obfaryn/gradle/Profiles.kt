@@ -1,5 +1,30 @@
 package com.peco2282.obfaryn.gradle
 
+import com.peco2282.obfaryn.core.ProfileSettings
+import com.peco2282.obfaryn.core.Profiles
+
+/**
+ * Applies a surface-neutral [ProfileSettings] onto this extension, setting only the fields the
+ * profile names and leaving the rest untouched. The Gradle-side adapter for the shared built-in
+ * profiles; mirrors the CLI's `--profile` expansion so both surfaces behave identically.
+ */
+internal fun ProfileSettings.applyTo(e: ObfarynExtension) {
+  protection?.let { e.protection = it }
+  stringEncryption?.let { e.stringEncryption = it }
+  numberObfuscation?.let { e.numberObfuscation = it }
+  integerArithmetic?.let { e.integerArithmetic = it }
+  callIndirection?.let { e.callIndirection = it }
+  controlFlowMode?.let { e.controlFlowMode = it }
+  renameClasses?.let { e.rename.classes = it }
+  renameMethods?.let { e.rename.methods = it }
+  renameFields?.let { e.rename.fields = it }
+  flattenPackages?.let { e.flattenPackages = it }
+  stripKotlinMetadata?.let { e.stripKotlinMetadata = it }
+  stripParameterNames?.let { e.stripParameterNames = it }
+  stripDataClassToString?.let { e.stripDataClassToString = it }
+  verifyOutput?.let { e.verifyOutput = it }
+}
+
 /**
  * Named bundles of recommended defaults for the `obfaryn { }` extension, selected with
  * `profile = "..."`.
@@ -9,62 +34,14 @@ package com.peco2282.obfaryn.gradle
  * block and then override specifics. Selecting a profile is optional; without one the extension's
  * own defaults apply.
  *
- * The built-in profiles here are platform-neutral bundles over the OSS protection knobs. A platform
- * provider or a convention plugin supplies platform-specific profiles (for example a Paper bundle)
- * through [ObfarynExtension.registerProfile]; those names are resolved the same way, and a
- * registration must run before the `profile` assignment that uses it.
+ * The built-in profiles are defined once in [Profiles] and shared with the CLI, so `--profile` and
+ * `profile = "..."` select the same thing. A platform provider or a convention plugin supplies
+ * platform-specific profiles (for example a Paper bundle) through [ObfarynExtension.registerProfile];
+ * those names are resolved the same way, and a registration must run before the `profile` assignment
+ * that uses it.
  */
 internal object ObfarynProfiles {
-  /** Built-in profiles, keyed by lower-case name. */
-  val builtIn: Map<String, (ObfarynExtension) -> Unit> = linkedMapOf(
-    // Literal hiding only: string/number obfuscation, no renaming or structural change. The lowest
-    // risk and the easiest to debug; it changes no names and no control flow.
-    "minimal" to { e ->
-      e.protection = "standard"
-      e.stringEncryption = true
-      e.numberObfuscation = true
-      e.integerArithmetic = false
-      e.callIndirection = false
-      e.controlFlowMode = "none"
-      e.rename.classes = false
-      e.rename.methods = false
-      e.rename.fields = false
-      e.flattenPackages = false
-    },
-    // A sensible all-round default: rename plus literal and integer-arithmetic obfuscation at the
-    // standard level, with output verification on. No control flow or call indirection, so it stays
-    // broadly compatible.
-    "balanced" to { e ->
-      e.protection = "standard"
-      e.stringEncryption = true
-      e.numberObfuscation = true
-      e.integerArithmetic = true
-      e.callIndirection = false
-      e.controlFlowMode = "inherit"
-      e.rename.classes = true
-      e.rename.methods = true
-      e.rename.fields = true
-      e.verifyOutput = true
-    },
-    // Maximum analysis cost from the OSS passes: strong protection with keyed switch dispatch, call
-    // indirection and integer arithmetic on top of renaming and literal obfuscation. Also strips the
-    // readability evidence a decompiler reads for free — Kotlin metadata and the names baked into
-    // Intrinsics null checks. More likely to stress a fragile input or to break Keep-dependent
-    // reflection/serialization, so output verification stays on; test the result in the real runtime.
-    "aggressive" to { e ->
-      e.protection = "strong"
-      e.stringEncryption = true
-      e.numberObfuscation = true
-      e.integerArithmetic = true
-      e.callIndirection = true
-      e.controlFlowMode = "dispatch"
-      e.rename.classes = true
-      e.rename.methods = true
-      e.rename.fields = true
-      e.stripKotlinMetadata = true
-      e.stripParameterNames = true
-      e.stripDataClassToString = true
-      e.verifyOutput = true
-    },
-  )
+  /** Built-in profiles, keyed by lower-case name; each applies the shared [ProfileSettings]. */
+  val builtIn: Map<String, (ObfarynExtension) -> Unit> =
+    Profiles.builtIn.mapValues { (_, settings) -> { e: ObfarynExtension -> settings.applyTo(e) } }
 }

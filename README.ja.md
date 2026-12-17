@@ -254,7 +254,9 @@ cat > ~/.obfaryn/presets/strong-paper.args <<'EOF'
 --control-flow-mode light
 EOF
 obfaryn input.jar --preset strong-paper -o output.jar
-obfaryn list-presets   # 何も適用せずに利用可能なプリセットを確認
+obfaryn list-presets          # 何も適用せずに利用可能なプリセットを確認
+obfaryn list-presets --show   # 各プリセットの引数行も併せて表示
+obfaryn save-preset mine --from-profile aggressive   # 組み込みプロファイルから編集可能なプリセットを作成
 ```
 
 #### プリセット名の制約
@@ -272,6 +274,23 @@ obfaryn list-presets   # 何も適用せずに利用可能なプリセットを�
 
 ほかのコマンドとは異なり、`list-presets`の`--preset-dir`はプリセットの読み込みには使いません。
 一覧を検索するディレクトリを指定する、通常のコマンドオプションとして解析されます。
+`--show` を付けると各プリセットの引数行も表示され、ファイルを開かずにレシピを確認できます。
+
+`save-preset NAME --from-profile PROFILE` は、組み込みプロファイルのオプションを `<dir>/NAME.args`（既定はプロジェクトローカルの `.obfaryn/presets`、または `--preset-dir`）へ書き出します。これはプロファイルとプリセットの橋渡しで、組み込み束から始めてファイルを編集し、`--preset NAME` で適用できます。既存プリセットは `--force` を付けない限り上書きしません。
+
+### プロファイル: 組み込みのデフォルト束
+
+`--profile NAME` は、組み込みの推奨デフォルト束（`minimal`・`balanced`・`aggressive`）をベースラインとして適用します。多数のオプションを並べなくても、1 フラグで妥当な設定に到達できます。これは Gradle プラグインの `profile = "..."` と**同じ束**で、一度だけ定義して共有しているため、どちらのサーフェスからでも同じ設定になります。
+
+`--profile` は `--preset` と同様に解析前に消費され、ロックではなくベースラインです。**後ろに**書いた明示オプションが優先されるので、プロファイルを選んでから個別ノブを上書きしてください。
+
+```bash
+obfaryn input.jar --profile balanced -o output.jar
+obfaryn input.jar --profile aggressive --control-flow-mode none   # ベースライン後に1ノブ上書き
+obfaryn list-profiles   # 各組み込みプロファイルと適用される設定を表示
+```
+
+`--profile` が選べるのは組み込み束のみです。独自の再利用可能な束は `--preset`（上記）で作成してください。`--no-*` 形しか持たない CLI ノブは、プロファイルが無効化した後に再有効化できません——別のプロファイルを選ぶか、存在する個別オプションを設定してください。
 
 ### シェルの補完
 
@@ -470,7 +489,7 @@ obfaryn {
 
 `obfuscateJar` は `shadowJar` が存在すればそれを、なければ `jar` を入力として使用します。出力設定を省略した場合は `build/libs/*-obfuscated.jar` とマッピングを生成します。プラグインはメソッドの名前変更、フレームの再計算、およびアノテーションで選択された仮想化のために、`runtimeClasspath` と `compileClasspath` を自動で供給します。
 
-別途難読化した依存のマッピングを再適用する（先に配布して後から再ビルドする運用。`obfuscateAssembly` の対になるもの）には、`appliedMappings = listOf("api.mapping.txt")` を設定し、その難読化済み依存を classpath に残します。これにより依存への参照が配布済みの名前に一致します。衝突・同名クラス・stale の各ガードは同様に適用されます。[配布済み成果物のマッピング再適用](#配布済み成果物のマッピング再適用)および [docs/apply-mapping.md](docs/apply-mapping.md) を参照してください。
+別途難読化した依存のマッピングを再適用する（先に配布して後から再ビルドする運用。`obfuscateAssembly` の対になるもの）には、`appliedMappings = listOf("api.mapping.txt")`（または同じリストを背後に持つ `applyMapping { from("api.mapping.txt") }`）を設定し、その難読化済み依存を classpath に残します。これにより依存への参照が配布済みの名前に一致します。衝突・同名クラス・stale の各ガードは同様に適用されます。[配布済み成果物のマッピング再適用](#配布済み成果物のマッピング再適用)および [docs/apply-mapping.md](docs/apply-mapping.md) を参照してください。
 
 ネストされた `string` / `number` の `enabled` フラグおよび `metadata` のプロパティは、既存のフラットプロパティ（`stringEncryption`、`numberObfuscation`、`stripDebugInfo` など）と値を共有し、後に代入された設定が優先されます。Groovy DSL でも同じブロックが機能します。`includeConstantFields = false` はその定数種別に対する展開処理のみを無効化します。両方のリテラルブロックは任意の `random` ジェネレーターを受け付けます。省略した場合は既存の `seed` に従います。個別にカスタマイズする場合は `import java.util.Random` を追加し、`random = Random(10)` を設定します。`string.strategy` は暗号化と復号コード生成を対にする `StringEncryptionCodec` を受け付けます。数値には `number.strategy` と `number.selector` を指定できます。
 
@@ -499,7 +518,7 @@ obfaryn {
 
 ### プロファイル: 推奨デフォルトの束
 
-`profile = "..."` は推奨デフォルトの束を名前で適用し、設定一式を毎回作り直さずに済むようにします。プラットフォーム非依存のプロファイルが 3 つ組み込まれています。
+`profile = "..."` は推奨デフォルトの束を名前で適用し、設定一式を毎回作り直さずに済むようにします。これは CLI の `--profile NAME` が公開するものと同じ束で、一度だけ定義して共有しています。プラットフォーム非依存のプロファイルが 3 つ組み込まれています。
 
 - `minimal` — リテラル秘匿のみ（文字列/数値の暗号化）。リネームや構造変更は行いません。最も低リスクでデバッグが容易です。
 - `balanced` — リネームに加えてリテラルと整数演算の難読化を standard レベルで適用し、出力検証を有効化。制御フローや呼び出し間接化は使わないため互換性が広く保たれます。
@@ -730,7 +749,7 @@ buildMethod {
 
 CLI は繰り返し可能な `--exclude-class regex`、`--exclude-resource regex`、`--exclude-renaming regex`、および `--exclude-virtualization regex` を受け付けます。正規表現は元の JVM 内部クラス名（`com/example/Type`）、リソースパス、または `owner.method(descriptor)` に対する**完全一致**です。不正なパターンは変換処理の開始前に失敗します。
 
-`excludeClasses` は本体変換と名前変更を抑止しますが、名前変更された宣言への参照は引き続き更新されます。`excludeRenaming` は名前変更のみを抑止します。`excludeResources` はリソース変換を抑止しますが、不要になった古い JAR 署名は削除されます。そのため、除外されたエントリであってもバイト単位で同一であることは保証されません。
+`excludeClasses` は本体変換と名前変更を抑止しますが、名前変更された宣言への参照は引き続き更新されます。`excludeRenaming` は名前変更のみを抑止します。`excludeResources` はリソース変換を抑止しますが、不要になった古い JAR 署名は削除されます。そのため、除外されたエントリであってもバイト単位で同一であることは保証されません。Gradle DSL では、これら 3 つを `exclude { classes = [...]; resources = [...]; renaming = [...] }` ブロックでもグループ化できます（フラットプロパティと同じ値を共有）。
 
 `--target-package hidden --flatten-packages` は、メタデータを安全に書き換えられる Kotlin クラスを含め、名前変更の対象となったクラスを共通パッケージへ集約します。Kotlin の入れ子クラスと inner クラスも外側のクラスとの関係を維持して短い名前に変更します。companion object 名は Kotlin リフレクションのため保持します。両方の設定を同時に指定する必要があり、keep ルールも引き続き適用されます。Obfaryn は保護された構造、パッケージプライベートアクセス、未解決の同一パッケージ内参照、または相対リソース取得を持つパッケージを保守的に保護し、警告を出力します。設定ファイル内に埋め込まれた任意のクラス名を書き換えるものではありません。
 
@@ -822,7 +841,7 @@ CLI の対応オプションは `--virtualize-method regex`、`--exclude-virtual
 
 `@HotPath` はレイテンシに敏感な高頻度メソッドを仮想化から除外します。`@NoVirtualize` はクラスまたはメソッドを仮想化からのみ除外し、文字列暗号化・数値難読化・制御フローなどその他の本体変換は引き続き適用します。メソッドの `@Virtualize` はクラスの `@NoVirtualize` を、メソッドの `@NoVirtualize` はクラスの `@Virtualize` を上書きします。`@KeepName` は名前のみを保持します。`@RenameOnly` は名前変更を許可しますが本体変換を抑止します。`@NoObfuscation` は名前変更と本体変換の両方を抑止します。これらはバイナリ保持アノテーションであり、実行時依存関係は不要です。メソッドのアノテーションはクラスレベルの `@HotPath`、`@RenameOnly`、`@NoVirtualize`、または `@Virtualize` を上書きできますが、クラスレベルの `@NoObfuscation` は最終決定となります。同一宣言に対して矛盾するアノテーション（`@Virtualize` と `@NoVirtualize` の併用を含む）が指定された場合は検証でエラーとなります。
 
-これらのポリシーアノテーションはビルド時専用のため、**既定で出力から除去されます**。実行時リフレクションには出ませんが、残すと `javap`/デコンパイラにどのメソッドを保護したかが読み取られてしまうためです。残す場合は `--keep-obfuscation-annotations`（Gradle `keepObfuscationAnnotations = true`）、個別に保持／除去する場合は `--keep-annotation`／`--strip-annotation`（Gradle `keepAnnotations`／`stripAnnotations`）を使います。keep 指定はすべての strip 指定に優先します。
+これらのポリシーアノテーションはビルド時専用のため、**既定で出力から除去されます**。実行時リフレクションには出ませんが、残すと `javap`/デコンパイラにどのメソッドを保護したかが読み取られてしまうためです。残す場合は `--keep-obfuscation-annotations`（Gradle `keepObfuscationAnnotations = true`）、個別に保持／除去する場合は `--keep-annotation`／`--strip-annotation`（Gradle `keepAnnotations`／`stripAnnotations`）を使います。keep 指定はすべての strip 指定に優先します。Gradle DSL では `annotations { keepObfaryn = true; keep = [...]; strip = [...] }` ブロックでもグループ化できます（同じ値を共有）。
 
 繰り返し付けるアノテーションの束はバンドル化できます。自前の `annotation class` に `@ObfuscationBundle` と、束ねたいポリシーアノテーションを一緒に付けておくと、その1アノテーションで束全体を適用できます:
 
@@ -883,7 +902,7 @@ openssl pkey -in private.pem -pubout -out public.pem
 obfaryn input.jar -o output.jar --integrity-private-key private.pem --integrity-public-key public.pem
 ```
 
-Gradle 拡張機能および core 設定では `integrityPrivateKey` と `integrityPublicKey` を使用します。秘密鍵は非暗号化 PKCS#8 PEM/DER、公開鍵は X.509 SubjectPublicKeyInfo PEM/DER 形式である必要があり、RSA 鍵は 2048 ビット以上である必要があります。鍵が一致しない場合は出力前に失敗します。秘密鍵はソース管理や配布 JAR に含めないでください。
+Gradle 拡張機能および core 設定では `integrityPrivateKey` と `integrityPublicKey` を使用します。秘密鍵は非暗号化 PKCS#8 PEM/DER、公開鍵は X.509 SubjectPublicKeyInfo PEM/DER 形式である必要があり、RSA 鍵は 2048 ビット以上である必要があります。鍵が一致しない場合は出力前に失敗します。秘密鍵はソース管理や配布 JAR に含めないでください。Gradle DSL では、整合性と鍵素材のノブを `integrity { privateKey = "..."; publicKey = "..."; keyBinding = "key"; chainedKeys = "linear"; splitKeyMaterial = true }` ブロックにまとめられます（フラットの `integrityPrivateKey`／`integrityPublicKey`／`integrityKeyBinding`／`chainedKeys`／`splitKeyMaterial` と同じ値を共有）。
 
 Obfaryn は最終的な JAR エントリのパスと内容の SHA-256 リストに対して SHA256withRSA で署名し、公開鍵のみを埋め込みます。検証は最初に対象となるクラスの初期化時に実行され、改ざん、欠落、追加、または重複したファイルが存在する場合に `SecurityException` をスローします。整合性メタデータエントリ自体はハッシュリストから除外されます。ディレクトリエンティティ、圧縮方式、タイムスタンプは検査されません。署名済みの入力を再処理することはできず、少なくとも 1 つの非除外クラスが必要です。検証にはファイルベースの JAR が必要であり、認証サーバーや Obfaryn ランタイムは不要です。実行中のメモリやファイルの継続的な監視を行うものではありません。ベリファイアと埋め込み公開鍵を差し替えることができる攻撃者は、この検証を回避できます。アンカークラスのコードソースが封印済み JAR に解決できない場合（展開済みのプラグインディレクトリやクラスディレクトリ、`file` 以外のロケーション、あるいはプラグインを実 JAR 以外のパスで読み込む起動経路＝例えばプラグインをサイドロードするサーバー）、`SecurityException` のメッセージはその旨を明示し、「JAR は開けたが封印されていない」ケースと区別します。これにより、検証不能な起動経路を改ざんと取り違えることを防ぎます。ランタイムが実際に読み込むパス上に、封印した実 JAR を配置してください。
 

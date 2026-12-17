@@ -5436,6 +5436,121 @@
       "source": "Removes annotations matching ZXQOBFARYN0QXZ from every class, method and field in ZXQOBFARYN1QXZ.",
       "translation": "ZXQOBFARYN0QXZ に一致するアノテーションを ZXQOBFARYN1QXZ の全てのクラス・メソッド・フィールドから除去します。",
       "status": "reviewed"
+    },
+    "959a733f33c5c0efc2017d624404169915490825d52983ca3f2473828931578a": {
+      "source": "Output-annotation policy; aliases of the extension's flat annotation properties.",
+      "translation": "出力アノテーションのポリシー。拡張のフラットなアノテーションプロパティの別名です。",
+      "status": "reviewed"
+    },
+    "349fb5c235393a6913c6a9b3b3ccc1490172e73eb03ce24a547617f5dbcef41e": {
+      "source": "Annotation types (FQCN or descriptor) never stripped; overrides every strip source.",
+      "translation": "除去しないアノテーション型（FQCN または descriptor）。あらゆる strip 指定に優先します。",
+      "status": "reviewed"
+    },
+    "b999f180ff97c240f3bed1be610d9e592a53d2c092f4e8f082a2d21ab276d7fd": {
+      "source": "Keep Obfaryn's own build-time policy annotations in the output (stripped by default).",
+      "translation": "Obfaryn 自身のビルド時ポリシーアノテーションを出力に残します（既定では除去）。",
+      "status": "reviewed"
+    },
+    "fbaa77482ab825ea9022d8a89606c6c3f8f778fd8d23fae9bb87e054b4ca4a36": {
+      "source": "Additional annotation types (FQCN or descriptor) stripped from the output.",
+      "translation": "出力から除去する追加のアノテーション型（FQCN または descriptor）。",
+      "status": "reviewed"
+    },
+    "911315bc3ea650b87d22e4ca952b9fadf50ed298cca691f6246df714debdcdc2": {
+      "source": "Mapping files whose renames are re-applied; paths resolve against the project directory.",
+      "translation": "再適用するマッピングファイル。パスはプロジェクトディレクトリ基準で解決されます。",
+      "status": "reviewed"
+    },
+    "74ff436c6489b3cd5c052cc06c3ddd8feb3258ca60c88626c948e32eb96a9728": {
+      "source": "Appends one mapping file to ZXQOBFARYN0QXZ, so several ZXQOBFARYN1QXZ lines accumulate.",
+      "translation": "ZXQOBFARYN0QXZ に 1 つのマッピングファイルを追記します。複数の ZXQOBFARYN1QXZ 行が累積します。",
+      "status": "reviewed"
+    },
+    "46d89149d6811581f45df7f7e2d7f6a11f08bfdbfde52314f2d0ecb062681758": {
+      "source": "Apply-mapping options; an alias of the extension's flat ZXQOBFARYN0QXZ list.",
+      "translation": "apply-mapping オプション。拡張のフラットな ZXQOBFARYN0QXZ リストの別名です。",
+      "status": "reviewed"
+    },
+    "3329b0c6613af90153ee585e75a13004489dfad88bea92046a0b777d9ab3e0a0": {
+      "source": "Full-match class regexes hidden from ordinary passes; references inside them are still renamed.",
+      "translation": "通常のパスから隠す完全一致クラス正規表現。内部からの参照は引き続きリネームされます。",
+      "status": "reviewed"
+    },
+    "81a05f514ff348fca8e51e305e612e1f0c92b0bb1aa6a36bfece479a14e7997e": {
+      "source": "Exclusion lists; aliases of the extension's flat ZXQOBFARYN0QXZ properties, grouped for discovery.",
+      "translation": "除外リスト。拡張のフラットな ZXQOBFARYN0QXZ プロパティの別名で、発見しやすいようグループ化したものです。",
+      "status": "reviewed"
+    },
+    "1a1368341178c5c79d71ed33802bb193d06a0616e2f402f4923912ad6fad1bff": {
+      "source": "Chains string-decryption keys to execution order: ZXQOBFARYN0QXZ (byte-identical) or ZXQOBFARYN1QXZ.",
+      "translation": "文字列復号鍵を実行順に連鎖させます: ZXQOBFARYN0QXZ（バイト等価）または ZXQOBFARYN1QXZ。",
+      "status": "reviewed"
+    },
+    "65c391155e63d5545f2ad5b727bafad746020b4c6161a7eeaed1065a4d9708e4": {
+      "source": "Integrity and key-material options; aliases of the extension's flat properties. Groups the knobs that harden the shipped keys and couple them to a build digest. Paths resolve against the project.",
+      "translation": "整合性と鍵素材のオプション。拡張のフラットプロパティの別名です。出荷する鍵を堅牢化しビルドダイジェストに束縛するノブをまとめます。パスはプロジェクト基準で解決されます。",
+      "status": "reviewed"
+    },
+    "43c5e0a271d4f9d605895613d31902f11fae83ab4fa60a25c2fd969fe8bfb0cb": {
+      "source": "Couples the integrity digest to the string-encryption key: ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ or ZXQOBFARYN2QXZ.",
+      "translation": "整合性ダイジェストを文字列暗号化鍵に束縛します: ZXQOBFARYN0QXZ・ZXQOBFARYN1QXZ・ZXQOBFARYN2QXZ。",
+      "status": "reviewed"
+    },
+    "4db8f46e286c07eb1557e73c98e8854a81afa541e3bc9051eb9f1b3127ce639f": {
+      "source": "PKCS#8 RSA private key path; requires ZXQOBFARYN0QXZ.",
+      "translation": "PKCS#8 RSA 秘密鍵のパス。ZXQOBFARYN0QXZ が必要です。",
+      "status": "reviewed"
+    },
+    "4619c4f9bfc6ddd3702f582a57672ef4ab71c0109fecd309780a51d338dda55e": {
+      "source": "X.509 RSA public key path embedded in the result; requires ZXQOBFARYN0QXZ.",
+      "translation": "結果に埋め込む X.509 RSA 公開鍵のパス。ZXQOBFARYN0QXZ が必要です。",
+      "status": "reviewed"
+    },
+    "78ed9f5dc3cc034666158bf1eaeb704a9286b021d7cb746f0343abe854ce80d7": {
+      "source": "Disperse a shipped key resource across shards for a provider codec to reassemble.",
+      "translation": "出荷する鍵リソースをシャードに分散し、プロバイダコーデックが再結合できるようにします。",
+      "status": "reviewed"
+    },
+    "d776adfb0e39fa3fed9c008778f6f02208baebee2df80ada2d28fa008beddd88": {
+      "source": "The subset of obfuscation settings a built-in profile adjusts, as a typed, surface-neutral bundle.",
+      "translation": "組み込みプロファイルが調整する難読化設定の部分集合。型付きで、サーフェス非依存の束です。",
+      "status": "reviewed"
+    },
+    "bef7610e7d9f2268d88c3ac3e2ee0c5d210812329ac14bfff4ab9b9d604adff6": {
+      "source": "A profile is a <em>baseline</em>, not a lock: it sets the fields it names and leaves the rest at the tool default. Every field is nullable; ZXQOBFARYN0QXZ means \"do not touch\", so later explicit configuration — a CLI flag after ZXQOBFARYN1QXZ, or a line after ZXQOBFARYN2QXZ in the Gradle DSL — always wins.",
+      "translation": "プロファイルは<em>ベースライン</em>であってロックではありません。名前を挙げたフィールドのみを設定し、残りはツール既定のままにします。全フィールドは nullable で、ZXQOBFARYN0QXZ は「触らない」を意味します。そのため後続の明示的な設定——ZXQOBFARYN1QXZ の後に書いた CLI フラグ、または Gradle DSL で ZXQOBFARYN2QXZ の後に書いた行——が常に優先されます。",
+      "status": "reviewed"
+    },
+    "d63d21c54d630e7eb93b0aa83c346a71f6319dfc89ada118d5d5457978599ee9": {
+      "source": "This type is the single source of truth for the built-in profiles. Each surface owns a thin adapter: the Gradle plugin applies a ZXQOBFARYN0QXZ onto its extension properties, and the CLI renders one to the equivalent long options (expanded before parsing, so explicit flags override). Both adapters only transliterate the fields below; the intent lives here.",
+      "translation": "この型が組み込みプロファイルの単一の真実の源です。各サーフェスは薄いアダプタを持ちます: Gradle プラグインは ZXQOBFARYN0QXZ を拡張プロパティへ適用し、CLI は同等のロングオプションへ変換します（パース前に展開されるので明示フラグが優先）。どちらのアダプタも下記フィールドを転記するだけで、意図はここにあります。",
+      "status": "reviewed"
+    },
+    "c04a381f756e8585adbbffbb61fd233a8f9932bfd45ea78baab09d1fd89d1a36": {
+      "source": "Built-in profiles, keyed by lower-case name, in increasing strength.",
+      "translation": "組み込みプロファイル。小文字名をキーとし、強度の昇順に並びます。",
+      "status": "reviewed"
+    },
+    "6306e12eb1b5a78087e992cf9cfa445ea56250eadf9ab46cfd374a272c303369": {
+      "source": "A one-line summary of each named field of ZXQOBFARYN0QXZ, for ZXQOBFARYN1QXZ and diagnostics.",
+      "translation": "ZXQOBFARYN0QXZ の各フィールドを 1 行で要約します。ZXQOBFARYN1QXZ や診断用です。",
+      "status": "reviewed"
+    },
+    "d29e6f6a2fda98c92add0abeaa6fc65570c2f5a85ad629b5d7f7d8e23c9c33c7": {
+      "source": "Built-in named bundles of recommended defaults, shared by the CLI (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ) and the Gradle plugin (ZXQOBFARYN2QXZ). Names are matched case-insensitively against ZXQOBFARYN3QXZ.",
+      "translation": "推奨デフォルトの組み込み名前付き束。CLI（ZXQOBFARYN0QXZ・ZXQOBFARYN1QXZ）と Gradle プラグイン（ZXQOBFARYN2QXZ）で共有されます。名前は ZXQOBFARYN3QXZ に対し大文字小文字を無視して照合されます。",
+      "status": "reviewed"
+    },
+    "30784da221c8532759e93ef2c3b033853c8025794541f517e1316e3cd95d1e97": {
+      "source": "A profile only bundles knobs that already mean something on their own; it adds no transformation behavior. Custom profiles are a surface concern: the Gradle plugin offers ZXQOBFARYN0QXZ, and the CLI composes its own via ZXQOBFARYN1QXZ.",
+      "translation": "プロファイルはそれ単体で意味を持つノブを束ねるだけで、新しい変換挙動は追加しません。カスタムプロファイルはサーフェスの関心事です: Gradle プラグインは ZXQOBFARYN0QXZ を提供し、CLI は ZXQOBFARYN1QXZ で独自に構成します。",
+      "status": "reviewed"
+    },
+    "0011fc27a6b701679c80d9aaf9b1e79af3cfcdae680576ae68267e0f3cdbf43e": {
+      "source": "Keeps Obfaryn's own build-time policy annotations (ZXQOBFARYN0QXZ) in the output. They are stripped by default: runtime-invisible, but they reveal in plaintext which methods were protected. Overridden per annotation by ZXQOBFARYN1QXZ.",
+      "translation": "Obfaryn 自身のビルド時ポリシーアノテーション（ZXQOBFARYN0QXZ）を出力に残します。既定では除去されます: 実行時には不可視ですが、どのメソッドを保護したかが平文で判明します。ZXQOBFARYN1QXZ でアノテーション単位に上書きされます。",
+      "status": "reviewed"
     }
   }
 }

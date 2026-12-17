@@ -145,6 +145,28 @@ class ObfarynPluginTest {
     assertEquals(4, extension.maxArithmeticOperationsPerMethod)
     assertEquals("methods.json", extension.transformationReport)
     assertEquals("vm.json", extension.virtualization.report)
+    extension.exclude { it.classes = listOf("a/.*"); it.resources = listOf("r/.*"); it.renaming = listOf("k/.*") }
+    extension.annotations { it.keepObfaryn = true; it.keep = listOf("a.Keep"); it.strip = listOf("a.Strip") }
+    extension.integrity {
+      it.privateKey = "priv.pem"; it.publicKey = "pub.pem"
+      it.keyBinding = "key"; it.chainedKeys = "linear"; it.splitKeyMaterial = true
+    }
+    extension.applyMapping { it.from("api.mapping.txt"); it.from("lib.mapping.txt") }
+    assertEquals(listOf("a/.*"), extension.excludeClasses)
+    assertEquals(listOf("r/.*"), extension.excludeResources)
+    assertEquals(listOf("k/.*"), extension.excludeRenaming)
+    assertTrue(extension.keepObfuscationAnnotations)
+    assertEquals(listOf("a.Keep"), extension.keepAnnotations)
+    assertEquals(listOf("a.Strip"), extension.stripAnnotations)
+    assertEquals("priv.pem", extension.integrityPrivateKey)
+    assertEquals("pub.pem", extension.integrityPublicKey)
+    assertEquals("key", extension.integrityKeyBinding)
+    assertEquals("linear", extension.chainedKeys)
+    assertTrue(extension.splitKeyMaterial)
+    assertEquals(listOf("api.mapping.txt", "lib.mapping.txt"), extension.appliedMappings)
+    // Flat writes are visible through the blocks too (same backing values).
+    extension.excludeClasses = listOf("b/.*")
+    assertEquals(listOf("b/.*"), extension.exclude.classes)
     assertEquals("none", extension.controlFlowMode)
     extension.prelinkCalls = false
     extension.integerArithmetic = false
@@ -466,6 +488,8 @@ class ObfarynPluginTest {
         string { enabled = false; includeConstantFields = false }
         number { enabled = false }
         metadata { stripDebugInfo = false }
+        exclude { classes = ['nonexistent/.*']; resources = ['nothing/.*'] }
+        annotations { keep = ['example.Keep']; strip = ['example.Strip'] }
         output { directory = 'build/secure'; fileName = 'app.jar' }
       }
     """.trimIndent())

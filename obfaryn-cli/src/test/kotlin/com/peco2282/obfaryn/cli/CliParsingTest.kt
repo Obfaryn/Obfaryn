@@ -486,4 +486,87 @@ class CliParsingTest {
     assertTrue(complete(script, "obfaryn", "obfuscate", "fix").contains("fixture.jar"))
     assertTrue(complete(script, "obfaryn", "completion", "z").contains("zsh"))
   }
+
+  @Test fun expandProfilesRendersBuiltInBundleAndRejectsUnknownNames() {
+    val expanded = expandProfiles(arrayOf("--profile", "minimal", "input.jar")).toList()
+    assertTrue(expanded.containsAll(listOf("--control-flow-mode", "none", "--no-rename-classes",
+      "--no-rename-methods", "--no-rename-fields")), expanded.toString())
+    assertTrue(expanded.contains("input.jar"))
+    assertFalse(expanded.contains("--profile"))
+    // list-profiles is left untouched so the subcommand can run.
+    assertArrayEquals(arrayOf("list-profiles"), expandProfiles(arrayOf("list-profiles")))
+    val error = assertThrows(IllegalArgumentException::class.java) { expandProfiles(arrayOf("--profile", "nope", "input.jar")) }
+    assertTrue(error.message!!.contains("Unknown profile: nope"), error.message)
+  }
+
+  @Test fun profileAppliesBuiltInDefaultsAsABaseline() {
+    val cli = cliCommandLine()
+    cli.parseArgs(*expandProfiles(arrayOf("--profile", "aggressive", "input.jar")))
+    val config = cli.getCommand<RootCommand>().obfuscation.configuration()
+    assertEquals("STRONG", config.protectionLevel.name)
+    assertEquals(ControlFlowMode.DISPATCH, config.controlFlowMode)
+    assertTrue(config.integerArithmetic)
+    assertTrue(config.callIndirection)
+    assertTrue(config.stripKotlinMetadata)
+    assertTrue(config.stripParameterNames)
+    assertTrue(config.stripDataClassToString)
+    assertTrue(config.verifyOutput)
+    assertTrue(config.renameClasses && config.renameMethods && config.renameFields)
+  }
+
+  @Test fun explicitOptionAfterProfileOverridesTheBaseline() {
+    val cli = cliCommandLine()
+    // aggressive expands --control-flow-mode dispatch; the explicit none after it must win.
+    cli.parseArgs(*expandProfiles(arrayOf("--profile", "aggressive", "input.jar")), "--control-flow-mode", "none", "--no-rename-classes")
+    val config = cli.getCommand<RootCommand>().obfuscation.configuration()
+    assertEquals(ControlFlowMode.NONE, config.controlFlowMode)
+    assertFalse(config.renameClasses)
+    assertTrue(config.renameMethods)
+  }
+
+  @Test fun listProfilesListsBuiltInBundlesAndTheirSettings() {
+    val result = run("list-profiles")
+    assertEquals(0, result.status, result.err)
+    for (text in listOf("minimal", "balanced", "aggressive", "protection=strong", "control-flow=dispatch", "--preset")) {
+      assertTrue(result.out.contains(text), "missing $text in:\n${result.out}")
+    }
+  }
+
+  @Test fun listPresetsShowPrintsEachRecipesArgumentLines() {
+    val presets = preset("mine", "# a comment", "--no-rename", "--protection strong")
+    val plain = run("list-presets", "--preset-dir", presets.toString())
+    assertTrue(plain.out.contains("mine"), plain.out)
+    assertFalse(plain.out.contains("--protection strong"), "names-only by default")
+    val shown = run("list-presets", "--preset-dir", presets.toString(), "--show")
+    assertTrue(shown.out.contains("--no-rename") && shown.out.contains("--protection strong"), shown.out)
+    assertFalse(shown.out.contains("# a comment"), "comment lines are skipped")
+  }
+
+  @Test fun savePresetMaterializesAProfileThatCanThenBeApplied() {
+    val presets = dir.resolve("saved")
+    val result = run("save-preset", "agg", "--from-profile", "aggressive", "--preset-dir", presets.toString())
+    assertEquals(0, result.status, result.err)
+    val file = presets.resolve("agg.args")
+    assertTrue(Files.exists(file))
+    val body = file.readText()
+    assertTrue(body.contains("--protection") && body.contains("strong"), body)
+    assertTrue(body.contains("--control-flow-mode") && body.contains("dispatch"), body)
+    // The saved preset applies like any other and reaches the same configuration.
+    val cli = cliCommandLine()
+    cli.parseArgs(*expandPresets(arrayOf("--preset-dir", presets.toString(), "--preset", "agg", "input.jar")))
+    val config = cli.getCommand<RootCommand>().obfuscation.configuration()
+    assertEquals("STRONG", config.protectionLevel.name)
+    assertEquals(ControlFlowMode.DISPATCH, config.controlFlowMode)
+  }
+
+  @Test fun savePresetRejectsOverwriteUnknownProfileAndBadNames() {
+    val presets = dir.resolve("saved2")
+    assertEquals(0, run("save-preset", "p", "--from-profile", "minimal", "--preset-dir", presets.toString()).status)
+    val again = run("save-preset", "p", "--from-profile", "minimal", "--preset-dir", presets.toString())
+    assertNotEquals(0, again.status)
+    assertTrue(again.err.contains("already exists"), again.err)
+    assertEquals(0, run("save-preset", "p", "--from-profile", "minimal", "--preset-dir", presets.toString(), "--force").status)
+    assertTrue(run("save-preset", "p", "--from-profile", "nope", "--preset-dir", presets.toString(), "--force").err.contains("Unknown profile"))
+    assertTrue(run("save-preset", "bad/name", "--from-profile", "minimal", "--preset-dir", presets.toString()).err.contains("Invalid preset name"))
+  }
 }

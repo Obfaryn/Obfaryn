@@ -2,6 +2,8 @@ package com.peco2282.obfaryn.cli
 
 import com.peco2282.obfaryn.api.MapPlatformOptions
 import com.peco2282.obfaryn.core.ObfuscationConfig
+import com.peco2282.obfaryn.core.ProfileSettings
+import com.peco2282.obfaryn.core.Profiles
 import com.peco2282.obfaryn.core.ChainedKeys
 import com.peco2282.obfaryn.core.IntegrityKeyBinding
 import com.peco2282.obfaryn.core.KotlinMetadataMode
@@ -65,7 +67,8 @@ internal fun resolvePreset(name: String, dirs: List<Path>): Path? {
  * @throws IllegalArgumentException If a name is unsafe or no directory contains `<name>.args`.
  */
 internal fun expandPresets(args: Array<String>): Array<String> {
-  if ("list-presets" in args) return args
+  // list-presets and save-preset parse --preset-dir themselves, so do not consume it for them.
+  if ("list-presets" in args || "save-preset" in args) return args
   val presetDirs = mutableListOf<Path>()
   var i = 0
   while (i < args.size) {
@@ -87,6 +90,57 @@ internal fun expandPresets(args: Array<String>): Array<String> {
         i += 2
       }
       else -> { expanded += args[i]; i++ }
+    }
+  }
+  return expanded.toTypedArray()
+}
+
+/**
+ * Renders a built-in [ProfileSettings] to the equivalent `obfuscate` long options. Only settings that
+ * differ from a CLI default emit a flag (the CLI has no positive form for a `--no-*` default-on knob),
+ * so a profile is a baseline the explicit flags after it override, exactly like `--preset` and `@file`.
+ */
+internal fun ProfileSettings.toProfileArgs(): List<String> = buildList {
+  protection?.let { add("--protection"); add(it) }
+  controlFlowMode?.let { add("--control-flow-mode"); add(it) }
+  if (stringEncryption == false) add("--no-string-encryption")
+  if (numberObfuscation == false) add("--no-number-obfuscation")
+  if (integerArithmetic == true) add("--integer-arithmetic")
+  if (callIndirection == true) add("--call-indirection")
+  if (renameClasses == false) add("--no-rename-classes")
+  if (renameMethods == false) add("--no-rename-methods")
+  if (renameFields == false) add("--no-rename-fields")
+  if (flattenPackages == true) add("--flatten-packages")
+  if (stripKotlinMetadata == true) add("--strip-kotlin-metadata")
+  if (stripParameterNames == true) add("--strip-parameter-names")
+  if (stripDataClassToString == true) add("--strip-data-class-tostring")
+  if (verifyOutput == true) add("--verify-output")
+}
+
+/**
+ * Expands every `--profile NAME` into the built-in profile's `obfuscate` options in place, so a
+ * profile is a baseline the explicit flags after it override. Consumed before parsing, the same as
+ * `--preset`/`@file`; built-in only (compose custom bundles with `--preset`). A no-op when
+ * `list-profiles` is one of [args]. [Profiles.builtIn] is the single source shared with Gradle.
+ *
+ * @throws IllegalArgumentException If a name is not a built-in profile.
+ */
+internal fun expandProfiles(args: Array<String>): Array<String> {
+  if ("list-profiles" in args) return args
+  if (args.none { it == "--profile" }) return args
+  val expanded = mutableListOf<String>()
+  var i = 0
+  while (i < args.size) {
+    if (args[i] == "--profile" && i + 1 < args.size) {
+      val name = args[i + 1]
+      val settings = Profiles.builtIn[name.trim().lowercase(Locale.ROOT)]
+        ?: throw IllegalArgumentException(
+          "Unknown profile: $name (built-in: ${Profiles.builtIn.keys.joinToString(", ")}; " +
+            "compose a custom bundle with --preset)")
+      expanded += settings.toProfileArgs()
+      i += 2
+    } else {
+      expanded += args[i]; i++
     }
   }
   return expanded.toTypedArray()
@@ -114,7 +168,8 @@ fun runCli(
   val stacktrace = "--stacktrace" in args
   val withoutStacktrace = if (stacktrace) args.filter { it != "--stacktrace" }.toTypedArray() else args
   val expanded = try {
-    expandPresets(withoutStacktrace)
+    // Profiles expand first so a later --preset or explicit flag (preserved in position) still wins.
+    expandPresets(expandProfiles(withoutStacktrace))
   } catch (e: IllegalArgumentException) {
     err.println("Error: ${e.message}")
     if (stacktrace) printStackTrace(e, err)
@@ -148,13 +203,16 @@ internal class Version: CommandLine.IVersionProvider {
   name = "obfaryn", mixinStandardHelpOptions = true,
   description = ["Obfuscate a JAR. The default output is INPUT-obfuscated.jar beside the input."],
   footer = ["Options may precede or follow INPUT. Use @args.txt to read arguments from a file.",
+    "Use --profile NAME (minimal, balanced or aggressive) to apply a built-in bundle of defaults as " +
+      "a baseline; any explicit option after it wins. Same bundles as the Gradle 'profile'; see " +
+      "'list-profiles'. Consumed before parsing, like --preset; compose custom bundles with --preset.",
     "Use --preset NAME to expand <dir>/NAME.args from --preset-dir (highest priority, repeatable) or " +
       ".obfaryn/presets then ~/.obfaryn/presets; see 'list-presets'. --preset/--preset-dir are not " +
       "ordinary options: they are consumed before parsing, the same way as @file.",
     "Add --stacktrace to print the full cause chain and stack trace on failure, instead of just " +
       "the one-line error; like --preset, it is consumed before parsing, not an ordinary option."],
   versionProvider = Version::class,
-  subcommands = [ObfuscateCommand::class, AssembleCommand::class, DeobfuscateCommand::class, DiagnoseCommand::class, DiagnoseSetCommand::class, AbiDiffCommand::class, ConsistencyCheckCommand::class, ListExtensionsCommand::class, ListPresetsCommand::class, CompletionCommand::class],
+  subcommands = [ObfuscateCommand::class, AssembleCommand::class, DeobfuscateCommand::class, DiagnoseCommand::class, DiagnoseSetCommand::class, AbiDiffCommand::class, ConsistencyCheckCommand::class, ListExtensionsCommand::class, ListProfilesCommand::class, ListPresetsCommand::class, SavePresetCommand::class, CompletionCommand::class],
 )
 internal class RootCommand : Callable<Int> {
   @Mixin var obfuscation = ObfuscateCommand()
@@ -525,6 +583,26 @@ internal class ListExtensionsCommand : Callable<Int> {
 }
 
 @Command(
+  name = "list-profiles", mixinStandardHelpOptions = true,
+  description = ["List the built-in profiles (--profile NAME) and the settings each applies as a baseline."],
+)
+internal class ListProfilesCommand : Callable<Int> {
+  @Spec lateinit var spec: CommandSpec
+
+  override fun call(): Int {
+    val writer = spec.commandLine().out
+    writer.println("Profiles (--profile NAME); explicit options after --profile override these:")
+    Profiles.builtIn.forEach { (name, settings) ->
+      writer.println("  $name")
+      writer.println("    ${Profiles.describe(settings)}")
+    }
+    writer.println("Compose a custom bundle with --preset; see 'list-presets'.")
+    writer.flush()
+    return 0
+  }
+}
+
+@Command(
   name = "list-presets", mixinStandardHelpOptions = true,
   description = ["List named presets (<dir>/NAME.args files) visible in the preset directories, without applying one."],
 )
@@ -532,6 +610,8 @@ internal class ListPresetsCommand : Callable<Int> {
   @Spec lateinit var spec: CommandSpec
   @Option(names = ["--preset-dir"], paramLabel = "DIR", description = ["Additional preset directory to scan, highest priority first; repeatable."])
   var presetDirs = mutableListOf<Path>()
+  @Option(names = ["--show", "-v"], description = ["Also print each preset's argument lines, so you can read a recipe without opening the file."])
+  var show = false
 
   override fun call(): Int {
     val writer = spec.commandLine().out
@@ -544,11 +624,52 @@ internal class ListPresetsCommand : Callable<Int> {
         entries.filter { Files.isRegularFile(it) && it.fileName.toString().endsWith(".args") }
           .sorted().forEach { file ->
             val name = file.fileName.toString().removeSuffix(".args")
-            if (seen.add(name)) writer.println("  $name  ($file)")
+            if (seen.add(name)) {
+              writer.println("  $name  ($file)")
+              if (show) {
+                runCatching { Files.readAllLines(file) }.getOrDefault(emptyList())
+                  .map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") }
+                  .forEach { writer.println("      $it") }
+              }
+            }
           }
       }
     }
     if (seen.isEmpty()) writer.println("  (none found; create <dir>/NAME.args under ${dirs.joinToString(" or ")})")
+    writer.flush()
+    return 0
+  }
+}
+
+@Command(
+  name = "save-preset", mixinStandardHelpOptions = true,
+  description = ["Write a built-in profile's options to a reusable <dir>/NAME.args preset you can edit and apply with --preset."],
+)
+internal class SavePresetCommand : Callable<Int> {
+  @Spec lateinit var spec: CommandSpec
+  @Parameters(index = "0", paramLabel = "NAME", description = ["Preset name (letters, digits, '-', '_' or '.', no path separators)."])
+  lateinit var name: String
+  @Option(names = ["--from-profile"], required = true, paramLabel = "PROFILE", description = ["Built-in profile to materialize: minimal, balanced or aggressive."])
+  lateinit var fromProfile: String
+  @Option(names = ["--preset-dir"], paramLabel = "DIR", description = ["Directory to write the preset into (default: .obfaryn/presets)."])
+  var presetDir: Path? = null
+  @Option(names = ["--force"], description = ["Overwrite an existing preset of the same name."])
+  var force = false
+
+  override fun call(): Int {
+    require(presetNamePattern.matches(name)) { "Invalid preset name: $name (use letters, digits, '-', '_' or '.', no path separators)" }
+    val settings = Profiles.builtIn[fromProfile.trim().lowercase(Locale.ROOT)]
+      ?: throw IllegalArgumentException("Unknown profile: $fromProfile (built-in: ${Profiles.builtIn.keys.joinToString(", ")})")
+    val dir = presetDir ?: Paths.get(".obfaryn", "presets")
+    val file = dir.resolve("$name.args")
+    require(force || !Files.exists(file)) { "Preset already exists: $file (use --force to overwrite)" }
+    Files.createDirectories(dir)
+    val lines = listOf("# Preset '$name' generated from the '$fromProfile' profile; edit freely.") +
+      settings.toProfileArgs()
+    Files.write(file, lines)
+    val writer = spec.commandLine().out
+    writer.println("Wrote preset '$name' to $file")
+    writer.println("Apply it with: obfaryn input.jar --preset $name")
     writer.flush()
     return 0
   }

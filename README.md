@@ -234,10 +234,26 @@ cat > ~/.obfaryn/presets/strong-paper.args <<'EOF'
 --control-flow-mode light
 EOF
 obfaryn input.jar --preset strong-paper -o output.jar
-obfaryn list-presets   # Discover what's available, without applying anything
+obfaryn list-presets          # Discover what's available, without applying anything
+obfaryn list-presets --show   # ... and print each recipe's argument lines inline
+obfaryn save-preset mine --from-profile aggressive   # Seed an editable preset from a built-in profile
 ```
 
-A preset name may contain letters, digits, `-`, `_` and `.`, not path separators; an unresolved name fails before any other argument is parsed. `list-presets` accepts the same `--preset-dir`, but — unlike `--preset` on every other command — parses it as an ordinary option to control what it scans, rather than consuming it to resolve a preset.
+A preset name may contain letters, digits, `-`, `_` and `.`, not path separators; an unresolved name fails before any other argument is parsed. `list-presets` accepts the same `--preset-dir`, but — unlike `--preset` on every other command — parses it as an ordinary option to control what it scans, rather than consuming it to resolve a preset; its `--show` flag also prints each preset's argument lines so you can read a recipe without opening the file. `save-preset NAME --from-profile PROFILE` writes a built-in profile's options to `<dir>/NAME.args` (project-local `.obfaryn/presets` by default, or `--preset-dir`), which bridges profiles and presets: start from a built-in bundle, then edit the file and apply it with `--preset NAME`. It refuses to overwrite an existing preset unless `--force` is given.
+
+### Profiles: built-in default bundles
+
+`--profile NAME` applies one of the built-in bundles of recommended defaults — `minimal`, `balanced` or `aggressive` — as a baseline, so a one-flag invocation reaches a sensible configuration without listing a dozen options. These are the **same bundles** as the Gradle plugin's `profile = "..."` (defined once and shared), so a project configures the same thing from either surface.
+
+Like `--preset`, `--profile` is consumed before parsing and is a baseline, not a lock: any explicit option **after** it wins, so pick a profile and then override individual knobs.
+
+```bash
+obfaryn input.jar --profile balanced -o output.jar
+obfaryn input.jar --profile aggressive --control-flow-mode none   # baseline, then override one knob
+obfaryn list-profiles   # Show each built-in profile and the settings it applies
+```
+
+`--profile` selects built-in bundles only; compose your own reusable bundle with `--preset` (above). A CLI knob with only a `--no-*` form cannot be re-enabled after a profile disables it — pick a different profile or set the individual options that exist.
 
 ### Shell completion
 
@@ -436,7 +452,7 @@ obfaryn {
 
 `obfuscateJar` uses `shadowJar` when available, otherwise `jar`. Without output settings it writes `build/libs/*-obfuscated.jar` with a mapping. The plugin automatically supplies `runtimeClasspath` and `compileClasspath` for method renaming, frame recomputation, and annotation-selected virtualization.
 
-To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebuild-later model, the counterpart of `obfuscateAssembly`), set `appliedMappings = listOf("api.mapping.txt")` and keep that obfuscated dependency on the classpath. References to it then match its shipped names; the same conflict, duplicate-class and stale-mapping guards apply. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping) and [docs/apply-mapping.md](docs/apply-mapping.md).
+To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebuild-later model, the counterpart of `obfuscateAssembly`), set `appliedMappings = listOf("api.mapping.txt")` (or `applyMapping { from("api.mapping.txt") }`, backed by the same list) and keep that obfuscated dependency on the classpath. References to it then match its shipped names; the same conflict, duplicate-class and stale-mapping guards apply. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping) and [docs/apply-mapping.md](docs/apply-mapping.md).
 
 The nested `string` / `number` `enabled` flags and `metadata` properties share values with the existing flat properties (`stringEncryption`, `numberObfuscation`, `stripDebugInfo`, etc.); the last assignment wins. The same blocks work in Groovy DSL. `includeConstantFields = false` disables extraction only for that constant type. Both literal blocks accept an optional `random` generator; omitted generators follow the existing `seed`. To customize one, add `import java.util.Random` and set `random = Random(10)`. `string.strategy` accepts `StringEncryptionCodec`, pairing encryption with runtime decoder generation. Numeric customization uses `number.strategy` and `number.selector`.
 
@@ -465,7 +481,7 @@ The task depends on `obfuscateJar` and runs its `mainClass` against the obfuscat
 
 ### Profiles: recommended default bundles
 
-`profile = "..."` applies a named bundle of recommended defaults so a project does not reinvent a full configuration. Three platform-neutral profiles are built in:
+`profile = "..."` applies a named bundle of recommended defaults so a project does not reinvent a full configuration. These are the same bundles the CLI exposes as `--profile NAME`, defined once and shared. Three platform-neutral profiles are built in:
 
 - `minimal` — literal hiding only (string/number encryption), no renaming or structural change. Lowest risk and easiest to debug.
 - `balanced` — renaming plus literal and integer-arithmetic obfuscation at the standard level, output verification on. No control flow or call indirection, so it stays broadly compatible.
@@ -703,7 +719,7 @@ To edit an **existing** method body rather than append to it, `com.peco2282.obfa
 
 The CLI accepts repeated `--exclude-class regex`, `--exclude-resource regex`, `--exclude-renaming regex`, and `--exclude-virtualization regex`. Regexes are **full matches** against original JVM internal class names (`com/example/Type`), resource paths, or `owner.method(descriptor)`. Invalid patterns fail before transformation.
 
-`excludeClasses` suppresses body changes and renaming, but references to renamed declarations can still be updated. `excludeRenaming` suppresses name changes only. `excludeResources` suppresses resource transformation, although obsolete JAR signatures are still removed. Excluded entries are therefore not guaranteed to be byte-identical.
+`excludeClasses` suppresses body changes and renaming, but references to renamed declarations can still be updated. `excludeRenaming` suppresses name changes only. `excludeResources` suppresses resource transformation, although obsolete JAR signatures are still removed. Excluded entries are therefore not guaranteed to be byte-identical. In the Gradle DSL these three also group under `exclude { classes = [...]; resources = [...]; renaming = [...] }`, backed by the same values as the flat properties.
 
 `--target-package hidden --flatten-packages` moves eligible renamed classes into a common package, including Kotlin classes with safely rewritten metadata. Kotlin nested and inner classes also receive short names while retaining their enclosing-class relationship; companion object names are preserved for Kotlin reflection. Both settings are required together. Keep rules still apply. Obfaryn conservatively preserves packages with protected structure, package-private access, unresolved same-package references, or relative resource lookups and reports a warning. It does not rewrite arbitrary class names embedded in configuration files.
 
@@ -791,7 +807,7 @@ The CLI equivalents are `--virtualize-method regex`, `--exclude-virtualization r
 
 `@HotPath` excludes latency-sensitive methods from virtualization. `@NoVirtualize` opts a class or method out of virtualization alone while still applying string encryption, numeric obfuscation, control flow and the other body passes; a method `@Virtualize` overrides a class `@NoVirtualize` and a method `@NoVirtualize` overrides a class `@Virtualize`. `@KeepName` retains the name only; `@RenameOnly` allows renaming but suppresses body passes; `@NoObfuscation` suppresses both. These binary-retained annotations add no runtime dependency. Method annotations can override class-level `@HotPath`, `@RenameOnly`, `@NoVirtualize`, or `@Virtualize`; class-level `@NoObfuscation` is final. Contradictory annotations on the same declaration, including `@Virtualize` with `@NoVirtualize`, fail validation.
 
-These policy annotations are build-time only, so they are **stripped from the output by default** — they are invisible to runtime reflection yet would otherwise let `javap`/decompilers read which methods were protected. Keep them with `--keep-obfuscation-annotations` (Gradle `keepObfuscationAnnotations = true`), or keep/strip individual annotation types with `--keep-annotation`/`--strip-annotation` (Gradle `keepAnnotations`/`stripAnnotations`); a keep entry overrides every strip source.
+These policy annotations are build-time only, so they are **stripped from the output by default** — they are invisible to runtime reflection yet would otherwise let `javap`/decompilers read which methods were protected. Keep them with `--keep-obfuscation-annotations` (Gradle `keepObfuscationAnnotations = true`), or keep/strip individual annotation types with `--keep-annotation`/`--strip-annotation` (Gradle `keepAnnotations`/`stripAnnotations`); a keep entry overrides every strip source. The Gradle DSL also groups these under `annotations { keepObfaryn = true; keep = [...]; strip = [...] }`, backed by the same values.
 
 Repeated annotation stacks can be bundled. Annotate your own `annotation class` with `@ObfuscationBundle` alongside the policy annotations it should stand for, and using that one annotation applies the whole set:
 
@@ -852,7 +868,7 @@ openssl pkey -in private.pem -pubout -out public.pem
 obfaryn input.jar -o output.jar --integrity-private-key private.pem --integrity-public-key public.pem
 ```
 
-The Gradle extension and core configuration use `integrityPrivateKey` and `integrityPublicKey`. The private key must be unencrypted PKCS#8 PEM/DER, the public key X.509 SubjectPublicKeyInfo PEM/DER, and RSA keys must be at least 2048 bits. Mismatched keys fail before output. Keep the private key outside source control and distributed JARs.
+The Gradle extension and core configuration use `integrityPrivateKey` and `integrityPublicKey`. The private key must be unencrypted PKCS#8 PEM/DER, the public key X.509 SubjectPublicKeyInfo PEM/DER, and RSA keys must be at least 2048 bits. Mismatched keys fail before output. Keep the private key outside source control and distributed JARs. The Gradle DSL groups the integrity and key-material knobs under `integrity { privateKey = "..."; publicKey = "..."; keyBinding = "key"; chainedKeys = "linear"; splitKeyMaterial = true }`, backed by the same values as the flat `integrityPrivateKey`/`integrityPublicKey`/`integrityKeyBinding`/`chainedKeys`/`splitKeyMaterial` properties.
 
 Obfaryn signs a SHA-256 list of final JAR entry paths and contents with SHA256withRSA and embeds only the public key. Verification runs at the first eligible class initialization and throws `SecurityException` for altered, missing, added, or duplicate files. The two integrity metadata entries are excluded from their own hash list. Directory entries, compression method, and timestamps are not checked. Signed input cannot be processed again, and at least one non-excluded class is required. Verification needs a file-backed JAR, with no server or Obfaryn runtime. It does not continuously monitor files or memory. An attacker who can replace the verifier and embedded public key can bypass it. When the anchor class's code source does not resolve to the sealed JAR — an exploded/unpacked plugin or classes directory, a non-`file` location, or a launch path that loads the plugin by a path other than its real JAR (for example a server that side-loads plugins) — the `SecurityException` message says so explicitly and distinguishes it from a JAR that opened but was never sealed, so an unverifiable launch path is not mistaken for tampering. Seal and deploy the real JAR on the path the runtime actually loads.
 

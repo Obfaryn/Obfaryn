@@ -123,6 +123,75 @@ open class MetadataOptions internal constructor(private val extension: ObfarynEx
     set(value) { extension.stripAnnotations = value }
 }
 
+/** Exclusion lists; aliases of the extension's flat `exclude*` properties, grouped for discovery. */
+open class ExcludeOptions internal constructor(private val extension: ObfarynExtension) {
+  /** Full-match class regexes hidden from ordinary passes; references inside them are still renamed. */
+  var classes: List<String>
+    get() = extension.excludeClasses
+    set(value) { extension.excludeClasses = value }
+  /** Full-match resource-path regexes suppressing resource transformations. */
+  var resources: List<String>
+    get() = extension.excludeResources
+    set(value) { extension.excludeResources = value }
+  /** Full-match class regexes suppressing name changes only. */
+  var renaming: List<String>
+    get() = extension.excludeRenaming
+    set(value) { extension.excludeRenaming = value }
+}
+
+/** Output-annotation policy; aliases of the extension's flat annotation properties. */
+open class AnnotationOptions internal constructor(private val extension: ObfarynExtension) {
+  /** Keep Obfaryn's own build-time policy annotations in the output (stripped by default). */
+  var keepObfaryn: Boolean
+    get() = extension.keepObfuscationAnnotations
+    set(value) { extension.keepObfuscationAnnotations = value }
+  /** Annotation types (FQCN or descriptor) never stripped; overrides every strip source. */
+  var keep: List<String>
+    get() = extension.keepAnnotations
+    set(value) { extension.keepAnnotations = value }
+  /** Additional annotation types (FQCN or descriptor) stripped from the output. */
+  var strip: List<String>
+    get() = extension.stripAnnotations
+    set(value) { extension.stripAnnotations = value }
+}
+
+/**
+ * Integrity and key-material options; aliases of the extension's flat properties. Groups the knobs
+ * that harden the shipped keys and couple them to a build digest. Paths resolve against the project.
+ */
+open class IntegrityOptions internal constructor(private val extension: ObfarynExtension) {
+  /** PKCS#8 RSA private key path; requires [publicKey]. */
+  var privateKey: String?
+    get() = extension.integrityPrivateKey
+    set(value) { extension.integrityPrivateKey = value }
+  /** X.509 RSA public key path embedded in the result; requires [privateKey]. */
+  var publicKey: String?
+    get() = extension.integrityPublicKey
+    set(value) { extension.integrityPublicKey = value }
+  /** Couples the integrity digest to the string-encryption key: `off`, `detect` or `key`. */
+  var keyBinding: String
+    get() = extension.integrityKeyBinding
+    set(value) { extension.integrityKeyBinding = value }
+  /** Chains string-decryption keys to execution order: `off` (byte-identical) or `linear`. */
+  var chainedKeys: String
+    get() = extension.chainedKeys
+    set(value) { extension.chainedKeys = value }
+  /** Disperse a shipped key resource across shards for a provider codec to reassemble. */
+  var splitKeyMaterial: Boolean
+    get() = extension.splitKeyMaterial
+    set(value) { extension.splitKeyMaterial = value }
+}
+
+/** Apply-mapping options; an alias of the extension's flat [ObfarynExtension.appliedMappings] list. */
+open class ApplyMappingOptions internal constructor(private val extension: ObfarynExtension) {
+  /** Mapping files whose renames are re-applied; paths resolve against the project directory. */
+  var files: List<String>
+    get() = extension.appliedMappings
+    set(value) { extension.appliedMappings = value }
+  /** Appends one mapping file to [files], so several `from(...)` lines accumulate. */
+  fun from(path: String) { extension.appliedMappings = extension.appliedMappings + path }
+}
+
 /** Output paths resolve relative to the project, not the shell's working directory. */
 open class OutputOptions {
   /** Null uses `build/libs`, including a customized Gradle build directory. */
@@ -348,6 +417,10 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   val string = StringOptions(this)
   val number = NumberOptions(this)
   val metadata = MetadataOptions(this)
+  val exclude = ExcludeOptions(this)
+  val annotations = AnnotationOptions(this)
+  val integrity = IntegrityOptions(this)
+  val applyMapping = ApplyMappingOptions(this)
   val output = OutputOptions()
   val smokeTest = SmokeTestOptions()
   internal val virtualization = VirtualizationOptions()
@@ -355,6 +428,14 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   fun string(action: Action<StringOptions>) = action.execute(string)
   fun number(action: Action<NumberOptions>) = action.execute(number)
   fun metadata(action: Action<MetadataOptions>) = action.execute(metadata)
+  /** Groups the `exclude*` lists: `exclude { classes = [...]; resources = [...]; renaming = [...] }`. */
+  fun exclude(action: Action<ExcludeOptions>) = action.execute(exclude)
+  /** Groups the output-annotation policy: `annotations { keepObfaryn = ...; keep = [...]; strip = [...] }`. */
+  fun annotations(action: Action<AnnotationOptions>) = action.execute(annotations)
+  /** Groups integrity and key-material knobs: `integrity { privateKey = ...; keyBinding = "key" }`. */
+  fun integrity(action: Action<IntegrityOptions>) = action.execute(integrity)
+  /** Groups apply-mapping inputs: `applyMapping { from("api.mapping.txt") }`. */
+  fun applyMapping(action: Action<ApplyMappingOptions>) = action.execute(applyMapping)
   fun output(action: Action<OutputOptions>) = action.execute(output)
   /** Configures the `smokeTestObfuscatedJar` task; set [SmokeTestOptions.mainClass] to enable it. */
   fun smokeTest(action: Action<SmokeTestOptions>) = action.execute(smokeTest)
