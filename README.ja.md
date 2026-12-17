@@ -328,7 +328,7 @@ source ./obfaryn-completion.zsh
 | `--keep-obfuscation-annotations` | Obfaryn 自身のビルド時ポリシーアノテーションを出力に残す。既定では除去される（実行時には不可視だが、どのメソッドを保護対象としたかが平文で露見するため）。 |
 | `--keep-annotation ANNOTATION`, `--strip-annotation ANNOTATION` | 特定のアノテーション型（FQCN または descriptor）を出力で保持／追加で除去。繰り返し可。keep はすべての strip 指定に優先し、両方に挙げると拒否。 |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | 各難読化パスを個別に無効化。 |
-| `--externalize-constants` | 暗号化された文字列ペイロードをインラインの定数プールエントリではなく、1 つのアーカイブリソース（`META-INF/obfaryn/c0`）に格納し、埋め込まれた Java 8 リーダーが実行時に読み込む。文字列暗号化が前提で既定は無効。ペイロードはクラスの定数プールから消えるためクラス単体の素朴なリテラル走査を無効化するが、暗号学的・anti-dump 保証ではない。Gradle: `string { externalize = true }`。 |
+| `--externalize-strings`, `--externalize-numbers` | 暗号化された文字列ペイロード／選択された数値を、インラインの定数プールエントリではなく 1 つのアーカイブリソース（`META-INF/obfaryn/c0`）に格納し、埋め込まれた Java 8 リーダーが実行時に読み込む。それぞれ文字列暗号化／数値難読化が前提で既定は無効。値はクラスの定数プールから消えるためクラス単体の素朴な定数走査を無効化するが、暗号学的・anti-dump 保証ではない。Gradle: `string { externalize = true }` ／ `number { externalize = true }`。 |
 | `--stacktrace` | 失敗時に1行のエラーだけでなく、原因チェーン全体とスタックトレースを出力する。`--preset`と同様、解析前に消費される通常のオプションではない。 |
 
 `--keep` は完全一致クラス名、単一パッケージ用の `com.example.*`、再帰パッケージ用の `com.example.api.**`、メソッド用の `com.example.Class#method()V`、フィールド用の `com.example.Class#field` を受け付けます。メソッドシグネチャには JVM 記述子（descriptor）を使用します。`@KeepName` は宣言の名前のみを保持します。
@@ -466,7 +466,7 @@ obfaryn {
     externalize = false // 暗号化ペイロードをインラインでなく 1 つのアーカイブリソースに格納
     // strategy = RollingStringEncryptionCodec() // 暗号化と復号コード生成を対で指定
   }
-  number { enabled = true; includeConstantFields = true }
+  number { enabled = true; includeConstantFields = true; externalize = false }
   metadata {
     stripDebugInfo = true
     kotlinMetadataMode = "auto" // auto, preserve, strip
@@ -493,7 +493,7 @@ obfaryn {
 
 別途難読化した依存のマッピングを再適用する（先に配布して後から再ビルドする運用。`obfuscateAssembly` の対になるもの）には、`appliedMappings = listOf("api.mapping.txt")`（または同じリストを背後に持つ `applyMapping { from("api.mapping.txt") }`）を設定し、その難読化済み依存を classpath に残します。これにより依存への参照が配布済みの名前に一致します。衝突・同名クラス・stale の各ガードは同様に適用されます。[配布済み成果物のマッピング再適用](#配布済み成果物のマッピング再適用)および [docs/apply-mapping.md](docs/apply-mapping.md) を参照してください。
 
-ネストされた `string` / `number` の `enabled` フラグおよび `metadata` のプロパティは、既存のフラットプロパティ（`stringEncryption`、`numberObfuscation`、`stripDebugInfo` など）と値を共有し、後に代入された設定が優先されます。Groovy DSL でも同じブロックが機能します。`includeConstantFields = false` はその定数種別に対する展開処理のみを無効化します。`string { externalize = true }`（CLI `--externalize-constants`）は暗号化された文字列ペイロードをクラスの定数プールから 1 つのアーカイブリソースへ移し、実行時に読み込みます。文字列暗号化が前提で、既定は無効、無効時はインライン暗号化とバイト単位で同一です。両方のリテラルブロックは任意の `random` ジェネレーターを受け付けます。省略した場合は既存の `seed` に従います。個別にカスタマイズする場合は `import java.util.Random` を追加し、`random = Random(10)` を設定します。`string.strategy` は暗号化と復号コード生成を対にする `StringEncryptionCodec` を受け付けます。数値には `number.strategy` と `number.selector` を指定できます。
+ネストされた `string` / `number` の `enabled` フラグおよび `metadata` のプロパティは、既存のフラットプロパティ（`stringEncryption`、`numberObfuscation`、`stripDebugInfo` など）と値を共有し、後に代入された設定が優先されます。Groovy DSL でも同じブロックが機能します。`includeConstantFields = false` はその定数種別に対する展開処理のみを無効化します。`string { externalize = true }` ／ `number { externalize = true }`（CLI `--externalize-strings` ／ `--externalize-numbers`）は、暗号化された文字列ペイロード／選択された数値をクラスの定数プールから 1 つのアーカイブリソースへ移し、実行時に読み込みます。それぞれ文字列暗号化／数値難読化が前提で、既定は無効、無効時はインライン／算術変換とバイト単位で同一です。両方のリテラルブロックは任意の `random` ジェネレーターを受け付けます。省略した場合は既存の `seed` に従います。個別にカスタマイズする場合は `import java.util.Random` を追加し、`random = Random(10)` を設定します。`string.strategy` は暗号化と復号コード生成を対にする `StringEncryptionCodec` を受け付けます。数値には `number.strategy` と `number.selector` を指定できます。
 
 `output.directory` / `fileName` で出力先フォルダーと名前をカスタマイズできます。明示的な `output.file = "dist/protected.jar"` は両方の設定に優先します。`mapping` を省略した場合は出力 JAR の隣に配置されます。パスはプロジェクト相対または絶対パスです。既定のディレクトリは Gradle の `buildDirectory` に従い、既存の `outputSuffix` も既定名に適用されます。入力 JAR、出力 JAR、およびマッピングのパスはすべて異なる必要があります。カスタム戦略や乱数ジェネレーターの状態を確実にフィンガープリントできないため、`obfuscateJar` は実行ごとに毎回実行されます。
 

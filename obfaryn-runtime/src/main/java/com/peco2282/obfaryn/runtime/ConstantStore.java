@@ -51,6 +51,43 @@ public final class ConstantStore {
     return new String(chars);
   }
 
+  /** Reads the 4-byte big-endian {@code int} stored at {@code offset}. */
+  public static int intAt(int offset) {
+    return readInt(data(), offset);
+  }
+
+  /** Reads the 8-byte big-endian {@code long} stored at {@code offset}. */
+  public static long longAt(int offset) {
+    return readLong(data(), offset);
+  }
+
+  /** Reads the {@code float} stored at {@code offset} (its raw 4-byte big-endian bits). */
+  public static float floatAt(int offset) {
+    return Float.intBitsToFloat(readInt(data(), offset));
+  }
+
+  /** Reads the {@code double} stored at {@code offset} (its raw 8-byte big-endian bits). */
+  public static double doubleAt(int offset) {
+    return Double.longBitsToDouble(readLong(data(), offset));
+  }
+
+  /** Resource-free big-endian 4-byte read; exercisable without an archive on the classpath. */
+  public static int readInt(byte[] store, int offset) {
+    return ((store[offset] & 0xFF) << 24)
+        | ((store[offset + 1] & 0xFF) << 16)
+        | ((store[offset + 2] & 0xFF) << 8)
+        | (store[offset + 3] & 0xFF);
+  }
+
+  /** Resource-free big-endian 8-byte read; exercisable without an archive on the classpath. */
+  public static long readLong(byte[] store, int offset) {
+    long value = 0L;
+    for (int i = 0; i < 8; i++) {
+      value = (value << 8) | (store[offset + i] & 0xFF);
+    }
+    return value;
+  }
+
   private static byte[] data() {
     byte[] local = data;
     if (local == null) {

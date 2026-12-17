@@ -13,10 +13,11 @@ import org.objectweb.asm.tree.ClassNode
 
 /**
  * Global pass that materializes the externalized constant store built by [StringEncryptionTransformer]
- * in external-storage mode: it writes the accumulated payloads as one archive resource and injects the
- * dependency-free Java 8 [ConstantStore] reader class, exactly as the prelink runtime is embedded.
+ * and [NumberObfuscationTransformer] in external-storage mode: it writes the accumulated values as one
+ * archive resource and injects the dependency-free Java 8 [ConstantStore] reader class, exactly as the
+ * prelink runtime is embedded.
  *
- * It runs [after][Transformer.after] string encryption with no isolated body feature, so — unlike a
+ * It runs [after][Transformer.after] those passes with no isolated body feature, so — unlike a
  * budgeted body pass, whose sandbox forbids resource mutation — it may add the resource. It runs after
  * renaming (order 44 > 40), so the injected reader keeps its fixed name and the call sites emitted by
  * string encryption resolve to it unchanged. Does nothing when the store is empty.
@@ -24,7 +25,7 @@ import org.objectweb.asm.tree.ClassNode
 class ConstantStoreMaterializer(private val store: ConstantBlobBuilder) : Transformer {
   override val id = StandardPassIds.CONSTANT_STORE
   override val order = 44
-  override val after = setOf(StandardPassIds.STRING_ENCRYPTION)
+  override val after = setOf(StandardPassIds.STRING_ENCRYPTION, StandardPassIds.NUMBER_OBFUSCATION)
 
   private var bytes = 0
   private var readerInjected = false

@@ -33,6 +33,25 @@ class ConstantBlobBuilderTest {
   }
 
   @Test
+  fun roundTripsNumericConstantsIncludingEdgeBitPatterns() {
+    val builder = ConstantBlobBuilder()
+    val ints = listOf(0, 1, -1, Int.MIN_VALUE, Int.MAX_VALUE, 1234567)
+    val longs = listOf(0L, -1L, Long.MIN_VALUE, Long.MAX_VALUE, 9_000_000_000L)
+    val floats = listOf(0.0f, -0.0f, 1.5f, Float.NaN, Float.POSITIVE_INFINITY, Float.MIN_VALUE)
+    val doubles = listOf(0.0, -0.0, 3.14159, Double.NaN, Double.NEGATIVE_INFINITY, Double.MAX_VALUE)
+    val io = ints.map(builder::addInt)
+    val lo = longs.map(builder::addLong)
+    val fo = floats.map(builder::addFloat)
+    val dobj = doubles.map(builder::addDouble)
+    val store = builder.toByteArray()
+    ints.forEachIndexed { i, v -> assertEquals(v, ConstantStore.readInt(store, io[i])) }
+    longs.forEachIndexed { i, v -> assertEquals(v, ConstantStore.readLong(store, lo[i])) }
+    // Compare raw bits so -0.0 and the exact NaN pattern must survive, not just numeric equality.
+    floats.forEachIndexed { i, v -> assertEquals(v.toRawBits(), ConstantStore.readInt(store, fo[i])) }
+    doubles.forEachIndexed { i, v -> assertEquals(v.toRawBits(), ConstantStore.readLong(store, dobj[i])) }
+  }
+
+  @Test
   fun storesIdenticalPayloadsOnce() {
     val builder = ConstantBlobBuilder()
     val first = builder.add("repeated")

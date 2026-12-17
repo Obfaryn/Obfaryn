@@ -5611,6 +5611,71 @@
       "source": "When set, enables external-storage mode: each encrypted payload is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) instead of being carried as an inline constant-pool entry, and each use site reconstructs its payload through the injected <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> reader. The key handling, per-class cache and decoder are unchanged. Null (the default) keeps the original inline behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
       "translation": "設定すると外部保存モードが有効になります。各暗号化ペイロードは、インラインの定数プールエントリとして保持される代わりに、この共有ストア（ZXQOBFARYN0QXZ がマテリアライズする 1 つのアーカイブリソース）に追加され、各使用箇所は注入された <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> リーダーを通じてペイロードを復元します。鍵処理・クラスごとのキャッシュ・デコーダーは変更されません。null（既定）は元のインライン動作をそのまま維持します（バイト単位で同一の出力）。ZXQOBFARYN1QXZ の前に一度だけ設定してください。スレッドセーフではありません。",
       "status": "reviewed"
+    },
+    "74fc42440125f610597a4eb013f451161112fed481fcff6ecda81a9de94a8a4d": {
+      "source": "Store selected numeric constants in one archive resource read at run time instead of arithmetic expressions. Applies only when number obfuscation is enabled; off by default.",
+      "translation": "選択された数値定数を、算術式ではなく実行時に読み込まれる 1 つのアーカイブリソースに格納します。数値難読化が有効な場合のみ適用され、既定では無効です。",
+      "status": "reviewed"
+    },
+    "0fc97eeca0d39cc0c716cbf6b8c6fbb6f99b28e3fd78e64019606bb1c1a56527": {
+      "source": "Internal name of the injected reader every stored value is read back through.",
+      "translation": "格納されたすべての値を読み戻すために使う、注入されたリーダーの内部名です。",
+      "status": "reviewed"
+    },
+    "97b351ea1aacd622e0cc6bf4f6c5bbee5708d0827f43d47b92dec6ea30f5f463": {
+      "source": "Appends ZXQOBFARYN0QXZ (raw 8-byte big-endian bits) if new and returns its byte offset.",
+      "translation": "新規であれば ZXQOBFARYN0QXZ（生の 8 バイトビッグエンディアンビット）を追加し、そのバイトオフセットを返します。",
+      "status": "reviewed"
+    },
+    "ee03796e2952d849e9cf2e61dc3493162170848251f022e492575d7ba1310af4": {
+      "source": "Appends ZXQOBFARYN0QXZ (raw 4-byte big-endian bits) if new and returns its byte offset.",
+      "translation": "新規であれば ZXQOBFARYN0QXZ（生の 4 バイトビッグエンディアンビット）を追加し、そのバイトオフセットを返します。",
+      "status": "reviewed"
+    },
+    "14e38f712572ae1c626a714a7dcbf82c01c82ed03254286ee8b15cf4069daa41": {
+      "source": "Appends ZXQOBFARYN0QXZ (4 big-endian bytes) if new and returns its byte offset.",
+      "translation": "新規であれば ZXQOBFARYN0QXZ（4 バイトビッグエンディアン）を追加し、そのバイトオフセットを返します。",
+      "status": "reviewed"
+    },
+    "e30c44d10768d32b1b6902115e39319d0e1d41f5008ed5cbc6e0ac11aa41a426": {
+      "source": "Appends ZXQOBFARYN0QXZ (8 big-endian bytes) if new and returns its byte offset.",
+      "translation": "新規であれば ZXQOBFARYN0QXZ（8 バイトビッグエンディアン）を追加し、そのバイトオフセットを返します。",
+      "status": "reviewed"
+    },
+    "e8d2c0bf40b68e6e36c648fa1f702ee00cd0d8f436356d68e58fe58e152945a7": {
+      "source": "Accumulates constants for the externalized constant store, the resource-backed storage mode of ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ. Strings are appended as fixed-width big-endian UTF-16, so every ZXQOBFARYN2QXZ (lone surrogates included) round-trips exactly through <span data-unresolved-link=\"@\">ConstantStore.decode</span>; ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ occupy 4 big-endian bytes and ZXQOBFARYN5QXZ/ZXQOBFARYN6QXZ 8, matching <span data-unresolved-link=\"@\">ConstantStore.intAt</span>/<span data-unresolved-link=\"@\">ConstantStore.longAt</span>/<span data-unresolved-link=\"@\">ConstantStore.floatAt</span>/<span data-unresolved-link=\"@\">ConstantStore.doubleAt</span>.",
+      "translation": "外部化された定数ストア（ZXQOBFARYN0QXZ と ZXQOBFARYN1QXZ のリソースベース保存モード）向けに定数を蓄積します。文字列は固定幅のビッグエンディアン UTF-16 として追加されるため、あらゆる ZXQOBFARYN2QXZ（孤立サロゲートを含む）が <span data-unresolved-link=\"@\">ConstantStore.decode</span> を通じて正確にラウンドトリップします。ZXQOBFARYN3QXZ／ZXQOBFARYN4QXZ は 4 バイトのビッグエンディアン、ZXQOBFARYN5QXZ／ZXQOBFARYN6QXZ は 8 バイトを占め、<span data-unresolved-link=\"@\">ConstantStore.intAt</span>／<span data-unresolved-link=\"@\">ConstantStore.longAt</span>／<span data-unresolved-link=\"@\">ConstantStore.floatAt</span>／<span data-unresolved-link=\"@\">ConstantStore.doubleAt</span> に対応します。",
+      "status": "reviewed"
+    },
+    "2642dd2f6b9ce6eb08d2942a5fb19c3bf16cbc230683ef52a94dac5adfcd60d6": {
+      "source": "Each ZXQOBFARYN0QXZ returns the byte offset of the stored value; the matching use site passes that offset (and, for strings, the code-unit ZXQOBFARYN1QXZ) to the runtime reader. Identical values of the same kind are stored once, so repeated payloads do not grow the store.",
+      "translation": "各 ZXQOBFARYN0QXZ は格納された値のバイトオフセットを返します。対応する使用箇所は、そのオフセット（文字列の場合はコードユニットの ZXQOBFARYN1QXZ も）を実行時リーダーに渡します。同じ種別の同一の値は一度だけ格納されるため、同じペイロードが繰り返されてもストアは大きくなりません。",
+      "status": "reviewed"
+    },
+    "3ed91ee5ecbcbcd152605cc48652daf68e4862ec8a590087eb0df38c539efc5b": {
+      "source": "Append-only and deterministic: an offset handed out stays valid even though the store resource is written later by a separate global pass. A budget-rejected class may leave its values unreferenced in the store (dead bytes), which is harmless; strict dead-byte elimination is a later refinement.",
+      "translation": "追加専用かつ決定的です。払い出されたオフセットは、ストアリソースが後続の別のグローバルパスで書き出される場合でも有効なままです。予算超過で却下されたクラスは、その値をストア内に参照されないまま残すことがあります（デッドバイト）が、これは無害です。厳密なデッドバイト除去は後続の改良項目です。",
+      "status": "reviewed"
+    },
+    "9d123188303d3f19f4857f425275ca8354d715793ea9e808e80006c86b2e5376": {
+      "source": "True until the first value is added.",
+      "translation": "最初の値が追加されるまで true です。",
+      "status": "reviewed"
+    },
+    "55899ac6afe1a28d4cd3fd718bcab53f78f387aa33c31be812f248d2ca0655c9": {
+      "source": "Global pass that materializes the externalized constant store built by ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ in external-storage mode: it writes the accumulated values as one archive resource and injects the dependency-free Java 8 <span data-unresolved-link=\"@\">ConstantStore</span> reader class, exactly as the prelink runtime is embedded.",
+      "translation": "ZXQOBFARYN0QXZ と ZXQOBFARYN1QXZ が外部保存モードで構築した、外部化された定数ストアをマテリアライズするグローバルパスです。蓄積された値を 1 つのアーカイブリソースとして書き出し、依存のない Java 8 の <span data-unresolved-link=\"@\">ConstantStore</span> リーダークラスを、prelink ランタイムの埋め込みとまったく同じ方法で注入します。",
+      "status": "reviewed"
+    },
+    "9fbe55f140ef3ef15e9291f0400f7e4cd072e71fe9a9cd129533f835c504ae3e": {
+      "source": "It runs ZXQOBFARYN0QXZ those passes with no isolated body feature, so — unlike a budgeted body pass, whose sandbox forbids resource mutation — it may add the resource. It runs after renaming (order 44 &gt; 40), so the injected reader keeps its fixed name and the call sites emitted by string encryption resolve to it unchanged. Does nothing when the store is empty.",
+      "translation": "これらのパスの ZXQOBFARYN0QXZ に、独立した body feature を持たずに実行されます。そのため、サンドボックスがリソース変更を禁止する予算管理下の body パスとは異なり、リソースを追加できます。名前変更のあと（順序 44 &gt; 40）に実行されるため、注入されたリーダーは固定名を保ち、文字列暗号化が生成した呼び出し箇所はそのまま解決されます。ストアが空の場合は何もしません。",
+      "status": "reviewed"
+    },
+    "084cb9974dafa037af002b15609817a3970630033292ba556fc640dbac551f9c": {
+      "source": "When set, enables external-storage mode: each selected numeric literal is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) and its site reconstructs the value through <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> by byte offset instead of being replaced with an arithmetic expression. The offset is an ordinary int constant, so a later arithmetic pass obfuscates it too. Null (the default) keeps the original arithmetic behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
+      "translation": "設定すると外部保存モードが有効になります。選択された各数値リテラルは、この共有ストア（ZXQOBFARYN0QXZ がマテリアライズする 1 つのアーカイブリソース）に追加され、その箇所は算術式に置き換えられる代わりに <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> を通じてバイトオフセットで値を復元します。オフセットは通常の int 定数なので、後続の算術パスがこれも難読化します。null（既定）は元の算術動作をそのまま維持します（バイト単位で同一の出力）。ZXQOBFARYN1QXZ の前に一度だけ設定してください。スレッドセーフではありません。",
+      "status": "reviewed"
     }
   }
 }

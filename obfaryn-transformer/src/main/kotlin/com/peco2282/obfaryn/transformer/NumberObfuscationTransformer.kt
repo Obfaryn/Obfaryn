@@ -25,6 +25,16 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
   var count = 0
     private set
 
+  /**
+   * When set, enables external-storage mode: each selected numeric literal is appended to this shared
+   * store (one archive resource, materialized by [ConstantStoreMaterializer]) and its site reconstructs
+   * the value through [com.peco2282.obfaryn.runtime.ConstantStore] by byte offset instead of being
+   * replaced with an arithmetic expression. The offset is an ordinary int constant, so a later
+   * arithmetic pass obfuscates it too. Null (the default) keeps the original arithmetic behavior
+   * exactly (byte-identical output). Set once before [transform]; not thread-safe.
+   */
+  var constantStore: ConstantBlobBuilder? = null
+
   override fun skipReason(context: ObfuscationContext, owner: ClassNode,
     method: MethodNode): String = "no-numeric-literals-or-selector-strategy-exclusion"
 
@@ -50,7 +60,8 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
         }
         if (value !is Int && value !is Long && value !is Float && value !is Double) continue
         if (!selector.shouldTransform(NumberObfuscationSite(context, node, method, insn, value), random)) continue
-        val list = when (value) {
+        val store = constantStore
+        val list = if (store != null) externalLoad(store, value) else when (value) {
           is Int -> strategy.generateInt(value, random)
           is Long -> strategy.generateLong(value, random)
           is Float -> strategy.generateFloat(value, random)
@@ -61,6 +72,21 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
         InstructionEditor.replace(method, insn, list)
         count++
       }
+    }
+  }
+
+  /** Loads [value] from the external store by byte offset, pushing it with its original JVM type. */
+  private fun externalLoad(store: ConstantBlobBuilder, value: Number): InsnList {
+    val (offset, name, desc) = when (value) {
+      is Int -> Triple(store.addInt(value), "intAt", "(I)I")
+      is Long -> Triple(store.addLong(value), "longAt", "(I)J")
+      is Float -> Triple(store.addFloat(value), "floatAt", "(I)F")
+      is Double -> Triple(store.addDouble(value), "doubleAt", "(I)D")
+      else -> error("unsupported numeric type: ${value.javaClass}")
+    }
+    return InsnList().apply {
+      add(LdcInsnNode(offset))
+      add(MethodInsnNode(Opcodes.INVOKESTATIC, ConstantBlobBuilder.READER, name, desc, false))
     }
   }
 }

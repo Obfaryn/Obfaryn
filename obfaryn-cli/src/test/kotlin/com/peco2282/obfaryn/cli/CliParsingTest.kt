@@ -142,14 +142,17 @@ class CliParsingTest {
     assertTrue(help.contains("--no-number-constant-fields"))
   }
 
-  @Test fun externalizeConstantsFlagReachesConfigurationAndDefaultsOff() {
-    assertFalse(cliCommandLine().run {
-      parseArgs("input.jar"); getCommand<RootCommand>().obfuscation.configuration().externalizeConstants
-    })
-    assertTrue(cliCommandLine().run {
-      parseArgs("input.jar", "--externalize-constants")
-      getCommand<RootCommand>().obfuscation.configuration().externalizeConstants
-    })
+  @Test fun externalizeFlagsReachConfigurationAndDefaultOff() {
+    cliCommandLine().run {
+      parseArgs("input.jar")
+      val config = getCommand<RootCommand>().obfuscation.configuration()
+      assertFalse(config.externalizeStrings); assertFalse(config.externalizeNumbers)
+    }
+    cliCommandLine().run {
+      parseArgs("input.jar", "--externalize-strings", "--externalize-numbers")
+      val config = getCommand<RootCommand>().obfuscation.configuration()
+      assertTrue(config.externalizeStrings); assertTrue(config.externalizeNumbers)
+    }
   }
 
   @Test fun explicitModesAndFeatureExclusionsReachConfigurationInBothInvocations() {

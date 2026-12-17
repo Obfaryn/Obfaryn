@@ -205,7 +205,7 @@ class StringEncryptionTransformer(
     }
     replacement.add(LdcInsnNode(store.add(payload)))
     replacement.add(LdcInsnNode(payload.length))
-    replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, CONSTANT_STORE_READER, "string",
+    replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, ConstantBlobBuilder.READER, "string",
       "(II)Ljava/lang/String;", false))
   }
 
@@ -443,12 +443,6 @@ class StringEncryptionTransformer(
   }
 
   private fun nonZero(value: Int): Int = if (value == 0) 1 else value
-
-  private companion object {
-    /** Internal name of the injected external-store reader; see [ConstantStoreMaterializer]. */
-    val CONSTANT_STORE_READER: String =
-      Type.getInternalName(com.peco2282.obfaryn.runtime.ConstantStore::class.java)
-  }
 
   /**
    * Assigns each instruction a basic-block id. A new block begins at every [LabelNode] (so no block

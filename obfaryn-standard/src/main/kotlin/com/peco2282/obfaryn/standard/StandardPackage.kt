@@ -43,14 +43,18 @@ class StandardPackage internal constructor(
     // and exposes it here, so the string key path and any extension share one source. Null under
     // OFF/DETECT or dry-run, leaving behavior byte-identical to builds without the option.
     val keySeedSource = context.keySeed as? IntegrityKeyBindingSource
-    // External-storage mode routes encrypted payloads into one shared store (materialized as a
-    // resource by ConstantStoreMaterializer) instead of inline constant-pool entries. Null keeps the
-    // inline path, so output is byte-identical to builds without the option.
-    val constantStore = ConstantBlobBuilder().takeIf { config.stringEncryption && config.externalizeConstants }
+    // External-storage mode routes constants into one shared store (materialized as a resource by
+    // ConstantStoreMaterializer) instead of inline constant-pool entries. Per kind: strings move the
+    // encrypted payload, numbers the value. Null keeps the inline path, so output is byte-identical
+    // to builds without the option.
+    val externalStrings = config.stringEncryption && config.externalizeStrings
+    val externalNumbers = config.numberObfuscation && config.externalizeNumbers
+    val constantStore = ConstantBlobBuilder().takeIf { externalStrings || externalNumbers }
     val strings = StringEncryptionTransformer(
       config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
-      .also { it.constantStore = constantStore }
+      .also { it.constantStore = constantStore?.takeIf { externalStrings } }
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
+      .also { it.constantStore = constantStore?.takeIf { externalNumbers } }
     val hasScope = context.applicationPackages.isNotEmpty()
     require(!(config.protectionLevel == ProtectionLevel.STRONG || config.callIndirection || config.integerArithmetic) || hasScope) {
       "Strong protection, call indirection and integer arithmetic require application scope"

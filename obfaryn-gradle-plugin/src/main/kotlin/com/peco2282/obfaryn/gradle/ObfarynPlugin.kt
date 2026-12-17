@@ -89,6 +89,11 @@ open class NumberOptions internal constructor(private val extension: ObfarynExte
     get() = extension.numberObfuscation
     set(value) { extension.numberObfuscation = value }
   var includeConstantFields = true
+  /**
+   * Store selected numeric constants in one archive resource read at run time instead of arithmetic
+   * expressions. Applies only when number obfuscation is enabled; off by default.
+   */
+  var externalize = false
   var strategy: NumberObfuscationStrategy = DefaultNumberObfuscationStrategy()
   var selector: NumberObfuscationSelector = DefaultNumberObfuscationSelector()
   var random: Random? = null

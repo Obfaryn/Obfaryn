@@ -352,12 +352,17 @@ class ObfarynPluginTest {
     assertTrue(extension.toObfuscationConfig(project, emptyList()).splitKeyMaterial)
   }
 
-  @Test fun externalizeConstantsDefaultsOffAndMapsThroughTheStringBlock() {
+  @Test fun externalizeDefaultsOffAndMapsThroughTheStringAndNumberBlocks() {
     val project = ProjectBuilder.builder().build()
     val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
-    assertFalse(extension.toObfuscationConfig(project, emptyList()).externalizeConstants)
+    extension.toObfuscationConfig(project, emptyList()).let {
+      assertFalse(it.externalizeStrings); assertFalse(it.externalizeNumbers)
+    }
     extension.string { it.externalize = true }
-    assertTrue(extension.toObfuscationConfig(project, emptyList()).externalizeConstants)
+    extension.number { it.externalize = true }
+    extension.toObfuscationConfig(project, emptyList()).let {
+      assertTrue(it.externalizeStrings); assertTrue(it.externalizeNumbers)
+    }
   }
 
   @Test fun nestedDslConfiguresTransformationsAndOutputPaths() {

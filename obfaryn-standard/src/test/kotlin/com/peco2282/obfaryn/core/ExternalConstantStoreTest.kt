@@ -68,7 +68,7 @@ class ExternalConstantStoreTest {
   private fun config(external: Boolean, seed: Long) = ObfuscationConfig(
     platform = "generic", applicationPackages = listOf("sample"), seed = seed,
     renameClasses = false, renameMethods = false, renameFields = false, verifyOutput = true,
-    externalizeConstants = external,
+    externalizeStrings = external,
   )
 
   private fun stringConstants(jar: JarFile): List<String> {
@@ -125,6 +125,67 @@ class ExternalConstantStoreTest {
     URLClassLoader(arrayOf(output.toUri().toURL()), platformClassLoader()).use { loader ->
       val type = loader.loadClass("sample.App")
       for ((method, expected) in values) assertEquals(expected, type.getMethod(method).invoke(null))
+    }
+  }
+
+  private val numbers = mapOf<String, Any>(
+    "i" to 1234567, "l" to 9_000_000_000L, "f" to 3.5f, "d" to 2.718281828,
+  )
+
+  private fun numericInput(): Path {
+    val source = dir.resolve("Nums.java")
+    source.toFile().writeText(
+      """
+      package sample;
+      public class Nums {
+        public static int i() { return 1234567; }
+        public static long l() { return 9000000000L; }
+        public static float f() { return 3.5f; }
+        public static double d() { return 2.718281828; }
+      }
+      """.trimIndent(),
+    )
+    assertEquals(
+      0,
+      ToolProvider.getSystemJavaCompiler().run(null, null, null,
+        "--release", "8", "-d", dir.toString(), source.toString()),
+    )
+    return dir.resolve("nums.jar").also { input ->
+      JarOutputStream(Files.newOutputStream(input)).use { jar ->
+        jar.putNextEntry(JarEntry("sample/Nums.class"))
+        jar.write(Files.readAllBytes(dir.resolve("sample/Nums.class")))
+        jar.closeEntry()
+      }
+    }
+  }
+
+  @Test
+  fun externalizesNumericConstantsAndPreservesValues() {
+    val input = numericInput()
+    for (seed in listOf(0L, 1L, Long.MIN_VALUE)) {
+      val output = dir.resolve("numbers-$seed.jar")
+      // Numbers only: string encryption off, so the store holds numeric values alone.
+      val config = ObfuscationConfig(
+        platform = "generic", applicationPackages = listOf("sample"), seed = seed,
+        renameClasses = false, renameMethods = false, renameFields = false, verifyOutput = true,
+        stringEncryption = false, numberObfuscation = true, externalizeNumbers = true,
+      )
+      val result = Obfuscator(config).obfuscate(input, output)
+      assertTrue(result.constantsObfuscated > 0, "nothing was externalized")
+
+      JarFile(output.toFile()).use { jar ->
+        assertNotNull(jar.getJarEntry(storeResource), "store resource missing")
+        assertNotNull(jar.getJarEntry(readerClass), "reader class missing")
+      }
+      val report = result.transformerReports.single { it.id == "constant-store" }
+      assertTrue((report.metrics["constantStoreBytes"] ?: 0L) > 0L, "empty store")
+
+      URLClassLoader(arrayOf(output.toUri().toURL()), platformClassLoader()).use { loader ->
+        val type = loader.loadClass("sample.Nums")
+        for ((method, expected) in numbers) {
+          assertEquals(expected, type.getMethod(method).invoke(null), "seed=$seed method=$method")
+        }
+      }
     }
   }
 }
