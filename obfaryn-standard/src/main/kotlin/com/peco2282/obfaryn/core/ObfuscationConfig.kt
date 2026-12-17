@@ -148,6 +148,9 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  * @property virtualizationSelectionMode Strict failure, eligible-only conversion, or analysis-only mode.
  * @property virtualizationAnalyzeOnly Produce analysis without writing transformed artifacts.
  * @property stringConstantFields Extract eligible string constant fields before encryption.
+ * @property externalizeConstants Store encrypted string payloads in one archive resource read at run
+ * time, instead of inline constant-pool entries. Applies only when [stringEncryption] is enabled;
+ * off by default and byte-identical to inline encryption when off.
  * @property numberConstantFields Extract eligible numeric constant fields before obfuscation.
  * @property stringEncryptionStrategy Paired string encryption and runtime decoder generation.
  * @property numberStrategy Typed numeric expression generation.
@@ -208,6 +211,7 @@ data class ObfuscationConfig(
   val virtualizationSelectionMode: VirtualizationSelectionMode = virtualizationMode,
   val virtualizationAnalyzeOnly: Boolean = false,
   val stringConstantFields: Boolean = true,
+  val externalizeConstants: Boolean = false,
   val numberConstantFields: Boolean = true,
   val stringEncryptionStrategy: StringEncryptionCodec = RollingStringEncryptionCodec(),
   val numberStrategy: NumberObfuscationStrategy = DefaultNumberObfuscationStrategy(),

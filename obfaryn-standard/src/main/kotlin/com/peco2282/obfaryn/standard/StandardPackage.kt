@@ -43,8 +43,13 @@ class StandardPackage internal constructor(
     // and exposes it here, so the string key path and any extension share one source. Null under
     // OFF/DETECT or dry-run, leaving behavior byte-identical to builds without the option.
     val keySeedSource = context.keySeed as? IntegrityKeyBindingSource
+    // External-storage mode routes encrypted payloads into one shared store (materialized as a
+    // resource by ConstantStoreMaterializer) instead of inline constant-pool entries. Null keeps the
+    // inline path, so output is byte-identical to builds without the option.
+    val constantStore = ConstantBlobBuilder().takeIf { config.stringEncryption && config.externalizeConstants }
     val strings = StringEncryptionTransformer(
       config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
+      .also { it.constantStore = constantStore }
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
     val hasScope = context.applicationPackages.isNotEmpty()
     require(!(config.protectionLevel == ProtectionLevel.STRONG || config.callIndirection || config.integerArithmetic) || hasScope) {
@@ -107,6 +112,7 @@ class StandardPackage internal constructor(
         numbers = config.numberObfuscation && config.numberConstantFields).takeIf { hasScope &&
         (config.stringEncryption && config.stringConstantFields || config.numberObfuscation && config.numberConstantFields) },
       strings.takeIf { config.stringEncryption },
+      constantStore?.let { ConstantStoreMaterializer(it) },
       numbers.takeIf { config.numberObfuscation },
       IntegerArithmeticTransformer(random, config.maxArithmeticOperationsPerMethod).takeIf { config.integerArithmetic },
       ControlFlowTransformer(random, config.effectiveControlFlowMode == ControlFlowMode.LIGHT)

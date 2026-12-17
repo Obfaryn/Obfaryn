@@ -14,6 +14,16 @@ changes made after the latest such tag.
 
 ### Added
 
+- External constant storage for string encryption (off by default). With `--externalize-constants`
+  on the CLI, `string { externalize = true }` in Gradle, or `externalizeConstants = true` on the
+  config, encrypted string payloads are written to one archive resource (`META-INF/obfaryn/c0`) read
+  at run time by an injected dependency-free Java 8 reader, instead of being carried as inline
+  constant-pool entries. Each use site reconstructs its payload by offset and length — ordinary
+  integer constants, so an enabled integer-arithmetic pass obfuscates those too. Requires string
+  encryption; the key handling, per-class cache and decoder are unchanged, and leaving it off keeps
+  output byte-identical to inline encryption. The externalized payload leaves the application class's
+  constant pool entirely, defeating plain string-literal scanning of the class; it is not a
+  cryptographic or anti-dump guarantee (dumping the resource and running the decoder recovers it).
 - Preset discovery and authoring on the CLI. `obfaryn list-presets --show` prints each preset's
   argument lines inline (names and paths only without it), and `obfaryn save-preset NAME
   --from-profile PROFILE` writes a built-in profile's options to an editable `<dir>/NAME.args` preset

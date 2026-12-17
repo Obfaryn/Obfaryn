@@ -142,6 +142,16 @@ class CliParsingTest {
     assertTrue(help.contains("--no-number-constant-fields"))
   }
 
+  @Test fun externalizeConstantsFlagReachesConfigurationAndDefaultsOff() {
+    assertFalse(cliCommandLine().run {
+      parseArgs("input.jar"); getCommand<RootCommand>().obfuscation.configuration().externalizeConstants
+    })
+    assertTrue(cliCommandLine().run {
+      parseArgs("input.jar", "--externalize-constants")
+      getCommand<RootCommand>().obfuscation.configuration().externalizeConstants
+    })
+  }
+
   @Test fun explicitModesAndFeatureExclusionsReachConfigurationInBothInvocations() {
     for (prefix in listOf(emptyList(), listOf("obfuscate"))) {
       val cli = cliCommandLine()

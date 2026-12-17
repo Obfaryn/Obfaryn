@@ -73,6 +73,11 @@ open class StringOptions internal constructor(private val extension: ObfarynExte
     get() = extension.stringEncryption
     set(value) { extension.stringEncryption = value }
   var includeConstantFields = true
+  /**
+   * Store encrypted payloads in one archive resource read at run time instead of inline
+   * constant-pool entries. Applies only when string encryption is enabled; off by default.
+   */
+  var externalize = false
   var strategy: StringEncryptionCodec = RollingStringEncryptionCodec()
   /** Null uses the shared generator controlled by `obfaryn.seed`. */
   var random: Random? = null

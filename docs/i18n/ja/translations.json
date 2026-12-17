@@ -5551,6 +5551,66 @@
       "source": "Keeps Obfaryn's own build-time policy annotations (ZXQOBFARYN0QXZ) in the output. They are stripped by default: runtime-invisible, but they reveal in plaintext which methods were protected. Overridden per annotation by ZXQOBFARYN1QXZ.",
       "translation": "Obfaryn 自身のビルド時ポリシーアノテーション（ZXQOBFARYN0QXZ）を出力に残します。既定では除去されます: 実行時には不可視ですが、どのメソッドを保護したかが平文で判明します。ZXQOBFARYN1QXZ でアノテーション単位に上書きされます。",
       "status": "reviewed"
+    },
+    "a3c2d625f708cd27a2085cee7e90ec498aef4241585331dd5ebd555d1a7ebb8a": {
+      "source": "Materialization of the externalized constant store (string encryption's resource-backed storage mode): writes the payload resource and injects its reader. ZXQOBFARYN0QXZ ZXQOBFARYN1QXZ.",
+      "translation": "外部化された定数ストア（文字列暗号化のリソースベース保存モード）のマテリアライズです。ペイロードリソースを書き出し、そのリーダーを注入します。ZXQOBFARYN0QXZ ZXQOBFARYN1QXZ。",
+      "status": "reviewed"
+    },
+    "3a9611cb7b3a96a5775ece3cb4410edd5b302a9a75f622694fbea176af2d9bd6": {
+      "source": "Store encrypted payloads in one archive resource read at run time instead of inline constant-pool entries. Applies only when string encryption is enabled; off by default.",
+      "translation": "暗号化されたペイロードを、インラインの定数プールエントリではなく実行時に読み込まれる 1 つのアーカイブリソースに格納します。文字列暗号化が有効な場合のみ適用され、既定では無効です。",
+      "status": "reviewed"
+    },
+    "a5667f2d69d22b2131e67865b8e25a52bb9117f894e1e3babb0a948fc06bef4d": {
+      "source": "Appends ZXQOBFARYN0QXZ if not already stored and returns the byte offset of its first UTF-16 code unit.",
+      "translation": "ZXQOBFARYN0QXZ がまだ格納されていなければ追加し、その最初の UTF-16 コードユニットのバイトオフセットを返します。",
+      "status": "reviewed"
+    },
+    "55303cfad6f9ca11ae2af555a109a7d14c32c0aeecb2b5e2c178930645b39725": {
+      "source": "Accumulates string payloads for the externalized constant store, the resource-backed storage mode of ZXQOBFARYN0QXZ. Each payload is appended as fixed-width big-endian UTF-16, so every ZXQOBFARYN1QXZ (lone surrogates included) round-trips exactly through <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore.decode</span>.",
+      "translation": "外部化された定数ストア（ZXQOBFARYN0QXZ のリソースベース保存モード）向けに文字列ペイロードを蓄積します。各ペイロードは固定幅のビッグエンディアン UTF-16 として追加されるため、あらゆる ZXQOBFARYN1QXZ（孤立サロゲートを含む）が <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore.decode</span> を通じて正確にラウンドトリップします。",
+      "status": "reviewed"
+    },
+    "f1af8c8a814d581fd0e121f6a2db6acaa70e88f3b2aa10c2363ea068cc44302f": {
+      "source": "ZXQOBFARYN0QXZ returns the byte offset of a payload's first code unit; the matching use site passes that offset and the payload's ZXQOBFARYN1QXZ (code-unit count) to the runtime reader. Identical payloads are stored once, so repeated ciphertext does not grow the store.",
+      "translation": "ZXQOBFARYN0QXZ はペイロードの最初のコードユニットのバイトオフセットを返します。対応する使用箇所は、そのオフセットとペイロードの ZXQOBFARYN1QXZ（コードユニット数）を実行時リーダーに渡します。同一のペイロードは一度だけ格納されるため、同じ暗号文が繰り返されてもストアは大きくなりません。",
+      "status": "reviewed"
+    },
+    "0e6c761c35d77911a5c174ecbaeb02332c03bc14ef182d94b6f665d6a5a8e818": {
+      "source": "Append-only and deterministic: an offset handed out stays valid even though the store resource is written later by a separate global pass. A budget-rejected class may leave its payloads unreferenced in the store (dead bytes), which is harmless; strict dead-byte elimination is a later refinement.",
+      "translation": "追加専用かつ決定的です。払い出されたオフセットは、ストアリソースが後続の別のグローバルパスで書き出される場合でも有効なままです。予算超過で却下されたクラスは、そのペイロードをストア内に参照されないまま残すことがあります（デッドバイト）が、これは無害です。厳密なデッドバイト除去は後続の改良項目です。",
+      "status": "reviewed"
+    },
+    "63c2cc6b562de932aff161a2ece963f274628a37097e128f2e247ae9124d6edc": {
+      "source": "Current store size in bytes.",
+      "translation": "現在のストアサイズ（バイト単位）です。",
+      "status": "reviewed"
+    },
+    "c3ee5d1570727b97a5183d7bea2749c77cd02ae12393b3fbe42b3d8f361776d5": {
+      "source": "True until the first payload is added.",
+      "translation": "最初のペイロードが追加されるまで true です。",
+      "status": "reviewed"
+    },
+    "49cbc270e84cabc6762ccd1996ecbeff23c792cbf6cb2e6727ce58df77945d9b": {
+      "source": "Snapshot of the accumulated store.",
+      "translation": "蓄積されたストアのスナップショットです。",
+      "status": "reviewed"
+    },
+    "2618bdcfebd21cf829cc11c5720b3ead931579a5a8c9ec185b4f0ccae6aa4b01": {
+      "source": "Global pass that materializes the externalized constant store built by ZXQOBFARYN0QXZ in external-storage mode: it writes the accumulated payloads as one archive resource and injects the dependency-free Java 8 <span data-unresolved-link=\"@\">ConstantStore</span> reader class, exactly as the prelink runtime is embedded.",
+      "translation": "ZXQOBFARYN0QXZ が外部保存モードで構築した、外部化された定数ストアをマテリアライズするグローバルパスです。蓄積されたペイロードを 1 つのアーカイブリソースとして書き出し、依存のない Java 8 の <span data-unresolved-link=\"@\">ConstantStore</span> リーダークラスを、prelink ランタイムの埋め込みとまったく同じ方法で注入します。",
+      "status": "reviewed"
+    },
+    "bf0a4ebcf6bb3a3249b11079618ac2e550a49b1ca3dbe63f648ded77d5c56f9b": {
+      "source": "It runs ZXQOBFARYN0QXZ string encryption with no isolated body feature, so — unlike a budgeted body pass, whose sandbox forbids resource mutation — it may add the resource. It runs after renaming (order 44 &gt; 40), so the injected reader keeps its fixed name and the call sites emitted by string encryption resolve to it unchanged. Does nothing when the store is empty.",
+      "translation": "文字列暗号化の ZXQOBFARYN0QXZ に、独立した body feature を持たずに実行されます。そのため、サンドボックスがリソース変更を禁止する予算管理下の body パスとは異なり、リソースを追加できます。名前変更のあと（順序 44 &gt; 40）に実行されるため、注入されたリーダーは固定名を保ち、文字列暗号化が生成した呼び出し箇所はそのまま解決されます。ストアが空の場合は何もしません。",
+      "status": "reviewed"
+    },
+    "1b751f4eb7d9fac935f714354a111622a4ae669dbc76f118066a6cab4a3d28bd": {
+      "source": "When set, enables external-storage mode: each encrypted payload is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) instead of being carried as an inline constant-pool entry, and each use site reconstructs its payload through the injected <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> reader. The key handling, per-class cache and decoder are unchanged. Null (the default) keeps the original inline behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
+      "translation": "設定すると外部保存モードが有効になります。各暗号化ペイロードは、インラインの定数プールエントリとして保持される代わりに、この共有ストア（ZXQOBFARYN0QXZ がマテリアライズする 1 つのアーカイブリソース）に追加され、各使用箇所は注入された <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> リーダーを通じてペイロードを復元します。鍵処理・クラスごとのキャッシュ・デコーダーは変更されません。null（既定）は元のインライン動作をそのまま維持します（バイト単位で同一の出力）。ZXQOBFARYN1QXZ の前に一度だけ設定してください。スレッドセーフではありません。",
+      "status": "reviewed"
     }
   }
 }

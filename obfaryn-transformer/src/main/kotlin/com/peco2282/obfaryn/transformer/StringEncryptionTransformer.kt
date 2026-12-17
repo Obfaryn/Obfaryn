@@ -41,6 +41,16 @@ class StringEncryptionTransformer(
   var count = 0
     private set
 
+  /**
+   * When set, enables external-storage mode: each encrypted payload is appended to this shared store
+   * (one archive resource, materialized by [ConstantStoreMaterializer]) instead of being carried as an
+   * inline constant-pool entry, and each use site reconstructs its payload through the injected
+   * [com.peco2282.obfaryn.runtime.ConstantStore] reader. The key handling, per-class cache and decoder
+   * are unchanged. Null (the default) keeps the original inline behavior exactly (byte-identical
+   * output). Set once before [transform]; not thread-safe.
+   */
+  var constantStore: ConstantBlobBuilder? = null
+
   override fun skipReason(context: ObfuscationContext, owner: ClassNode,
     method: MethodNode): String = when {
     owner.version and 0xffff < Opcodes.V1_8 -> "requires-java8-classfile"
@@ -93,7 +103,9 @@ class StringEncryptionTransformer(
           // and the mixer's runtime seed term (added in keyMixer) cancels it only when untampered.
           val keyShare = encrypted.key xor context xor (keySeed?.secret ?: 0)
           val inInterface = node.access and Opcodes.ACC_INTERFACE != 0
-          if (modifiedUtf8Size(encrypted.payload) <= 65535) {
+          // External storage has no constant-pool size limit, so it subsumes the oversize-literal
+          // path: every payload goes to the store and the large-literal assembly branch is unused.
+          if (constantStore != null || modifiedUtf8Size(encrypted.payload) <= 65535) {
             val block = if (keyChain != null) blockOf.getValue(insn) else -1
             // Chain only when at least two inline-eligible string sites share one straight-line block.
             if (keyChain != null && (stringsInBlock[block] ?: 0) >= 2) {
@@ -107,7 +119,7 @@ class StringEncryptionTransformer(
               // Seed the accumulator once, right before the run's first decode, so it re-seeds on
               // every entry to the block (loops included).
               if (chain.index == 0) keyChain.emitSeed(replacement, accLocal, chain.runSalt)
-              replacement.add(LdcInsnNode(encrypted.payload))
+              emitPayload(replacement, encrypted.payload)
               // Stored key is `keyShare ^ contribution`; the live accumulator is XORed back here, so
               // an in-order run cancels to keyShare while a lifted/out-of-order site stays corrupted.
               replacement.add(LdcInsnNode(keyShare xor contribution))
@@ -126,7 +138,7 @@ class StringEncryptionTransformer(
               chain.plaintexts.add(value)
               chain.index++
             } else {
-              replacement.add(LdcInsnNode(encrypted.payload))
+              emitPayload(replacement, encrypted.payload)
               replacement.add(LdcInsnNode(keyShare))
               replacement.add(LdcInsnNode(slot))
               replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, node.name, accessor,
@@ -178,6 +190,23 @@ class StringEncryptionTransformer(
       }
     }
     if (mixerUsed) context.putClass(keyMixer(mixerOwner, mixerName))
+  }
+
+  /**
+   * Loads the decoder payload onto the stack: inline as an LDC in the default mode, or as a
+   * [ConstantStore] lookup by byte offset and UTF-16 length when external storage is enabled. The
+   * offset/length are ordinary int constants, so a later arithmetic pass obfuscates them too.
+   */
+  private fun emitPayload(replacement: InsnList, payload: String) {
+    val store = constantStore
+    if (store == null) {
+      replacement.add(LdcInsnNode(payload))
+      return
+    }
+    replacement.add(LdcInsnNode(store.add(payload)))
+    replacement.add(LdcInsnNode(payload.length))
+    replacement.add(MethodInsnNode(Opcodes.INVOKESTATIC, CONSTANT_STORE_READER, "string",
+      "(II)Ljava/lang/String;", false))
   }
 
   private fun modifiedUtf8Size(value: String): Long = value.sumOf { character ->
@@ -414,6 +443,12 @@ class StringEncryptionTransformer(
   }
 
   private fun nonZero(value: Int): Int = if (value == 0) 1 else value
+
+  private companion object {
+    /** Internal name of the injected external-store reader; see [ConstantStoreMaterializer]. */
+    val CONSTANT_STORE_READER: String =
+      Type.getInternalName(com.peco2282.obfaryn.runtime.ConstantStore::class.java)
+  }
 
   /**
    * Assigns each instruction a basic-block id. A new block begins at every [LabelNode] (so no block

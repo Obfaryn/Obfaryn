@@ -352,6 +352,14 @@ class ObfarynPluginTest {
     assertTrue(extension.toObfuscationConfig(project, emptyList()).splitKeyMaterial)
   }
 
+  @Test fun externalizeConstantsDefaultsOffAndMapsThroughTheStringBlock() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertFalse(extension.toObfuscationConfig(project, emptyList()).externalizeConstants)
+    extension.string { it.externalize = true }
+    assertTrue(extension.toObfuscationConfig(project, emptyList()).externalizeConstants)
+  }
+
   @Test fun nestedDslConfiguresTransformationsAndOutputPaths() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     Files.writeString(dir.resolve("build.gradle.kts"), """

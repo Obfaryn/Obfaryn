@@ -28,6 +28,12 @@ object StandardPassIds {
   /** String-literal encryption. */
   const val STRING_ENCRYPTION = "string-encryption"
 
+  /**
+   * Materialization of the externalized constant store (string encryption's resource-backed storage
+   * mode): writes the payload resource and injects its reader. [Transformer.after] [STRING_ENCRYPTION].
+   */
+  const val CONSTANT_STORE = "constant-store"
+
   /** Integer/number-literal obfuscation. */
   const val NUMBER_OBFUSCATION = "number-obfuscation"
 
@@ -52,7 +58,7 @@ object StandardPassIds {
    * this is the one place to tell "the standard recipe" apart from extensions by id.
    */
   val all: Set<String> = setOf(
-    RENAME, CONTROL_FLOW, VIRTUALIZATION, STRING_ENCRYPTION, NUMBER_OBFUSCATION,
+    RENAME, CONTROL_FLOW, VIRTUALIZATION, STRING_ENCRYPTION, CONSTANT_STORE, NUMBER_OBFUSCATION,
     INTEGER_ARITHMETIC, CONSTANT_FIELDS, CALL_INDIRECTION, PRELINK_RUNTIME,
     DATA_CLASS_TOSTRING,
   )

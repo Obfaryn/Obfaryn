@@ -328,6 +328,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var noStringConstantFields = false
   @Option(names = ["--no-number-constant-fields"], description = ["Disable extraction of numeric constant fields."])
   var noNumberConstantFields = false
+  @Option(names = ["--externalize-constants"], description = ["Store encrypted string payloads in one archive resource read at run time, instead of inline constant-pool entries. Requires string encryption."])
+  var externalizeConstants = false
   @Option(names = ["--no-rename"], description = ["Disable class, method, and field renaming."])
   var noRename = false
   @Option(names = ["--no-rename-classes"], description = ["Disable class renaming."])
@@ -383,6 +385,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       stripDebugInfo = !keepDebugInfo,
       stripKotlinMetadata = stripMetadata, stringEncryption = !noStringEncryption, numberObfuscation = !noNumberObfuscation,
       stringConstantFields = !noStringConstantFields, numberConstantFields = !noNumberConstantFields,
+      externalizeConstants = externalizeConstants,
       kotlinMetadataMode = kotlinMetadataMode, applicationPackages = applicationPackages,
       renameClasses = !noRename && !noRenameClasses, renameMethods = !noRename && !noRenameMethods,
       renameFields = !noRename && !noRenameFields,

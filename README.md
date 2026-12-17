@@ -291,6 +291,7 @@ Keep the generated file and source it from `.bashrc` / `.zshrc` for subsequent s
 | `--keep-obfuscation-annotations` | Keep Obfaryn's own build-time policy annotations in the output. They are stripped by default: runtime-invisible, but they reveal in plaintext which methods were protected. |
 | `--keep-annotation ANNOTATION`, `--strip-annotation ANNOTATION` | Keep or additionally strip a specific annotation type (fully-qualified name or descriptor) from the output; repeatable. Keep overrides every strip source; an annotation in both is rejected. |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | Disable individual passes. |
+| `--externalize-constants` | Store encrypted string payloads in one archive resource (`META-INF/obfaryn/c0`) read at run time by an injected Java 8 reader, instead of inline constant-pool entries. Requires string encryption; off by default. The payload leaves the class's constant pool, defeating plain literal scanning of the class, but is not a cryptographic or anti-dump guarantee. Gradle: `string { externalize = true }`. |
 | `--stacktrace` | Print the full cause chain and stack trace on failure, instead of just the one-line error. Consumed before parsing, like `--preset`; not an ordinary option. |
 
 `--keep` accepts an exact class, `com.example.*` for one package, `com.example.api.**` recursively, `com.example.Class#method()V` for a method, and `com.example.Class#field` for a field. Method signatures use JVM descriptors. `@KeepName` preserves only a declaration's name.
@@ -425,6 +426,7 @@ obfaryn {
   string {
     enabled = true
     includeConstantFields = true
+    externalize = false // Store encrypted payloads in one archive resource instead of inline
     // strategy = RollingStringEncryptionCodec() // Paired encryption and decoder generation
   }
   number { enabled = true; includeConstantFields = true }
@@ -454,7 +456,7 @@ obfaryn {
 
 To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebuild-later model, the counterpart of `obfuscateAssembly`), set `appliedMappings = listOf("api.mapping.txt")` (or `applyMapping { from("api.mapping.txt") }`, backed by the same list) and keep that obfuscated dependency on the classpath. References to it then match its shipped names; the same conflict, duplicate-class and stale-mapping guards apply. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping) and [docs/apply-mapping.md](docs/apply-mapping.md).
 
-The nested `string` / `number` `enabled` flags and `metadata` properties share values with the existing flat properties (`stringEncryption`, `numberObfuscation`, `stripDebugInfo`, etc.); the last assignment wins. The same blocks work in Groovy DSL. `includeConstantFields = false` disables extraction only for that constant type. Both literal blocks accept an optional `random` generator; omitted generators follow the existing `seed`. To customize one, add `import java.util.Random` and set `random = Random(10)`. `string.strategy` accepts `StringEncryptionCodec`, pairing encryption with runtime decoder generation. Numeric customization uses `number.strategy` and `number.selector`.
+The nested `string` / `number` `enabled` flags and `metadata` properties share values with the existing flat properties (`stringEncryption`, `numberObfuscation`, `stripDebugInfo`, etc.); the last assignment wins. The same blocks work in Groovy DSL. `includeConstantFields = false` disables extraction only for that constant type. `string { externalize = true }` (CLI `--externalize-constants`) moves encrypted string payloads out of the class constant pool into one archive resource read at run time; it requires string encryption, is off by default, and is byte-identical to inline encryption when off. Both literal blocks accept an optional `random` generator; omitted generators follow the existing `seed`. To customize one, add `import java.util.Random` and set `random = Random(10)`. `string.strategy` accepts `StringEncryptionCodec`, pairing encryption with runtime decoder generation. Numeric customization uses `number.strategy` and `number.selector`.
 
 `output.directory` / `fileName` customize the output folder and name. An explicit `output.file = "dist/protected.jar"` takes precedence over both. An omitted `mapping` is placed beside the output JAR. Paths are project-relative or absolute. The default directory follows Gradle's `buildDirectory`, and the existing `outputSuffix` still applies to default names. Input, output, and mapping paths must differ. Because custom strategy and random-generator state cannot be reliably fingerprinted, `obfuscateJar` runs on every invocation.
 
