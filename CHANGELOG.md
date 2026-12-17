@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.12.0]
+
 ### Added
 
 - External constant storage for string and numeric constants (off by default, per kind). With
