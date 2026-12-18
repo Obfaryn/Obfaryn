@@ -158,6 +158,12 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  * @property externalizeNumbers Store selected numeric constants in that same archive resource, read at
  * run time by offset, instead of replacing them with arithmetic expressions. Applies only when
  * [numberObfuscation] is enabled; off by default and byte-identical to arithmetic obfuscation when off.
+ * @property floatingPointConstantFields Hoist each selected `float`/`double` literal out of its method
+ * body into a synthesized `static final` field read back with a single `GETSTATIC`, moving the
+ * per-value obfuscation into a one-time `<clinit>` assignment instead of an inline expression. Keeps a
+ * hot, non-virtualizable method at one field read while removing the plaintext literal from its body.
+ * Applies only when [numberObfuscation] is enabled and takes effect only where [externalizeNumbers]
+ * does not already store the value; off by default and byte-identical to the inline path when off.
  * @property numberConstantFields Extract eligible numeric constant fields before obfuscation.
  * @property stringEncryptionStrategy Paired string encryption and runtime decoder generation.
  * @property numberStrategy Typed numeric expression generation.
@@ -221,6 +227,7 @@ data class ObfuscationConfig(
   val stringConstantFields: Boolean = true,
   val externalizeStrings: Boolean = false,
   val externalizeNumbers: Boolean = false,
+  val floatingPointConstantFields: Boolean = false,
   val numberConstantFields: Boolean = true,
   val stringEncryptionStrategy: StringEncryptionCodec = RollingStringEncryptionCodec(),
   val numberStrategy: NumberObfuscationStrategy = DefaultNumberObfuscationStrategy(),

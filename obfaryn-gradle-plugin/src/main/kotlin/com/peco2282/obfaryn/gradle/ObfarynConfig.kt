@@ -40,6 +40,7 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
     stringConstantFields = string.includeConstantFields,
     externalizeStrings = string.externalize,
     externalizeNumbers = number.externalize,
+    floatingPointConstantFields = number.floatingPointFields,
     numberConstantFields = number.includeConstantFields,
     stringEncryptionStrategy = string.strategy,
     numberStrategy = number.strategy,

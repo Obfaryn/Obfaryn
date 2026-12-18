@@ -318,6 +318,14 @@ class ObfarynPluginTest {
     )
   }
 
+  @Test fun numberFloatingPointFieldsMapsIntoTheConfig() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertFalse(extension.toObfuscationConfig(project, emptyList()).floatingPointConstantFields)
+    extension.number { it.floatingPointFields = true }
+    assertTrue(extension.toObfuscationConfig(project, emptyList()).floatingPointConstantFields)
+  }
+
   @Test fun integrityKeyBindingMapsCaseInsensitivelyAndRejectsUnknown() {
     val project = ProjectBuilder.builder().build()
     val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)

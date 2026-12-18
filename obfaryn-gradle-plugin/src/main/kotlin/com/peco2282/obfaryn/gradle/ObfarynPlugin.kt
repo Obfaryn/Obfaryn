@@ -94,6 +94,14 @@ open class NumberOptions internal constructor(private val extension: ObfarynExte
    * expressions. Applies only when number obfuscation is enabled; off by default.
    */
   var externalize = false
+  /**
+   * Hoist each selected `float`/`double` literal into a synthesized `static final` field read with a
+   * single `GETSTATIC`, obfuscating its value once in `<clinit>` instead of inline on every call.
+   * Keeps a hot, non-virtualizable method's body literal-free at near-zero steady-state cost. Applies
+   * only when number obfuscation is enabled and where [externalize] does not already store the value;
+   * off by default.
+   */
+  var floatingPointFields = false
   var strategy: NumberObfuscationStrategy = DefaultNumberObfuscationStrategy()
   var selector: NumberObfuscationSelector = DefaultNumberObfuscationSelector()
   var random: Random? = null

@@ -334,6 +334,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var externalizeStrings = false
   @Option(names = ["--externalize-numbers"], description = ["Store selected numeric constants in that same archive resource, read at run time by offset, instead of arithmetic expressions. Requires numeric obfuscation."])
   var externalizeNumbers = false
+  @Option(names = ["--floating-point-constant-fields"], description = ["Hoist each selected float/double literal into a synthesized static final field (read via GETSTATIC), obfuscating its value once in <clinit> instead of inline on each call; keeps a hot method's body literal-free at near-zero steady-state cost. Requires numeric obfuscation."])
+  var floatingPointConstantFields = false
   @Option(names = ["--no-rename"], description = ["Disable class, method, and field renaming."])
   var noRename = false
   @Option(names = ["--no-rename-classes"], description = ["Disable class renaming."])
@@ -390,6 +392,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       stripKotlinMetadata = stripMetadata, stringEncryption = !noStringEncryption, numberObfuscation = !noNumberObfuscation,
       stringConstantFields = !noStringConstantFields, numberConstantFields = !noNumberConstantFields,
       externalizeStrings = externalizeStrings, externalizeNumbers = externalizeNumbers,
+      floatingPointConstantFields = floatingPointConstantFields,
       kotlinMetadataMode = kotlinMetadataMode, applicationPackages = applicationPackages,
       renameClasses = !noRename && !noRenameClasses, renameMethods = !noRename && !noRenameMethods,
       renameFields = !noRename && !noRenameFields,

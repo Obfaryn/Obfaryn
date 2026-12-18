@@ -54,7 +54,10 @@ class StandardPackage internal constructor(
       config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
       .also { it.constantStore = constantStore?.takeIf { externalStrings } }
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
-      .also { it.constantStore = constantStore?.takeIf { externalNumbers } }
+      .also {
+        it.constantStore = constantStore?.takeIf { externalNumbers }
+        it.floatingPointFields = config.floatingPointConstantFields
+      }
     val hasScope = context.applicationPackages.isNotEmpty()
     require(!(config.protectionLevel == ProtectionLevel.STRONG || config.callIndirection || config.integerArithmetic) || hasScope) {
       "Strong protection, call indirection and integer arithmetic require application scope"

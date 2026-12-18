@@ -14,6 +14,16 @@ changes made after the latest such tag.
 
 ### Added
 
+- Floating-point constant field hoisting for numeric obfuscation (off by default). `--floating-point-constant-fields`
+  on the CLI, `number { floatingPointFields = true }` in Gradle, or `floatingPointConstantFields` on the
+  config hoists each selected `float`/`double` literal out of its method body into a synthesized
+  `private static final` field, read back with a single `GETSTATIC`; the per-value obfuscation moves
+  into a one-time `<clinit>` assignment (the field carries no `ConstantValue` attribute, so it is not
+  re-inlined). This keeps a hot, non-virtualizable method's steady state at one field read while still
+  removing the plaintext literal from its body, instead of an inline arithmetic expression evaluated on
+  every call. Applies to `float`/`double` only (inline `int`/`long` arithmetic is already cheap) and
+  only where `--externalize-numbers` does not already store the value; requires numeric obfuscation.
+  Off is byte-identical to the inline path.
 - Required-virtualization guardrail (off by default). `--require-virtualized REGEX` (repeatable) on
   the CLI, `virtualize { requireMethods = listOf("...") }` in Gradle, or `requiredVirtualized` on the
   config fails the build unless each regex matches at least one *selected and eligible* method, tested
