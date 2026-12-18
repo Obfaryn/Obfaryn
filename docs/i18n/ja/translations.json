@@ -5676,6 +5676,41 @@
       "source": "When set, enables external-storage mode: each selected numeric literal is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) and its site reconstructs the value through <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> by byte offset instead of being replaced with an arithmetic expression. The offset is an ordinary int constant, so a later arithmetic pass obfuscates it too. Null (the default) keeps the original arithmetic behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
       "translation": "設定すると外部保存モードが有効になります。選択された各数値リテラルは、この共有ストア（ZXQOBFARYN0QXZ がマテリアライズする 1 つのアーカイブリソース）に追加され、その箇所は算術式に置き換えられる代わりに <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> を通じてバイトオフセットで値を復元します。オフセットは通常の int 定数なので、後続の算術パスがこれも難読化します。null（既定）は元の算術動作をそのまま維持します（バイト単位で同一の出力）。ZXQOBFARYN1QXZ の前に一度だけ設定してください。スレッドセーフではありません。",
       "status": "reviewed"
+    },
+    "83d13cd75512e9a69ec63f16a6f4b4617d6dc08fdf51fd9196e1d84152e14f7e": {
+      "source": "Hoist each selected ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ literal into a synthesized ZXQOBFARYN2QXZ field read with a single ZXQOBFARYN3QXZ, obfuscating its value once in ZXQOBFARYN4QXZ instead of inline on every call. Keeps a hot, non-virtualizable method's body literal-free at near-zero steady-state cost. Applies only when number obfuscation is enabled and where ZXQOBFARYN5QXZ does not already store the value; off by default.",
+      "translation": "選択された各 ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ リテラルを、合成した ZXQOBFARYN2QXZ フィールドへ退避し、単一の ZXQOBFARYN3QXZ で読み出します。値の難読化を、呼び出しごとのインラインではなく ZXQOBFARYN4QXZ で一度だけ行います。非仮想化のホットメソッドの本体を、ほぼゼロの定常コストでリテラルから解放します。数値難読化が有効で、かつ ZXQOBFARYN5QXZ が値をまだ格納していない箇所にのみ適用されます。既定では無効です。",
+      "status": "reviewed"
+    },
+    "a16ed498a37baef7934366a5a4a322db7940575988ba927550b5676a36b5e415": {
+      "source": "ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ are full-match regexes over original ZXQOBFARYN2QXZ identities. Exclusions win over selections. ZXQOBFARYN3QXZ is ZXQOBFARYN4QXZ or ZXQOBFARYN5QXZ; analysis-only mode writes a report but no JAR. ZXQOBFARYN6QXZ are regexes each of which must match some selected, eligible method or the build fails — a guardrail against a core method silently dropping out of virtualization.",
+      "translation": "ZXQOBFARYN0QXZ と ZXQOBFARYN1QXZ は、元の ZXQOBFARYN2QXZ 識別子に対する完全一致の正規表現です。除外は選択より優先されます。ZXQOBFARYN3QXZ は ZXQOBFARYN4QXZ または ZXQOBFARYN5QXZ です。解析専用モードはレポートを出力しますが JAR は生成しません。ZXQOBFARYN6QXZ は、それぞれが選択済みかつ適格なメソッドのいずれかに一致しなければビルドが失敗する正規表現で、中核メソッドが黙って仮想化対象から外れることを防ぐガードレールです。",
+      "status": "reviewed"
+    },
+    "dd2e8eaee36b06cb08806913a784e4748d467b1a9806e5e08984cfb7b23d73ed": {
+      "source": "Hoist each selected ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ literal out of its method body into a synthesized ZXQOBFARYN2QXZ field read back with a single ZXQOBFARYN3QXZ, moving the per-value obfuscation into a one-time ZXQOBFARYN4QXZ assignment instead of an inline expression. Keeps a hot, non-virtualizable method at one field read while removing the plaintext literal from its body. Applies only when ZXQOBFARYN5QXZ is enabled and takes effect only where ZXQOBFARYN6QXZ does not already store the value; off by default and byte-identical to the inline path when off.",
+      "translation": "選択された各 ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ リテラルをメソッド本体から、合成した ZXQOBFARYN2QXZ フィールドへ退避し、単一の ZXQOBFARYN3QXZ で読み戻します。値ごとの難読化を、インライン式ではなく ZXQOBFARYN4QXZ での 1 回限りの代入へ移します。非仮想化のホットメソッドを 1 回のフィールド読み出しに保ちつつ、本体から平文リテラルを取り除きます。ZXQOBFARYN5QXZ が有効なときにのみ適用され、ZXQOBFARYN6QXZ が値をまだ格納していない箇所でのみ効果を持ちます。既定では無効で、無効時はインライン経路とバイト単位で同一です。",
+      "status": "reviewed"
+    },
+    "db78ea48e0eeb956932f3c5d7602b9bee9d8f15c00310812309c2a7c95b74c04": {
+      "source": "Regexes (over original ZXQOBFARYN0QXZ identities) that must each match at least one selected, eligible method, or the build fails. A guardrail against a core method silently dropping out of virtualization when a selector pattern is renamed/removed or a ZXQOBFARYN1QXZ annotation is deleted. Empty by default and has no effect when empty.",
+      "translation": "元の ZXQOBFARYN0QXZ 識別子に対する正規表現で、それぞれが選択済みかつ適格なメソッドに少なくとも 1 つ一致しなければビルドが失敗します。セレクタのパターンがリネーム／削除されたり、ZXQOBFARYN1QXZ アノテーションが削除されたりして、中核メソッドが黙って仮想化対象から外れることを防ぐガードレールです。既定では空で、空のときは効果を持ちません。",
+      "status": "reviewed"
+    },
+    "26fc76dccc6ac1f953f3ae96389ece9a30d22a91cb417c9bfe8e28ec8caf5425": {
+      "source": "When true, a selected ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ literal is hoisted out of its method body into a synthesized ZXQOBFARYN2QXZ field of the owning class and replaced at the site with a single ZXQOBFARYN3QXZ, instead of an inline arithmetic expression. The field is assigned once in ZXQOBFARYN4QXZ (NOT via a ZXQOBFARYN5QXZ attribute, so the JVM and decompilers do not re-inline it), and that one cold assignment carries the obfuscated value — ZXQOBFARYN6QXZ's expression when it supports the type, otherwise a plain load. This keeps a hot, non-virtualizable method's steady state at one field read while still removing the plaintext literal from its body; the per-value obfuscation runs once at class initialization rather than on every call.",
+      "translation": "true の場合、選択された ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ リテラルをメソッド本体から、所有クラスの合成した ZXQOBFARYN2QXZ フィールドへ退避し、その箇所をインラインの算術式ではなく単一の ZXQOBFARYN3QXZ に置き換えます。フィールドは ZXQOBFARYN4QXZ で一度だけ代入され（ZXQOBFARYN5QXZ 属性を使わないため、JVM やデコンパイラが再インライン化しません）、その 1 回の冷たい代入が難読化された値を担います——型に対応していれば ZXQOBFARYN6QXZ の式、そうでなければ素のロードです。これにより、非仮想化のホットメソッドの定常状態を 1 回のフィールド読み出しに保ちつつ、本体から平文リテラルを取り除きます。値ごとの難読化は、呼び出しごとではなくクラス初期化時に一度だけ実行されます。",
+      "status": "reviewed"
+    },
+    "6a60c2ada18077a64b30db1b48af3e949b64dc926aae1cdf1a81d45e8796e103": {
+      "source": "Fails the build when any pattern in ZXQOBFARYN0QXZ matches no selected, eligible method, making \"these methods MUST be virtualized\" an explicit build-time contract.",
+      "translation": "ZXQOBFARYN0QXZ 内のいずれかのパターンが、選択済みかつ適格なメソッドに一つも一致しない場合にビルドを失敗させ、「これらのメソッドは必ず仮想化される」ことを明示的なビルド時の契約にします。",
+      "status": "reviewed"
+    },
+    "bf929c22923d0219220ea1afe0dd8a83391f2681eb76ea0b192535585afb4d08": {
+      "source": "ZXQOBFARYN0QXZ only catches a selected method that cannot be encoded (STRICT) or the case where nothing at all was selected; it does NOT catch one specific core method silently dropping out of selection while others remain — exactly what a renamed/removed selector pattern or a deleted ZXQOBFARYN1QXZ annotation causes. This closes that gap: each pattern is a regex tested (with ZXQOBFARYN2QXZ, so a substring like ZXQOBFARYN3QXZ suffices) against each method's original ZXQOBFARYN4QXZ identity; a pattern matching no selected AND eligible method throws, so the regression fails the build instead of silently shipping that method in plaintext. Original names are used, so patterns are written against source identities, not renamed output. Empty ZXQOBFARYN5QXZ is a no-op (byte-identical to builds that do not set the contract).",
+      "translation": "ZXQOBFARYN0QXZ は、エンコードできない選択済みメソッド（STRICT）や、そもそも何も選択されなかった場合しか捕捉しません。他のメソッドが残っている中で、特定の中核メソッドが黙って選択から外れる場合は捕捉しません——まさにセレクタのパターンがリネーム／削除されたり、ZXQOBFARYN1QXZ アノテーションが削除されたりしたときに起きることです。本メソッドはその隙間を塞ぎます。各パターンは、ZXQOBFARYN2QXZ で（したがって ZXQOBFARYN3QXZ のような部分文字列でも一致するように）照合される正規表現で、各メソッドの元の ZXQOBFARYN4QXZ 識別子に対して照合されます。選択済みかつ適格なメソッドに一つも一致しないパターンがあれば例外を投げるので、そのメソッドを平文のまま出荷してしまう代わりに、退行がビルドを失敗させます。元の名前が使われるため、パターンはリネーム後の出力ではなくソースの識別子に対して書きます。空の ZXQOBFARYN5QXZ は何もしません（契約を設定しないビルドとバイト単位で同一です）。",
+      "status": "reviewed"
     }
   }
 }
