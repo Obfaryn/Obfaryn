@@ -23,7 +23,7 @@ buildscript {
   configurations.classpath {
     resolutionStrategy.force(
       "com.fasterxml.jackson.core:jackson-core:2.23.1",
-      "com.fasterxml.jackson.core:jackson-databind:2.23.0"
+      "com.fasterxml.jackson.core:jackson-databind:2.23.1"
     )
   }
 }
@@ -32,7 +32,7 @@ allprojects {
   configurations.all {
     resolutionStrategy.force(
       "com.fasterxml.jackson.core:jackson-core:2.23.1",
-      "com.fasterxml.jackson.core:jackson-databind:2.23.0"
+      "com.fasterxml.jackson.core:jackson-databind:2.23.1"
     )
   }
 }
