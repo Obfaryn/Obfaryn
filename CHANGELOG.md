@@ -12,6 +12,18 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Required-virtualization guardrail (off by default). `--require-virtualized REGEX` (repeatable) on
+  the CLI, `virtualize { requireMethods = listOf("...") }` in Gradle, or `requiredVirtualized` on the
+  config fails the build unless each regex matches at least one *selected and eligible* method, tested
+  against the original `owner.name(descriptor)` identity (substring match). It closes a gap the
+  existing strict mode leaves open: strict only fails when a *selected* method cannot be encoded, or
+  when nothing is selected at all — it does **not** notice one specific core method silently dropping
+  out of selection because a selector pattern was renamed/removed or a `@Virtualize` annotation was
+  deleted, while other methods stay selected. With the contract, such a regression fails the build
+  instead of shipping that method in plaintext. Empty is a no-op (byte-identical output).
+
 ## [1.12.0]
 
 ### Added

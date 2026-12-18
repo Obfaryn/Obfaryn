@@ -137,6 +137,36 @@ data class VirtualizationAnalysisReport(
       else emptyList()
   }
 
+  /**
+   * Fails the build when any pattern in [patterns] matches no selected, eligible method, making
+   * "these methods MUST be virtualized" an explicit build-time contract.
+   *
+   * [requireEligible] only catches a selected method that cannot be encoded (STRICT) or the case
+   * where nothing at all was selected; it does NOT catch one specific core method silently dropping
+   * out of selection while others remain — exactly what a renamed/removed selector pattern or a
+   * deleted `@Virtualize` annotation causes. This closes that gap: each pattern is a regex tested
+   * (with [Regex.containsMatchIn], so a substring like `Foo\.bar` suffices) against each method's
+   * original `owner.name(descriptor)` identity; a pattern matching no selected AND eligible method
+   * throws, so the regression fails the build instead of silently shipping that method in plaintext.
+   * Original names are used, so patterns are written against source identities, not renamed output.
+   * Empty [patterns] is a no-op (byte-identical to builds that do not set the contract).
+   */
+  fun requireVirtualized(patterns: List<String>) {
+    if (patterns.isEmpty()) return
+    val sealed = methods.filter { it.selected && it.eligible }
+    val unmatched = patterns.filterNot { pattern ->
+      val regex = Regex(pattern)
+      sealed.any { regex.containsMatchIn(it.identity) }
+    }
+    require(unmatched.isEmpty()) {
+      "Required virtualization missing: no selected, eligible method matches " +
+        unmatched.joinToString(", ") { "\"$it\"" } +
+        ". A core method that must stay virtualized is not being virtualized — a renamed or dropped " +
+        "selector pattern, a removed @Virtualize, or a method that became build-time ineligible. " +
+        "(selected=$selected, eligible=$eligible of $total analyzed.)"
+    }
+  }
+
   /** Serializes this report with stable field and method ordering. */
   fun toJson(): String {
     fun quote(value: String): String = buildString {

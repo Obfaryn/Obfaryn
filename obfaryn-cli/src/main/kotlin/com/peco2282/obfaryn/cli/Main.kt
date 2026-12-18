@@ -314,6 +314,8 @@ internal open class ObfuscateCommand : Callable<Int> {
   var virtualizationReport: Path? = null
   @Option(names = ["--virtualization-runtime-group-size"], paramLabel = "N", description = ["Maximum methods per runtime group (positive; default: 8)."])
   var virtualizationRuntimeGroupSize = 8
+  @Option(names = ["--require-virtualized"], paramLabel = "REGEX", description = ["Fail the build unless a selected, eligible method matches this regex (over the original owner.method(descriptor) identity); a guardrail against a core method silently dropping out of virtualization. Repeatable."])
+  var requiredVirtualized = mutableListOf<String>()
   @Option(names = ["--classpath"], paramLabel = "PATH", description = ["Dependency JAR or directory; repeatable."])
   var classpath = mutableListOf<Path>()
   @Option(names = ["--apply-mapping"], paramLabel = "FILE", description = ["Re-apply the renames from a previously obfuscated artifact's mapping so references to it match its shipped names; repeatable. That artifact must also be on --classpath."])
@@ -416,6 +418,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       virtualizationRuntimeGroupSize = virtualizationRuntimeGroupSize,
       virtualizationSelectionMode = virtualizationMode, virtualizationReport = virtualizationReport,
       virtualizationAnalyzeOnly = virtualizationAnalyzeOnly,
+      requiredVirtualized = requiredVirtualized,
     )
   }
 

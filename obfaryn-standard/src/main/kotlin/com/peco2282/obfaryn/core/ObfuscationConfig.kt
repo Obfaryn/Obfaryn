@@ -147,6 +147,10 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  * @property virtualizationReport Optional JSON eligibility-report destination.
  * @property virtualizationSelectionMode Strict failure, eligible-only conversion, or analysis-only mode.
  * @property virtualizationAnalyzeOnly Produce analysis without writing transformed artifacts.
+ * @property requiredVirtualized Regexes (over original `owner.name(descriptor)` identities) that must
+ * each match at least one selected, eligible method, or the build fails. A guardrail against a core
+ * method silently dropping out of virtualization when a selector pattern is renamed/removed or a
+ * `@Virtualize` annotation is deleted. Empty by default and has no effect when empty.
  * @property stringConstantFields Extract eligible string constant fields before encryption.
  * @property externalizeStrings Store encrypted string payloads in one archive resource read at run
  * time, instead of inline constant-pool entries. Applies only when [stringEncryption] is enabled;
@@ -213,6 +217,7 @@ data class ObfuscationConfig(
   val virtualizationReport: Path? = null,
   val virtualizationSelectionMode: VirtualizationSelectionMode = virtualizationMode,
   val virtualizationAnalyzeOnly: Boolean = false,
+  val requiredVirtualized: List<String> = emptyList(),
   val stringConstantFields: Boolean = true,
   val externalizeStrings: Boolean = false,
   val externalizeNumbers: Boolean = false,

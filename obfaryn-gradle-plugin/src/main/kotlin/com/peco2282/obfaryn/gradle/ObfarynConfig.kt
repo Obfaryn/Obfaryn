@@ -78,6 +78,7 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
       else -> error("Virtualization mode must be strict or eligible")
     },
     virtualizationAnalyzeOnly = virtualization.analyzeOnly,
+    requiredVirtualized = virtualization.requireMethods,
     virtualizationReport = virtualization.report?.let { project.file(it).toPath() },
     integrityPrivateKey = integrityPrivateKey?.let { project.file(it).toPath() },
     integrityPublicKey = integrityPublicKey?.let { project.file(it).toPath() },

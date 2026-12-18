@@ -17,6 +17,16 @@ class VirtualizationPhase1PluginTest {
     assertEquals("strict", extension.virtualization.mode)
     assertFalse(extension.virtualization.analyzeOnly)
     assertFalse(extension.flattenPackages)
+    assertTrue(extension.virtualization.requireMethods.isEmpty())
+  }
+
+  @Test fun requireMethodsMapsIntoTheConfig() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    // Set the option directly rather than through the experimental `virtualize {}` opt-in DSL.
+    extension.virtualization.requireMethods = listOf("example/Calc\\.locked.*")
+    assertEquals(listOf("example/Calc\\.locked.*"),
+      extension.toObfuscationConfig(project, emptyList()).requiredVirtualized)
   }
 
   @Test fun patternDslRequiresKotlinOptInAndRecommendsAnnotation() {

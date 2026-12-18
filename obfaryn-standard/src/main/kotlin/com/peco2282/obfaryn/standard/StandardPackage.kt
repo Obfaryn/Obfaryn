@@ -69,6 +69,7 @@ class StandardPackage internal constructor(
     val analysis = if (selectedVirtualization == null) VirtualizationAnalyzer(
       config.virtualizeMethods, config.excludeVirtualization, exclusions).analyze(input.classes.values.filter { it.name !in excluded }) else null
     analysis?.requireEligible(config.virtualizationSelectionMode)
+    analysis?.requireVirtualized(config.requiredVirtualized)
     val virtualizationRequested = selectedVirtualization ?: (analysis!!.selected > 0)
 
     for (name in input.resources.keys) if (config.excludeResources.any { Regex(it).matches(name) }) context.excludeResource(name)
