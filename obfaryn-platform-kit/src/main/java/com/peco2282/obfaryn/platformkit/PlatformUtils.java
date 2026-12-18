@@ -80,7 +80,7 @@ public interface PlatformUtils {
 	 */
   @Deprecated
 	static boolean isAnnotatedWith(MethodNode node, String className) {
-		return com.peco2282.obfaryn.bytecode.AnnotationsKt.isAnnotatedWith(node, className);
+		return BytecodeUtils.isAnnotatedWith(node, className);
 	}
 
 	/**
