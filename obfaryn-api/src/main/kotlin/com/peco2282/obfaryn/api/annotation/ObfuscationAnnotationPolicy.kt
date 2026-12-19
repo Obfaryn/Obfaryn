@@ -33,6 +33,16 @@ object ObfuscationAnnotationPolicy {
    */
   const val ANNOTATION_DESCRIPTOR_PREFIX = "Lcom/peco2282/obfaryn/annotations/"
 
+  /**
+   * Identity of the [com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize] marker call: the
+   * per-lambda opt-out from follow-virtualization. A lambda body containing this invocation is kept
+   * out of virtualization even when its enclosing method is selected, and the call is stripped from
+   * output so no reference to the marker survives.
+   */
+  const val NO_VIRTUALIZE_MARKER_OWNER = "com/peco2282/obfaryn/annotations/Obfaryn"
+  const val NO_VIRTUALIZE_MARKER_NAME = "noVirtualize"
+  const val NO_VIRTUALIZE_MARKER_DESCRIPTOR = "()V"
+
   fun has(node: ClassNode, descriptor: String) = has(node.visibleAnnotations, node.invisibleAnnotations, descriptor)
   fun has(node: MethodNode, descriptor: String) = has(node.visibleAnnotations, node.invisibleAnnotations, descriptor)
   fun has(node: FieldNode, descriptor: String) = has(node.visibleAnnotations, node.invisibleAnnotations, descriptor)

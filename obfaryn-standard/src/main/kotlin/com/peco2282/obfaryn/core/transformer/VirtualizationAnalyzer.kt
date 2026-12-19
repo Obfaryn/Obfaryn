@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.core.transformer
 
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
+import org.objectweb.asm.Handle
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
@@ -224,13 +225,23 @@ data class VirtualizationAnalysisReport(
  * identities. [exactExclusions] carries platform performance-policy reasons.
  */
 class VirtualizationAnalyzer(patterns: List<String>, exclusions: List<String> = emptyList(),
-  private val exactExclusions: Map<String, String> = emptyMap()) {
+  private val exactExclusions: Map<String, String> = emptyMap(),
+  // OSS-6 follow-virtualization: when true, the synthetic bodies of lambdas/SAM conversions created
+  // inside a selected method are pulled into selection too (owner analysis over original identities),
+  // so logic written inline in a lambda is sealed without hand-extracting it to a named method.
+  private val followLambdas: Boolean = false) {
   private enum class AnnotationDirective { VIRTUALIZE, NO_VIRTUALIZE, HOT_PATH }
 
   private val selectors = patterns.map(::Regex)
   private val exclusions = exclusions.map(::Regex)
 
-  fun analyze(classes: Collection<ClassNode>): VirtualizationAnalysisReport = VirtualizationAnalysisReport(
+  fun analyze(classes: Collection<ClassNode>): VirtualizationAnalysisReport {
+    val baseline = baseline(classes)
+    val methods = if (!followLambdas) baseline else applyLambdaFollow(classes, baseline)
+    return VirtualizationAnalysisReport(methods, classes.size)
+  }
+
+  private fun baseline(classes: Collection<ClassNode>): List<VirtualizationMethodAnalysis> =
     classes.sortedBy { it.name }.flatMap { owner ->
       val classDirective = annotationDirective(
         owner.visibleAnnotations.orEmpty() + owner.invisibleAnnotations.orEmpty(), owner.name)
@@ -265,8 +276,73 @@ class VirtualizationAnalyzer(patterns: List<String>, exclusions: List<String> = 
         }
         analyze(owner, method, selected, exclusionReason)
       }
-    }, classes.size
-  )
+    }
+
+  /**
+   * Expands [baseline] selection to the synthetic bodies of lambdas created inside selected methods.
+   *
+   * Two rename-resilient owner-analysis paths, resolved on original identities: (A) an `invokedynamic`
+   * whose bootstrap is `LambdaMetafactory` carries a handle to its implementation method (the private
+   * synthetic `lambda$...` body in the same class); (B) a synthetic class whose `EnclosingMethod`
+   * attribute points at a selected method (an anonymous/SAM class, e.g. `object : Runnable`). Only
+   * compiler-generated synthetic targets are followed, so a method reference to a real named method or
+   * a non-synthetic local class is left alone. Following is transitive (a followed lambda's own
+   * lambdas are followed) and stops at any target excluded by a [NoVirtualize]/[HotPath] directive, a
+   * user exclusion, or the per-lambda [com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize] marker.
+   */
+  private fun applyLambdaFollow(classes: Collection<ClassNode>,
+    baseline: List<VirtualizationMethodAnalysis>): List<VirtualizationMethodAnalysis> {
+    val byIdentity = HashMap<String, Pair<ClassNode, MethodNode>>()
+    val enclosing = HashMap<String, MutableList<ClassNode>>()
+    for (owner in classes) {
+      for (method in owner.methods) byIdentity[owner.name + "." + method.name + method.desc] = owner to method
+      if (owner.access and Opcodes.ACC_SYNTHETIC != 0 && owner.outerClass != null && owner.outerMethod != null)
+        enclosing.getOrPut(owner.outerClass + "." + owner.outerMethod + (owner.outerMethodDesc ?: ""))
+          { mutableListOf() }.add(owner)
+    }
+    val seeds = baseline.filter { it.selected }.map { it.identity }
+    val followed = HashSet<String>()
+    val visited = HashSet<String>(seeds)
+    val queue = ArrayDeque(seeds)
+    while (queue.isNotEmpty()) {
+      val (owner, method) = byIdentity[queue.removeFirst()] ?: continue
+      val targets = mutableListOf<String>()
+      for (insn in method.instructions) if (insn is InvokeDynamicInsnNode &&
+        insn.bsm?.owner == "java/lang/invoke/LambdaMetafactory") {
+        val handle = insn.bsmArgs.getOrNull(1) as? Handle ?: continue
+        targets += handle.owner + "." + handle.name + handle.desc
+      }
+      enclosing[owner.name + "." + method.name + method.desc]?.forEach { synthetic ->
+        synthetic.methods.forEach { if (!it.name.startsWith("<")) targets += synthetic.name + "." + it.name + it.desc }
+      }
+      for (target in targets) {
+        if (!visited.add(target)) continue
+        val (targetOwner, targetMethod) = byIdentity[target] ?: continue
+        val synthetic = targetMethod.access and Opcodes.ACC_SYNTHETIC != 0 ||
+          targetOwner.access and Opcodes.ACC_SYNTHETIC != 0
+        if (!synthetic || excludedFromFollow(targetOwner, targetMethod, target)) continue
+        followed += target
+        queue += target
+      }
+    }
+    return baseline.map { if (it.identity in followed && !it.selected) it.copy(selected = true) else it }
+  }
+
+  /** True if a lambda body reached by follow must stay un-virtualized (directive, exclusion, or marker). */
+  private fun excludedFromFollow(owner: ClassNode, method: MethodNode, identity: String): Boolean {
+    if (ObfuscationAnnotationPolicy.noVirtualize(owner) || ObfuscationAnnotationPolicy.noVirtualize(method)) return true
+    if (ObfuscationAnnotationPolicy.has(owner, ObfuscationAnnotationPolicy.HOT_PATH) ||
+      ObfuscationAnnotationPolicy.has(method, ObfuscationAnnotationPolicy.HOT_PATH)) return true
+    if (ObfuscationAnnotationPolicy.noObfuscation(method) || ObfuscationAnnotationPolicy.renameOnly(method)) return true
+    if (ObfuscationAnnotationPolicy.noObfuscation(owner) || ObfuscationAnnotationPolicy.renameOnly(owner)) return true
+    if (exclusions.any { it.matches(identity) } || exactExclusions[identity] != null) return true
+    return method.instructions.any { insn ->
+      insn is MethodInsnNode && insn.opcode == Opcodes.INVOKESTATIC &&
+        insn.owner == ObfuscationAnnotationPolicy.NO_VIRTUALIZE_MARKER_OWNER &&
+        insn.name == ObfuscationAnnotationPolicy.NO_VIRTUALIZE_MARKER_NAME &&
+        insn.desc == ObfuscationAnnotationPolicy.NO_VIRTUALIZE_MARKER_DESCRIPTOR
+    }
+  }
 
   private fun annotationDirective(annotations: List<AnnotationNode>, target: String): AnnotationDirective? {
     val virtualize = annotations.any { it.desc == ObfuscationAnnotationPolicy.VIRTUALIZE }

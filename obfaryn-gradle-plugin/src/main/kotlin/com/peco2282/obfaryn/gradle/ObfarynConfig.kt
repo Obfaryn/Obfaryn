@@ -80,6 +80,7 @@ internal fun ObfarynExtension.toObfuscationConfig(project: Project, dependencyCl
     },
     virtualizationAnalyzeOnly = virtualization.analyzeOnly,
     requiredVirtualized = virtualization.requireMethods,
+    virtualizeFollowLambdas = virtualization.followLambdas,
     virtualizationReport = virtualization.report?.let { project.file(it).toPath() },
     integrityPrivateKey = integrityPrivateKey?.let { project.file(it).toPath() },
     integrityPublicKey = integrityPublicKey?.let { project.file(it).toPath() },

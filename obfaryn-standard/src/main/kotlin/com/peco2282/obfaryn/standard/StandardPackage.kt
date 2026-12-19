@@ -69,8 +69,12 @@ class StandardPackage internal constructor(
         (config.prelinkCalls && name == PrelinkRuntimeTransformer.RUNTIME_NAME)
     }
     excluded.forEach { context.excludeClass(it); keep.keepClass(it) }
+    // Also honor a platform provider that enables follow-virtualization via platformOptions, since a
+    // composite build may keep the public gradle plugin while replacing this module (see docs/assembly).
+    val followLambdas = config.virtualizeFollowLambdas ||
+      config.platformOptions["virtualize-follow-lambdas"]?.toBoolean() == true
     val analysis = if (selectedVirtualization == null) VirtualizationAnalyzer(
-      config.virtualizeMethods, config.excludeVirtualization, exclusions).analyze(input.classes.values.filter { it.name !in excluded }) else null
+      config.virtualizeMethods, config.excludeVirtualization, exclusions, followLambdas).analyze(input.classes.values.filter { it.name !in excluded }) else null
     analysis?.requireEligible(config.virtualizationSelectionMode)
     analysis?.requireVirtualized(config.requiredVirtualized)
     val virtualizationRequested = selectedVirtualization ?: (analysis!!.selected > 0)
@@ -103,7 +107,8 @@ class StandardPackage internal constructor(
       // virtualized method references (anything not already in this run's own class map) throws
       // a confusing NoSuchFileException instead of resolving it or falling back cleanly.
       VirtualizationTransformer(config.virtualizeMethods, random, config.virtualizationRuntimeGroupSize,
-        config.virtualizationSelectionMode, context.classpath + listOf(context.input), config.excludeVirtualization, exclusions)
+        config.virtualizationSelectionMode, context.classpath + listOf(context.input), config.excludeVirtualization, exclusions,
+        followLambdas = followLambdas)
         .takeIf { virtualizationRequested },
       MetadataStripTransformer(stripDebugInfo = config.stripDebugInfo,
         stripKotlinMetadata = config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP,

@@ -252,11 +252,14 @@ open class SmokeTestOptions {
  * [mode] is `strict` or `eligible`; analysis-only mode writes a report but no JAR.
  * [requireMethods] are regexes each of which must match some selected, eligible method or the build
  * fails — a guardrail against a core method silently dropping out of virtualization.
+ * [followLambdas] also virtualizes the synthetic bodies of lambdas/SAM conversions created inside a
+ * selected method; opt a single lambda out with an `Obfaryn.noVirtualize()` call in its body.
  */
 open class VirtualizationOptions {
   var methods = listOf<String>()
   var excludeMethods = listOf<String>()
   var requireMethods = listOf<String>()
+  var followLambdas = false
   var runtimeGroupSize = 8
   var mode = "strict"
   var analyzeOnly = false

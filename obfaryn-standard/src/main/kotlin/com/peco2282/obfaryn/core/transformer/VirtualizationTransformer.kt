@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.core.transformer
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
@@ -33,7 +34,10 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
   private val exactExclusions: Map<String, String> = emptyMap(),
   // The constant-pool string limit an encoded VM program must fit in. Fixed at the JVM's 65535 in
   // production; lowered only by tests to exercise the over-size handling without huge fixtures.
-  private val maxEncodedProgramChars: Int = 65535) : Transformer {
+  private val maxEncodedProgramChars: Int = 65535,
+  // OSS-6: also virtualize the synthetic bodies of lambdas created inside selected methods, and
+  // strip the per-lambda opt-out marker from output. See [VirtualizationAnalyzer].
+  private val followLambdas: Boolean = false) : Transformer {
   init { require(runtimeGroupSize > 0) { "Virtualization runtime group size must be positive" } }
   private val selectors = patterns.map { Regex(it) }
   private val exclusions = exclusions.map { Regex(it) }
@@ -65,10 +69,13 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
     lastOversize = 0
     lastSkips = emptyList()
     val oversize = mutableListOf<VirtualizationSkip>()
-    val analysis = VirtualizationAnalyzer(selectors.map { it.pattern }, exclusions.map { it.pattern }, exactExclusions)
+    val analysis = VirtualizationAnalyzer(selectors.map { it.pattern }, exclusions.map { it.pattern }, exactExclusions, followLambdas)
       .analyze(context.classes.values)
     analysis.requireEligible(mode)
     if (mode == VirtualizationSelectionMode.ANALYZE_ONLY) return
+    // Follow-selection decided opt-outs from the still-present markers; now remove every marker call
+    // so an opted-out lambda ships no reference to it and a virtualized lambda never encodes it.
+    if (followLambdas) stripNoVirtualizeMarkers(context.classes.values)
     val eligible = analysis.methods.filter { it.selected && it.eligible }.map { it.identity }.toSet()
     val selected = context.classes.values.flatMap { owner ->
       owner.methods.filter { method -> owner.name + "." + method.name + method.desc in eligible }
@@ -215,6 +222,20 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
       method.maxLocals = maxOf(method.maxLocals, Type.getArgumentTypes(method.desc).sumOf { it.size } +
         if (method.access and Opcodes.ACC_STATIC == 0) 1 else 0)
       count++
+    }
+  }
+
+  // Removes every Obfaryn.noVirtualize() marker call. The marker is a no-op void static with no
+  // stack effect, so deleting the single instruction keeps each body verifiable.
+  private fun stripNoVirtualizeMarkers(classes: Collection<ClassNode>) {
+    for (owner in classes) for (method in owner.methods) {
+      method.instructions.toArray().forEach { insn ->
+        if (insn is MethodInsnNode && insn.opcode == Opcodes.INVOKESTATIC &&
+          insn.owner == ObfuscationAnnotationPolicy.NO_VIRTUALIZE_MARKER_OWNER &&
+          insn.name == ObfuscationAnnotationPolicy.NO_VIRTUALIZE_MARKER_NAME &&
+          insn.desc == ObfuscationAnnotationPolicy.NO_VIRTUALIZE_MARKER_DESCRIPTOR
+        ) method.instructions.remove(insn)
+      }
     }
   }
 

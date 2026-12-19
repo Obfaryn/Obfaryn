@@ -376,7 +376,7 @@ class AssemblySession(
     // each skipped method as a warning, and the standard package reuses the answer.
     val strong = config.protectionLevel == ProtectionLevel.STRONG
     val virtualizationAnalysis = VirtualizationAnalyzer(config.virtualizeMethods, config.excludeVirtualization,
-      keep.virtualizationExclusions()).analyze(context.classes.values.filter { node ->
+      keep.virtualizationExclusions(), config.virtualizeFollowLambdas).analyze(context.classes.values.filter { node ->
       node.name !in excludedClasses && !(strong && roots.none { node.name.startsWith("$it/") }) })
     val virtualizationWarnings = try {
       virtualizationAnalysis.requireEligible(config.virtualizationSelectionMode).also {

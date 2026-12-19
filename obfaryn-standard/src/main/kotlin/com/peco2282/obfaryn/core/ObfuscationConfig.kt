@@ -151,6 +151,14 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  * each match at least one selected, eligible method, or the build fails. A guardrail against a core
  * method silently dropping out of virtualization when a selector pattern is renamed/removed or a
  * `@Virtualize` annotation is deleted. Empty by default and has no effect when empty.
+ * @property virtualizeFollowLambdas Also virtualize the synthetic bodies of lambdas and SAM
+ * conversions created inside a selected method, found by owner analysis over original identities (the
+ * `LambdaMetafactory` implementation handle and `EnclosingMethod`-tagged synthetic classes),
+ * transitively. This seals logic written inline in a lambda without hand-extracting it to a named
+ * method. A lambda is left alone when its enclosing method is not selected (so `@HotPath`/`@NoVirtualize`
+ * propagate), when it carries a user exclusion, or when its body calls
+ * `com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize()` — the per-lambda opt-out, stripped from
+ * output. Off by default; requires virtualization to be enabled.
  * @property stringConstantFields Extract eligible string constant fields before encryption.
  * @property externalizeStrings Store encrypted string payloads in one archive resource read at run
  * time, instead of inline constant-pool entries. Applies only when [stringEncryption] is enabled;
@@ -224,6 +232,7 @@ data class ObfuscationConfig(
   val virtualizationSelectionMode: VirtualizationSelectionMode = virtualizationMode,
   val virtualizationAnalyzeOnly: Boolean = false,
   val requiredVirtualized: List<String> = emptyList(),
+  val virtualizeFollowLambdas: Boolean = false,
   val stringConstantFields: Boolean = true,
   val externalizeStrings: Boolean = false,
   val externalizeNumbers: Boolean = false,

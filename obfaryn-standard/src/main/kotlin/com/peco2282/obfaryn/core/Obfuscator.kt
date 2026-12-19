@@ -199,7 +199,7 @@ class Obfuscator(
     val selectors = config.virtualizeMethods
     val standardSelected = customTransformers == null && (packages == null || packages.any { it is StandardPackage })
     val virtualizationAnalysis = VirtualizationAnalyzer(
-      selectors, config.excludeVirtualization, platformVirtualizationExclusions)
+      selectors, config.excludeVirtualization, platformVirtualizationExclusions, config.virtualizeFollowLambdas)
       .analyze(context.classes.values.filter { it.name !in excludedClasses &&
         (standardSelected || config.virtualizationAnalyzeOnly || config.virtualizationSelectionMode == VirtualizationSelectionMode.ANALYZE_ONLY) })
     val virtualizationRequested = virtualizationAnalysis.selected > 0

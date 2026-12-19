@@ -14,6 +14,17 @@ changes made after the latest such tag.
 
 ### Added
 
+- Follow-virtualization for lambdas (off by default). `--virtualize-follow-lambdas` on the CLI,
+  `virtualization { followLambdas = true }` in Gradle, or `virtualizeFollowLambdas` on the config also
+  virtualizes the synthetic bodies of lambdas and SAM conversions created inside a selected method, so
+  logic written inline in a lambda is sealed without hand-extracting it to a named method. Targets are
+  found by owner analysis over original identities — the `LambdaMetafactory` implementation handle of
+  an `invokedynamic` lambda and `EnclosingMethod`-tagged synthetic classes (e.g. `object : Runnable`) —
+  and followed transitively, so the selection survives renaming. A lambda is left alone when its
+  enclosing method is not selected (so `@HotPath`/`@NoVirtualize` propagate), when a user exclusion
+  matches it, or when its body calls the new `com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize()`
+  marker — the per-lambda opt-out, a no-op that is stripped from output so nothing references it.
+  Requires virtualization to be enabled.
 - Floating-point constant field hoisting for numeric obfuscation (off by default). `--floating-point-constant-fields`
   on the CLI, `number { floatingPointFields = true }` in Gradle, or `floatingPointConstantFields` on the
   config hoists each selected `float`/`double` literal out of its method body into a synthesized
