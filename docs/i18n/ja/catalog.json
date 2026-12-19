@@ -192,6 +192,45 @@
       ],
       "highRisk": false
     },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/index.html#paragraph-0": {
+      "source": "Compile-time markers for code that cannot carry an annotation, such as a lambda body.",
+      "sourceHash": "ef86d578e6d5bcca3fe7cf4a9a2764f40d27d3170a6d2e6f3a2d8bde23ca9239",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/index.html#paragraph-1": {
+      "source": "A lambda expression cannot hold ZXQOBFARYN0QXZ (Kotlin expression annotations are source-only and never reach bytecode). When follow-virtualization is enabled, Obfaryn pulls the synthetic bodies of lambdas created inside a selected method into virtualization too; call ZXQOBFARYN1QXZ as a statement inside a specific lambda to keep that one lambda out, the per-lambda equivalent of putting ZXQOBFARYN2QXZ on a method. It is a no-op at runtime and is stripped from the output when follow-virtualization runs, so no reference to this class survives in the obfuscated artifact.",
+      "sourceHash": "556cde8cf9f55cae538c19e179e9d222bb40659142096ebf2462dfab3a2d338b",
+      "protectedNodes": [
+        "<a href=\"../-no-virtualize/index.html\">NoVirtualize</a>",
+        "<a href=\"no-virtualize.html\">noVirtualize</a>",
+        "<a href=\"../-no-virtualize/index.html\">NoVirtualize</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/index.html#paragraph-2": {
+      "source": "Opts the enclosing lambda out of follow-virtualization. No-op at runtime; removed from output.",
+      "sourceHash": "1ea0c7cc37502d0b90f372d131ebd2ea5d89407509593b0501f8653101c1e75f",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/no-virtualize.html#paragraph-0": {
+      "source": "Opts the enclosing lambda out of follow-virtualization. No-op at runtime; removed from output.",
+      "sourceHash": "1ea0c7cc37502d0b90f372d131ebd2ea5d89407509593b0501f8653101c1e75f",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/no-virtualize.html#paragraph-1": {
+      "source": "Only meaningful inside a lambda whose enclosing method is selected for virtualization and only when follow-virtualization is enabled. Elsewhere it is an inert call that Obfaryn still strips.",
+      "sourceHash": "a54ab17b78aac100026146a0694f1a081858d08ac1cd2fee3a75805d58c69867",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfuscation-bundle/index.html#paragraph-0": {
       "source": "Marks an annotation declaration as an Obfaryn <em>bundle</em>: a user-defined composite that stands in for the set of Obfaryn (or extension) policy annotations placed on the same declaration.",
       "sourceHash": "2c5beb11fd9b1cfd1f50e88594ba37b62b4711868a600943ddd3064c8a31aaa0",
@@ -473,9 +512,16 @@
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-10": {
+      "source": "Allows renaming while keeping the annotated class or method body otherwise unchanged.",
+      "sourceHash": "6fbd71bcf231b66be87048b3c6c0472d8681cb4796abc9ec6151caaa28a21b0d",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-11": {
       "source": "Explicitly selects the annotated class or method for Obfaryn virtualization.",
       "sourceHash": "055a0e9cc8bf5e880e76fa478b740ae7776f77e1c9f472c4347af3565667b804",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-2": {
@@ -497,35 +543,35 @@
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-5": {
+      "source": "Compile-time markers for code that cannot carry an annotation, such as a lambda body.",
+      "sourceHash": "ef86d578e6d5bcca3fe7cf4a9a2764f40d27d3170a6d2e6f3a2d8bde23ca9239",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-6": {
       "source": "Marks an annotation declaration as an Obfaryn <em>bundle</em>: a user-defined composite that stands in for the set of Obfaryn (or extension) policy annotations placed on the same declaration.",
       "sourceHash": "2c5beb11fd9b1cfd1f50e88594ba37b62b4711868a600943ddd3064c8a31aaa0",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-6": {
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-7": {
       "source": "-1 inherits the corresponding limit; limits restrict structure, not elapsed execution time.",
       "sourceHash": "361350c2ad61eb64da20cc9519da85b9ec89bde31b1e58d74093101791d04fcc",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-7": {
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-8": {
       "source": "Per-feature permission, inherited from class to method. Global pass enablement still applies. Existing NoObfuscation, RenameOnly and HotPath restrictions cannot be overridden here. Virtualization selection remains exclusively controlled by Virtualize and explicit selectors.",
       "sourceHash": "22ce8e329765e6d8e3c02dca400d2018bc82513c6fbf9c7d4de866f1f18bcb4e",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-8": {
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-9": {
       "source": "Per-feature enable/disable override for ZXQOBFARYN0QXZ's properties.",
       "sourceHash": "4e765d83ea8ebc5dad89d29a0f8014b3df431119a4b549a18ea8542b887769fb",
       "protectedNodes": [
         "<a href=\"-protection/index.html\">Protection</a>"
       ],
-      "highRisk": false
-    },
-    "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-9": {
-      "source": "Allows renaming while keeping the annotated class or method body otherwise unchanged.",
-      "sourceHash": "6fbd71bcf231b66be87048b3c6c0472d8681cb4796abc9ec6151caaa28a21b0d",
-      "protectedNodes": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/-a-n-n-o-t-a-t-i-o-n_-d-e-s-c-r-i-p-t-o-r_-p-r-e-f-i-x.html#paragraph-0": {
@@ -535,6 +581,13 @@
         "<code class=\"lang-kotlin\">obfaryn-annotations</code>",
         "<code class=\"lang-kotlin\">Lcom/peco2282/obfaryn/annotations/...;</code>"
       ],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/-n-o_-v-i-r-t-u-a-l-i-z-e_-m-a-r-k-e-r_-o-w-n-e-r.html#paragraph-0": {
+      "source": "Identity of the com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize marker call: the per-lambda opt-out from follow-virtualization. A lambda body containing this invocation is kept out of virtualization even when its enclosing method is selected, and the call is stripped from output so no reference to the marker survives.",
+      "sourceHash": "81667b2487c2bba44724ef28c17386eec07e880a399f51ec9c1556cc4b0d72df",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/index.html#paragraph-0": {
@@ -569,6 +622,12 @@
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/index.html#paragraph-4": {
+      "source": "Identity of the com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize marker call: the per-lambda opt-out from follow-virtualization. A lambda body containing this invocation is kept out of virtualization even when its enclosing method is selected, and the call is stripped from output so no reference to the marker survives.",
+      "sourceHash": "81667b2487c2bba44724ef28c17386eec07e880a399f51ec9c1556cc4b0d72df",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/index.html#paragraph-5": {
       "source": "Whether annotation policy suppresses ordinary body transformations for ZXQOBFARYN0QXZ.",
       "sourceHash": "6847b705bddf716295747d860eac6aec0b24dd71a9b131ea6bb7dc2abbba33a3",
       "protectedNodes": [
@@ -576,10 +635,11 @@
       ],
       "highRisk": false
     },
-    "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/index.html#paragraph-5": {
+    "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/index.html#paragraph-6": {
       "source": "Rejects incompatible annotations on each class, method, or field independently.",
       "sourceHash": "adf336c2cc8b3366d7f1014f61524d055aa3d327a073cde8cc7bd9f723aaef79",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/skip-body.html#paragraph-0": {
@@ -3087,6 +3147,13 @@
       ],
       "highRisk": false
     },
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-d-e-c-o-d-e-r_-v-i-r-t-u-a-l-i-z-a-t-i-o-n.html#paragraph-0": {
+      "source": "Virtualization of the injected runtime decoders themselves (OSS-1).",
+      "sourceHash": "70428dadaeb4e3a73e5c2b87ec0eee1316a9133e1dda5cf9c4c5c32d18464715",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-i-n-t-e-g-e-r_-a-r-i-t-h-m-e-t-i-c.html#paragraph-0": {
       "source": "Integer arithmetic obfuscation.",
       "sourceHash": "317d2cf45b6f1b28cfcc7bf539bfbbfc01be6314e4b3f256431baf42897f4ddc",
@@ -3156,12 +3223,18 @@
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-10": {
+      "source": "Integer arithmetic obfuscation.",
+      "sourceHash": "317d2cf45b6f1b28cfcc7bf539bfbbfc01be6314e4b3f256431baf42897f4ddc",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-11": {
       "source": "Integer/number-literal obfuscation.",
       "sourceHash": "a796895d7304b2f762460d837e06ce1d23635181f9269534514beb57e350b845",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-11": {
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-12": {
       "source": "Optional prelink API injection; ZXQOBFARYN0QXZ ZXQOBFARYN1QXZ.",
       "sourceHash": "335b9939bd699e4a9d43d0de50f9a60ee7b9237093e0cc205e4ef69aff5b54d8",
       "protectedNodes": [
@@ -3170,7 +3243,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-12": {
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-13": {
       "source": "Class/member/package renaming. Most body passes run ZXQOBFARYN0QXZ this.",
       "sourceHash": "8cf3b234bbb7cb61e987c489e58818aed5ebab48d2aa6f4dac467de982ec0833",
       "protectedNodes": [
@@ -3178,16 +3251,17 @@
       ],
       "highRisk": false
     },
-    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-13": {
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-14": {
       "source": "String-literal encryption.",
       "sourceHash": "7e008eeb8f2d55da6a57c0898f86491c8c74ef9d72b0dbc4ff26c67626fd740c",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-14": {
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-15": {
       "source": "Method-body virtualization.",
       "sourceHash": "f75997dd92c6276d7f23958a6552016974463f6061a0d43d0cd418cd89c27661",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-2": {
@@ -3243,8 +3317,8 @@
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-9": {
-      "source": "Integer arithmetic obfuscation.",
-      "sourceHash": "317d2cf45b6f1b28cfcc7bf539bfbbfc01be6314e4b3f256431baf42897f4ddc",
+      "source": "Virtualization of the injected runtime decoders themselves (OSS-1).",
+      "sourceHash": "70428dadaeb4e3a73e5c2b87ec0eee1316a9133e1dda5cf9c4c5c32d18464715",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -11274,7 +11348,6 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"externalize.html\">externalize</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-number-options/index.html#paragraph-0": {
@@ -11303,7 +11376,6 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"externalize.html\">externalize</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-obfaryn-assembly-extension/artifact.html#paragraph-0": {
@@ -12080,8 +12152,8 @@
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-virtualization-options/index.html#paragraph-1": {
-      "source": "ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ are full-match regexes over original ZXQOBFARYN2QXZ identities. Exclusions win over selections. ZXQOBFARYN3QXZ is ZXQOBFARYN4QXZ or ZXQOBFARYN5QXZ; analysis-only mode writes a report but no JAR. ZXQOBFARYN6QXZ are regexes each of which must match some selected, eligible method or the build fails — a guardrail against a core method silently dropping out of virtualization.",
-      "sourceHash": "a16ed498a37baef7934366a5a4a322db7940575988ba927550b5676a36b5e415",
+      "source": "ZXQOBFARYN0QXZ and ZXQOBFARYN1QXZ are full-match regexes over original ZXQOBFARYN2QXZ identities. Exclusions win over selections. ZXQOBFARYN3QXZ is ZXQOBFARYN4QXZ or ZXQOBFARYN5QXZ; analysis-only mode writes a report but no JAR. ZXQOBFARYN6QXZ are regexes each of which must match some selected, eligible method or the build fails — a guardrail against a core method silently dropping out of virtualization. ZXQOBFARYN7QXZ also virtualizes the synthetic bodies of lambdas/SAM conversions created inside a selected method; opt a single lambda out with an ZXQOBFARYN8QXZ call in its body. ZXQOBFARYN9QXZ virtualizes the injected runtime decoder itself (v1: the per-class string decryptor), so the plain decode routine is not in the shipped bytecode; with the built-in open-source codec this alone does not defeat static recovery (public algorithm, per-site key at the call sites), so its value is with a non-public codec and key/tweak hiding. Requires string encryption.",
+      "sourceHash": "bb9d98af58da081235ac14f661cb609af270ef2d6d001f1dbcbed237875f8101",
       "protectedNodes": [
         "<a href=\"methods.html\">methods</a>",
         "<a href=\"exclude-methods.html\">excludeMethods</a>",
@@ -12089,7 +12161,10 @@
         "<a href=\"mode.html\">mode</a>",
         "<code class=\"lang-kotlin\">strict</code>",
         "<code class=\"lang-kotlin\">eligible</code>",
-        "<a href=\"require-methods.html\">requireMethods</a>"
+        "<a href=\"require-methods.html\">requireMethods</a>",
+        "<a href=\"follow-lambdas.html\">followLambdas</a>",
+        "<code class=\"lang-kotlin\">Obfaryn.noVirtualize()</code>",
+        "<a href=\"decoders.html\">decoders</a>"
       ],
       "highRisk": true
     },
@@ -15089,6 +15164,26 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-decoder-virtualization-transformer/index.html#paragraph-0": {
+      "source": "OSS-1: virtualizes the injected runtime decoder itself, so the plain, reversible decode routine is no longer present in the shipped bytecode — a tool that recovers values by lifting or emulating the shipped decoder meets a virtual program instead. With the built-in open-source codec this alone does not defeat static recovery (the decode algorithm is public and the per-site key material stays at the call sites); its protective value is realized with a non-public codec and key/tweak hiding.",
+      "sourceHash": "7dc3f5c7392d2682f516a6bfacc54d3b126591164d12f2d21d0ef6fd8697b7b5",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-decoder-virtualization-transformer/index.html#paragraph-1": {
+      "source": "<span data-unresolved-link=\"@\">targets</span> is the shared registry the decoder-injecting passes populate during their own ZXQOBFARYN0QXZ with each decoder's original ZXQOBFARYN1QXZ identity (v1: the per-class string decryptor). This pass runs after those passes inject the decoders but before renaming, so the registered identities still match. It selects exactly those identities (as literal full-match patterns) and virtualizes them with ZXQOBFARYN2QXZ, so a decoder that cannot be encoded keeps its original bytecode rather than failing the run. Each decoder already has a per-site cache, so the interpreter runs only on the first use of each site; steady-state is unchanged. An empty registry is a no-op (byte-identical to builds that leave the feature off).",
+      "sourceHash": "657a7eeb4ab3dd6b9e6c43fa01388e43c7844ff8cac15847b0da5e1d6b73678c",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">transform()</code>",
+        "<code class=\"lang-kotlin\">owner.name(descriptor)</code>",
+        "<a href=\"../-virtualization-selection-mode/-e-l-i-g-i-b-l-e/index.html\">VirtualizationSelectionMode.ELIGIBLE</a>"
+      ],
+      "unresolvedLinks": [
+        "com.peco2282.obfaryn.core.transformer/DecoderVirtualizationTransformer/targets/#/PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-method-identity/index.html#paragraph-0": {
       "source": "A method's original JVM identity, using an internal owner name and a JVM descriptor.",
       "sourceHash": "f5b484eb03d6e26cb75c42ab9ffe9179ea939fd47928c3cc6582a789e7760691",
@@ -15130,7 +15225,6 @@
       "source": "Serializes this report with stable field and method ordering.",
       "sourceHash": "6cf8396ca8af96fe7e7a6ddb327e2a006b4465eecfd039943dd1b96dd12ec2e2",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-virtualization-analysis-report/require-eligible.html#paragraph-0": {
@@ -15156,7 +15250,6 @@
       "protectedNodes": [
         "<a href=\"require-virtualized.html\">patterns</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-virtualization-analysis-report/require-virtualized.html#paragraph-1": {
@@ -15170,7 +15263,6 @@
         "<code class=\"lang-kotlin\">owner.name(descriptor)</code>",
         "<a href=\"require-virtualized.html\">patterns</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-virtualization-analysis-report/to-json.html#paragraph-0": {
@@ -15510,36 +15602,42 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-0": {
+      "source": "OSS-1: virtualizes the injected runtime decoder itself, so the plain, reversible decode routine is no longer present in the shipped bytecode — a tool that recovers values by lifting or emulating the shipped decoder meets a virtual program instead. With the built-in open-source codec this alone does not defeat static recovery (the decode algorithm is public and the per-site key material stays at the call sites); its protective value is realized with a non-public codec and key/tweak hiding.",
+      "sourceHash": "7dc3f5c7392d2682f516a6bfacc54d3b126591164d12f2d21d0ef6fd8697b7b5",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-1": {
       "source": "A method's original JVM identity, using an internal owner name and a JVM descriptor.",
       "sourceHash": "f5b484eb03d6e26cb75c42ab9ffe9179ea939fd47928c3cc6582a789e7760691",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-1": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-2": {
       "source": "Deterministic schema-2 summary of method selection and eligibility.",
       "sourceHash": "713d6a79c7ec4141c5512043539926d4c2b7fcfce1ca6546aee26f2f0cca7d6d",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-2": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-3": {
       "source": "Inspects selection, policy exclusions, and opcode eligibility without mutating class nodes.",
       "sourceHash": "f5f3dc5e350a982ccb8d61738591e732b7f831069511ce7f8ecefb7edad8ba4b",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-3": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-4": {
       "source": "Read-only eligibility result for one original method.",
       "sourceHash": "b0451c2e69b150c1eb86639157fc1a510dbf9edbe069be5003659bc805aa33a1",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-4": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-5": {
       "source": "How selected methods that cannot be virtualized affect the run.",
       "sourceHash": "d5abbc43e7cdb351588bb1f47a83e479016e1f7ec2455537ab6e3bb00c268f6d",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-5": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-6": {
       "source": "A selected, eligible method that the virtualization transform could not apply at build time, so it kept its original bytecode. Distinct from a ZXQOBFARYN0QXZ, which is decided during pre-transform eligibility analysis; a skip is only known after encoding.",
       "sourceHash": "e7bab6fc776dc760c908ec707387bf619854f4e87effbab0e906159306957d71",
       "protectedNodes": [
@@ -15547,10 +15645,11 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-6": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.transformer/index.html#paragraph-7": {
       "source": "Replaces eligible selected methods with wrappers that execute encoded virtual programs.",
       "sourceHash": "700ed85c13e2bf1ae9230704a31dda3256f06b6ec5d3f330aeb6d7e5d22c7060",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-chained-keys/index.html#paragraph-0": {
@@ -16213,10 +16312,28 @@
       "source": "Strict failure, eligible-only conversion, or analysis-only mode.",
       "sourceHash": "83e7fc5145752351f8a1597fead9fc7c188df07d5f876828e7cf8eadaf64458a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-64": {
+      "source": "Virtualize the injected runtime decoder itself, so the plain, reversible decode routine is no longer present in the shipped bytecode — a tool that recovers values by lifting or emulating the shipped decoder meets a virtual program instead. With the built-in open-source codec this alone does not defeat static recovery (the algorithm is public and the per-site key material stays at the call sites); its value is realized with a non-public codec and key/tweak hiding. v1 covers the per-class string decryptor; its existing per-site cache means the interpreter runs only on the first access of each string site, so steady-state cost is unchanged. Requires string encryption; off by default and byte-identical when off.",
+      "sourceHash": "dbe5e0bfb7443f4f623abd654b9df6fd6b4a610f4e90046c82dabb050b031543",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-65": {
+      "source": "Also virtualize the synthetic bodies of lambdas and SAM conversions created inside a selected method, found by owner analysis over original identities (the ZXQOBFARYN0QXZ implementation handle and ZXQOBFARYN1QXZ-tagged synthetic classes), transitively. This seals logic written inline in a lambda without hand-extracting it to a named method. A lambda is left alone when its enclosing method is not selected (so ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ propagate), when it carries a user exclusion, or when its body calls ZXQOBFARYN4QXZ — the per-lambda opt-out, stripped from output. Off by default; requires virtualization to be enabled.",
+      "sourceHash": "a1085955517b58c90b54d7721ddcc06f12a7db14dd2e513495a2f6206bfc2ab7",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">LambdaMetafactory</code>",
+        "<code class=\"lang-kotlin\">EnclosingMethod</code>",
+        "<code class=\"lang-kotlin\">@HotPath</code>",
+        "<code class=\"lang-kotlin\">@NoVirtualize</code>",
+        "<code class=\"lang-kotlin\">com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize()</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-66": {
       "source": "Full-match method regexes selecting interpreter conversion.",
       "sourceHash": "5f3981030b27a8563eae7d69a2ce53d5201a9ee1c5c636160e1eeae7f9194c11",
       "protectedNodes": [],
@@ -17836,7 +17953,6 @@
         "<code class=\"lang-kotlin\">ConstantValue</code>",
         "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/strategy.html\">strategy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/floating-point-fields.html#paragraph-1": {
@@ -17850,7 +17966,6 @@
         "<a href=\"constant-store.html\">constantStore</a>",
         "<a href=\"transform.html\">transform</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/index.html#paragraph-0": {
@@ -17877,7 +17992,6 @@
         "<code class=\"lang-kotlin\">ConstantValue</code>",
         "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/strategy.html\">strategy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-rolling-string-encryption-codec/index.html#paragraph-0": {
@@ -17898,6 +18012,15 @@
       ],
       "highRisk": true
     },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/decoder-targets.html#paragraph-0": {
+      "source": "When set, each injected per-class decryptor's original method identity (ZXQOBFARYN0QXZ) is added here so a later pass can virtualize the decoder itself (OSS-1). Registration happens at this pass's order (before renaming), so the identities match the ones a pre-rename follow-up pass sees. The per-site cache (cacheName) is unchanged, so virtualizing the decryptor keeps interpreter overhead to the first access of each string site. Null (default) registers nothing and keeps the original behavior exactly.",
+      "sourceHash": "9c220d0c9a4a1c687f63ac011a91114f612d8807df2ab02dfe31a4efcc657d8b",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">owner.name(descriptor)</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-0": {
       "source": "When set, enables external-storage mode: each encrypted payload is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) instead of being carried as an inline constant-pool entry, and each use site reconstructs its payload through the injected <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> reader. The key handling, per-class cache and decoder are unchanged. Null (the default) keeps the original inline behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
       "sourceHash": "1b751f4eb7d9fac935f714354a111622a4ae669dbc76f118066a6cab4a3d28bd",
@@ -17909,6 +18032,15 @@
         "com.peco2282.obfaryn.runtime/ConstantStore///PointingToDeclaration/"
       ],
       "highRisk": true
+    },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-1": {
+      "source": "When set, each injected per-class decryptor's original method identity (ZXQOBFARYN0QXZ) is added here so a later pass can virtualize the decoder itself (OSS-1). Registration happens at this pass's order (before renaming), so the identities match the ones a pre-rename follow-up pass sees. The per-site cache (cacheName) is unchanged, so virtualizing the decryptor keeps interpreter overhead to the first access of each string site. Null (default) registers nothing and keeps the original behavior exactly.",
+      "sourceHash": "9c220d0c9a4a1c687f63ac011a91114f612d8807df2ab02dfe31a4efcc657d8b",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">owner.name(descriptor)</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/index.html#paragraph-0": {
       "source": "Hides ordinary call references behind encrypted linkage metadata and constant JVM call sites. Must run after renaming: encrypted names are deliberately opaque to ASM remappers. ZXQOBFARYN0QXZ receives final internal names and should restrict fat JARs to application code.",
