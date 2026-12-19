@@ -319,6 +319,9 @@ internal open class ObfuscateCommand : Callable<Int> {
 
   @Option(names = ["--virtualize-follow-lambdas"], description = ["Also virtualize the synthetic bodies of lambdas/SAM conversions created inside a selected method (owner analysis over original identities). Opt a single lambda out with an Obfaryn.noVirtualize() call in its body. Requires virtualization."])
   var virtualizeFollowLambdas = false
+
+  @Option(names = ["--virtualize-decoders"], description = ["Virtualize the injected runtime decoder itself so the plain decode routine is not in the shipped bytecode. With the built-in open-source codec this alone does not defeat static recovery (public algorithm, per-site key at the call sites); its value is with a non-public codec and key/tweak hiding. v1 covers the per-class string decryptor; its per-site cache keeps interpreter overhead to the first access of each string site. Requires string encryption."])
+  var virtualizeDecoders = false
   @Option(names = ["--classpath"], paramLabel = "PATH", description = ["Dependency JAR or directory; repeatable."])
   var classpath = mutableListOf<Path>()
   @Option(names = ["--apply-mapping"], paramLabel = "FILE", description = ["Re-apply the renames from a previously obfuscated artifact's mapping so references to it match its shipped names; repeatable. That artifact must also be on --classpath."])
@@ -426,6 +429,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       virtualizationAnalyzeOnly = virtualizationAnalyzeOnly,
       requiredVirtualized = requiredVirtualized,
       virtualizeFollowLambdas = virtualizeFollowLambdas,
+      virtualizeDecoders = virtualizeDecoders,
     )
   }
 

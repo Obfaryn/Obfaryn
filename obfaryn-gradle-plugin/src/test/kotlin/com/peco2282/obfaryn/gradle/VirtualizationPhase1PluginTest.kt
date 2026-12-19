@@ -38,6 +38,15 @@ class VirtualizationPhase1PluginTest {
     assertTrue(extension.toObfuscationConfig(project, emptyList()).virtualizeFollowLambdas)
   }
 
+  @Test fun decodersMapsIntoTheConfig() {
+    val project = ProjectBuilder.builder().build()
+    val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+    assertFalse(extension.virtualization.decoders)
+    assertFalse(extension.toObfuscationConfig(project, emptyList()).virtualizeDecoders)
+    extension.virtualization.decoders = true
+    assertTrue(extension.toObfuscationConfig(project, emptyList()).virtualizeDecoders)
+  }
+
   @Test fun patternDslRequiresKotlinOptInAndRecommendsAnnotation() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     Files.writeString(dir.resolve("build.gradle.kts"), """

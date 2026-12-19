@@ -50,9 +50,16 @@ class StandardPackage internal constructor(
     val externalStrings = config.stringEncryption && config.externalizeStrings
     val externalNumbers = config.numberObfuscation && config.externalizeNumbers
     val constantStore = ConstantBlobBuilder().takeIf { externalStrings || externalNumbers }
+    // OSS-1: a platform provider may enable decoder virtualization via platformOptions even when the
+    // public gradle plugin is in a composite build (see docs/assembly); honor both sources.
+    val virtualizeDecoders = config.stringEncryption && (config.virtualizeDecoders ||
+      config.platformOptions["virtualize-decoders"]?.toBoolean() == true)
+    // Shared registry: the string pass records each injected decryptor's identity here, and the
+    // decoder-virtualization pass (a later order, before renaming) virtualizes exactly those.
+    val decoderTargets = if (virtualizeDecoders) mutableSetOf<String>() else null
     val strings = StringEncryptionTransformer(
       config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
-      .also { it.constantStore = constantStore?.takeIf { externalStrings } }
+      .also { it.constantStore = constantStore?.takeIf { externalStrings }; it.decoderTargets = decoderTargets }
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
       .also {
         it.constantStore = constantStore?.takeIf { externalNumbers }
@@ -125,6 +132,8 @@ class StandardPackage internal constructor(
         numbers = config.numberObfuscation && config.numberConstantFields).takeIf { hasScope &&
         (config.stringEncryption && config.stringConstantFields || config.numberObfuscation && config.numberConstantFields) },
       strings.takeIf { config.stringEncryption },
+      decoderTargets?.let { DecoderVirtualizationTransformer(it, random,
+        config.virtualizationRuntimeGroupSize, context.classpath + listOf(context.input)) },
       constantStore?.let { ConstantStoreMaterializer(it) },
       numbers.takeIf { config.numberObfuscation },
       IntegerArithmeticTransformer(random, config.maxArithmeticOperationsPerMethod).takeIf { config.integerArithmetic },

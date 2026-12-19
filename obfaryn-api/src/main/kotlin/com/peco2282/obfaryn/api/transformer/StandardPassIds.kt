@@ -25,6 +25,9 @@ object StandardPassIds {
   /** Method-body virtualization. */
   const val VIRTUALIZATION = "virtualization"
 
+  /** Virtualization of the injected runtime decoders themselves (OSS-1). */
+  const val DECODER_VIRTUALIZATION = "decoder-virtualization"
+
   /** String-literal encryption. */
   const val STRING_ENCRYPTION = "string-encryption"
 

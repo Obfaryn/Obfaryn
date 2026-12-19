@@ -338,7 +338,7 @@ class CliParsingTest {
       "--virtualize-method", "example/Calc.*", "--exclude-virtualization", ".*skip.*", "--virtualization-mode", "eligible",
       "--virtualization-analyze-only", "--virtualization-report", "analysis.json", "--virtualization-runtime-group-size", "3",
       "--require-virtualized", "example/Calc\\.locked.*", "--require-virtualized", "example/Calc\\.seal.*",
-      "--floating-point-constant-fields", "--virtualize-follow-lambdas",
+      "--floating-point-constant-fields", "--virtualize-follow-lambdas", "--virtualize-decoders",
       "--classpath", "one.jar", "--classpath", "two", "--apply-mapping", "api.map", "--apply-mapping", "lib.map",
       "--recompute-frames", "--no-string-encryption", "--no-number-obfuscation",
       "--no-string-constant-fields", "--no-number-constant-fields", "--no-rename", "--strip-kotlin-metadata",
@@ -385,6 +385,7 @@ class CliParsingTest {
     assertEquals(listOf("example/Calc\\.locked.*", "example/Calc\\.seal.*"), config.requiredVirtualized)
     assertTrue(config.floatingPointConstantFields)
     assertTrue(config.virtualizeFollowLambdas)
+    assertTrue(config.virtualizeDecoders)
     assertEquals(listOf("one.jar", "two"), config.classpath.map { it.toString() })
     assertEquals(listOf("api.map", "lib.map"), config.appliedMappings.map { it.toString() })
     assertTrue(config.recomputeFrames)

@@ -159,6 +159,14 @@ enum class ChainedKeys { OFF, LINEAR, DOMINATOR }
  * propagate), when it carries a user exclusion, or when its body calls
  * `com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize()` — the per-lambda opt-out, stripped from
  * output. Off by default; requires virtualization to be enabled.
+ * @property virtualizeDecoders Virtualize the injected runtime decoder itself, so the plain, reversible
+ * decode routine is no longer present in the shipped bytecode — a tool that recovers values by lifting
+ * or emulating the shipped decoder meets a virtual program instead. With the built-in open-source codec
+ * this alone does not defeat static recovery (the algorithm is public and the per-site key material
+ * stays at the call sites); its value is realized with a non-public codec and key/tweak hiding. v1
+ * covers the per-class string decryptor; its existing per-site cache means the interpreter runs only on
+ * the first access of each string site, so steady-state cost is unchanged. Requires string encryption;
+ * off by default and byte-identical when off.
  * @property stringConstantFields Extract eligible string constant fields before encryption.
  * @property externalizeStrings Store encrypted string payloads in one archive resource read at run
  * time, instead of inline constant-pool entries. Applies only when [stringEncryption] is enabled;
@@ -233,6 +241,7 @@ data class ObfuscationConfig(
   val virtualizationAnalyzeOnly: Boolean = false,
   val requiredVirtualized: List<String> = emptyList(),
   val virtualizeFollowLambdas: Boolean = false,
+  val virtualizeDecoders: Boolean = false,
   val stringConstantFields: Boolean = true,
   val externalizeStrings: Boolean = false,
   val externalizeNumbers: Boolean = false,

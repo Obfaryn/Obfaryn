@@ -14,6 +14,20 @@ changes made after the latest such tag.
 
 ### Added
 
+- Decoder virtualization (off by default). `--virtualize-decoders` on the CLI,
+  `virtualization { decoders = true }` in Gradle, or `virtualizeDecoders` on the config virtualizes the
+  injected runtime decoder itself, so the plain, reversible decode routine is no longer present in the
+  shipped bytecode — a tool that recovers values by lifting or emulating the shipped decoder now meets a
+  virtual program instead. On its own, with the built-in open-source codec, this does **not** defeat
+  static recovery: the decode algorithm is public and the per-site key material stays at the call sites,
+  so a source-aware attacker can still reimplement decode (a static-recovery reproduction confirms the
+  same strings are recovered with and without this flag). Its protective value is realized with a
+  non-public codec — where the shipped decoder is the only implementation of the algorithm — and
+  alongside hiding the key/tweak material. v1 covers the per-class string decryptor, selected by the
+  identity each string pass records and virtualized in a later pass that runs before renaming, in
+  eligible mode (a decoder that cannot be encoded keeps its bytecode). The decryptor's existing per-site
+  cache is unchanged, so the interpreter runs only on the first access of each string site and
+  steady-state cost is the same. Requires string encryption; byte-identical output when off.
 - Follow-virtualization for lambdas (off by default). `--virtualize-follow-lambdas` on the CLI,
   `virtualization { followLambdas = true }` in Gradle, or `virtualizeFollowLambdas` on the config also
   virtualizes the synthetic bodies of lambdas and SAM conversions created inside a selected method, so

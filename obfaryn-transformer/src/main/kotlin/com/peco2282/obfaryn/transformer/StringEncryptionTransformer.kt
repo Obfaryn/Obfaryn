@@ -51,6 +51,16 @@ class StringEncryptionTransformer(
    */
   var constantStore: ConstantBlobBuilder? = null
 
+  /**
+   * When set, each injected per-class decryptor's original method identity (`owner.name(descriptor)`)
+   * is added here so a later pass can virtualize the decoder itself (OSS-1). Registration happens at
+   * this pass's order (before renaming), so the identities match the ones a pre-rename follow-up pass
+   * sees. The per-site cache ([cacheName]) is unchanged, so virtualizing the decryptor keeps
+   * interpreter overhead to the first access of each string site. Null (default) registers nothing
+   * and keeps the original behavior exactly.
+   */
+  var decoderTargets: MutableSet<String>? = null
+
   override fun skipReason(context: ObfuscationContext, owner: ClassNode,
     method: MethodNode): String = when {
     owner.version and 0xffff < Opcodes.V1_8 -> "requires-java8-classfile"
@@ -167,6 +177,7 @@ class StringEncryptionTransformer(
         }
         node.methods.addAll(largeHelpers)
         node.methods.add(decryptor)
+        decoderTargets?.add(node.name + "." + decryptor.name + decryptor.desc)
         node.methods.add(cachedAccessor(node.name, accessor, helper, mixerOwner, mixerName,
           cacheName, access, inInterface))
         mixerUsed = true

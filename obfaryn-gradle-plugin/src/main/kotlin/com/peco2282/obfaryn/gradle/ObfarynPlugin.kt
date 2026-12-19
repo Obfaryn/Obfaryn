@@ -254,12 +254,17 @@ open class SmokeTestOptions {
  * fails — a guardrail against a core method silently dropping out of virtualization.
  * [followLambdas] also virtualizes the synthetic bodies of lambdas/SAM conversions created inside a
  * selected method; opt a single lambda out with an `Obfaryn.noVirtualize()` call in its body.
+ * [decoders] virtualizes the injected runtime decoder itself (v1: the per-class string decryptor), so
+ * the plain decode routine is not in the shipped bytecode; with the built-in open-source codec this
+ * alone does not defeat static recovery (public algorithm, per-site key at the call sites), so its
+ * value is with a non-public codec and key/tweak hiding. Requires string encryption.
  */
 open class VirtualizationOptions {
   var methods = listOf<String>()
   var excludeMethods = listOf<String>()
   var requireMethods = listOf<String>()
   var followLambdas = false
+  var decoders = false
   var runtimeGroupSize = 8
   var mode = "strict"
   var analyzeOnly = false
