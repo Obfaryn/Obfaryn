@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.13.0]
+
 ### Added
 
 - Decoder virtualization (off by default). `--virtualize-decoders` on the CLI,
