@@ -7,9 +7,16 @@ of the original program is still present, unchanged, in the obfuscated output's 
 
   * Renamed-but-leaked names -- for every entry the obfuscator's own `--mapping` says it renamed
     (original simple name != new name), whether that original simple name still appears verbatim as
-    a token anywhere in the obfuscated class files. A renamed name that reappears is a genuine leak
-    (a reference the renamer did not rewrite, a name embedded in Kotlin `@Metadata`, a kept signature
-    still spelling it out, and so on).
+    a token in the obfuscated class files, and *how* it appears. A name that reappears as a genuine
+    reference -- a call or field access the renamer did not rewrite, a kept signature still spelling
+    it out, a name embedded in Kotlin `@Metadata` -- is a leak. A name that reappears *only* as an
+    annotation element value (e.g. `@SerializedName("roles")`, whose `"roles"` must stay verbatim for
+    the framework even though it coincides with a renamed field's original name) is reported
+    separately as an advisory "preserved annotation value", not counted as a reference leak: it is a
+    necessarily-kept string, not an un-rewritten reference. javap renders annotation element values
+    inside double quotes and references unquoted, which is the discriminator; `kotlin.Metadata` is the
+    one annotation whose string values are themselves the program's names, so a name surviving only
+    there stays a genuine leak.
   * Surviving string literals -- every `CONSTANT_String` value that is present in the original JAR
     and still present verbatim in the obfuscated JAR. With string encryption enabled these should be
     gone; survivors are strings the encoder did not cover.
@@ -90,12 +97,63 @@ def _strip_javap_header(disassembly: str) -> str:
   return '\n'.join(line for line in disassembly.splitlines() if not _JAVAP_HEADER.match(line))
 
 
-def jar_text(class_files) -> str:
-  """All of a JAR's class files disassembled, concatenated -- the haystack for name-token search.
+# A leaked token appears in the obfuscated disassembly either as a genuine *reference* (a class /
+# field / method name or descriptor the renamer did not rewrite) or only as an annotation *element
+# value* -- a string an annotation deliberately carries, like `@SerializedName("roles")`, which must
+# stay verbatim for the framework even though it coincides with a renamed field's original name.
+# javap renders annotation element values inside double quotes and references unquoted, so the quote
+# is the discriminator. `kotlin.Metadata` is the one annotation whose string values ARE the program's
+# own names (the Kotlin reflection payload), so a name surviving only there stays a genuine leak.
+_UTF8_DECL = re.compile(r'^\s*#\d+\s*=\s*Utf8\b')
+_ANNO_OPEN = re.compile(r'^(\s*)([A-Za-z_][\w.$]*)\($')
+_ANNO_CLOSE = re.compile(r'^(\s*)\)$')
+_QUOTED_SEGMENT = re.compile(r'"[^"]*"')
+_METADATA_ANNOTATIONS = frozenset({'kotlin.Metadata'})
 
-  javap's own per-class metadata lines (temp path, size, checksum, "Compiled from") are stripped so
-  a temp directory or checksum cannot masquerade as a leaked original name."""
-  return '\n'.join(_strip_javap_header(javap_verbose(cf)) for cf in class_files)
+
+def classify_leaked_names(class_files, candidates):
+  """Split renamed-name candidates into genuine reference leaks vs preserved annotation values.
+
+  Returns (references, annotation_values). `references` are originals that still appear as a real
+  program reference somewhere in the obfuscated classes -- the genuine-leak signal. `annotation_values`
+  are originals that appear *only* as a non-`kotlin.Metadata` annotation element value: advisory, a
+  necessarily-kept framework string that happens to equal a renamed name. A name appearing both ways
+  is a reference (the stronger signal wins). javap's own per-class header lines (temp path, size,
+  checksum, "Compiled from") are stripped first so a temp directory or checksum cannot masquerade as
+  a leaked name.
+  """
+  token_patterns = {c: re.compile(rf'(?<![\w$]){re.escape(c)}(?![\w$])') for c in candidates}
+  references, annotation_values = set(), set()
+  for classfile in class_files:
+    stack = []  # (indent, annotation_fqn) for the enclosing pretty-printed annotation blocks
+    for raw in _strip_javap_header(javap_verbose(classfile)).splitlines():
+      line = raw.rstrip()
+      enclosing = stack[-1][1] if stack else None
+      is_utf8_decl = bool(_UTF8_DECL.match(line))
+      quoted = ' '.join(_QUOTED_SEGMENT.findall(line))
+      unquoted = _QUOTED_SEGMENT.sub('', line)
+      for name, pattern in token_patterns.items():
+        if name in references or not pattern.search(line):
+          continue
+        # An unquoted occurrence outside a bare Utf8 backing line is a real reference. A quoted
+        # occurrence is an annotation element value -- advisory, unless it is in kotlin.Metadata.
+        if pattern.search(unquoted) and not is_utf8_decl:
+          references.add(name)
+        elif quoted and pattern.search(quoted):
+          if enclosing in _METADATA_ANNOTATIONS:
+            references.add(name)
+          else:
+            annotation_values.add(name)
+      opened = _ANNO_OPEN.match(line)
+      closed = _ANNO_CLOSE.match(line)
+      if opened:
+        stack.append((len(opened.group(1)), opened.group(2)))
+      elif closed:
+        indent = len(closed.group(1))
+        while stack and stack[-1][0] >= indent:
+          stack.pop()
+  annotation_values -= references
+  return references, annotation_values
 
 
 def read_mapping(path: Path):
@@ -164,22 +222,20 @@ def scan_sets(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_
 
     original_strings, original_ints = constant_literals(original_classes)
     obfuscated_strings, obfuscated_ints = constant_literals(obfuscated_classes)
-    obfuscated_text = jar_text(obfuscated_classes)
 
     mapping = read_mapping(mapping_path)
     if mapping:
       pairs = renamed_pairs(mapping, min_name_length)
-      leaked_names = {
-        original for original, _ in pairs
-        if re.search(rf'(?<![\w$]){re.escape(original)}(?![\w$])', obfuscated_text)
-      }
-      renamed_checked = {original for original, _ in pairs}
+      candidates = {original for original, _ in pairs}
+      leaked_names, annotation_value_names = classify_leaked_names(obfuscated_classes, candidates)
+      renamed_checked = candidates
     else:
-      leaked_names, renamed_checked = set(), set()
+      leaked_names, annotation_value_names, renamed_checked = set(), set(), set()
 
     return {
       'mappingProvided': bool(mapping),
       'leakedNames': leaked_names,
+      'annotationValueNames': annotation_value_names,
       'renamedChecked': renamed_checked,
       'survivingStrings': original_strings & obfuscated_strings,
       'survivingInts': original_ints & obfuscated_ints,
@@ -195,11 +251,14 @@ def scan(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_
 
   if sets['mappingProvided']:
     leaked = sorted(sets['leakedNames'])
+    annotation_values = sorted(sets['annotationValueNames'])
     name_section = {
       'mappingProvided': True,
       'renamedChecked': len(sets['renamedChecked']),
       'leakedVerbatim': leaked[:top],
       'leakedCount': len(leaked),
+      'annotationValues': annotation_values[:top],
+      'annotationValueCount': len(annotation_values),
     }
   else:
     name_section = {
@@ -270,6 +329,7 @@ def classify_cross_artifact(per_artifact):
   """
   renamed_in, name_leaked_in = {}, {}
   had_string, string_survived_in = {}, {}
+  annotation_value_in = {}
   for art in per_artifact:
     name = art['name']
     sets = art['sets']
@@ -277,6 +337,8 @@ def classify_cross_artifact(per_artifact):
       renamed_in.setdefault(original, set()).add(name)
     for original in sets['leakedNames']:
       name_leaked_in.setdefault(original, set()).add(name)
+    for original in sets.get('annotationValueNames', set()):
+      annotation_value_in.setdefault(original, set()).add(name)
     # Reconstruct which originals this artifact *could* leak (present in its own original JAR):
     # survivingStrings is already (original & obfuscated), so presence in the original is implied.
     for value in sets['survivingStrings']:
@@ -300,12 +362,17 @@ def classify_cross_artifact(per_artifact):
   # Strings have no cross-artifact "rename" population; a string is partial only when it survived in
   # some artifacts that contained it and was absent from others' outputs despite being in theirs.
   string_uniform, string_partial = split(string_survived_in, had_string)
+  annotation_values = [{'value': key, 'inArtifacts': sorted(arts)}
+                       for key, arts in sorted(annotation_value_in.items())]
   return {
     'names': {
       'uniform': name_uniform, 'uniformCount': len(name_uniform),
       'partial': name_partial, 'partialCount': len(name_partial),
+      'annotationValues': annotation_values, 'annotationValueCount': len(annotation_values),
       'note': 'uniform = leaked in every artifact that renamed it (likely an intended keep); '
-              'partial = rewritten in some artifacts but leaked in others (a genuine leak).',
+              'partial = rewritten in some artifacts but leaked in others (a genuine leak); '
+              'annotationValues = survived only as an annotation element value (advisory, not a '
+              'reference leak).',
     },
     'strings': {
       'partial': string_partial, 'partialCount': len(string_partial),
@@ -341,6 +408,10 @@ def render_release_set_text(result) -> str:
     lines.append(f"    PARTIAL {row['value']}: leaked in {row['leakedIn']}, clean in {row['cleanIn']}")
   for row in cross['uniform']:
     lines.append(f"    uniform {row['value']}: leaked in {row['leakedIn']}")
+  if cross.get('annotationValueCount'):
+    lines.append(f"  preserved annotation values (advisory, not reference leaks): {cross['annotationValueCount']}")
+    for row in cross['annotationValues']:
+      lines.append(f"    advisory {row['value']}: value in {row['inArtifacts']}")
   strings = result['crossArtifact']['strings']
   lines.append(f"  cross-artifact string survivors: {strings['partialCount']} partial, {strings['uniformCount']} uniform")
   return '\n'.join(lines)
@@ -358,6 +429,13 @@ def render_text(result) -> str:
       lines.append(f"    - {name}")
     if names['leakedCount'] > len(names['leakedVerbatim']):
       lines.append(f"    ... (+{names['leakedCount'] - len(names['leakedVerbatim'])} more)")
+    if names.get('annotationValueCount'):
+      lines.append(f"  renamed names kept only as annotation values (advisory, not a reference leak):"
+                   f" {names['annotationValueCount']}")
+      for name in names['annotationValues']:
+        lines.append(f"    - {name}")
+      if names['annotationValueCount'] > len(names['annotationValues']):
+        lines.append(f"    ... (+{names['annotationValueCount'] - len(names['annotationValues'])} more)")
   else:
     lines.append(f"  renamed names: {names['note']}")
   strings = result['strings']
@@ -445,10 +523,66 @@ def self_test() -> int:
     no_mapping = scan(original, original, None, min_name_length=4, top=20)
     assert no_mapping['names']['mappingProvided'] is False
 
+    _annotation_value_self_test(work)
     _release_set_self_test(work)
 
   print('self-test OK')
   return 0
+
+
+def _annotation_value_self_test(work: Path):
+  """A renamed name surviving only as an annotation element value is advisory, not a reference leak.
+
+  Models the real `@SerializedName("roles")` case: the field is renamed, but a framework annotation
+  keeps a string value that coincides with the field's original name. The scanner must report that
+  name under `annotationValues` (advisory) and NOT under `leakedVerbatim`, and must not drop it.
+  """
+  kept = 'roleName'  # length >= min_name_length; distinct enough to rule out incidental matches
+  keep_annotation = {
+    'anno/Keep.java': (
+      'package anno;\n'
+      'import java.lang.annotation.*;\n'
+      '@Retention(RetentionPolicy.RUNTIME)\n'
+      '@Target(ElementType.FIELD)\n'
+      'public @interface Keep { String value(); }\n'
+    ),
+  }
+  original = _compile_jar(work, 'av-original', 'app', 'Bean', {
+    **keep_annotation,
+    'app/Bean.java': (
+      'package app;\n'
+      'import anno.Keep;\n'
+      'public final class Bean {\n'
+      f'  @Keep("{kept}") public int {kept};\n'
+      '}\n'
+    ),
+  })
+  # Output: the field is renamed to `c`, but the annotation keeps the original name as its value.
+  renamed = _compile_jar(work, 'av-renamed', 'app', 'Bean', {
+    **keep_annotation,
+    'app/Bean.java': (
+      'package app;\n'
+      'import anno.Keep;\n'
+      'public final class Bean {\n'
+      f'  @Keep("{kept}") public int c;\n'
+      '}\n'
+    ),
+  })
+  mapping = work / 'av-map.txt'
+  mapping.write_text(f'app/Bean.{kept}:I -> c\n')
+
+  result = scan(original, renamed, mapping, min_name_length=4, top=20)
+  names = result['names']
+  assert kept not in names['leakedVerbatim'], names
+  assert names['leakedCount'] == 0, names
+  assert kept in names['annotationValues'], names
+  assert names['annotationValueCount'] == 1, names
+
+  # A name that genuinely survives as a reference (original reused unchanged) stays a reference leak,
+  # not an advisory annotation value -- the reclassification must not swallow real leaks.
+  leaky = scan(original, original, mapping, min_name_length=4, top=20)
+  assert kept in leaky['names']['leakedVerbatim'], leaky['names']
+  assert kept not in leaky['names']['annotationValues'], leaky['names']
 
 
 def _release_set_self_test(work: Path):
