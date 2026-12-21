@@ -29,6 +29,17 @@ class StringEncryptionTransformer(
    * (byte-identical output).
    */
   private val keyChain: KeyChainMixer? = null,
+  /**
+   * When non-empty, each class picks one codec from this pool (via [random]) and uses it for both
+   * [StringEncryptionCodec.encrypt] of its literals and the single [StringEncryptionCodec.generateDecryptor]
+   * it emits, so the decode scheme varies from class to class within one archive. A static attack that
+   * recognizes one codec and reimplements its decoder once no longer covers every class -- the analyst
+   * must handle each class's scheme or fall back to running the per-class decoder. (Oracle removal and
+   * per-site variance are a separate, stronger layer; this is the baseline diversity knob.) Null or
+   * empty (the default) uses [codec] for every class, so output stays byte-identical to builds without
+   * the option. All pooled codecs must satisfy the [StringEncryptionCodec] round-trip invariant.
+   */
+  private val codecPool: List<StringEncryptionCodec>? = null,
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.STRINGS
   override val transformedCount: Int get() = count
@@ -77,6 +88,10 @@ class StringEncryptionTransformer(
     var mixerUsed = false
     for (node in context.classes.values) {
       if (node.version < Opcodes.V1_8 || node.access and Opcodes.ACC_ANNOTATION != 0 || node.access and Opcodes.ACC_MODULE != 0) continue
+      // Pick this class's codec once, so its literals and its generated decryptor agree. The draw
+      // happens only when a pool is supplied; with none, the stream is untouched and output is
+      // byte-identical to the single-codec path.
+      val classCodec = codecPool?.takeIf { it.isNotEmpty() }?.let { it[random.nextInt(it.size)] } ?: codec
       val helper = uniqueName(node)
       var accessor: String
       do { accessor = uniqueName(node) } while (accessor == helper)
@@ -103,7 +118,7 @@ class StringEncryptionTransformer(
           if (insn !is LdcInsnNode || insn.cst !is String) continue
           val value = insn.cst as String
           val key = random.nextInt()
-          val encrypted = codec.encrypt(value, key)
+          val encrypted = classCodec.encrypt(value, key)
           val replacement = InsnList()
           val slot = slots++
           // Slots are unique within the owning class, so this binds the effective key to both
@@ -169,7 +184,7 @@ class StringEncryptionTransformer(
         val inInterface = node.access and Opcodes.ACC_INTERFACE != 0
         val access = (if (inInterface) Opcodes.ACC_PUBLIC else Opcodes.ACC_PRIVATE) or Opcodes.ACC_STATIC or Opcodes.ACC_SYNTHETIC
         val decryptor = MethodNode(access, helper, "(Ljava/lang/String;I)Ljava/lang/String;", null, null).also {
-          codec.generateDecryptor(node.name, it)
+          classCodec.generateDecryptor(node.name, it)
           require(it.name == helper && it.desc == "(Ljava/lang/String;I)Ljava/lang/String;" && it.access == access) {
             "StringEncryptionCodec must preserve the decryptor name, descriptor and access flags"
           }

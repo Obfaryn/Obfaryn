@@ -79,6 +79,12 @@ open class StringOptions internal constructor(private val extension: ObfarynExte
    */
   var externalize = false
   var strategy: StringEncryptionCodec = RollingStringEncryptionCodec()
+  /**
+   * Draw one codec per class from the built-in set (this [strategy] plus the other bundled codecs)
+   * instead of using one codec for the whole archive, so a single reimplemented decoder no longer
+   * covers every class. Baseline diversity only; off by default.
+   */
+  var diversifyCodecs = false
   /** Null uses the shared generator controlled by `obfaryn.seed`. */
   var random: Random? = null
 }

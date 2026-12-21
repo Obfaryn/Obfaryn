@@ -57,8 +57,15 @@ class StandardPackage internal constructor(
     // Shared registry: the string pass records each injected decryptor's identity here, and the
     // decoder-virtualization pass (a later order, before renaming) virtualizes exactly those.
     val decoderTargets = if (virtualizeDecoders) mutableSetOf<String>() else null
+    // Baseline codec diversity (opt-in): draw one codec per class from the configured strategy plus the
+    // other built-in codecs, so one reimplemented decoder does not cover the whole archive. distinctBy
+    // keeps the default (Rolling strategy) from pairing with itself. Null keeps the single-codec path.
+    val codecPool = if (config.stringEncryption && config.diversifyStringCodecs)
+      listOf(config.stringEncryptionStrategy, RollingStringEncryptionCodec(), XorStringEncryptionCodec())
+        .distinctBy { it::class }
+    else null
     val strings = StringEncryptionTransformer(
-      config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
+      config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain, codecPool)
       .also { it.constantStore = constantStore?.takeIf { externalStrings }; it.decoderTargets = decoderTargets }
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
       .also {

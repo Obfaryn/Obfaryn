@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- String codec diversity (off by default). `string { diversifyCodecs = true }` in Gradle, or
+  `diversifyStringCodecs` on the config, draws one string codec per class from the built-in set (the
+  configured `strategy` plus the other bundled codecs) instead of using one codec for the whole
+  archive. Each class encrypts its literals and emits its single decryptor with the same per-class
+  codec, so a static attack that recognizes one codec and reimplements its decoder once no longer
+  covers every class — the analyst must handle each class's scheme or fall back to running the
+  per-class decoder. This is baseline diversity: it does **not** remove the per-class decoder oracle
+  (an attacker who runs the shipped decoder is unaffected); oracle removal and per-site variance are a
+  separate, stronger layer. Off keeps the single-codec path, byte-identical to builds without the
+  option. Round-trip holds for every class regardless of which codec it drew.
+
 ## [1.13.0]
 
 ### Added

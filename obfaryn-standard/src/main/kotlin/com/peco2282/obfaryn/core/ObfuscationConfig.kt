@@ -248,6 +248,15 @@ data class ObfuscationConfig(
   val floatingPointConstantFields: Boolean = false,
   val numberConstantFields: Boolean = true,
   val stringEncryptionStrategy: StringEncryptionCodec = RollingStringEncryptionCodec(),
+  /**
+   * When true (and [stringEncryption] is on), each class is encrypted with one codec drawn per class
+   * from the bundled set ([stringEncryptionStrategy] plus the other built-in codecs), instead of one
+   * codec for the whole archive. A static attack that reimplements one decoder no longer covers every
+   * class; the analyst must handle each class's scheme or run the per-class decoder. Baseline (OSS)
+   * diversity only -- it does not remove the per-class decoder oracle. Off keeps the single-codec
+   * path, byte-identical to builds without the option.
+   */
+  val diversifyStringCodecs: Boolean = false,
   val numberStrategy: NumberObfuscationStrategy = DefaultNumberObfuscationStrategy(),
   val numberSelector: NumberObfuscationSelector = DefaultNumberObfuscationSelector(),
   val stringRandom: Random? = null,
