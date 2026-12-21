@@ -322,6 +322,9 @@ internal open class ObfuscateCommand : Callable<Int> {
 
   @Option(names = ["--virtualize-decoders"], description = ["Virtualize the injected runtime decoder itself so the plain decode routine is not in the shipped bytecode. With the built-in open-source codec this alone does not defeat static recovery (public algorithm, per-site key at the call sites); its value is with a non-public codec and key/tweak hiding. v1 covers the per-class string decryptor; its per-site cache keeps interpreter overhead to the first access of each string site. Requires string encryption."])
   var virtualizeDecoders = false
+
+  @Option(names = ["--diversify-string-codecs"], description = ["Draw one string-encryption codec per class from the bundled set (the configured strategy plus the other built-in codecs) instead of one codec for the whole archive, so a static attack that reimplements one decoder no longer covers every class. Baseline diversity only: it does not remove the per-class decoder oracle. Off (the default) keeps the single-codec path, byte-identical to builds without the option. Requires string encryption."])
+  var diversifyStringCodecs = false
   @Option(names = ["--classpath"], paramLabel = "PATH", description = ["Dependency JAR or directory; repeatable."])
   var classpath = mutableListOf<Path>()
   @Option(names = ["--apply-mapping"], paramLabel = "FILE", description = ["Re-apply the renames from a previously obfuscated artifact's mapping so references to it match its shipped names; repeatable. That artifact must also be on --classpath."])
@@ -430,6 +433,7 @@ internal open class ObfuscateCommand : Callable<Int> {
       requiredVirtualized = requiredVirtualized,
       virtualizeFollowLambdas = virtualizeFollowLambdas,
       virtualizeDecoders = virtualizeDecoders,
+      diversifyStringCodecs = diversifyStringCodecs,
     )
   }
 

@@ -333,6 +333,7 @@ source ./obfaryn-completion.zsh
 | `--require-virtualized REGEX` | 選択済みかつ適格なメソッドが（元の `owner.method(descriptor)` 識別子に対し）この正規表現に一致しなければビルドを失敗させる。中核メソッドが黙って仮想化から外れる事故を防ぐガードレール。繰り返し可。Gradle: `virtualize { requireMethods = listOf("...") }`。 |
 | `--virtualize-follow-lambdas` | 選択済みメソッド内で生成されたラムダ／SAM 変換の synthetic 本体も仮想化する（元の識別子に対するオーナー解析＝`LambdaMetafactory` ハンドルと `EnclosingMethod` の synthetic クラス）。ラムダ内に書いたロジックを手抽出せずに封印できる。特定のラムダは本体に `Obfaryn.noVirtualize()` を置いて個別除外。囲みメソッドの `@HotPath`/`@NoVirtualize` は伝播する。仮想化が前提で既定は無効。Gradle: `virtualization { followLambdas = true }`。 |
 | `--virtualize-decoders` | 注入された実行時復号器自体を仮想化し、素の可逆な復号ルーチンを出力バイトコードから消す（出荷復号器を lift/エミュレートするツールは VM プログラムに当たる）。ただし組み込みの OSS codec 単体では静的復元を阻止しない——アルゴリズムは公開、サイト単位の鍵は呼び出し側に残るため、ソースを知る攻撃者は decode を再実装できる。真価は非公開 codec（出荷復号器が唯一の実装）＋鍵/tweak 秘匿との併用で出る。v1 はクラス単位の文字列復号器が対象。サイト単位キャッシュにより VM 解釈は各文字列サイトの初回のみ。文字列暗号化が前提で既定は無効。Gradle: `virtualization { decoders = true }`。 |
+| `--diversify-string-codecs` | 文字列暗号化 codec をアーカイブ全体で1つ使うのではなく、クラスごとに組み込みセット（設定した strategy ＋その他の組み込み codec）から1つ引く。1つの復号器を再実装する静的攻撃が全クラスを覆えなくなる。ベースラインの多様化のみ：クラス単位の復号器オラクルは除去しない（出荷復号器を実行する攻撃者には無効）。文字列暗号化が前提で既定は無効、無効時は単一 codec 経路とバイト一致。Gradle: `string { diversifyCodecs = true }`。 |
 | `--stacktrace` | 失敗時に1行のエラーだけでなく、原因チェーン全体とスタックトレースを出力する。`--preset`と同様、解析前に消費される通常のオプションではない。 |
 
 `--keep` は完全一致クラス名、単一パッケージ用の `com.example.*`、再帰パッケージ用の `com.example.api.**`、メソッド用の `com.example.Class#method()V`、フィールド用の `com.example.Class#field` を受け付けます。メソッドシグネチャには JVM 記述子（descriptor）を使用します。`@KeepName` は宣言の名前のみを保持します。
