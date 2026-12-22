@@ -22,6 +22,14 @@ changes made after the latest such tag.
   present, the Pro provider in both `encrypt-classes` modes. Library dependencies resolve into an
   isolated Gradle user home (default `build/compat-gradle-home`) so the check never writes into
   `~/.gradle`.
+- `scripts/verify-springboot-web-runtime.py` — a networked runtime-compatibility check for a pinned
+  Spring Boot **web** (MVC REST) application over HTTP: embedded Tomcat, `@RestController` request
+  mapping, path and body parameters, and Jackson HTTP message conversion. It records the original
+  server's responses and requires each transformed plain application JAR to reproduce them byte for
+  byte. Complements the existing `WebApplicationType.NONE` check. Documents two standard keeps the
+  web stack needs — keeping the DTOs (reflective Jackson property binding) and
+  `--keep-method-parameters` (Spring MVC `@PathVariable`/`@RequestParam` name inference) — and that
+  `pro:encrypt-classes=true` is incompatible with Spring classpath component scanning.
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
