@@ -104,10 +104,31 @@ jobs:
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
           echo "Resolved version=$version stable=$stable" >&2
 
+  # SPI gate on the release path. verification.yml runs this on branch push/PR, but a release is
+  # driven by a tag (Release CLI -> this workflow), so without this job a tag could publish a
+  # binary-incompatible extension-contract change to the Maven repositories and Central, as the
+  # incompatible 1.14.0 did. Running it here (before any upload, and required by both upload jobs)
+  # closes that gap for both the workflow_run and the manual workflow_dispatch entry points. The
+  # baseline is resolved automatically and skips yanked releases (scripts/yanked-releases.txt).
+  api-compatibility:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.ref }}
+          fetch-depth: 0 # the baseline is resolved from the v* tags
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@5b381b84ae67cfd6bc638ca6a296a6683f72d9b1 # v6
+      - run: python3 scripts/verify-api-compatibility.py
+
   # Self-hosted repositories: published for every release tag (no monthly quota). The two brand
   # hosts are independent upload targets, so publish to each with its own URL via the matrix.
   self-hosted:
-    needs: prepare
+    needs: [prepare, api-compatibility]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -140,7 +161,7 @@ jobs:
 
   # Maven Central: only for stable releases (quota-limited), or when explicitly forced on dispatch.
   central:
-    needs: prepare
+    needs: [prepare, api-compatibility]
     if: >-
       needs.prepare.outputs.stable == 'true' ||
       (github.event_name == 'workflow_dispatch' && inputs.central)

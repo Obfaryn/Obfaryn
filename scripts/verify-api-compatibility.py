@@ -16,7 +16,8 @@ This is a NETWORKED check and it builds the project. Requires JDK 21 and Python 
 Usage:
   scripts/verify-api-compatibility.py [--baseline X.Y.Z] [--repo URL]... [--json]
 
-  --baseline  Released version to compare against (default: the latest `v*` git tag).
+  --baseline  Released version to compare against (default: the latest `v*` git tag that is not
+              listed in scripts/yanked-releases.txt). An explicit value is used as given.
   --repo      Maven base URL to try before Maven Central when fetching the baseline; repeatable.
   --json      Pass through to abi-diff for machine-readable per-module output.
 """
@@ -66,18 +67,42 @@ def version_key(version: str):
     return (nums, 0, tokens)
 
 
+def yanked_versions() -> set[str]:
+    """Versions that must not be chosen as the automatic baseline (scripts/yanked-releases.txt).
+
+    A yanked release's published SPI is known-aberrant and has been superseded by a later release
+    that restores the prior contract, so comparing against it would misreport that intended
+    reversion as a breaking change. This affects only automatic selection; an explicit --baseline
+    is honored as given.
+    """
+    path = ROOT / "scripts" / "yanked-releases.txt"
+    if not path.is_file():
+        return set()
+    yanked = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        entry = line.split("#", 1)[0].strip().lstrip("v")
+        if entry:
+            yanked.add(entry)
+    return yanked
+
+
 def latest_tag_version() -> str:
     # The baseline is the newest release STRICTLY OLDER than the working tree, not merely the newest
     # tag. At release time the tag being released (e.g. v1.7.3 on the "Bump to 1.7.3" commit) is the
     # newest tag, but its artifacts are not on Maven Central yet; comparing against it is both wrong
     # (a version against itself) and unresolvable. Excluding the current version keeps the gate
-    # correct whether it runs before or after the release tag is created.
+    # correct whether it runs before or after the release tag is created. Yanked releases are also
+    # excluded so an intended reversion of a bad release is not misread as a break (see
+    # yanked_versions and scripts/yanked-releases.txt).
     current = version_key(working_tree_version())
+    yanked = yanked_versions()
     tags = run(["git", "-C", ROOT, "tag", "--list", "v*", "--sort=-v:refname"]).splitlines()
     older = [tag.strip().lstrip("v") for tag in tags if tag.strip()]
-    older = [version for version in older if version_key(version) < current]
+    older = [version for version in older if version_key(version) < current and version not in yanked]
     if not older:
-        raise SystemExit("No v* git tag older than the working-tree version; pass --baseline explicitly.")
+        raise SystemExit(
+            "No non-yanked v* git tag older than the working-tree version; pass --baseline explicitly."
+        )
     return max(older, key=version_key)
 
 

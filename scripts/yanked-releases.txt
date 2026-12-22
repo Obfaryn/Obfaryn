@@ -1,0 +1,19 @@
+# Releases that must NOT be used as the api-compatibility baseline.
+#
+# verify-api-compatibility.py resolves its automatic baseline to the newest released v* tag older
+# than the working-tree version. A release listed here is skipped during that resolution, so the
+# gate compares against the newest *non-yanked* older release instead.
+#
+# List a version here only when its published extension-contract (SPI) jars are known-aberrant and
+# a later release intentionally restores the prior contract: comparing the later release against
+# the aberrant one would wrongly flag that intended reversion as a breaking change. Listing a
+# version does not delete or unpublish it; it only removes it from automatic baseline selection.
+# An explicit --baseline X.Y.Z is never filtered by this list.
+#
+# One version per line, without the leading "v". "#" starts a comment.
+
+# 1.14.0 shipped a binary-incompatible StringEncryptionTransformer constructor: it added a 5th
+# parameter (codecPool), dropping the four-argument form that 1.13.0 consumers compiled against.
+# 1.14.1 reverts that (codecPool became a settable property) and restores the 1.13.0 contract, so
+# 1.14.1 is additive vs 1.13.0 but "breaking" vs 1.14.0. 1.14.0 is therefore not a valid baseline.
+1.14.0
