@@ -35,6 +35,11 @@ changes made after the latest such tag.
   `@JsonProperty` wire keys, a Java record) and requires each transformed plain application JAR to
   reproduce the original output. Confirms the `Id.NAME` type-id pattern survives renaming of the
   subtype classes (the type id lives in kept strings, not the class name).
+- `scripts/verify-jpa-hibernate-runtime.py` — a networked runtime-compatibility check that boots
+  Hibernate ORM against an in-memory H2 database (schema generation from an `@Entity`, persist,
+  find-by-id, a JPQL entity+property query) and requires each transformed plain application JAR to
+  reproduce the original output. Confirms an ORM persistence layer survives the OSS strong recipe and
+  the Pro provider (both `encrypt-classes` modes) with the entities kept.
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
