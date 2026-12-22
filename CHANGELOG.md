@@ -14,6 +14,14 @@ changes made after the latest such tag.
 
 ### Added
 
+- `scripts/verify-ktor-runtime.py` — a networked runtime-compatibility check that builds a pinned
+  real **Ktor/Netty HTTP server** (coroutine handlers, routing with path and body parameters, and
+  `kotlinx.serialization` content negotiation), records the original server's responses, then starts
+  each transformed plain application JAR against the same external dependencies and requires
+  byte-identical HTTP responses. It covers the OSS strong recipe and, when a Pro provider JAR is
+  present, the Pro provider in both `encrypt-classes` modes. Library dependencies resolve into an
+  isolated Gradle user home (default `build/compat-gradle-home`) so the check never writes into
+  `~/.gradle`.
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
