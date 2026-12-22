@@ -30,6 +30,11 @@ changes made after the latest such tag.
   web stack needs — keeping the DTOs (reflective Jackson property binding) and
   `--keep-method-parameters` (Spring MVC `@PathVariable`/`@RequestParam` name inference) — and that
   `pro:encrypt-classes=true` is incompatible with Spring classpath component scanning.
+- `scripts/verify-jackson-polymorphic.py` — a networked runtime-compatibility check that builds a
+  Jackson polymorphic round-trip program (`@JsonTypeInfo(use = Id.NAME)` + `@JsonSubTypes`,
+  `@JsonProperty` wire keys, a Java record) and requires each transformed plain application JAR to
+  reproduce the original output. Confirms the `Id.NAME` type-id pattern survives renaming of the
+  subtype classes (the type id lives in kept strings, not the class name).
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
