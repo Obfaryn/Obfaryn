@@ -28,7 +28,23 @@ package com.peco2282.obfaryn.annotations
  * The bundle declaration must be reachable when obfuscating — in the input itself or on the
  * configured classpath — and retained in bytecode (`BINARY` or `RUNTIME`; a `SOURCE`-retained
  * annotation is not present to read). A declaration that cannot be found is left unexpanded.
+ *
+ * ## Stripping the composite from output
+ *
+ * By default a composite's own usage rides through to the shipped artifact: unlike Obfaryn's own
+ * policy annotations (which are stripped by default), a user composite such as `@SecureHot` is an
+ * ordinary user annotation and is left in place. Set [strip] to `true` to have Obfaryn remove, from
+ * the output, everything this bundle contributed to each node that used it — the composite usage
+ * itself and the annotations it expanded into — so the node carries no leftover map of which members
+ * the author considered sensitive. Annotations the author wrote directly on a node (not supplied by
+ * the bundle) are unaffected. Removal is descriptor-based and output-wide: a non-Obfaryn annotation
+ * carried by a `strip = true` bundle is therefore removed wherever it appears in the output; protect
+ * such a descriptor elsewhere with an explicit keep-annotations entry if you need it. The default,
+ * `strip = false`, keeps the composite and matches the previous behavior.
+ *
+ * @property strip when `true`, remove this bundle's own usage and its contributed annotations from
+ *   the output artifact after expansion and policy resolution have read them.
  */
 @Target(AnnotationTarget.ANNOTATION_CLASS)
 @Retention(AnnotationRetention.BINARY)
-annotation class ObfuscationBundle
+annotation class ObfuscationBundle(val strip: Boolean = false)

@@ -288,7 +288,7 @@ class AssemblySession(
       Platforms.select(id, context)
     })
     val applied = PlatformExtensionApplier.apply(platform, context, options)
-    AnnotationBundleExpander.expand(context.classes.values,
+    val bundleStrip = AnnotationBundleExpander.expand(context.classes.values,
       AnnotationBundleExpander.classpathResolver(context.classes, externalClasspath))
     ObfuscationAnnotationPolicy.validate(context.classes.values)
     context.namePreservation = KeepNamePreservation(keep)
@@ -426,7 +426,8 @@ class AssemblySession(
     // Staged and published with the JARs (see run) so a failed run leaves no report from it behind.
     if (config.transformationReport != null) pendingReports += module to moduleReports
     AnnotationStripper.strip(context.classes.values, AnnotationStripper.decider(
-      renameConfig.keepObfuscationAnnotations, renameConfig.keepAnnotations, renameConfig.stripAnnotations))
+      renameConfig.keepObfuscationAnnotations, renameConfig.keepAnnotations, renameConfig.stripAnnotations,
+      bundleStrip = bundleStrip))
     processors.forEach { it.beforeWrite(context) }
     outputProcessors[module.stableId] = processors.toList()
     applied.cleanup()

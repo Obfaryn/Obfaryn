@@ -40,25 +40,34 @@ object AnnotationBundleExpander {
   private val STRUCTURAL_META_PREFIXES = listOf("Ljava/lang/annotation/", "Lkotlin/annotation/")
   private val STRUCTURAL_META_EXACT = setOf("Lkotlin/Metadata;", Policy.OBFUSCATION_BUNDLE)
 
+  /** A resolved bundle declaration: whether it strips on output, and the annotations it carries. */
+  private class BundleDecl(val strip: Boolean, val carried: List<AnnotationNode>)
+
   /**
    * Mutates the annotation lists of [classes] in place, expanding every bundle usage.
    *
    * @param resolve maps an annotation's internal class name (e.g. `com/example/SecureHot`) to its
    *   declaring [ClassNode], or `null` when it cannot be found. Build one with [classpathResolver].
+   * @return the set of annotation descriptors that `@ObfuscationBundle(strip = true)` bundles ask to
+   *   remove from the output — the stripping bundles' own usages plus the non-Obfaryn annotations they
+   *   contribute (Obfaryn's own carried annotations follow the default strip policy). Feed it to
+   *   `AnnotationStripper.decider(bundleStrip = …)`; a caller that does not strip may ignore it.
    * @throws IllegalArgumentException if a single bundle's contributed set is self-conflicting.
    */
-  fun expand(classes: Collection<ClassNode>, resolve: (String) -> ClassNode?) {
-    val bundleCache = HashMap<String, List<AnnotationNode>?>()
+  fun expand(classes: Collection<ClassNode>, resolve: (String) -> ClassNode?): Set<String> {
+    val bundleCache = HashMap<String, BundleDecl?>()
+    val stripOut = HashSet<String>()
     for (owner in classes) {
       expandNode(owner.name, { owner.visibleAnnotations }, { owner.invisibleAnnotations },
-        { owner.invisibleAnnotations = it }, resolve, bundleCache)
+        { owner.invisibleAnnotations = it }, resolve, bundleCache, stripOut)
       for (method in owner.methods) expandNode(owner.name + "." + method.name + method.desc,
         { method.visibleAnnotations }, { method.invisibleAnnotations },
-        { method.invisibleAnnotations = it }, resolve, bundleCache)
+        { method.invisibleAnnotations = it }, resolve, bundleCache, stripOut)
       for (field in owner.fields) expandNode(owner.name + "." + field.name + ":" + field.desc,
         { field.visibleAnnotations }, { field.invisibleAnnotations },
-        { field.invisibleAnnotations = it }, resolve, bundleCache)
+        { field.invisibleAnnotations = it }, resolve, bundleCache, stripOut)
     }
+    return stripOut
   }
 
   private fun expandNode(
@@ -67,14 +76,15 @@ object AnnotationBundleExpander {
     invisible: () -> List<AnnotationNode>?,
     setInvisible: (MutableList<AnnotationNode>) -> Unit,
     resolve: (String) -> ClassNode?,
-    bundleCache: MutableMap<String, List<AnnotationNode>?>,
+    bundleCache: MutableMap<String, BundleDecl?>,
+    stripOut: MutableSet<String>,
   ) {
     val present = (visible().orEmpty() + invisible().orEmpty()).map { it.desc }
     if (present.isEmpty()) return
     val direct = present.toHashSet()
     // Preserve encounter order so output is deterministic (reproducible builds).
     val contributed = LinkedHashMap<String, AnnotationNode>()
-    for (desc in present) collect(target, desc, direct, contributed, resolve, bundleCache, HashSet(), 0)
+    for (desc in present) collect(target, desc, direct, contributed, resolve, bundleCache, HashSet(), 0, false, stripOut)
     if (contributed.isEmpty()) return
     val additions = contributed.values.filter { it.desc !in direct }
     if (additions.isEmpty()) return
@@ -83,43 +93,70 @@ object AnnotationBundleExpander {
     setInvisible(list)
   }
 
-  /** Collects the policy annotations a bundle contributes, recursing into nested bundles. */
+  /**
+   * Collects the policy annotations a bundle contributes, recursing into nested bundles.
+   *
+   * [underStrip] is true once any enclosing bundle in this chain declared `strip = true`; such a
+   * bundle's own usage and every non-Obfaryn annotation reachable beneath it are recorded in
+   * [stripOut] for output removal.
+   */
   private fun collect(
     target: String,
     descriptor: String,
     direct: Set<String>,
     out: MutableMap<String, AnnotationNode>,
     resolve: (String) -> ClassNode?,
-    bundleCache: MutableMap<String, List<AnnotationNode>?>,
+    bundleCache: MutableMap<String, BundleDecl?>,
     visited: MutableSet<String>,
     depth: Int,
+    underStrip: Boolean,
+    stripOut: MutableSet<String>,
   ) {
     if (depth >= MAX_DEPTH || !visited.add(descriptor)) return
-    val meta = bundleContents(descriptor, resolve, bundleCache) ?: return
+    val decl = bundleContents(descriptor, resolve, bundleCache) ?: return
+    val strippingHere = underStrip || decl.strip
+    // A stripping bundle's own usage is removed from output, even though it is written on the node.
+    if (decl.strip) stripOut += descriptor
     val contributedHere = linkedSetOf<String>()
-    for (annotation in meta) {
+    for (annotation in decl.carried) {
       contributedHere += annotation.desc
       // Direct annotations win; a nearer bundle wins over a nested one (first put stays).
       if (annotation.desc !in direct) out.putIfAbsent(annotation.desc, annotation)
-      collect(target, annotation.desc, direct, out, resolve, bundleCache, visited, depth + 1)
+      // Obfaryn's own carried annotations already follow the default strip policy; only record the
+      // extras a stripping bundle brings so one bundle's flag never overrides the global keep-all.
+      if (strippingHere && !annotation.desc.startsWith(Policy.ANNOTATION_DESCRIPTOR_PREFIX))
+        stripOut += annotation.desc
+      collect(target, annotation.desc, direct, out, resolve, bundleCache, visited, depth + 1, strippingHere, stripOut)
     }
     checkSelfConflict(target, descriptor, contributedHere)
   }
 
   /**
-   * Returns the carried annotations of a bundle declaration, or `null` when [descriptor] is not a
+   * Returns the resolved [BundleDecl] for a bundle declaration, or `null` when [descriptor] is not a
    * resolvable bundle. Cached by descriptor.
    */
   private fun bundleContents(
     descriptor: String,
     resolve: (String) -> ClassNode?,
-    cache: MutableMap<String, List<AnnotationNode>?>,
-  ): List<AnnotationNode>? = cache.getOrPut(descriptor) {
+    cache: MutableMap<String, BundleDecl?>,
+  ): BundleDecl? = cache.getOrPut(descriptor) {
     val internalName = internalName(descriptor) ?: return@getOrPut null
     val declaration = resolve(internalName) ?: return@getOrPut null
     val own = (declaration.visibleAnnotations.orEmpty() + declaration.invisibleAnnotations.orEmpty())
-    if (own.none { it.desc == Policy.OBFUSCATION_BUNDLE }) return@getOrPut null
-    own.filterNot { it.desc in STRUCTURAL_META_EXACT || STRUCTURAL_META_PREFIXES.any(it.desc::startsWith) }
+    val marker = own.firstOrNull { it.desc == Policy.OBFUSCATION_BUNDLE } ?: return@getOrPut null
+    val carried = own.filterNot { it.desc in STRUCTURAL_META_EXACT || STRUCTURAL_META_PREFIXES.any(it.desc::startsWith) }
+    BundleDecl(booleanValue(marker, "strip") ?: false, carried)
+  }
+
+  /** Reads a boolean element [name] from an annotation node's flat name/value pairs, or `null`. */
+  private fun booleanValue(node: AnnotationNode, name: String): Boolean? {
+    val values = node.values ?: return null
+    var i = 0
+    while (i + 1 < values.size) {
+      if (values[i] == name) return values[i + 1] as? Boolean
+      i += 2
+    }
+    return null
   }
 
   private fun checkSelfConflict(target: String, bundle: String, descriptors: Set<String>) {

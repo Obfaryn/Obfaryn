@@ -140,7 +140,7 @@ class Obfuscator(
       })
     val platformOptions = MapPlatformOptions(config.platformOptions)
     val appliedPlatformExtensions = PlatformExtensionApplier.apply(platform, context, platformOptions)
-    AnnotationBundleExpander.expand(context.classes.values,
+    val bundleStrip = AnnotationBundleExpander.expand(context.classes.values,
       AnnotationBundleExpander.classpathResolver(context.classes, config.classpath))
     ObfuscationAnnotationPolicy.validate(context.classes.values)
     val keep = KeepRules()
@@ -330,7 +330,8 @@ class Obfuscator(
       context.resources.filterKeys { it !in excludedResources }.mapValues { it.value.data },
       renamedApplicationClasses)
     AnnotationStripper.strip(context.classes.values, AnnotationStripper.decider(
-      config.keepObfuscationAnnotations, config.keepAnnotations, config.stripAnnotations))
+      config.keepObfuscationAnnotations, config.keepAnnotations, config.stripAnnotations,
+      bundleStrip = bundleStrip))
     processors.forEach { it.beforeWrite(context) }
     if (virtualizationRequested && count(StandardPassIds.VIRTUALIZATION) == 0)
       warnings += if (virtualizationAnalysis.selected == 0) "No methods virtualized: selectors matched no non-excluded methods"

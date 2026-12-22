@@ -18,7 +18,8 @@ class AnnotationStripperTest {
     keepObfuscation: Boolean = false,
     keep: List<String> = emptyList(),
     strip: List<String> = emptyList(),
-  ) = AnnotationStripper.decider(keepObfuscation, keep, strip)
+    bundleStrip: Set<String> = emptySet(),
+  ) = AnnotationStripper.decider(keepObfuscation, keep, strip, bundleStrip = bundleStrip)
 
   @Test fun normalizesFqcnAndDescriptor() {
     assertEquals("Lcom/foo/Bar;", AnnotationStripper.descriptor("com.foo.Bar"))
@@ -53,6 +54,15 @@ class AnnotationStripperTest {
   @Test fun stripListAddsUserAnnotation() {
     val d = decider(strip = listOf("com.foo.Bar"))
     assertTrue(d("Lcom/foo/Bar;"))
+  }
+
+  @Test fun bundleStripRemovesCompositeButExplicitKeepWins() {
+    val d = decider(bundleStrip = setOf("Lapp/SecureHot;", "Lacme/Marker;"))
+    assertTrue(d("Lapp/SecureHot;"), "a strip=true bundle's own usage is removed from output")
+    assertTrue(d("Lacme/Marker;"), "a non-Obfaryn annotation a stripping bundle carries is removed")
+    assertFalse(d(override), "unrelated annotations are untouched")
+    val kept = decider(keep = listOf("app.SecureHot"), bundleStrip = setOf("Lapp/SecureHot;"))
+    assertFalse(kept("Lapp/SecureHot;"), "an explicit keep (tier 1) overrides a bundle strip (tier 2)")
   }
 
   @Test fun rejectsOverlapBetweenKeepAndStrip() {

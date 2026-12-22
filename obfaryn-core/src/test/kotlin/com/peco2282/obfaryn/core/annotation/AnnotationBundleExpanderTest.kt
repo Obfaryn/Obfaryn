@@ -25,6 +25,15 @@ class AnnotationBundleExpanderTest {
   private fun bundle(internalName: String, vararg carried: String) =
     declaration(internalName, Policy.OBFUSCATION_BUNDLE, *carried)
 
+  /** A bundle whose `@ObfuscationBundle(strip = true)` marker carries [carried]. */
+  private fun strippingBundle(internalName: String, vararg carried: String) = ClassNode().apply {
+    name = internalName
+    access = Opcodes.ACC_PUBLIC or Opcodes.ACC_ANNOTATION or Opcodes.ACC_INTERFACE or Opcodes.ACC_ABSTRACT
+    invisibleAnnotations = (listOf(AnnotationNode(Policy.OBFUSCATION_BUNDLE).apply {
+      values = mutableListOf("strip", true)
+    }) + carried.map { AnnotationNode(it) }).toMutableList()
+  }
+
   private fun methodWith(vararg annotations: String) = MethodNode(Opcodes.ACC_PUBLIC, "m", "()V", null, null).apply {
     invisibleAnnotations = annotations.map { AnnotationNode(it) }.toMutableList()
   }
@@ -104,6 +113,39 @@ class AnnotationBundleExpanderTest {
     val method = methodWith(descOf("unknown/Thing"))
     AnnotationBundleExpander.expand(listOf(owner(method)), resolverOf()) // nothing resolves
     assertEquals(listOf(descOf("unknown/Thing")), descriptors(method))
+  }
+
+  @Test fun stripFalseBundleAsksToRemoveNothing() {
+    val secureHot = bundle("app/SecureHot", Policy.HOT_PATH)
+    val method = methodWith(descOf("app/SecureHot"))
+    val strip = AnnotationBundleExpander.expand(listOf(owner(method)), resolverOf(secureHot))
+    assertTrue(strip.isEmpty(), "a strip=false bundle (the default) contributes no output-strip targets")
+  }
+
+  @Test fun stripTrueBundleRemovesItsOwnUsageButStillExpands() {
+    val secureHot = strippingBundle("app/SecureHot", Policy.HOT_PATH)
+    val method = methodWith(descOf("app/SecureHot"))
+    val strip = AnnotationBundleExpander.expand(listOf(owner(method)), resolverOf(secureHot))
+    assertTrue(descOf("app/SecureHot") in strip, "the composite usage is marked for output removal")
+    assertFalse(Policy.HOT_PATH in strip, "an Obfaryn carried annotation follows the default policy, not the bundle set")
+    assertTrue(Policy.HOT_PATH in descriptors(method), "@HotPath is still injected so passes can read it")
+  }
+
+  @Test fun stripTrueBundleRemovesCarriedNonObfarynAnnotation() {
+    val secureHot = strippingBundle("app/SecureHot", descOf("acme/Marker"))
+    val method = methodWith(descOf("app/SecureHot"))
+    val strip = AnnotationBundleExpander.expand(listOf(owner(method)), resolverOf(secureHot))
+    assertTrue(descOf("acme/Marker") in strip, "a non-Obfaryn carried annotation is removed by a stripping bundle")
+  }
+
+  @Test fun stripPropagatesThroughNesting() {
+    val inner = bundle("app/Inner", descOf("acme/Marker"))         // strip = false
+    val outer = strippingBundle("app/Outer", descOf("app/Inner"))  // strip = true
+    val method = methodWith(descOf("app/Outer"))
+    val strip = AnnotationBundleExpander.expand(listOf(owner(method)), resolverOf(inner, outer))
+    assertTrue(descOf("app/Outer") in strip, "the stripping bundle's own usage is removed")
+    assertTrue(descOf("app/Inner") in strip, "a nested bundle reached under a stripping bundle is removed")
+    assertTrue(descOf("acme/Marker") in strip, "annotations reached under a stripping bundle are removed")
   }
 
   @Test fun rejectsSelfConflictingBundleNamingIt() {
