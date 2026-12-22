@@ -52,9 +52,31 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
         if (mode == ControlFlowMode.NONE) continue
         val light = mode == ControlFlowMode.LIGHT ||
           mode == ControlFlowMode.INHERIT && lightweight
+        normalizeDegenerateSwitches(method)
         if (!light) flatten(owner.name, method)
         if (method !in flattened) rearrange(method)
       }
+    }
+  }
+
+  /**
+   * Rewrite a degenerate switch with no case labels (only a default) into the equivalent
+   * `POP; GOTO default`. javac emits a zero-case `lookupswitch` for `switch (x) { default: ... }`;
+   * carrying that switch through a block-layout change produced a form the JVM verifier rejects with
+   * "Bad instruction", whereas the pop-and-branch form is an ordinary edge the rearranger and
+   * flattener already handle. Behavior is preserved: a switch with no cases always pops its selector
+   * and branches to its default.
+   */
+  private fun normalizeDegenerateSwitches(method: MethodNode) {
+    val instructions = method.instructions
+    for (node in instructions.toArray()) {
+      val default = when (node) {
+        is LookupSwitchInsnNode -> node.dflt.takeIf { node.labels.isEmpty() }
+        is TableSwitchInsnNode -> node.dflt.takeIf { node.labels.isEmpty() }
+        else -> null
+      } ?: continue
+      instructions.insertBefore(node, InsnNode(Opcodes.POP))
+      instructions.set(node, JumpInsnNode(Opcodes.GOTO, default))
     }
   }
 

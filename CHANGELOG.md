@@ -64,6 +64,16 @@ changes made after the latest such tag.
   `--consumer` refines the report (text and `--json`) only; the exit code still gates on the producer
   surface. Reads the consumer JARs only.
 
+### Fixed
+
+- Control-flow obfuscation no longer produces bytecode the JVM rejects (`VerifyError: Bad
+  instruction`) for a **default-only switch** — a `switch (x) { default: … }`, which javac compiles to
+  a zero-case `lookupswitch` (and which generated gRPC `MethodHandlers.invoke` dispatch contains).
+  Carrying that degenerate switch through the block-layout change produced a form the runtime verifier
+  rejected, while the ASM-level `--verify-output` check did not catch it. The pass now normalizes a
+  no-case switch to the equivalent `POP; GOTO default` before rearranging or flattening. Non-degenerate
+  switches (one or more cases) were unaffected.
+
 ## [1.14.1]
 
 ### Added

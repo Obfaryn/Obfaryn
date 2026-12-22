@@ -87,4 +87,47 @@ class LightweightControlFlowTest {
       }
     }
   }
+
+  @Test fun defaultOnlySwitchStaysVerifiableAfterLayoutChange() {
+    // javac emits a zero-case `lookupswitch` for `switch (x) { default: ... }` (as generated
+    // gRPC `MethodHandlers.invoke` dispatch does). Carrying that degenerate switch through a
+    // block-layout change produced bytecode the JVM verifier rejects ("Bad instruction"), which
+    // the ASM-level output check did not catch. The pass now normalizes it to `POP; GOTO default`.
+    val input = dir.resolve("degenerate-input.jar")
+    val writer = ClassWriter(ClassWriter.COMPUTE_FRAMES or ClassWriter.COMPUTE_MAXS)
+    writer.visit(V1_8, ACC_PUBLIC, "logic/Degenerate", null, "java/lang/Object", null)
+    val pick = writer.visitMethod(ACC_PUBLIC or ACC_STATIC, "pick", "(I)I", null, null)
+    val dflt = Label()
+    pick.visitCode()
+    pick.visitVarInsn(ILOAD, 0)
+    pick.visitLookupSwitchInsn(dflt, intArrayOf(), arrayOf())
+    pick.visitLabel(dflt)
+    pick.visitIntInsn(BIPUSH, 9)
+    pick.visitInsn(IRETURN)
+    pick.visitMaxs(0, 0); pick.visitEnd(); writer.visitEnd()
+    JarOutputStream(Files.newOutputStream(input)).use {
+      it.putNextEntry(JarEntry("logic/Degenerate.class")); it.write(writer.toByteArray()); it.closeEntry()
+    }
+    for (lightweight in listOf(false, true)) for (seed in 0L..3L) {
+      val output = dir.resolve("degenerate-$lightweight-$seed.jar")
+      Obfuscator(ObfuscationConfig(seed = seed, controlFlow = !lightweight,
+        lightweightControlFlow = lightweight,
+        renameClasses = false, renameMethods = false, renameFields = false,
+        verifyOutput = true)).obfuscate(input, output)
+      if (lightweight) JarFile(output.toFile()).use {
+        // Lightweight mode never adds a dispatcher switch, so the degenerate one must simply be gone.
+        val node = ClassNode()
+        ClassReader(it.getInputStream(it.getJarEntry("logic/Degenerate.class"))).accept(node, 0)
+        val instructions = node.methods.single { m -> m.name == "pick" }.instructions.toArray()
+        assertFalse(instructions.any { n -> n.opcode == LOOKUPSWITCH || n.opcode == TABLESWITCH },
+          "degenerate switch must be normalized away in lightweight mode")
+      }
+      URLClassLoader(arrayOf(output.toUri().toURL()), null).use {
+        val pickMethod = it.loadClass("logic.Degenerate").getMethod("pick", Int::class.javaPrimitiveType)
+        for (n in listOf(Int.MIN_VALUE, -1, 0, 5, 7, Int.MAX_VALUE)) {
+          assertEquals(9, pickMethod.invoke(null, n), "default-only switch must always reach default")
+        }
+      }
+    }
+  }
 }
