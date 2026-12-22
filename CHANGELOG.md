@@ -45,6 +45,10 @@ changes made after the latest such tag.
   structured concurrency, channels) and requires each transformed plain application JAR to reproduce
   the original aggregate, confirming the compiler's synthetic continuation machinery survives the
   OSS strong recipe and the Pro provider (both `encrypt-classes` modes).
+- `scripts/verify-protobuf-runtime.py` — a networked runtime-compatibility check that compiles a
+  `.proto` with `protoc` and round-trips a protobuf-java message (nested/repeated/map fields), requiring
+  each transformed plain application JAR to reproduce the original output. Keeps the generated
+  protobuf package (its descriptor/reflection machinery is renamer-fragile).
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
