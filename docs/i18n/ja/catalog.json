@@ -268,7 +268,6 @@
         "<code class=\"lang-kotlin\">strip = true</code>",
         "<code class=\"lang-kotlin\">strip = false</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfuscation-bundle/index.html#paragraph-5": {
@@ -277,7 +276,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-performance-budget/growth-allowance-instructions.html#paragraph-0": {
@@ -9754,7 +9752,6 @@
       "source": "if a single bundle's contributed set is self-conflicting.",
       "sourceHash": "c930c573d2004c99d3114d0c4e649d57aefb0dec93ad992a05914080837dbd28",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.annotation/-annotation-bundle-expander/index.html#paragraph-0": {
@@ -18063,7 +18060,6 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/index.html\">StringEncryptionCodec</a>",
         "<a href=\"transform.html\">transform</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/constant-store.html#paragraph-0": {
@@ -18117,7 +18113,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">owner.name(descriptor)</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/index.html#paragraph-0": {
