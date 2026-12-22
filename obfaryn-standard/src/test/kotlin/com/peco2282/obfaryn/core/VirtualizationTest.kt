@@ -60,6 +60,20 @@ class VirtualizationTest {
     assertTrue("exceeds" in skip.detail, skip.detail)
   }
 
+  @Test fun reportExposesSelectorMatchedAndEligibleCounts() {
+    val context = fixture()
+    // The selector matches two methods: loop (eligible) and bad (a synchronized body, so matched but
+    // not eligible). The report must surface both counts so --transformation-report shows, for a
+    // non-zero match, how many the selector reached versus how many were actually virtualizable.
+    val transformer = VirtualizationTransformer(listOf("Calc\\.(loop|bad)\\(I\\)I"), Random(1), 8,
+      VirtualizationSelectionMode.ELIGIBLE)
+    transformer.transform(context)
+    assertEquals(1, transformer.count) // only loop
+    val report = transformer.report()
+    assertEquals(2L, report.metrics["selectorMatched"])
+    assertEquals(1L, report.metrics["selectorEligible"])
+  }
+
   @Test fun oversizeProgramFailsClearlyInStrictMode() {
     val context = fixture()
     val transformer = VirtualizationTransformer(listOf("Calc\\.loop\\(I\\)I"), Random(1),

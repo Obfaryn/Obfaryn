@@ -14,6 +14,12 @@ changes made after the latest such tag.
 
 ### Added
 
+- The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
+  `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
+  `selectorEligible` (how many of those were virtualizable), present only when the match count is
+  non-zero. A build can confirm a selector reached its intended methods ("matched N, M eligible")
+  from the machine-readable report without an extra build-log line; the zero-match case is still a
+  warning. `ObfuscationResult.transformerReports` exposes the same metrics in-memory.
 - `obfaryn abi-diff --consumer JAR` (repeatable) extends the two-JAR surface diff to **transitive
   impact**: each consumer JAR's own references are scanned, and the ones that land on a member the new
   JAR removed or whose descriptor it changed (matched by the old key the consumer was compiled
