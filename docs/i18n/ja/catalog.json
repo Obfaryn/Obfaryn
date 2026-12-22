@@ -196,7 +196,6 @@
       "source": "Compile-time markers for code that cannot carry an annotation, such as a lambda body.",
       "sourceHash": "ef86d578e6d5bcca3fe7cf4a9a2764f40d27d3170a6d2e6f3a2d8bde23ca9239",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/index.html#paragraph-1": {
@@ -207,28 +206,24 @@
         "<a href=\"no-virtualize.html\">noVirtualize</a>",
         "<a href=\"../-no-virtualize/index.html\">NoVirtualize</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/index.html#paragraph-2": {
       "source": "Opts the enclosing lambda out of follow-virtualization. No-op at runtime; removed from output.",
       "sourceHash": "1ea0c7cc37502d0b90f372d131ebd2ea5d89407509593b0501f8653101c1e75f",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/no-virtualize.html#paragraph-0": {
       "source": "Opts the enclosing lambda out of follow-virtualization. No-op at runtime; removed from output.",
       "sourceHash": "1ea0c7cc37502d0b90f372d131ebd2ea5d89407509593b0501f8653101c1e75f",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfaryn/no-virtualize.html#paragraph-1": {
       "source": "Only meaningful inside a lambda whose enclosing method is selected for virtualization and only when follow-virtualization is enabled. Elsewhere it is an inert call that Obfaryn still strips.",
       "sourceHash": "a54ab17b78aac100026146a0694f1a081858d08ac1cd2fee3a75805d58c69867",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfuscation-bundle/index.html#paragraph-0": {
@@ -521,7 +516,6 @@
       "source": "Explicitly selects the annotated class or method for Obfaryn virtualization.",
       "sourceHash": "055a0e9cc8bf5e880e76fa478b740ae7776f77e1c9f472c4347af3565667b804",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/index.html#paragraph-2": {
@@ -587,7 +581,6 @@
       "source": "Identity of the com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize marker call: the per-lambda opt-out from follow-virtualization. A lambda body containing this invocation is kept out of virtualization even when its enclosing method is selected, and the call is stripped from output so no reference to the marker survives.",
       "sourceHash": "81667b2487c2bba44724ef28c17386eec07e880a399f51ec9c1556cc4b0d72df",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/index.html#paragraph-0": {
@@ -639,7 +632,6 @@
       "source": "Rejects incompatible annotations on each class, method, or field independently.",
       "sourceHash": "adf336c2cc8b3366d7f1014f61524d055aa3d327a073cde8cc7bd9f723aaef79",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.annotation/-obfuscation-annotation-policy/skip-body.html#paragraph-0": {
@@ -3151,7 +3143,6 @@
       "source": "Virtualization of the injected runtime decoders themselves (OSS-1).",
       "sourceHash": "70428dadaeb4e3a73e5c2b87ec0eee1316a9133e1dda5cf9c4c5c32d18464715",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-i-n-t-e-g-e-r_-a-r-i-t-h-m-e-t-i-c.html#paragraph-0": {
@@ -3261,7 +3252,6 @@
       "source": "Method-body virtualization.",
       "sourceHash": "f75997dd92c6276d7f23958a6552016974463f6061a0d43d0cd418cd89c27661",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-2": {
@@ -12107,6 +12097,15 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/diversify-codecs.html#paragraph-0": {
+      "source": "Draw one codec per class from the built-in set (this ZXQOBFARYN0QXZ plus the other bundled codecs) instead of using one codec for the whole archive, so a single reimplemented decoder no longer covers every class. Baseline diversity only; off by default.",
+      "sourceHash": "807e9bbf26628a154a189bbb232ff7e54baf27c95d98c7446bd7b0d660494a0e",
+      "protectedNodes": [
+        "<a href=\"strategy.html\">strategy</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/externalize.html#paragraph-0": {
       "source": "Store encrypted payloads in one archive resource read at run time instead of inline constant-pool entries. Applies only when string encryption is enabled; off by default.",
       "sourceHash": "3a9611cb7b3a96a5775ece3cb4410edd5b302a9a75f622694fbea176af2d9bd6",
@@ -12122,17 +12121,26 @@
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/index.html#paragraph-1": {
+      "source": "Draw one codec per class from the built-in set (this ZXQOBFARYN0QXZ plus the other bundled codecs) instead of using one codec for the whole archive, so a single reimplemented decoder no longer covers every class. Baseline diversity only; off by default.",
+      "sourceHash": "807e9bbf26628a154a189bbb232ff7e54baf27c95d98c7446bd7b0d660494a0e",
+      "protectedNodes": [
+        "<a href=\"strategy.html\">strategy</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/index.html#paragraph-2": {
       "source": "Store encrypted payloads in one archive resource read at run time instead of inline constant-pool entries. Applies only when string encryption is enabled; off by default.",
       "sourceHash": "3a9611cb7b3a96a5775ece3cb4410edd5b302a9a75f622694fbea176af2d9bd6",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/index.html#paragraph-2": {
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/index.html#paragraph-3": {
       "source": "Null uses the shared generator controlled by ZXQOBFARYN0QXZ.",
       "sourceHash": "b00606aa91a3d1796057c6f66b403175b36b9d3f60b8996806a09a7b7369ba20",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">obfaryn.seed</code>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/random.html#paragraph-0": {
@@ -15168,7 +15176,6 @@
       "source": "OSS-1: virtualizes the injected runtime decoder itself, so the plain, reversible decode routine is no longer present in the shipped bytecode — a tool that recovers values by lifting or emulating the shipped decoder meets a virtual program instead. With the built-in open-source codec this alone does not defeat static recovery (the decode algorithm is public and the per-site key material stays at the call sites); its protective value is realized with a non-public codec and key/tweak hiding.",
       "sourceHash": "7dc3f5c7392d2682f516a6bfacc54d3b126591164d12f2d21d0ef6fd8697b7b5",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-decoder-virtualization-transformer/index.html#paragraph-1": {
@@ -15649,7 +15656,6 @@
       "source": "Replaces eligible selected methods with wrappers that execute encoded virtual programs.",
       "sourceHash": "700ed85c13e2bf1ae9230704a31dda3256f06b6ec5d3f330aeb6d7e5d22c7060",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-chained-keys/index.html#paragraph-0": {
@@ -15864,6 +15870,16 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/diversify-string-codecs.html#paragraph-0": {
+      "source": "When true (and ZXQOBFARYN0QXZ is on), each class is encrypted with one codec drawn per class from the bundled set (ZXQOBFARYN1QXZ plus the other built-in codecs), instead of one codec for the whole archive. A static attack that reimplements one decoder no longer covers every class; the analyst must handle each class's scheme or run the per-class decoder. Baseline (OSS) diversity only -- it does not remove the per-class decoder oracle. Off keeps the single-codec path, byte-identical to builds without the option.",
+      "sourceHash": "dea70f93c705a1452fad7a84c0ba14ca8cd7b9378d1a2fba2461310d425482c9",
+      "protectedNodes": [
+        "<a href=\"-obfuscation-config.html\">stringEncryption</a>",
+        "<a href=\"-obfuscation-config.html\">stringEncryptionStrategy</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/effective-control-flow-mode.html#paragraph-0": {
       "source": "Final run mode before per-method policy; NONE prevents registration of the control-flow pass.",
       "sourceHash": "02149f3f963baf87a0747c9e5b42c7c5d39bf4db2b37b83d21e2815bb92dc383",
@@ -15896,42 +15912,51 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-10": {
+      "source": "When true (and ZXQOBFARYN0QXZ is on), each class is encrypted with one codec drawn per class from the bundled set (ZXQOBFARYN1QXZ plus the other built-in codecs), instead of one codec for the whole archive. A static attack that reimplements one decoder no longer covers every class; the analyst must handle each class's scheme or run the per-class decoder. Baseline (OSS) diversity only -- it does not remove the per-class decoder oracle. Off keeps the single-codec path, byte-identical to builds without the option.",
+      "sourceHash": "dea70f93c705a1452fad7a84c0ba14ca8cd7b9378d1a2fba2461310d425482c9",
+      "protectedNodes": [
+        "<a href=\"-obfuscation-config.html\">stringEncryption</a>",
+        "<a href=\"-obfuscation-config.html\">stringEncryptionStrategy</a>"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-11": {
       "source": "Analyze and transform in memory without writing a JAR or mapping.",
       "sourceHash": "3ec4fb736213b035cc0ef8e835b8d168e791168e4df46b8b7f48913cb06ac465",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-11": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-12": {
       "source": "Final run mode before per-method policy; NONE prevents registration of the control-flow pass.",
       "sourceHash": "02149f3f963baf87a0747c9e5b42c7c5d39bf4db2b37b83d21e2815bb92dc383",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-12": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-13": {
       "source": "Full-match class regexes hiding classes from ordinary passes and keeping their names and members; the renaming pass still rewrites references inside these classes.",
       "sourceHash": "aeb22c8fe61d0e9c9dee8234f213e8c8469993c895baae2183df83f3c6375572",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-13": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-14": {
       "source": "Full-match class regexes suppressing name changes only.",
       "sourceHash": "5c6e237a6dc1ab58346f65a83491a84180dc056d3e104b922bcea9e577d1c5ac",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-14": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-15": {
       "source": "Full-match resource-path regexes suppressing resource transformations.",
       "sourceHash": "7d91682eefd235f6ab6646a2ccc2d0fa349d7e5cad4497ffd37817af90132c63",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-15": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-16": {
       "source": "Full-match method regexes taking priority over selection.",
       "sourceHash": "17c7132669b8646dafb0754ce69e33ffcb61ea1974c15243c85c3bd919ab49c1",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-16": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-17": {
       "source": "Opt-in, experimental: also warn (without keeping anything) when a ZXQOBFARYN0QXZ / ZXQOBFARYN1QXZ name is built dynamically yet carries a constant application-package fragment. A heuristic with possible false positives; off by default.",
       "sourceHash": "89210e976522c22eb3d11818e8d076af221c258a3e1dda62e76b4843e7bbb75b",
       "protectedNodes": [
@@ -15940,7 +15965,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-17": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-18": {
       "source": "Store selected numeric constants in that same archive resource, read at run time by offset, instead of replacing them with arithmetic expressions. Applies only when ZXQOBFARYN0QXZ is enabled; off by default and byte-identical to arithmetic obfuscation when off.",
       "sourceHash": "b1a1296d386cecb9db1c63ed8b24a370ec0271f72d8b2757d146f066f3487481",
       "protectedNodes": [
@@ -15948,19 +15973,11 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-18": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-19": {
       "source": "Store encrypted string payloads in one archive resource read at run time, instead of inline constant-pool entries. Applies only when ZXQOBFARYN0QXZ is enabled; off by default and byte-identical to inline encryption when off.",
       "sourceHash": "5e3d5e630455c341137e395573368ce49997b4605dd06f870da57bd252728397",
       "protectedNodes": [
         "<a href=\"string-encryption.html\">stringEncryption</a>"
-      ],
-      "highRisk": false
-    },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-19": {
-      "source": "Move eligible renamed classes into ZXQOBFARYN0QXZ.",
-      "sourceHash": "d5207c7c40e7c8effd0246f1d695071cdba0892672f68dbcd4c13dab554abdf1",
-      "protectedNodes": [
-        "<a href=\"target-package.html\">targetPackage</a>"
       ],
       "highRisk": false
     },
@@ -15977,6 +15994,14 @@
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-20": {
+      "source": "Move eligible renamed classes into ZXQOBFARYN0QXZ.",
+      "sourceHash": "d5207c7c40e7c8effd0246f1d695071cdba0892672f68dbcd4c13dab554abdf1",
+      "protectedNodes": [
+        "<a href=\"target-package.html\">targetPackage</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-21": {
       "source": "Hoist each selected ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ literal out of its method body into a synthesized ZXQOBFARYN2QXZ field read back with a single ZXQOBFARYN3QXZ, moving the per-value obfuscation into a one-time ZXQOBFARYN4QXZ assignment instead of an inline expression. Keeps a hot, non-virtualizable method at one field read while removing the plaintext literal from its body. Applies only when ZXQOBFARYN5QXZ is enabled and takes effect only where ZXQOBFARYN6QXZ does not already store the value; off by default and byte-identical to the inline path when off.",
       "sourceHash": "dd2e8eaee36b06cb08806913a784e4748d467b1a9806e5e08984cfb7b23d73ed",
       "protectedNodes": [
@@ -15990,7 +16015,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-21": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-22": {
       "source": "Couples the integrity digest to the string-encryption key path. ZXQOBFARYN0QXZ/ZXQOBFARYN1QXZ keep today's behavior; ZXQOBFARYN2QXZ binds the key to a whole-archive digest and requires integrity keys. Bypassed under ZXQOBFARYN3QXZ. See ZXQOBFARYN4QXZ.",
       "sourceHash": "408718aec2e193cc7004dc0a8c303cb5040a395dee58a00880d9bfc05075cfc9",
       "protectedNodes": [
@@ -16002,7 +16027,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-22": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-23": {
       "source": "PKCS#8 RSA private key; requires ZXQOBFARYN0QXZ.",
       "sourceHash": "841a33d3ae4d5e9685d7186bf5bd790af5606ec1056d6d3118a62abdf91f83a9",
       "protectedNodes": [
@@ -16010,25 +16035,25 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-23": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-24": {
       "source": "X.509 RSA public key embedded in the result.",
       "sourceHash": "1b17460701dafb4ce17546a483b6de6f9b75f2a75e6e16deca47f08806b7f208",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-24": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-25": {
       "source": "Explicit class, package, method, and field keep rules.",
       "sourceHash": "c8d08fe334fc2622627bf64d278b59f2ac19fdfe8639065c7b5cf92f45ceb27e",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-25": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-26": {
       "source": "Annotation types (fully-qualified names or descriptors) never stripped from the output, overriding every strip source including the core default.",
       "sourceHash": "89bde20a327e13d0006dc514495186e3b6a3b16f4a49cd77d608a0b6ccb082d7",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-26": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-27": {
       "source": "Keep Obfaryn's own build-time policy annotations (ZXQOBFARYN0QXZ) in the output. They are stripped by default because they are ZXQOBFARYN1QXZ-retained (invisible at runtime) yet reveal in plaintext which methods were protected. A coarse toggle; ZXQOBFARYN2QXZ overrides it per annotation.",
       "sourceHash": "803d1dfc59ffbdee18e59839c87d72810c7102a91ee75b1daeec6e8363cba5e9",
       "protectedNodes": [
@@ -16038,21 +16063,15 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-27": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-28": {
       "source": "Kotlin metadata retention or removal policy.",
       "sourceHash": "6b34ce745f6da1532f5f202c9444e498a76f1fb546e46f030a9be30aff7d7538",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-28": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-29": {
       "source": "Enable direct-branch block layout changes instead of keyed dispatch.",
       "sourceHash": "0578858f077bf244a87055fac56d46a635d6ac380250e738c1871dbf71c0ae45",
-      "protectedNodes": [],
-      "highRisk": false
-    },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-29": {
-      "source": "Extract eligible numeric constant fields before obfuscation.",
-      "sourceHash": "46782afded59555ad826b401a6e1fc1bba7e06d2064814caeac850a5003f5e21",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -16063,30 +16082,36 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-30": {
+      "source": "Extract eligible numeric constant fields before obfuscation.",
+      "sourceHash": "46782afded59555ad826b401a6e1fc1bba7e06d2064814caeac850a5003f5e21",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-31": {
       "source": "Transform eligible numeric constants.",
       "sourceHash": "6a34d6bf6da1c6b8e36546e8ea7d6d7f34813b2a9b25254023eb188acae6ca1e",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-31": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-32": {
       "source": "Optional number-specific generator; defaults to the run's seeded generator.",
       "sourceHash": "2f1c2ea0ef133c0fba48ce17e840b664f372d7757b7aa7d3c33b1633bef576c5",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-32": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-33": {
       "source": "Numeric target selection after body policy checks.",
       "sourceHash": "c5b5ed6be04615995eb58e6d73d7f5a32f5af4dfe8069e1c66df9afd0b54ac03",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-33": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-34": {
       "source": "Typed numeric expression generation.",
       "sourceHash": "6b46720041a80fb477342cc32c552415280e926efb2015294282ac3bf61b4c55",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-34": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-35": {
       "source": "Platform ID, or ZXQOBFARYN0QXZ for detection.",
       "sourceHash": "a064978d4e4234901b560d1182cb51e990807a83a608c774a343ed051af070af",
       "protectedNodes": [
@@ -16094,35 +16119,29 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-35": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-36": {
       "source": "Additional keep and virtualization policy rules for this run.",
       "sourceHash": "9c598ce57b7bfad2ffb55ce4190415df7a0729c15edd6919b1f782b7003ae144",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-36": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-37": {
       "source": "String options passed to platform contributions, configuration, and entrypoint discovery.",
       "sourceHash": "c32ea308790b083406cb2aec378b91a2a9be42c33deadbac72fd7a48efa05bd7",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-37": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-38": {
       "source": "STRONG enables control flow and output checks, and writes an eligibility report. Virtualization requires explicit selection regardless of protection level.",
       "sourceHash": "42a604a5cda64d2d575f18dc929298f2e14f3fb9928f4d49ece000589349c637",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-38": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-39": {
       "source": "Recalculate StackMap frames; also forced by control flow or selected virtualization. Unresolved required types cause failure during output generation.",
       "sourceHash": "57c39e93a0ccdba86fa12c5891e1c08cd265bd6febd7f3fbdb2d454420f355d3",
       "protectedNodes": [],
       "highRisk": true
-    },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-39": {
-      "source": "Enable conservative class renaming.",
-      "sourceHash": "f906178fe6cfb63c5ecacbf346fcfef28ca9ba29b9ed15b81984292dd08ed04d",
-      "protectedNodes": [],
-      "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-4": {
       "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on ZXQOBFARYN0QXZ. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run. See apply-mapping.md.",
@@ -16133,24 +16152,30 @@
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-40": {
+      "source": "Enable conservative class renaming.",
+      "sourceHash": "f906178fe6cfb63c5ecacbf346fcfef28ca9ba29b9ed15b81984292dd08ed04d",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-41": {
       "source": "Enable eligible field renaming.",
       "sourceHash": "a79c60d70a95fa3b5e3527a4717cc8bd05473cb39d12f3a3baded3d347dd7d7e",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-41": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-42": {
       "source": "Enable method-family and private/static method renaming.",
       "sourceHash": "82089a4f43eafd9f3257150d1c12f45878dde4db704702ff64680422136f818f",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-42": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-43": {
       "source": "Write deterministic JAR entry ordering and timestamps.",
       "sourceHash": "05ca183621efc46d22c1ae3b8d81e2446476bd341a72065dcbd47e14089071e7",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-43": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-44": {
       "source": "Regexes (over original ZXQOBFARYN0QXZ identities) that must each match at least one selected, eligible method, or the build fails. A guardrail against a core method silently dropping out of virtualization when a selector pattern is renamed/removed or a ZXQOBFARYN1QXZ annotation is deleted. Empty by default and has no effect when empty.",
       "sourceHash": "db78ea48e0eeb956932f3c5d7602b9bee9d8f15c00310812309c2a7c95b74c04",
       "protectedNodes": [
@@ -16159,13 +16184,13 @@
       ],
       "highRisk": true
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-44": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-45": {
       "source": "Optional random seed; identical input, settings, seed, and tool version are reproducible.",
       "sourceHash": "62d3b312ead88aff4edebd3390f6582de394ec3b2797880d381694bee66f93bf",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-45": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-46": {
       "source": "Disperse a shipped decryption-key resource across several shards (no single key resource) and let a provider bind the key to runtime context. ZXQOBFARYN0QXZ is byte-identical. The standard pipeline ships no key resource, so it is a seam for provider codecs (e.g. paid-tier ZXQOBFARYN1QXZ) via ZXQOBFARYN2QXZ.",
       "sourceHash": "c128ad16de64713970cb1698e00f717df429a67ddf9554cf87a9af3212457f8c",
       "protectedNodes": [
@@ -16175,27 +16200,21 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-46": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-47": {
       "source": "Extract eligible string constant fields before encryption.",
       "sourceHash": "a9e12262c651f17f516b6231f5c74acaf4290ab3e6be63d6ae9b88293412901a",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-47": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-48": {
       "source": "Encrypt eligible string literals.",
       "sourceHash": "db11477a2d780118bba59a3c79dc3f2246f313a817ef14e0a3fa4a5907b91903",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-48": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-49": {
       "source": "Paired string encryption and runtime decoder generation.",
       "sourceHash": "8d4e5d2a3d8cf614a098a7fcf2cb9ff4f2e4a80f1e68ab1a26f39b2d0b927638",
-      "protectedNodes": [],
-      "highRisk": false
-    },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-49": {
-      "source": "Optional string-specific generator; defaults to the run's seeded generator.",
-      "sourceHash": "813ab77a248a9bcb20d3b687c04ce5c89666ded8118996785dc312b8793f56f1",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -16206,6 +16225,12 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-50": {
+      "source": "Optional string-specific generator; defaults to the run's seeded generator.",
+      "sourceHash": "813ab77a248a9bcb20d3b687c04ce5c89666ded8118996785dc312b8793f56f1",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-51": {
       "source": "Additional annotation types (fully-qualified names or descriptors) stripped from the output. An entry listed in both ZXQOBFARYN0QXZ and this is rejected.",
       "sourceHash": "ba7438f264186702351fe9cd4b35e287da60857c3b2ddfb3f1dda8f1a599f92d",
       "protectedNodes": [
@@ -16213,7 +16238,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-51": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-52": {
       "source": "Rewrite a Kotlin ZXQOBFARYN0QXZ's synthetic ZXQOBFARYN1QXZ so its ZXQOBFARYN2QXZ recipe keeps only argument markers, dropping the original class- and field-name labels that otherwise survive renaming as plaintext. Field values still render (no separators); opt-in; keep classes whose ZXQOBFARYN3QXZ text is parsed at runtime.",
       "sourceHash": "dfbff0abf9ebf4c4bcc322da3d481821a22c8f9649a77acf736ccc3c0bfb2f15",
       "protectedNodes": [
@@ -16224,19 +16249,19 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-52": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-53": {
       "source": "Remove line numbers, source names, and local variable debug data.",
       "sourceHash": "5ad9de0fa4a876dc44e67501346287c0468c20d590d49cdc542c3916c705740c",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-53": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-54": {
       "source": "Remove generic signature attributes.",
       "sourceHash": "dade60c3133781797c7f51b20f76cf3cd443a52105db5b1df961e16cbe8db77c",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-54": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-55": {
       "source": "Legacy switch to strip Kotlin metadata throughout the JAR; prefer ZXQOBFARYN0QXZ for new callers.",
       "sourceHash": "5bc8daa5b2aef9b80df4b4fb26eb4183fe1b5037f9a8499a75b0c388d7c3134c",
       "protectedNodes": [
@@ -16244,13 +16269,13 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-55": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-56": {
       "source": "Remove method parameter-name metadata.",
       "sourceHash": "b2a20dc50901fd9373246fbccb73f6dc64b2082f75f3f1e9f1d1d52165395b9b",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-56": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-57": {
       "source": "Blank the name/message strings baked into ZXQOBFARYN0QXZ null checks and lateinit access errors, so original parameter, expression and property names stop leaking as plaintext. Opt-in; keep classes that reflect on these exception messages.",
       "sourceHash": "5714080dab58e79cd92ad729825b242b8946ab72875d15c24efa147b39394b77",
       "protectedNodes": [
@@ -16258,7 +16283,7 @@
       ],
       "highRisk": true
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-57": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-58": {
       "source": "Destination for eligible classes when ZXQOBFARYN0QXZ is enabled.",
       "sourceHash": "537d95b989fc4103908b59b0ba35e1b3b90519d4e9a1db641e2414bc756d1a94",
       "protectedNodes": [
@@ -16266,15 +16291,9 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-58": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-59": {
       "source": "Validate emitted classes with ASM.",
       "sourceHash": "6e3ee377d761acf5b9634b675c40a7ba4053a18ecb5632525ddc00c0cdbb85a8",
-      "protectedNodes": [],
-      "highRisk": false
-    },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-59": {
-      "source": "Produce analysis without writing transformed artifacts.",
-      "sourceHash": "ee96a91f5099a0c9ad74993ba0f002df45f3e72a45b65ba1e52e88b0b4ccc1e7",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -16289,6 +16308,12 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-60": {
+      "source": "Produce analysis without writing transformed artifacts.",
+      "sourceHash": "ee96a91f5099a0c9ad74993ba0f002df45f3e72a45b65ba1e52e88b0b4ccc1e7",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-61": {
       "source": "Legacy selection mode; prefer ZXQOBFARYN0QXZ.",
       "sourceHash": "c897996842538e312958c673c553e086687ce15d1b9aaceaf9e894d029cd059c",
       "protectedNodes": [
@@ -16296,31 +16321,31 @@
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-61": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-62": {
       "source": "Optional JSON eligibility-report destination.",
       "sourceHash": "b94b2dbbb3972636c9064aab2ef321a9818d98fb0b8b14cb83b241b35d3b1542",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-62": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-63": {
       "source": "Maximum methods per same-package runtime group; must be positive.",
       "sourceHash": "32aa390fe6dd7ed7e10c4573d92a2da0b7dc932800ffd0822a8e2c058ae430aa",
       "protectedNodes": [],
       "highRisk": true
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-63": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-64": {
       "source": "Strict failure, eligible-only conversion, or analysis-only mode.",
       "sourceHash": "83e7fc5145752351f8a1597fead9fc7c188df07d5f876828e7cf8eadaf64458a",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-64": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-65": {
       "source": "Virtualize the injected runtime decoder itself, so the plain, reversible decode routine is no longer present in the shipped bytecode — a tool that recovers values by lifting or emulating the shipped decoder meets a virtual program instead. With the built-in open-source codec this alone does not defeat static recovery (the algorithm is public and the per-site key material stays at the call sites); its value is realized with a non-public codec and key/tweak hiding. v1 covers the per-class string decryptor; its existing per-site cache means the interpreter runs only on the first access of each string site, so steady-state cost is unchanged. Requires string encryption; off by default and byte-identical when off.",
       "sourceHash": "dbe5e0bfb7443f4f623abd654b9df6fd6b4a610f4e90046c82dabb050b031543",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-65": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-66": {
       "source": "Also virtualize the synthetic bodies of lambdas and SAM conversions created inside a selected method, found by owner analysis over original identities (the ZXQOBFARYN0QXZ implementation handle and ZXQOBFARYN1QXZ-tagged synthetic classes), transitively. This seals logic written inline in a lambda without hand-extracting it to a named method. A lambda is left alone when its enclosing method is not selected (so ZXQOBFARYN2QXZ/ZXQOBFARYN3QXZ propagate), when it carries a user exclusion, or when its body calls ZXQOBFARYN4QXZ — the per-lambda opt-out, stripped from output. Off by default; requires virtualization to be enabled.",
       "sourceHash": "a1085955517b58c90b54d7721ddcc06f12a7db14dd2e513495a2f6206bfc2ab7",
       "protectedNodes": [
@@ -16330,10 +16355,9 @@
         "<code class=\"lang-kotlin\">@NoVirtualize</code>",
         "<code class=\"lang-kotlin\">com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-66": {
+    "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-67": {
       "source": "Full-match method regexes selecting interpreter conversion.",
       "sourceHash": "5f3981030b27a8563eae7d69a2ce53d5201a9ee1c5c636160e1eeae7f9194c11",
       "protectedNodes": [],
@@ -18018,7 +18042,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">owner.name(descriptor)</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-0": {
@@ -18039,7 +18062,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">owner.name(descriptor)</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/index.html#paragraph-0": {
