@@ -25,11 +25,17 @@ def release_version():
     return '0.0.0-SNAPSHOT'
 
 
-def run(args, cwd=ROOT, timeout=180):
-    result = subprocess.run(list(map(str, args)), cwd=cwd, capture_output=True, text=True, timeout=timeout)
+def run(args, cwd=ROOT, timeout=180, env=None):
+    result = subprocess.run(list(map(str, args)), cwd=cwd, capture_output=True, text=True,
+                            timeout=timeout, env=env)
     if result.returncode:
         raise RuntimeError(f'Command failed: {args}\n{result.stdout}{result.stderr}')
     return result.stdout.strip()
+
+
+# Resolve the fixture's Gradle dependencies into an isolated user home (gitignored) so this check
+# never writes into the developer's ~/.gradle. Override with $OBFARYN_COMPAT_GRADLE_HOME.
+GRADLE_HOME = Path(os.environ.get('OBFARYN_COMPAT_GRADLE_HOME', str(ROOT / 'build/compat-gradle-home')))
 
 
 def write(path, content):
@@ -140,7 +146,10 @@ public class Application {
   }
 }
 ''')
-        run([ROOT / 'gradlew', '-p', work, '--no-daemon', 'jar', 'copyRuntimeClasspath'], timeout=300)
+        GRADLE_HOME.mkdir(parents=True, exist_ok=True)
+        run([ROOT / 'gradlew', '-p', work, '--no-daemon', '-g', GRADLE_HOME,
+             'jar', 'copyRuntimeClasspath'], timeout=300,
+            env=dict(os.environ, GRADLE_USER_HOME=str(GRADLE_HOME)))
         original = work / 'build/libs/obfaryn-spring-runtime-fixture.jar'
         dependencies = sorted((work / 'build/runtime').glob('*.jar'))
         classpath = os.pathsep.join(map(str, dependencies))

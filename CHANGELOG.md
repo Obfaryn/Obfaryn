@@ -83,6 +83,12 @@ changes made after the latest such tag.
   no-case switch to the equivalent `POP; GOTO default` before rearranging or flattening. Non-degenerate
   switches (one or more cases) were unaffected.
 
+### Changed
+
+- `scripts/verify-springboot-runtime.py` now resolves its Spring Boot fixture dependencies into the
+  isolated Gradle user home (`build/compat-gradle-home`, override with `$OBFARYN_COMPAT_GRADLE_HOME`),
+  matching the other framework runtime checks, so it no longer writes into `~/.gradle`.
+
 ## [1.14.1]
 
 ### Added
