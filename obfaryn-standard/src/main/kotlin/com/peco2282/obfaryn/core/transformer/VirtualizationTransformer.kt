@@ -53,24 +53,37 @@ class VirtualizationTransformer(patterns: List<String>, private val random: Rand
   private var lastWarnings: List<String> = emptyList()
   private var lastOversize = 0
   private var lastSkips: List<VirtualizationSkip> = emptyList()
+  // How many methods the selectors matched (before and after eligibility) on the most recent
+  // transform(), surfaced as report metrics so a build can see "selector matched N, M eligible"
+  // in --transformation-report even when the count is non-zero (the zero case already warns).
+  private var lastSelectorMatched = 0
+  private var lastSelectorEligible = 0
 
   // Structured record of the most recent transform()'s build-time skips, so callers (e.g. the
   // Obfuscator writing the virtualization JSON report) can surface them alongside the analysis.
   val oversizeSkips: List<VirtualizationSkip> get() = lastSkips
 
-  override fun report(): TransformerReport = TransformerReport(
-    id,
-    metrics = if (lastOversize > 0) mapOf("oversizeSkipped" to lastOversize.toLong()) else emptyMap(),
-    warnings = lastWarnings,
-  )
+  override fun report(): TransformerReport {
+    val metrics = linkedMapOf<String, Long>()
+    if (lastSelectorMatched > 0) {
+      metrics["selectorMatched"] = lastSelectorMatched.toLong()
+      metrics["selectorEligible"] = lastSelectorEligible.toLong()
+    }
+    if (lastOversize > 0) metrics["oversizeSkipped"] = lastOversize.toLong()
+    return TransformerReport(id, metrics = metrics, warnings = lastWarnings)
+  }
 
   override fun transform(context: ObfuscationContext) {
     lastWarnings = emptyList()
     lastOversize = 0
     lastSkips = emptyList()
+    lastSelectorMatched = 0
+    lastSelectorEligible = 0
     val oversize = mutableListOf<VirtualizationSkip>()
     val analysis = VirtualizationAnalyzer(selectors.map { it.pattern }, exclusions.map { it.pattern }, exactExclusions, followLambdas)
       .analyze(context.classes.values)
+    lastSelectorMatched = analysis.methods.count { it.selected }
+    lastSelectorEligible = analysis.methods.count { it.selected && it.eligible }
     analysis.requireEligible(mode)
     if (mode == VirtualizationSelectionMode.ANALYZE_ONLY) return
     // Follow-selection decided opt-outs from the still-present markers; now remove every marker call

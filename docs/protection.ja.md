@@ -219,6 +219,8 @@ prelink は組み込みの呼び出し間接化方式のみを対象とします
 
 schema version 2 では各行に 2 つのフィールドを追加します。`growthPercent` は `outputInstructions * 100 / inputInstructions` で、成長元の入力本体が無い場合（生成補助メソッドや初期化子）は `-1` です。`appliedConstraints` はそのメソッドに実際に適用された構造予算（`maxInputInstructions`、`maxInputBranches`、`maxAddedInstructions`、`maxGrowthPercent`、`growthAllowanceInstructions`、`maxOutputCodeBytes`。未設定の任意上限は `null`）で、本体予算を持たないパスでは `null` です。version 2 は後方互換の追加で、version 1 の各フィールドは名称も意味も不変のため、それらだけを読む利用側は影響を受けません。`growthPercent` と `appliedConstraints` を拒否理由と併せて使うことで、予算解決を再構築せずに各メソッドが上限へどれだけ近づいたかを定量化できます。
 
+各行とは別に、実行された各パスは `metrics` マップを持ちます。virtualization パスではこれに `selectorMatched`(`--virtualize-method` セレクタが適格判定の前に一致させたメソッド数)と `selectorEligible`(そのうち実際に仮想化可能だった数)が含まれ、一致数が非ゼロのときだけ現れます。これにより、ビルドログを賑やかにすることなく「セレクタが N 件に一致、うち M 件が適格」という形でセレクタが意図したメソッドに届いたかを確認できます。一致ゼロの場合は既に警告として表出します。
+
 ### 生成ヘルパーと出力先の検査
 
 予算管理されたパスが別クラスとして注入した補助メソッドも、詳細レポートに
