@@ -65,8 +65,12 @@ class StandardPackage internal constructor(
         .distinctBy { it::class }
     else null
     val strings = StringEncryptionTransformer(
-      config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain, codecPool)
-      .also { it.constantStore = constantStore?.takeIf { externalStrings }; it.decoderTargets = decoderTargets }
+      config.stringRandom ?: random, config.stringEncryptionStrategy, keySeedSource, context.keyChain)
+      .also {
+        it.codecPool = codecPool
+        it.constantStore = constantStore?.takeIf { externalStrings }
+        it.decoderTargets = decoderTargets
+      }
     val numbers = NumberObfuscationTransformer(config.numberRandom ?: random, config.numberStrategy, config.numberSelector)
       .also {
         it.constantStore = constantStore?.takeIf { externalNumbers }

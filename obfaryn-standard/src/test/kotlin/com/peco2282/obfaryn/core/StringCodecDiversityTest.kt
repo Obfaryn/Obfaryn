@@ -61,7 +61,7 @@ class StringCodecDiversityTest {
     val nodes = (0 until 16).map { classWithSecret(it) }
     val ctx = ObfuscationContext(LinkedHashMap(nodes.associateBy { it.name }), linkedMapOf())
     val pool = listOf(RollingStringEncryptionCodec(), XorStringEncryptionCodec())
-    StringEncryptionTransformer(Random(1), codecPool = pool).transform(ctx)
+    StringEncryptionTransformer(Random(1)).also { it.codecPool = pool }.transform(ctx)
 
     // No plaintext secret survives as a readable constant.
     val constants = ctx.classes.values.flatMap { owner ->

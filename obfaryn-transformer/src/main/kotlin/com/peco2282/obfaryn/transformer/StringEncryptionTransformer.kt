@@ -29,17 +29,6 @@ class StringEncryptionTransformer(
    * (byte-identical output).
    */
   private val keyChain: KeyChainMixer? = null,
-  /**
-   * When non-empty, each class picks one codec from this pool (via [random]) and uses it for both
-   * [StringEncryptionCodec.encrypt] of its literals and the single [StringEncryptionCodec.generateDecryptor]
-   * it emits, so the decode scheme varies from class to class within one archive. A static attack that
-   * recognizes one codec and reimplements its decoder once no longer covers every class -- the analyst
-   * must handle each class's scheme or fall back to running the per-class decoder. (Oracle removal and
-   * per-site variance are a separate, stronger layer; this is the baseline diversity knob.) Null or
-   * empty (the default) uses [codec] for every class, so output stays byte-identical to builds without
-   * the option. All pooled codecs must satisfy the [StringEncryptionCodec] round-trip invariant.
-   */
-  private val codecPool: List<StringEncryptionCodec>? = null,
 ) : Transformer {
   override val isolatedBodyFeature = BodyFeature.STRINGS
   override val transformedCount: Int get() = count
@@ -71,6 +60,19 @@ class StringEncryptionTransformer(
    * and keeps the original behavior exactly.
    */
   var decoderTargets: MutableSet<String>? = null
+
+  /**
+   * When non-empty, each class picks one codec from this pool (via [random]) and uses it for both
+   * [StringEncryptionCodec.encrypt] of its literals and the single [StringEncryptionCodec.generateDecryptor]
+   * it emits, so the decode scheme varies from class to class within one archive. A static attack that
+   * recognizes one codec and reimplements its decoder once no longer covers every class -- the analyst
+   * must handle each class's scheme or fall back to running the per-class decoder. (Oracle removal and
+   * per-site variance are a separate, stronger layer; this is the baseline diversity knob.) Null or
+   * empty (the default) uses [codec] for every class, so output stays byte-identical to builds without
+   * the option. All pooled codecs must satisfy the [StringEncryptionCodec] round-trip invariant. Set
+   * once before [transform]; not thread-safe.
+   */
+  var codecPool: List<StringEncryptionCodec>? = null
 
   override fun skipReason(context: ObfuscationContext, owner: ClassNode,
     method: MethodNode): String = when {

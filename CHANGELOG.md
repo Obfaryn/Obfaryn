@@ -25,6 +25,18 @@ changes made after the latest such tag.
   `--keep-annotation` (an explicit keep overrides a bundle strip). The default `strip = false` keeps
   the previous behavior. Adding the element does not change any existing bundle.
 
+### Fixed
+
+- Restored the public constructor compatibility of `obfaryn-transformer`'s `StringEncryptionTransformer`.
+  The 1.14.0 string-codec-diversity work added a `codecPool` parameter to the primary constructor,
+  which changed the JVM constructor descriptor and dropped the previously published
+  `(java.util.Random, StringEncryptionCodec, KeySeedSource, KeyChainMixer)` form — a binary-incompatible
+  change to the documented external-provider SPI that broke consumers compiled against it with
+  `NoSuchMethodError`. `codecPool` is now a settable `var` property (like the existing `constantStore`
+  and `decoderTargets`) instead of a constructor parameter, so the prior constructor is available again.
+  Enabling `--diversify-string-codecs` still draws one codec per class exactly as before, and output is
+  unchanged when the option is off.
+
 ## [1.14.0]
 
 ### Added
