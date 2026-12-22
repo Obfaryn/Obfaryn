@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.14.1]
+
 ### Added
 
 - `@ObfuscationBundle(strip = true)` — a bundle (composite annotation) can now ask Obfaryn to remove
