@@ -45,6 +45,11 @@ internal class AbiDiffCommand : Callable<Int> {
   @Option(names = ["--json"], description = ["Emit the result as JSON instead of text."])
   var json: Boolean = false
 
+  @Option(names = ["--consumer"], paramLabel = "JAR",
+    description = ["A JAR compiled against the old surface; report its references the new JAR would " +
+      "break (the transitive impact). Repeatable. Does not change the exit code."])
+  var consumers: List<Path> = emptyList()
+
   @Parameters(index = "0", paramLabel = "NEW-JAR",
     description = ["The current output JAR to check against the baseline."])
   lateinit var current: Path
@@ -88,6 +93,17 @@ internal class AbiDiffCommand : Callable<Int> {
     val pureAdded = added.filter { it.key() !in changedToKeys }
 
     val breaking = pureRemoved.isNotEmpty() || changed.isNotEmpty()
+
+    // Transitive impact: which references in each supplied consumer JAR land on a member the new JAR
+    // removed or whose descriptor it changed (matched by the OLD key the consumer was compiled with),
+    // or on a class the new JAR dropped entirely. This refines "something broke" into "this call site
+    // breaks"; it does not change the exit code, which still gates on the producer surface alone.
+    val brokenMemberKeys = (pureRemoved.filter { it.kind != Kind.CLASS } + changed.map { it.from })
+      .mapTo(HashSet()) { it.key() }
+    val removedClassOwners = pureRemoved.filter { it.kind == Kind.CLASS }.mapTo(HashSet()) { it.owner }
+    consumers.forEach { require(Files.isRegularFile(it)) { "Consumer JAR does not exist: $it" } }
+    val consumerReports = consumers.map { it to consumerBreaks(it, brokenMemberKeys, removedClassOwners) }
+
     val out = spec.commandLine().out
     if (json) {
       fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
@@ -97,7 +113,16 @@ internal class AbiDiffCommand : Callable<Int> {
       val changedJson = changed.sortedBy { it.from.render() }.joinToString(",", "[", "]") {
         "{${q("owner")}:${q(it.from.owner)},${q("name")}:${q(it.from.name)},${q("from")}:${q(it.from.descriptor)},${q("to")}:${q(it.to.descriptor)}}"
       }
-      out.println("{${q("breaking")}:$breaking,${q("removed")}:${arr(pureRemoved)},${q("changed")}:$changedJson,${q("added")}:${arr(pureAdded)}}")
+      val consumersTail = if (consumers.isEmpty()) "" else {
+        val cj = consumerReports.joinToString(",", "[", "]") { (jar, bks) ->
+          val b = bks.sortedBy { it.consumer + it.member }.joinToString(",", "[", "]") {
+            "{${q("consumer")}:${q(it.consumer)},${q("site")}:${q(it.site)},${q("member")}:${q(it.member)},${q("reason")}:${q(it.reason)}}"
+          }
+          "{${q("jar")}:${q(jar.toString())},${q("breaks")}:$b}"
+        }
+        ",${q("consumers")}:$cj"
+      }
+      out.println("{${q("breaking")}:$breaking,${q("removed")}:${arr(pureRemoved)},${q("changed")}:$changedJson,${q("added")}:${arr(pureAdded)}$consumersTail}")
     } else {
       if (!breaking && pureAdded.isEmpty()) {
         out.println("No public API changes: a consumer built against $old can use $current unchanged.")
@@ -120,9 +145,64 @@ internal class AbiDiffCommand : Callable<Int> {
             "Keep these members' names and descriptors (e.g. --keep, or a consistent --apply-mapping) to preserve the contract."
         else "Only additive changes; the swap is binary-compatible.")
       }
+      if (consumers.isNotEmpty()) {
+        out.println()
+        out.println("Consumer impact (transitive):")
+        for ((jar, bks) in consumerReports) {
+          if (bks.isEmpty()) {
+            out.println("  $jar: no references to the removed/changed surface — binary-compatible.")
+          } else {
+            out.println("  $jar: ${bks.size} breaking reference(s) (BREAKING):")
+            bks.sortedBy { it.consumer + it.member }.forEach {
+              out.println("    ! ${it.consumer}#${it.site} -> ${it.member}  (${it.reason})")
+            }
+          }
+        }
+      }
     }
     out.flush()
     return if (breaking) 1 else 0
+  }
+
+  /** One consumer reference that the new producer JAR would fail to link. */
+  private data class Break(val consumer: String, val site: String, val member: String, val reason: String)
+
+  /**
+   * References in [consumer] that land on a producer member in [brokenMemberKeys] (a removed or
+   * descriptor-changed method/field, keyed as the consumer was compiled) or on a class in
+   * [removedClassOwners]. Reads code (method/field instructions) and the class's own supertypes.
+   */
+  private fun consumerBreaks(consumer: Path, brokenMemberKeys: Set<String>, removedClassOwners: Set<String>): List<Break> {
+    val breaks = LinkedHashSet<Break>()
+    JarFile(consumer.toFile()).use { archive ->
+      val entries = archive.entries()
+      while (entries.hasMoreElements()) {
+        val entry = entries.nextElement()
+        if (entry.isDirectory || !entry.name.endsWith(".class")) continue
+        archive.getInputStream(entry).use { stream ->
+          ClassReader(stream.readBytes()).accept(object : ClassVisitor(Opcodes.ASM9) {
+            private var owner = ""
+            override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String?, interfaces: Array<out String>?) {
+              owner = name
+              if (superName != null && superName in removedClassOwners) breaks += Break(owner, "<class>", "class $superName", "class removed")
+              interfaces?.forEach { if (it in removedClassOwners) breaks += Break(owner, "<class>", "class $it", "class removed") }
+            }
+            override fun visitMethod(access: Int, mName: String, mDesc: String, signature: String?, exceptions: Array<out String>?): MethodVisitor =
+              object : MethodVisitor(Opcodes.ASM9) {
+                override fun visitMethodInsn(opcode: Int, o: String, n: String, d: String, itf: Boolean) {
+                  if ("METHOD $o#$n $d" in brokenMemberKeys) breaks += Break(owner, "$mName$mDesc", "$o#$n$d", "removed/changed method")
+                  else if (o in removedClassOwners) breaks += Break(owner, "$mName$mDesc", "$o#$n$d", "class removed")
+                }
+                override fun visitFieldInsn(opcode: Int, o: String, n: String, d: String) {
+                  if ("FIELD $o#$n $d" in brokenMemberKeys) breaks += Break(owner, "$mName$mDesc", "$o#$n : $d", "removed/changed field")
+                  else if (o in removedClassOwners) breaks += Break(owner, "$mName$mDesc", "$o#$n : $d", "class removed")
+                }
+              }
+          }, ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+        }
+      }
+    }
+    return breaks.toList()
   }
 
   /** Collects the public/protected, non-synthetic classes, methods and fields of [jar]. */

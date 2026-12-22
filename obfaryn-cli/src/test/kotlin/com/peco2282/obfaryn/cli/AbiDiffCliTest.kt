@@ -97,4 +97,60 @@ class AbiDiffCliTest {
     assertTrue(text.contains("\"breaking\":true"), text)
     assertTrue(text.contains("\"name\":\"drop\""), text)
   }
+
+  /** Compiles [source] (referencing api.Api) against [againstClasses] and packs it into [jarName]. */
+  private fun consumerJar(jarName: String, againstClasses: Path, source: String): Path {
+    val label = jarName.removeSuffix(".jar")
+    val srcDir = dir.resolve("$label-src/con"); Files.createDirectories(srcDir)
+    srcDir.resolve("Con.java").writeText(source)
+    val classes = dir.resolve("$label-classes"); Files.createDirectories(classes)
+    assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null,
+      "--release", "8", "-cp", againstClasses.toString(), "-d", classes.toString(),
+      srcDir.resolve("Con.java").toString()))
+    val jar = dir.resolve(jarName)
+    JarOutputStream(Files.newOutputStream(jar)).use { out ->
+      out.putNextEntry(JarEntry("con/Con.class"))
+      out.write(Files.readAllBytes(classes.resolve("con/Con.class")))
+      out.closeEntry()
+    }
+    return jar
+  }
+
+  @Test fun consumerImpactFlagsOnlyReferencesToRemovedMembers() {
+    val old = jarOf("c-old.jar", base) // keep(int), drop()
+    val new = jarOf("c-new.jar", "package api;\n" +
+      "public class Api {\n" +
+      "  public int keep(int x) { return x + 1; }\n" + // drop() removed, keep() stays
+      "}\n")
+    // Consumer compiled against OLD, using both keep() (survives) and drop() (removed in new).
+    val consumer = consumerJar("c-con.jar", dir.resolve("c-old-classes"), "package con;\n" +
+      "public class Con {\n" +
+      "  public static int use() { api.Api a = new api.Api(); return a.keep(1) + a.drop().length(); }\n" +
+      "}\n")
+
+    val (status, text) = run("abi-diff", "--old", old.toString(), "--consumer", consumer.toString(), new.toString())
+    assertEquals(1, status, text) // exit still gates on the producer surface (drop removed)
+    assertTrue(text.contains("Consumer impact"), text)
+    // The drop() call site is flagged as a break...
+    assertTrue(Regex("(?s)con/Con#use.*drop.*removed/changed method").containsMatchIn(text), text)
+    // ...but the surviving keep() reference is not.
+    assertFalse(Regex("->\\s*api/Api#keep").containsMatchIn(text), text)
+
+    val (_, jsonText) = run("abi-diff", "--old", old.toString(), "--consumer", consumer.toString(), "--json", new.toString())
+    assertTrue(jsonText.contains("\"consumers\":[{"), jsonText)
+    assertTrue(jsonText.contains("\"member\":\"api/Api#drop()Ljava/lang/String;\""), jsonText)
+  }
+
+  @Test fun consumerWithNoBrokenReferencesIsReportedCompatible() {
+    val old = jarOf("cc-old.jar", base)
+    val new = jarOf("cc-new.jar", "package api;\n" +
+      "public class Api {\n" +
+      "  public int keep(int x) { return x + 1; }\n" +
+      "}\n")
+    val consumer = consumerJar("cc-con.jar", dir.resolve("cc-old-classes"), "package con;\n" +
+      "public class Con { public static int use() { return new api.Api().keep(5); } }\n")
+    val (status, text) = run("abi-diff", "--old", old.toString(), "--consumer", consumer.toString(), new.toString())
+    assertEquals(1, status, text) // producer still breaking (drop removed), but this consumer is clean
+    assertTrue(Regex("(?s)Consumer impact.*cc-con\\.jar: no references").containsMatchIn(text), text)
+  }
 }

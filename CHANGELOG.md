@@ -12,6 +12,17 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- `obfaryn abi-diff --consumer JAR` (repeatable) extends the two-JAR surface diff to **transitive
+  impact**: each consumer JAR's own references are scanned, and the ones that land on a member the new
+  JAR removed or whose descriptor it changed (matched by the old key the consumer was compiled
+  against), or on a class the new JAR dropped, are reported as breaking call sites with their
+  enclosing consumer method — so "the surface changed" becomes "this downstream artifact's call to X
+  breaks". A consumer that references none of the changed surface is reported binary-compatible.
+  `--consumer` refines the report (text and `--json`) only; the exit code still gates on the producer
+  surface. Reads the consumer JARs only.
+
 ## [1.14.1]
 
 ### Added
