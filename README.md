@@ -835,6 +835,8 @@ annotation class SecureHot
 
 The bundle declaration must be in the input or on the classpath and retained in bytecode (`BINARY`/`RUNTIME`). Expansion is opt-in (only `@ObfuscationBundle`-marked annotations expand), carries fixed argument values, recurses into nested bundles, and lets an annotation written directly on a declaration win over the same one a bundle contributes. A bundle only composes annotations a pass already understands; it does not create new transformation behavior.
 
+A composite is an ordinary user annotation, so by default its own usage rides through to the output (unlike Obfaryn's own policy annotations). Declare `@ObfuscationBundle(strip = true)` to have Obfaryn remove, from the shipped artifact, everything that bundle contributed to each node — the composite usage itself and the annotations it expanded into — after expansion and resolution have read them, leaving no map of which members you marked. Annotations you wrote directly on a node are untouched. Removal is by descriptor and output-wide, so a non-Obfaryn annotation a `strip = true` bundle carries is removed wherever it appears; keep such a type elsewhere with `--keep-annotation` (an explicit keep overrides a bundle strip). The default `strip = false` keeps the composite.
+
 ```kotlin
 @HotPath
 fun monitorEntities() { /* frequently called: keep JVM bytecode */ }

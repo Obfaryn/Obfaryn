@@ -12,6 +12,19 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- `@ObfuscationBundle(strip = true)` — a bundle (composite annotation) can now ask Obfaryn to remove
+  itself from the shipped artifact. A composite is an ordinary user annotation, so by default its own
+  usage rides through to the output even though the Obfaryn annotations it carries are stripped;
+  marking the composite `@ObfuscationBundle(strip = true)` removes, after expansion and policy
+  resolution have read them, both the composite usage and the annotations that bundle contributed to
+  each node, so the output keeps no map of which members the author marked. Annotations written
+  directly on a node are untouched. Removal is by descriptor and output-wide, so a non-Obfaryn type a
+  stripping bundle carries is removed wherever it appears; keep such a type elsewhere with
+  `--keep-annotation` (an explicit keep overrides a bundle strip). The default `strip = false` keeps
+  the previous behavior. Adding the element does not change any existing bundle.
+
 ## [1.14.0]
 
 ### Added
