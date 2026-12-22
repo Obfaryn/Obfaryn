@@ -40,6 +40,11 @@ changes made after the latest such tag.
   find-by-id, a JPQL entity+property query) and requires each transformed plain application JAR to
   reproduce the original output. Confirms an ORM persistence layer survives the OSS strong recipe and
   the Pro provider (both `encrypt-classes` modes) with the entities kept.
+- `scripts/verify-kotlin-coroutines.py` — a networked runtime-compatibility check that builds a
+  standalone Kotlin coroutines/Flow program (suspend state machines, Flow operators, async/await
+  structured concurrency, channels) and requires each transformed plain application JAR to reproduce
+  the original aggregate, confirming the compiler's synthetic continuation machinery survives the
+  OSS strong recipe and the Pro provider (both `encrypt-classes` modes).
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
