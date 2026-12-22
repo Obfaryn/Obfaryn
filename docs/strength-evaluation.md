@@ -69,6 +69,13 @@ take an attacker N hours". It follows the precedent's method:
   and generalization to other methods are not part of the rate. Stating this is what keeps the score
   honest.
 
+For a decompiler-targeted feature, `scripts/decompiler-resilience.py` supplies one reproducible,
+version-pinned input to this axis: the recompile-recovery **drop** (baseline minus obfuscated) for
+CFR, Vineflower and Procyon over an original/obfuscated pair. It supports the structured writeup; it
+does not replace it, and it is not a strength score — it measures structured decompilers only (a
+bytecode-direct reader is out of scope), so a drop there is evidence about those tools, not proof an
+analyst is blocked.
+
 The rigor is **tiered by the claim the feature makes**:
 
 - **informational / moderate** claims: the structured recovery-cost writeup and rubric above are
