@@ -45,6 +45,11 @@ changes made after the latest such tag.
   structured concurrency, channels) and requires each transformed plain application JAR to reproduce
   the original aggregate, confirming the compiler's synthetic continuation machinery survives the
   OSS strong recipe and the Pro provider (both `encrypt-classes` modes).
+- `scripts/verify-grpc-runtime.py` — a networked runtime-compatibility check that compiles a
+  service `.proto` with `protoc` + the gRPC Java plugin and makes real unary and server-streaming
+  calls over gRPC's in-process transport, requiring each transformed plain application JAR to
+  reproduce the original result. Keeps the generated stub package; the hand-written service
+  implementation (an override of the generated base) is obfuscated.
 - `scripts/verify-protobuf-runtime.py` — a networked runtime-compatibility check that compiles a
   `.proto` with `protoc` and round-trips a protobuf-java message (nested/repeated/map fields), requiring
   each transformed plain application JAR to reproduce the original output. Keeps the generated
