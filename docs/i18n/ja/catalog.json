@@ -258,6 +258,28 @@
       ],
       "highRisk": true
     },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfuscation-bundle/index.html#paragraph-4": {
+      "source": "By default a composite's own usage rides through to the shipped artifact: unlike Obfaryn's own policy annotations (which are stripped by default), a user composite such as ZXQOBFARYN0QXZ is an ordinary user annotation and is left in place. Set ZXQOBFARYN1QXZ to ZXQOBFARYN2QXZ to have Obfaryn remove, from the output, everything this bundle contributed to each node that used it — the composite usage itself and the annotations it expanded into — so the node carries no leftover map of which members the author considered sensitive. Annotations the author wrote directly on a node (not supplied by the bundle) are unaffected. Removal is descriptor-based and output-wide: a non-Obfaryn annotation carried by a ZXQOBFARYN3QXZ bundle is therefore removed wherever it appears in the output; protect such a descriptor elsewhere with an explicit keep-annotations entry if you need it. The default, ZXQOBFARYN4QXZ, keeps the composite and matches the previous behavior.",
+      "sourceHash": "8e36d69a2150b71d93f10f76e4a3747ce92ff9e46afb102d503c4725a124ee82",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">@SecureHot</code>",
+        "<a href=\"strip.html\">strip</a>",
+        "<code class=\"lang-kotlin\">true</code>",
+        "<code class=\"lang-kotlin\">strip = true</code>",
+        "<code class=\"lang-kotlin\">strip = false</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-annotations/com.peco2282.obfaryn.annotations/-obfuscation-bundle/index.html#paragraph-5": {
+      "source": "when ZXQOBFARYN0QXZ, remove this bundle's own usage and its contributed annotations from the output artifact after expansion and policy resolution have read them.",
+      "sourceHash": "356c05f6c7dc7f339831681130e21e1e048ff9d92e790d7f49ed4dce20e5dff3",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">true</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-annotations/com.peco2282.obfaryn.annotations/-performance-budget/growth-allowance-instructions.html#paragraph-0": {
       "source": "Minimum added-instruction allowance for the percentage check; -1 inherits, 0 uses a strict ratio.",
       "sourceHash": "e4813ffc5d79b9abfc8408de367806f0818f01bcf39234a7c8e5022d921d65a7",
@@ -9707,6 +9729,15 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.annotation/-annotation-bundle-expander/expand.html#paragraph-1": {
+      "source": "the set of annotation descriptors that ZXQOBFARYN0QXZ bundles ask to remove from the output — the stripping bundles' own usages plus the non-Obfaryn annotations they contribute (Obfaryn's own carried annotations follow the default strip policy). Feed it to ZXQOBFARYN1QXZ; a caller that does not strip may ignore it.",
+      "sourceHash": "75131070604dbc640f0d77ef717c69b22e0e9cd4703e4076dd20e51b95f67678",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">@ObfuscationBundle(strip = true)</code>",
+        "<code class=\"lang-kotlin\">AnnotationStripper.decider(bundleStrip = …)</code>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.annotation/-annotation-bundle-expander/expand.html#paragraph-2": {
       "source": "maps an annotation's internal class name (e.g. ZXQOBFARYN0QXZ) to its declaring <span data-unresolved-link=\"@\">ClassNode</span>, or ZXQOBFARYN1QXZ when it cannot be found. Build one with ZXQOBFARYN2QXZ.",
       "sourceHash": "33071bcd029e734c327df3e69bdd3c4a2dc631bc3efa3b2678da7940a1f9072c",
       "protectedNodes": [
@@ -9714,15 +9745,16 @@
         "<code class=\"lang-kotlin\">null</code>",
         "<a href=\"classpath-resolver.html\">classpathResolver</a>"
       ],
+      "highRisk": false,
       "unresolvedLinks": [
         "org.objectweb.asm.tree/ClassNode///PointingToDeclaration/"
-      ],
-      "highRisk": false
+      ]
     },
-    "obfaryn-core/com.peco2282.obfaryn.core.annotation/-annotation-bundle-expander/expand.html#paragraph-2": {
+    "obfaryn-core/com.peco2282.obfaryn.core.annotation/-annotation-bundle-expander/expand.html#paragraph-3": {
       "source": "if a single bundle's contributed set is self-conflicting.",
       "sourceHash": "c930c573d2004c99d3114d0c4e649d57aefb0dec93ad992a05914080837dbd28",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.annotation/-annotation-bundle-expander/index.html#paragraph-0": {
@@ -12103,7 +12135,6 @@
       "protectedNodes": [
         "<a href=\"strategy.html\">strategy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/externalize.html#paragraph-0": {
@@ -12140,7 +12171,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">obfaryn.seed</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-string-options/random.html#paragraph-0": {
@@ -15877,7 +15907,6 @@
         "<a href=\"-obfuscation-config.html\">stringEncryption</a>",
         "<a href=\"-obfuscation-config.html\">stringEncryptionStrategy</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/effective-control-flow-mode.html#paragraph-0": {
@@ -16361,7 +16390,6 @@
       "source": "Full-match method regexes selecting interpreter conversion.",
       "sourceHash": "5f3981030b27a8563eae7d69a2ce53d5201a9ee1c5c636160e1eeae7f9194c11",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-7": {
@@ -18024,6 +18052,20 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/codec-pool.html#paragraph-0": {
+      "source": "When non-empty, each class picks one codec from this pool (via ZXQOBFARYN0QXZ) and uses it for both ZXQOBFARYN1QXZ of its literals and the single ZXQOBFARYN2QXZ it emits, so the decode scheme varies from class to class within one archive. A static attack that recognizes one codec and reimplements its decoder once no longer covers every class -- the analyst must handle each class's scheme or fall back to running the per-class decoder. (Oracle removal and per-site variance are a separate, stronger layer; this is the baseline diversity knob.) Null or empty (the default) uses ZXQOBFARYN3QXZ for every class, so output stays byte-identical to builds without the option. All pooled codecs must satisfy the ZXQOBFARYN4QXZ round-trip invariant. Set once before ZXQOBFARYN5QXZ; not thread-safe.",
+      "sourceHash": "2df16e3018a9976e16c3940a476155ea48bf415c0b3cab80b3097a3d4b5c8a91",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/random.html\">random</a>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/encrypt.html\">StringEncryptionCodec.encrypt</a>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/generate-decryptor.html\">StringEncryptionCodec.generateDecryptor</a>",
+        "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/codec.html\">codec</a>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/index.html\">StringEncryptionCodec</a>",
+        "<a href=\"transform.html\">transform</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/constant-store.html#paragraph-0": {
       "source": "When set, enables external-storage mode: each encrypted payload is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) instead of being carried as an inline constant-pool entry, and each use site reconstructs its payload through the injected <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> reader. The key handling, per-class cache and decoder are unchanged. Null (the default) keeps the original inline behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
       "sourceHash": "1b751f4eb7d9fac935f714354a111622a4ae669dbc76f118066a6cab4a3d28bd",
@@ -18045,23 +18087,37 @@
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-0": {
+      "source": "When non-empty, each class picks one codec from this pool (via ZXQOBFARYN0QXZ) and uses it for both ZXQOBFARYN1QXZ of its literals and the single ZXQOBFARYN2QXZ it emits, so the decode scheme varies from class to class within one archive. A static attack that recognizes one codec and reimplements its decoder once no longer covers every class -- the analyst must handle each class's scheme or fall back to running the per-class decoder. (Oracle removal and per-site variance are a separate, stronger layer; this is the baseline diversity knob.) Null or empty (the default) uses ZXQOBFARYN3QXZ for every class, so output stays byte-identical to builds without the option. All pooled codecs must satisfy the ZXQOBFARYN4QXZ round-trip invariant. Set once before ZXQOBFARYN5QXZ; not thread-safe.",
+      "sourceHash": "2df16e3018a9976e16c3940a476155ea48bf415c0b3cab80b3097a3d4b5c8a91",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/random.html\">random</a>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/encrypt.html\">StringEncryptionCodec.encrypt</a>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/generate-decryptor.html\">StringEncryptionCodec.generateDecryptor</a>",
+        "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/codec.html\">codec</a>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-string-encryption-codec/index.html\">StringEncryptionCodec</a>",
+        "<a href=\"transform.html\">transform</a>"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-1": {
       "source": "When set, enables external-storage mode: each encrypted payload is appended to this shared store (one archive resource, materialized by ZXQOBFARYN0QXZ) instead of being carried as an inline constant-pool entry, and each use site reconstructs its payload through the injected <span data-unresolved-link=\"@\">com.peco2282.obfaryn.runtime.ConstantStore</span> reader. The key handling, per-class cache and decoder are unchanged. Null (the default) keeps the original inline behavior exactly (byte-identical output). Set once before ZXQOBFARYN1QXZ; not thread-safe.",
       "sourceHash": "1b751f4eb7d9fac935f714354a111622a4ae669dbc76f118066a6cab4a3d28bd",
       "protectedNodes": [
         "<a href=\"../-constant-store-materializer/index.html\">ConstantStoreMaterializer</a>",
         "<a href=\"transform.html\">transform</a>"
       ],
+      "highRisk": true,
       "unresolvedLinks": [
         "com.peco2282.obfaryn.runtime/ConstantStore///PointingToDeclaration/"
-      ],
-      "highRisk": true
+      ]
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-1": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-string-encryption-transformer/index.html#paragraph-2": {
       "source": "When set, each injected per-class decryptor's original method identity (ZXQOBFARYN0QXZ) is added here so a later pass can virtualize the decoder itself (OSS-1). Registration happens at this pass's order (before renaming), so the identities match the ones a pre-rename follow-up pass sees. The per-site cache (cacheName) is unchanged, so virtualizing the decryptor keeps interpreter overhead to the first access of each string site. Null (default) registers nothing and keeps the original behavior exactly.",
       "sourceHash": "9c220d0c9a4a1c687f63ac011a91114f612d8807df2ab02dfe31a4efcc657d8b",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">owner.name(descriptor)</code>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/index.html#paragraph-0": {
