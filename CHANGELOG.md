@@ -45,6 +45,10 @@ changes made after the latest such tag.
   structured concurrency, channels) and requires each transformed plain application JAR to reproduce
   the original aggregate, confirming the compiler's synthetic continuation machinery survives the
   OSS strong recipe and the Pro provider (both `encrypt-classes` modes).
+- `scripts/verify-bytecode-shapes.py` — a dependency-free (javac only) control-flow correctness
+  stressor over many awkward bytecode shapes (default-only/dense/string switches, synchronized,
+  try-finally, try-with-resources, labeled break/continue, do-while, ternary), checked under the
+  light and aggressive `dispatch` control-flow paths and the Pro provider.
 - `scripts/verify-grpc-runtime.py` — a networked runtime-compatibility check that compiles a
   service `.proto` with `protoc` + the gRPC Java plugin and makes real unary and server-streaming
   calls over gRPC's in-process transport, requiring each transformed plain application JAR to
