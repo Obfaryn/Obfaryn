@@ -12,9 +12,12 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.14.0]
+
 ### Added
 
-- String codec diversity (off by default). `string { diversifyCodecs = true }` in Gradle, or
+- String codec diversity (off by default). `--diversify-string-codecs` on the CLI,
+  `string { diversifyCodecs = true }` in Gradle, or
   `diversifyStringCodecs` on the config, draws one string codec per class from the built-in set (the
   configured `strategy` plus the other bundled codecs) instead of using one codec for the whole
   archive. Each class encrypts its literals and emits its single decryptor with the same per-class
@@ -24,6 +27,17 @@ changes made after the latest such tag.
   (an attacker who runs the shipped decoder is unaffected); oracle removal and per-site variance are a
   separate, stronger layer. Off keeps the single-codec path, byte-identical to builds without the
   option. Round-trip holds for every class regardless of which codec it drew.
+
+### Fixed
+
+- `scripts/residual-leak-scan.py` no longer counts a renamed name that survives **only** as an
+  annotation element value (such as the `"roles"` in `@SerializedName("roles")`, which must stay
+  verbatim for the framework even though it equals a renamed field's original name) as a leaked
+  reference. Such names are now reported separately as advisory "preserved annotation values" (new
+  `annotationValues`/`annotationValueCount` fields and a dedicated output line), keeping the
+  genuine-reference leak count accurate instead of inflating it. Names that survive inside
+  `kotlin.Metadata` stay classified as genuine leaks. `--fail-on-leak` no longer trips on a
+  preserved annotation value.
 
 ## [1.13.0]
 
