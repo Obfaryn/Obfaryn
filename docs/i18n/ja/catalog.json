@@ -1714,6 +1714,772 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/-call-closure/apply.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ to include this class's methods in the traversal",
+      "sourceHash": "4fa5948b82750b5ee8b044b7835cc769676bac32c01bd6187566483ce87018fc",
+      "protectedNodes": [
+        "<code class=\"lang-java\">true</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/-call-closure/apply.html#paragraph-1": {
+      "source": "the class under consideration",
+      "sourceHash": "685ae508b766d861d2f3f0a9cfe01f40d3a0cff86b8b8d2c29a45f1804c1e19f",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/-call-closure/index.html#paragraph-0": {
+      "source": "Scope predicate for ZXQOBFARYN0QXZ: decides whether a class's methods are walked.",
+      "sourceHash": "c0acb11a50333382fca284c00e2c8f3513dc7fa5b488fde312e9e2608b24523b",
+      "protectedNodes": [
+        "<a href=\"../method-call-closure.html\">methodCallClosure</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-0": {
+      "source": "Excludes ZXQOBFARYN0QXZ from method virtualization via ZXQOBFARYN1QXZ, resolving its owner, name and descriptor from the reflected method. ZXQOBFARYN2QXZ is recorded for diagnostics/reports.",
+      "sourceHash": "0405be0c1e6dae496e1a21f5abd93142ee768222149130b187d66e929a6c6360",
+      "protectedNodes": [
+        "<code class=\"lang-java\">method</code>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">excludeMethodFromVirtualization</a>",
+        "<code class=\"lang-java\">reason</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ, for chaining",
+      "sourceHash": "38893068739b750129927c495b8be903c654ae9d9a2413a95695da0a846e494e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">configuration</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-2": {
+      "source": "the configuration to add the rule to",
+      "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-3": {
+      "source": "the method to leave un-virtualized",
+      "sourceHash": "bc88ecf012c15bcd4e1dc1a00c966b55cd16cd3b475ef489d4fa556eb68434cf",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-4": {
+      "source": "a short, human-readable justification for the report",
+      "sourceHash": "dc68caf06654acb6159a778c1a88038873cc0b95bb29211e3419a7c22d19e97e",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-0": {
+      "source": "This method's identity as a ZXQOBFARYN0QXZ (declaring class's internal name, name, descriptor). Only usable when the declaring class is on the current classpath.",
+      "sourceHash": "42b87db1eff64aee7f13624d788b9d78e4006c3202decd7541c79baf0e4c5ffa",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-1": {
+      "source": "its member key",
+      "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-2": {
+      "source": "the reflected method",
+      "sourceHash": "9c5f8ded53d8fc71f3a7c10d3cc73df4e7835b4372544c9080afd8f6a1edd295",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-3": {
+      "source": "This constructor's identity as a ZXQOBFARYN0QXZ, using the JVM constructor name ZXQOBFARYN1QXZ.",
+      "sourceHash": "3eab13a7a80b2a2eb45a2faa142f64bace78fdf10917909c7b36067059770372",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
+        "<code class=\"lang-java\">&lt;init&gt;</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-4": {
+      "source": "its member key",
+      "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-5": {
+      "source": "the reflected constructor",
+      "sourceHash": "be6c0ee30ef3ce9ff734c8e75554e16f75de02d56e2837c040debba8f3b27ffc",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-6": {
+      "source": "This field's identity as a ZXQOBFARYN0QXZ (declaring class's internal name, name, the field type's descriptor).",
+      "sourceHash": "c8ae7d4a4707fc8bb6cc6713bcf2e799117deaa3013267f83b9a667fa8e576e3",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-7": {
+      "source": "its member key",
+      "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-8": {
+      "source": "the reflected field",
+      "sourceHash": "320958d8940c6535a067af2d3cb00ca5bfa54b79c9e54d87db95d72c63eadd4d",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/index.html#paragraph-0": {
+      "source": "Java-friendly static facade over the platform authoring helpers, for platform providers written in Java. Every method here simply forwards to the corresponding Kotlin extension (reachability, member-key conversion, keep/exclude actions and supertype tests), so Java callers get the same behavior without Kotlin call-site syntax. The Kotlin sources carry the authoritative, fuller documentation.",
+      "sourceHash": "62097075fa9a7c7fe76d1f1b9f56d664e1c6ef94ce034ccb173024e3cfa3de40",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-0": {
+      "source": "Returns whether ZXQOBFARYN0QXZ is, extends or implements ZXQOBFARYN1QXZ within this platform context's class map. Both names may be dotted or JVM internal form. A class absent from the run ends that branch of the walk rather than failing it, so a hierarchy crossing outside the application scope may under-report.",
+      "sourceHash": "e7adba81fb77e3ac904b98f338e0003bac1d3f4331b4dd2a5f3efbf3ebceee8e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">name</code>",
+        "<code class=\"lang-java\">superName</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
+      "sourceHash": "fb7f78cdccbbfc77f45e5eba0d37578d410cff466e25b4032eada7fae9ae86e3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">true</code>",
+        "<code class=\"lang-java\">name</code>",
+        "<code class=\"lang-java\">superName</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-10": {
+      "source": "Reflection form: the supertype is a real class instead of a name. Only usable when ZXQOBFARYN0QXZ is on the current classpath.",
+      "sourceHash": "8728dbd9baa9754abc6fe148322ed63f3b17ff41195ccb261f4a3db8f7714844",
+      "protectedNodes": [
+        "<code class=\"lang-java\">superType</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-11": {
+      "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
+      "sourceHash": "fb7f78cdccbbfc77f45e5eba0d37578d410cff466e25b4032eada7fae9ae86e3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">true</code>",
+        "<code class=\"lang-java\">name</code>",
+        "<code class=\"lang-java\">superType</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-12": {
+      "source": "the current platform run",
+      "sourceHash": "3bc15e3df60a76972d72f997eaad2ad8822cb5c2acfc7d6c1270494c00edb375",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-13": {
+      "source": "the candidate subtype's name",
+      "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-14": {
+      "source": "the supertype",
+      "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-15": {
+      "source": "ZXQOBFARYN0QXZ using this obfuscation context's class map.",
+      "sourceHash": "73bee599106d29a518b3d6c5e6cfe61e5a48ff3016be5417cc50f81f62f7c375",
+      "protectedNodes": [
+        "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-16": {
+      "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
+      "sourceHash": "fb7f78cdccbbfc77f45e5eba0d37578d410cff466e25b4032eada7fae9ae86e3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">true</code>",
+        "<code class=\"lang-java\">name</code>",
+        "<code class=\"lang-java\">superType</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-17": {
+      "source": "the current run",
+      "sourceHash": "47aad8de0c9312de10575c8999eb3edb2a53048f920ac1c5ac6920d8373f027a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-18": {
+      "source": "the candidate subtype's name",
+      "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-19": {
+      "source": "the supertype",
+      "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-2": {
+      "source": "the current platform run",
+      "sourceHash": "3bc15e3df60a76972d72f997eaad2ad8822cb5c2acfc7d6c1270494c00edb375",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-3": {
+      "source": "the candidate subtype's name",
+      "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-4": {
+      "source": "the supertype's name",
+      "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-5": {
+      "source": "ZXQOBFARYN0QXZ using this obfuscation context's class map.",
+      "sourceHash": "73bee599106d29a518b3d6c5e6cfe61e5a48ff3016be5417cc50f81f62f7c375",
+      "protectedNodes": [
+        "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-6": {
+      "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
+      "sourceHash": "fb7f78cdccbbfc77f45e5eba0d37578d410cff466e25b4032eada7fae9ae86e3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">true</code>",
+        "<code class=\"lang-java\">name</code>",
+        "<code class=\"lang-java\">superName</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-7": {
+      "source": "the current run",
+      "sourceHash": "47aad8de0c9312de10575c8999eb3edb2a53048f920ac1c5ac6920d8373f027a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-8": {
+      "source": "the candidate subtype's name",
+      "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-9": {
+      "source": "the supertype's name",
+      "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-0": {
+      "source": "Keeps only ZXQOBFARYN0QXZ's name (its members may still be renamed/transformed), via ZXQOBFARYN1QXZ.",
+      "sourceHash": "7f030217eeb508e3f04c41c4c1b3090de154789cd7641e1752c06cbc4f3c3e31",
+      "protectedNodes": [
+        "<code class=\"lang-java\">clazz</code>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class-name-only.html\">keepClassNameOnly</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ, for chaining",
+      "sourceHash": "38893068739b750129927c495b8be903c654ae9d9a2413a95695da0a846e494e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">configuration</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-2": {
+      "source": "the configuration to add the rule to",
+      "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-3": {
+      "source": "the class whose name to keep",
+      "sourceHash": "b04ad6582eef50723da5e55eea8c818193539b4582b76d5640a95bbeb9a3fa2a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-0": {
+      "source": "Keeps ZXQOBFARYN0QXZ (name and members) via ZXQOBFARYN1QXZ, using the real class instead of a hand-written name. Only usable when ZXQOBFARYN2QXZ is on the current classpath.",
+      "sourceHash": "13bc691c6661008b064eab4ed7c57882f9f3e530e46fbf2c2073bcfdf68333d0",
+      "protectedNodes": [
+        "<code class=\"lang-java\">clazz</code>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">keepClass</a>",
+        "<code class=\"lang-java\">clazz</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ, for chaining",
+      "sourceHash": "38893068739b750129927c495b8be903c654ae9d9a2413a95695da0a846e494e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">configuration</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-2": {
+      "source": "the configuration to add the rule to",
+      "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-3": {
+      "source": "the class to keep",
+      "sourceHash": "4b1e8fbd8aa7ea61a5a7ab2ec511c0ba7c7e6518df8246290ce79c9739b32ac4",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-0": {
+      "source": "Keeps ZXQOBFARYN0QXZ (as ZXQOBFARYN1QXZ) via ZXQOBFARYN2QXZ.",
+      "sourceHash": "6276766581e87a38f2cafe7dac08a43850395d77f956e936859e0ae5b8b0f548",
+      "protectedNodes": [
+        "<code class=\"lang-java\">constructor</code>",
+        "<code class=\"lang-java\">&lt;init&gt;</code>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">keepMethod</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ, for chaining",
+      "sourceHash": "38893068739b750129927c495b8be903c654ae9d9a2413a95695da0a846e494e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">configuration</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-2": {
+      "source": "the configuration to add the rule to",
+      "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-3": {
+      "source": "the constructor to keep",
+      "sourceHash": "3f77bd9d802c871e8091a5b5f9fa855dcd83c75eb961443460a5132751d10a3e",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-0": {
+      "source": "Keeps ZXQOBFARYN0QXZ via ZXQOBFARYN1QXZ, resolving its owner and name from the reflected field.",
+      "sourceHash": "1ee5f39efa2cf7caab10092524da1262cb27e47871c3d0a7fb2d5f72cfff9dd3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">field</code>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">keepField</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ, for chaining",
+      "sourceHash": "38893068739b750129927c495b8be903c654ae9d9a2413a95695da0a846e494e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">configuration</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-2": {
+      "source": "the configuration to add the rule to",
+      "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-3": {
+      "source": "the field to keep",
+      "sourceHash": "f859e20cc97e9e29ac636bac724cadf05eaf2dc96f06d4fc0efdd5836f28167a",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-0": {
+      "source": "Keeps ZXQOBFARYN0QXZ via ZXQOBFARYN1QXZ, resolving its owner, name and descriptor from the reflected method. Only usable when the declaring class is on the current classpath.",
+      "sourceHash": "ff25a7a6a14e3c98730f19ca2fe1cd392f487623adaa599bb0d98b7164eb8518",
+      "protectedNodes": [
+        "<code class=\"lang-java\">method</code>",
+        "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">keepMethod</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-1": {
+      "source": "ZXQOBFARYN0QXZ, for chaining",
+      "sourceHash": "38893068739b750129927c495b8be903c654ae9d9a2413a95695da0a846e494e",
+      "protectedNodes": [
+        "<code class=\"lang-java\">configuration</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-2": {
+      "source": "the configuration to add the rule to",
+      "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-3": {
+      "source": "the method to keep",
+      "sourceHash": "4891f7d721f52e28cd2513edd18a2427f347ab621f87d2d02ac4c573df3adc79",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-0": {
+      "source": "Returns ZXQOBFARYN0QXZ plus every method transitively reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ. Constructors and static initializers are traversed but never returned as targets in their own right. A seed outside ZXQOBFARYN3QXZ or missing from this run is dropped silently rather than failing the call.",
+      "sourceHash": "61b67de5837300657546e0a806c91da68e4b05ac405d887595c8b4ab87b9a2b3",
+      "protectedNodes": [
+        "<code class=\"lang-java\">seeds</code>",
+        "<code class=\"lang-java\">invoke*</code>",
+        "<code class=\"lang-java\">scope</code>",
+        "<code class=\"lang-java\">scope</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-1": {
+      "source": "Typical use: start from methods classified as performance-sensitive (by name, annotation or supertype) and propagate that classification to their callees, so a hot callback's helpers are not virtualized out from under it.",
+      "sourceHash": "de3440c585127f02c6e35c9d9245861f760858b6a989755d726208d772cfc270",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-2": {
+      "source": "the closure: ZXQOBFARYN0QXZ (those present and in scope) plus their reachable callees",
+      "sourceHash": "f43d062a7eff44917ce95445b6d960d7e165f8b62f0b666ba9ed8973eb46f66f",
+      "protectedNodes": [
+        "<code class=\"lang-java\">seeds</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-3": {
+      "source": "the current run, supplying the class map to walk",
+      "sourceHash": "a050c55761c65c1e5fb66e9a18b63ff7024769a6a80d9185d00b7884a218036b",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-4": {
+      "source": "the starting methods",
+      "sourceHash": "f34e8d53271874a542bb0ecfe3510be2f6df7def556ad58539ac563dbf15dcdb",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-5": {
+      "source": "accepts the classes whose methods may be visited (return ZXQOBFARYN0QXZ for all)",
+      "sourceHash": "fdd367a7600630f0622f66bf3b0db1dff60e6693b3ac423feb72408038ab6a6a",
+      "protectedNodes": [
+        "<code class=\"lang-java\">true</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/exclude-method-from-virtualization.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor.",
+      "sourceHash": "bf296e98028881d05fd0d27888332f008131669157310db9306447d769feebbb",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-0": {
+      "source": "This constructor's identity as a ZXQOBFARYN0QXZ, using the JVM's own name (ZXQOBFARYN1QXZ) for it.",
+      "sourceHash": "1a1816d73488882a2a6a841bbd0439949852f4519c1ab2074a305c447bcfd376",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-1": {
+      "source": "This field's identity as a ZXQOBFARYN0QXZ (owner, name, its type's descriptor).",
+      "sourceHash": "5aefef746207b02b77da7d0c2968100344ea1fe09cc13d2eb8a64e81e0cf9587",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-10": {
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
+      "sourceHash": "16874b03132e16ebe7bb8c3d9dfa287d15752e0f5176d925d5009827f79803ab",
+      "protectedNodes": [
+        "<a href=\"method-call-closure.html\">seeds</a>",
+        "<code class=\"lang-kotlin\">invoke*</code>",
+        "<a href=\"method-call-closure.html\">scope</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
+        "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
+        "<a href=\"method-call-closure.html\">scope</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-2": {
+      "source": "This method's identity as a ZXQOBFARYN0QXZ (owner, name, descriptor), instead of writing all three by hand. Only usable when the declaring class is actually on the current classpath.",
+      "sourceHash": "707eec14562193ed2bb8e49d103a48355d8575748821409d776b0464099b38e1",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-3": {
+      "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor.",
+      "sourceHash": "bf296e98028881d05fd0d27888332f008131669157310db9306447d769feebbb",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-4": {
+      "source": "ZXQOBFARYN0QXZ; see the ZXQOBFARYN1QXZ-based overload above.",
+      "sourceHash": "377ec6b32248e44eed0a895480a72478cabc926d4e92da248677abbb7ee45f46",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-5": {
+      "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ, computed from the real class. Only usable when ZXQOBFARYN2QXZ is on the current classpath; a framework type deliberately not depended on still needs the string-based overload above.",
+      "sourceHash": "620273112a2da17b35c56e8cf61eccfbf82d90721d880281642a0f378c00c3a7",
+      "protectedNodes": [
+        "<a href=\"is-subtype-of.html\">name</a>",
+        "<a href=\"is-subtype-of.html\">supertype</a>",
+        "<a href=\"is-subtype-of.html\">supertype</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-6": {
+      "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ within this run's loaded classes. Both names may use dotted or JVM internal form; a class outside the run ends that branch of the walk, so a hierarchy that crosses the application boundary may under-report.",
+      "sourceHash": "0a1626a539b6d543ec576a493556b1a56524a1d364d0e14ee4a972c0096ce33a",
+      "protectedNodes": [
+        "<a href=\"is-subtype-of.html\">name</a>",
+        "<a href=\"is-subtype-of.html\">supertypeName</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-7": {
+      "source": "ZXQOBFARYN0QXZ for the real class instead of a hand-written name. Only usable when ZXQOBFARYN1QXZ is actually on the current classpath.",
+      "sourceHash": "005d60130d5906a015e1842bc2783ec0ac9a9495d13612be75ea95252e947c12",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">PlatformConfiguration.keepClass</a>",
+        "<a href=\"keep-class.html\">type</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-8": {
+      "source": "ZXQOBFARYN0QXZ for the real field instead of hand-writing its owner and name.",
+      "sourceHash": "74ee240339b456ed3c6c61c991b2f567ef7812bbbe728324b967be902c3ae7c8",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">PlatformConfiguration.keepField</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-9": {
+      "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor. Only usable when the declaring class is actually on the current classpath.",
+      "sourceHash": "dc5dccfb04e71b45f573b21ba22aee93acf387d714662cd545d3a82fb295de6f",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">PlatformConfiguration.keepMethod</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/is-subtype-of.html#paragraph-0": {
+      "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ within this run's loaded classes. Both names may use dotted or JVM internal form; a class outside the run ends that branch of the walk, so a hierarchy that crosses the application boundary may under-report.",
+      "sourceHash": "0a1626a539b6d543ec576a493556b1a56524a1d364d0e14ee4a972c0096ce33a",
+      "protectedNodes": [
+        "<a href=\"is-subtype-of.html\">name</a>",
+        "<a href=\"is-subtype-of.html\">supertypeName</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/is-subtype-of.html#paragraph-1": {
+      "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ, computed from the real class. Only usable when ZXQOBFARYN2QXZ is on the current classpath; a framework type deliberately not depended on still needs the string-based overload above.",
+      "sourceHash": "620273112a2da17b35c56e8cf61eccfbf82d90721d880281642a0f378c00c3a7",
+      "protectedNodes": [
+        "<a href=\"is-subtype-of.html\">name</a>",
+        "<a href=\"is-subtype-of.html\">supertype</a>",
+        "<a href=\"is-subtype-of.html\">supertype</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/is-subtype-of.html#paragraph-2": {
+      "source": "ZXQOBFARYN0QXZ; see the ZXQOBFARYN1QXZ-based overload above.",
+      "sourceHash": "377ec6b32248e44eed0a895480a72478cabc926d4e92da248677abbb7ee45f46",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/keep-class.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ for the real class instead of a hand-written name. Only usable when ZXQOBFARYN1QXZ is actually on the current classpath.",
+      "sourceHash": "005d60130d5906a015e1842bc2783ec0ac9a9495d13612be75ea95252e947c12",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">PlatformConfiguration.keepClass</a>",
+        "<a href=\"keep-class.html\">type</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/keep-field.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ for the real field instead of hand-writing its owner and name.",
+      "sourceHash": "74ee240339b456ed3c6c61c991b2f567ef7812bbbe728324b967be902c3ae7c8",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">PlatformConfiguration.keepField</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/keep-method.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor. Only usable when the declaring class is actually on the current classpath.",
+      "sourceHash": "dc5dccfb04e71b45f573b21ba22aee93acf387d714662cd545d3a82fb295de6f",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">PlatformConfiguration.keepMethod</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/member-key.html#paragraph-0": {
+      "source": "This method's identity as a ZXQOBFARYN0QXZ (owner, name, descriptor), instead of writing all three by hand. Only usable when the declaring class is actually on the current classpath.",
+      "sourceHash": "707eec14562193ed2bb8e49d103a48355d8575748821409d776b0464099b38e1",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/member-key.html#paragraph-1": {
+      "source": "This constructor's identity as a ZXQOBFARYN0QXZ, using the JVM's own name (ZXQOBFARYN1QXZ) for it.",
+      "sourceHash": "1a1816d73488882a2a6a841bbd0439949852f4519c1ab2074a305c447bcfd376",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/member-key.html#paragraph-2": {
+      "source": "This field's identity as a ZXQOBFARYN0QXZ (owner, name, its type's descriptor).",
+      "sourceHash": "5aefef746207b02b77da7d0c2968100344ea1fe09cc13d2eb8a64e81e0cf9587",
+      "protectedNodes": [
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/method-call-closure.html#paragraph-0": {
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
+      "sourceHash": "16874b03132e16ebe7bb8c3d9dfa287d15752e0f5176d925d5009827f79803ab",
+      "protectedNodes": [
+        "<a href=\"method-call-closure.html\">seeds</a>",
+        "<code class=\"lang-kotlin\">invoke*</code>",
+        "<a href=\"method-call-closure.html\">scope</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
+        "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
+        "<a href=\"method-call-closure.html\">scope</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/method-call-closure.html#paragraph-1": {
+      "source": "Typical use: start from methods identified as performance-sensitive by name/annotation, then propagate that classification to whatever they call, so a hot callback's helpers are not virtualized out from under it.",
+      "sourceHash": "fe99f1d37cb17801992b1167fca199ca6dec76606f18d39c594edcab22a9be9d",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.platform/method-call-closure.html#paragraph-2": {
+      "source": "The reachability walk itself is the standard-free ZXQOBFARYN0QXZ in ZXQOBFARYN1QXZ; this wrapper adapts the host's ZXQOBFARYN2QXZ classes and translates between ZXQOBFARYN3QXZ and the module's ZXQOBFARYN4QXZ identity.",
+      "sourceHash": "b698215fe70d7233b6b12085a705209b832ffc99cb57a001da21ef5bd7684af4",
+      "protectedNodes": [
+        "<a href=\"method-call-closure.html\">methodCallClosure</a>",
+        "<code class=\"lang-kotlin\">obfaryn-bytecode</code>",
+        "<a href=\"../com.peco2282.obfaryn.api/-platform-context/index.html\">PlatformContext</a>",
+        "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
+        "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html\">MethodRef</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-api/com.peco2282.obfaryn.api.protection/-body-feature/-companion/index.html#paragraph-0": {
       "source": "Built-in names only; custom IDs do not require global registration.",
       "sourceHash": "7bfad405107f9d02d630941a96fc73ea30cda836aa844069d7123ee4bf0b0004",
@@ -6097,23 +6863,55 @@
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-10": {
-      "source": "Preserves the name of a specific method, identified by owner, name, and descriptor. This does not automatically preserve the owner class name or suppress body transformations.",
-      "sourceHash": "c3bbeac05c0ba51f0fcc0c4f63c57ba2d511e47e842e044c358fd48ed8c4f716",
+      "source": "Preserves only the class name from obfuscation, allowing its members to be obfuscated.",
+      "sourceHash": "7a16220ee8db09520cfc1d7cf78c71d9bda9e6b6960902714a1db300b1c483bf",
       "protectedNodes": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-11": {
-      "source": "Preserves class and member names within the specified package. The core implementation includes subpackages as well as the named package itself.",
-      "sourceHash": "b0bd526477ff7f95cc1f62bdefc9e9be5141606c976fabc6ea5f29e06811d354",
+      "source": "Preserves a specific field's name without automatically preserving its owner class name.",
+      "sourceHash": "7d5d80dc2033cdf1d20845726b8e224fd849d04428f6028e9bce29c55a5e1bd9",
       "protectedNodes": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-12": {
+      "source": "ZXQOBFARYN0QXZ for the real field instead of hand-writing its owner and name.",
+      "sourceHash": "74ee240339b456ed3c6c61c991b2f567ef7812bbbe728324b967be902c3ae7c8",
+      "protectedNodes": [
+        "<a href=\"keep-field.html\">PlatformConfiguration.keepField</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-13": {
+      "source": "Preserves the name of a specific method, identified by owner, name, and descriptor. This does not automatically preserve the owner class name or suppress body transformations.",
+      "sourceHash": "c3bbeac05c0ba51f0fcc0c4f63c57ba2d511e47e842e044c358fd48ed8c4f716",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-14": {
+      "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor. Only usable when the declaring class is actually on the current classpath.",
+      "sourceHash": "dc5dccfb04e71b45f573b21ba22aee93acf387d714662cd545d3a82fb295de6f",
+      "protectedNodes": [
+        "<a href=\"keep-method.html\">PlatformConfiguration.keepMethod</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-15": {
+      "source": "Preserves class and member names within the specified package. The core implementation includes subpackages as well as the named package itself.",
+      "sourceHash": "b0bd526477ff7f95cc1f62bdefc9e9be5141606c976fabc6ea5f29e06811d354",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-16": {
       "source": "Preserves the specified resource file from being obfuscated or renamed. Use an archive-relative path with ZXQOBFARYN0QXZ separators, not a filesystem path or class name. This rule does not create the resource, rewrite references in its contents, or preserve classes named inside it; add the corresponding class or member rules separately.",
       "sourceHash": "b02b515053eaadaea9a37d9eb79222824176d0daa4394da511cb842b73d0acec",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">/</code>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-2": {
@@ -6146,26 +6944,31 @@
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-6": {
+      "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor.",
+      "sourceHash": "bf296e98028881d05fd0d27888332f008131669157310db9306447d769feebbb",
+      "protectedNodes": [
+        "<a href=\"exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
+      ],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-7": {
       "source": "Preserves the name of the specified class and the names of all its methods and fields.",
       "sourceHash": "2b02c2982d5a6eb2416310f4d321f21602ec6ad8cd34d4ae1ed544072f8713fa",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-7": {
-      "source": "Preserves the class name and the names of its public methods and fields.",
-      "sourceHash": "b1a188a58ab439009b308b8f91f1128d0cc14251c19093424a38681663e57a15",
-      "protectedNodes": [],
-      "highRisk": false
-    },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-8": {
-      "source": "Preserves only the class name from obfuscation, allowing its members to be obfuscated.",
-      "sourceHash": "7a16220ee8db09520cfc1d7cf78c71d9bda9e6b6960902714a1db300b1c483bf",
-      "protectedNodes": [],
+      "source": "ZXQOBFARYN0QXZ for the real class instead of a hand-written name. Only usable when ZXQOBFARYN1QXZ is actually on the current classpath.",
+      "sourceHash": "005d60130d5906a015e1842bc2783ec0ac9a9495d13612be75ea95252e947c12",
+      "protectedNodes": [
+        "<a href=\"keep-class.html\">PlatformConfiguration.keepClass</a>",
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/keep-class.html\">type</a>"
+      ],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-9": {
-      "source": "Preserves a specific field's name without automatically preserving its owner class name.",
-      "sourceHash": "7d5d80dc2033cdf1d20845726b8e224fd849d04428f6028e9bce29c55a5e1bd9",
+      "source": "Preserves the class name and the names of its public methods and fields.",
+      "sourceHash": "b1a188a58ab439009b308b8f91f1128d0cc14251c19093424a38681663e57a15",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -6362,6 +7165,20 @@
       ],
       "highRisk": false
     },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-10": {
+      "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
+      "sourceHash": "16874b03132e16ebe7bb8c3d9dfa287d15752e0f5176d925d5009827f79803ab",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/method-call-closure.html\">seeds</a>",
+        "<code class=\"lang-kotlin\">invoke*</code>",
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/method-call-closure.html\">scope</a>",
+        "<code class=\"lang-kotlin\">&lt;init&gt;</code>",
+        "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/method-call-closure.html\">scope</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-2": {
       "source": "Inspect names using their archive/JVM spelling rather than filesystem paths:",
       "sourceHash": "6725d676023b7286dd80e1b259b22586f2de5ace4eb9dc0800ffdd153c75fcdf",
@@ -6399,6 +7216,37 @@
         "<a href=\"classes.html\">classes</a>",
         "<a href=\"resources.html\">resources</a>"
       ],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-7": {
+      "source": "ZXQOBFARYN0QXZ; see the ZXQOBFARYN1QXZ-based overload above.",
+      "sourceHash": "377ec6b32248e44eed0a895480a72478cabc926d4e92da248677abbb7ee45f46",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
+        "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-8": {
+      "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ, computed from the real class. Only usable when ZXQOBFARYN2QXZ is on the current classpath; a framework type deliberately not depended on still needs the string-based overload above.",
+      "sourceHash": "620273112a2da17b35c56e8cf61eccfbf82d90721d880281642a0f378c00c3a7",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">name</a>",
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">supertype</a>",
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">supertype</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-9": {
+      "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ within this run's loaded classes. Both names may use dotted or JVM internal form; a class outside the run ends that branch of the walk, so a hierarchy that crosses the application boundary may under-report.",
+      "sourceHash": "0a1626a539b6d543ec576a493556b1a56524a1d364d0e14ee4a972c0096ce33a",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">name</a>",
+        "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">supertypeName</a>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/resources.html#paragraph-0": {
@@ -8523,7 +9371,8 @@
       "protectedNodes": [
         "<code class=\"lang-java\">obfaryn-platform-kit</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/index.html#paragraph-1": {
       "source": "This interface is not instantiable; its member is ZXQOBFARYN0QXZ.",
@@ -8531,7 +9380,8 @@
       "protectedNodes": [
         "<code class=\"lang-java\">static</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/new-instruction.html#paragraph-0": {
       "source": "Creates a fresh ZXQOBFARYN0QXZ for assembling one method body's instruction list. Equivalent to ZXQOBFARYN1QXZ.",
@@ -8540,13 +9390,15 @@
         "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html\">InstructionBuilder</a>",
         "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/create.html\">create</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-a-s-m-utils/new-instruction.html#paragraph-1": {
       "source": "a new, empty instruction builder",
       "sourceHash": "97dac84756f6b582b1352fd8f9364191aba7d6bcc92f9f4ddbfbae368a363cb8",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html#paragraph-0": {
       "source": "JVM type descriptor for ZXQOBFARYN0QXZ (e.g. ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ), computed from the real class. Only usable when the class is loadable on the current classpath.",
@@ -8881,6 +9733,23 @@
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/new-instruction.html#paragraph-0": {
+      "source": "Creates a fresh ZXQOBFARYN0QXZ for assembling one method body's instruction list. Equivalent to ZXQOBFARYN1QXZ.",
+      "sourceHash": "dd1ad6410164bd42eaf2db06678df92327843e8c2b9a584c7fccad73385b0078",
+      "protectedNodes": [
+        "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html\">InstructionBuilder</a>",
+        "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/create.html\">create</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/new-instruction.html#paragraph-1": {
+      "source": "a new, empty instruction builder",
+      "sourceHash": "97dac84756f6b582b1352fd8f9364191aba7d6bcc92f9f4ddbfbae368a363cb8",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/object-descriptor-of.html#paragraph-0": {
@@ -12371,7 +13240,8 @@
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-built-method/index.html#paragraph-1": {
       "source": "Apply both at once with ZXQOBFARYN0QXZ so the handler table is never left behind.",
@@ -12477,7 +13347,8 @@
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-instruction-builder/index.html#paragraph-1": {
       "source": "The builder has two layers. The <em>core layer</em> maps 1:1 to ASM instruction nodes (ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, …); call order is execution order. The <em>structured layer</em> (ZXQOBFARYN3QXZ, ZXQOBFARYN4QXZ, ZXQOBFARYN5QXZ, ZXQOBFARYN6QXZ, ZXQOBFARYN7QXZ, ZXQOBFARYN8QXZ) wraps constructs whose branches each own an instruction stream and hides their label bookkeeping. Sub-builders write into the <em>same</em><span data-unresolved-link=\"@\">InsnList</span> and share the same label namespace as the parent.",
@@ -12882,7 +13753,8 @@
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/-switch-builder/index.html#paragraph-1": {
       "source": "Receiver-lambda form of ZXQOBFARYN0QXZ. Inside the config lambda of ZXQOBFARYN1QXZ / ZXQOBFARYN2QXZ the collector is the ZXQOBFARYN3QXZ parameter, so a case reads ZXQOBFARYN4QXZ.",
@@ -12945,19 +13817,22 @@
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/if-else.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/if-then.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/index.html#paragraph-0": {
       "source": "Builds a ZXQOBFARYN0QXZ from a receiver-lambda block. Equivalent to ZXQOBFARYN1QXZ. Apply it with ZXQOBFARYN2QXZ, or take ZXQOBFARYN3QXZ when no ZXQOBFARYN4QXZ is used.",
@@ -13056,31 +13931,36 @@
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/otherwise.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/try-catch.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit.asm/while-loop.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-a-s-m-utils/index.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-a-s-m-utils/index.html#paragraph-1": {
       "source": "This interface is not instantiable; its member is ZXQOBFARYN0QXZ.",
@@ -13114,13 +13994,15 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/-call-closure/apply.html#paragraph-1": {
       "source": "the class under consideration",
       "sourceHash": "685ae508b766d861d2f3f0a9cfe01f40d3a0cff86b8b8d2c29a45f1804c1e19f",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/-call-closure/index.html#paragraph-0": {
       "source": "Scope predicate for ZXQOBFARYN0QXZ: decides whether a class's methods are walked.",
@@ -13128,7 +14010,8 @@
       "protectedNodes": [
         "<a href=\"../method-call-closure.html\">methodCallClosure</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/exclude-method-from-virtualization.html#paragraph-0": {
       "source": "Excludes ZXQOBFARYN0QXZ from method virtualization via ZXQOBFARYN1QXZ, resolving its owner, name and descriptor from the reflected method. ZXQOBFARYN2QXZ is recorded for diagnostics/reports.",
@@ -13138,7 +14021,8 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">excludeMethodFromVirtualization</a>",
         "<code class=\"lang-java\">reason</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/exclude-method-from-virtualization.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ, for chaining",
@@ -13146,25 +14030,29 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/exclude-method-from-virtualization.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/exclude-method-from-virtualization.html#paragraph-3": {
       "source": "the method to leave un-virtualized",
       "sourceHash": "bc88ecf012c15bcd4e1dc1a00c966b55cd16cd3b475ef489d4fa556eb68434cf",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/exclude-method-from-virtualization.html#paragraph-4": {
       "source": "a short, human-readable justification for the report",
       "sourceHash": "dc68caf06654acb6159a778c1a88038873cc0b95bb29211e3419a7c22d19e97e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-0": {
       "source": "JVM type descriptor for ZXQOBFARYN0QXZ (e.g. ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ), computed from the real class. Only usable when the class is loadable on the current classpath.",
@@ -13189,13 +14077,15 @@
       "source": "its JVM method descriptor",
       "sourceHash": "96f4a3f9881b00ebe8597bb18a563c3763a435b19bbe0419eaa08afd306bcb80",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-11": {
       "source": "the reflected method",
       "sourceHash": "9c5f8ded53d8fc71f3a7c10d3cc73df4e7835b4372544c9080afd8f6a1edd295",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-14": {
       "source": "Use ZXQOBFARYN0QXZ instead.",
@@ -13203,7 +14093,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html\">getDescriptor</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-15": {
       "source": "JVM method descriptor matching ZXQOBFARYN0QXZ's actual parameter types (return type ZXQOBFARYN1QXZ).",
@@ -13212,19 +14103,22 @@
         "<code class=\"lang-java\">constructor</code>",
         "<code class=\"lang-java\">V</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-16": {
       "source": "its JVM method descriptor",
       "sourceHash": "96f4a3f9881b00ebe8597bb18a563c3763a435b19bbe0419eaa08afd306bcb80",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-17": {
       "source": "the reflected constructor",
       "sourceHash": "be6c0ee30ef3ce9ff734c8e75554e16f75de02d56e2837c040debba8f3b27ffc",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-2": {
       "source": "Use ZXQOBFARYN0QXZ instead.",
@@ -13232,7 +14126,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html\">getDescriptor</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-3": {
       "source": "JVM type descriptor for ZXQOBFARYN0QXZ (e.g. ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ, ZXQOBFARYN3QXZ), computed from the real class. Only usable when the class is loadable on the current classpath.",
@@ -13243,19 +14138,22 @@
         "<code class=\"lang-java\">I</code>",
         "<code class=\"lang-java\">[Ljava/lang/Object;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-4": {
       "source": "its JVM type descriptor",
       "sourceHash": "814a2e8480edaf4826f8a69544c893e917c50d23de85a7d161bb107d980ea5f3",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-5": {
       "source": "the class",
       "sourceHash": "ee1a6d754532b0f15144f9d2a5b6e83044b22bbaebf2f030ef46f5f107081a82",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-6": {
       "source": "JVM method descriptor matching ZXQOBFARYN0QXZ's actual parameter types (return type ZXQOBFARYN1QXZ).",
@@ -13280,7 +14178,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-descriptor.html\">getDescriptor</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-descriptor.html#paragraph-9": {
       "source": "JVM method descriptor matching ZXQOBFARYN0QXZ's actual parameter and return types (e.g. ZXQOBFARYN1QXZ).",
@@ -13289,7 +14188,8 @@
         "<code class=\"lang-java\">method</code>",
         "<code class=\"lang-java\">(Ljava/lang/String;I)V</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-0": {
       "source": "JVM internal name for ZXQOBFARYN0QXZ (e.g. ZXQOBFARYN1QXZ).",
@@ -13314,7 +14214,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/get-internal-name.html\">getInternalName</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-3": {
       "source": "JVM internal name for ZXQOBFARYN0QXZ (e.g. ZXQOBFARYN1QXZ).",
@@ -13323,19 +14224,22 @@
         "<code class=\"lang-java\">clazz</code>",
         "<code class=\"lang-java\">java/lang/String</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-4": {
       "source": "its JVM internal name",
       "sourceHash": "23c174550b6fe2570e39c3822b63f656a4cfd2ff4a72648555d8510ed54562ae",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-internal-name.html#paragraph-5": {
       "source": "the class",
       "sourceHash": "ee1a6d754532b0f15144f9d2a5b6e83044b22bbaebf2f030ef46f5f107081a82",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-0": {
       "source": "This method's identity as a ZXQOBFARYN0QXZ (declaring class's internal name, name, descriptor). Only usable when the declaring class is on the current classpath.",
@@ -13343,19 +14247,22 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-1": {
       "source": "its member key",
       "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-2": {
       "source": "the reflected method",
       "sourceHash": "9c5f8ded53d8fc71f3a7c10d3cc73df4e7835b4372544c9080afd8f6a1edd295",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-3": {
       "source": "This constructor's identity as a ZXQOBFARYN0QXZ, using the JVM constructor name ZXQOBFARYN1QXZ.",
@@ -13364,19 +14271,22 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<code class=\"lang-java\">&lt;init&gt;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-4": {
       "source": "its member key",
       "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-5": {
       "source": "the reflected constructor",
       "sourceHash": "be6c0ee30ef3ce9ff734c8e75554e16f75de02d56e2837c040debba8f3b27ffc",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-6": {
       "source": "This field's identity as a ZXQOBFARYN0QXZ (declaring class's internal name, name, the field type's descriptor).",
@@ -13384,19 +14294,22 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-7": {
       "source": "its member key",
       "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/get-member-key.html#paragraph-8": {
       "source": "the reflected field",
       "sourceHash": "320958d8940c6535a067af2d3cb00ca5bfa54b79c9e54d87db95d72c63eadd4d",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/index.html#paragraph-0": {
       "source": "Java-friendly static facade over ZXQOBFARYN0QXZ's Kotlin helpers, for platform providers written in Java. Every method here simply forwards to the corresponding Kotlin extension (annotation detection, reachability, name/descriptor conversion, keep/exclude actions and supertype tests), so Java callers get the same behavior without Kotlin call-site syntax. The Kotlin sources carry the authoritative, fuller documentation.",
@@ -13404,7 +14317,8 @@
       "protectedNodes": [
         "<code class=\"lang-java\">obfaryn-platform-kit</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-0": {
       "source": "Returns whether ZXQOBFARYN0QXZ carries the annotation named ZXQOBFARYN1QXZ, looking at both runtime-visible and runtime-invisible annotations. ZXQOBFARYN2QXZ may be dotted (ZXQOBFARYN3QXZ) or JVM internal form. Retention is not distinguished; ZXQOBFARYN4QXZ-retained annotations are already gone from the bytecode. Use this string form for a framework annotation the provider does not depend on.",
@@ -13434,7 +14348,8 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-11": {
       "source": "ZXQOBFARYN0QXZ if the class is annotated with it",
@@ -13442,19 +14357,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-12": {
       "source": "the class to inspect",
       "sourceHash": "8951c392b027f007fd0b67d45478364d470213af5dc0c1b4d17899990f06be45",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-13": {
       "source": "the annotation's dotted or internal class name",
       "sourceHash": "83a64a4f5841106e1c5fc562aa10df5d4bb5d5e9312ea51d62b9dd67f384664b",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-14": {
       "source": "the method to inspect",
@@ -13476,7 +14394,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-17": {
       "source": "Field-level counterpart of ZXQOBFARYN0QXZ.",
@@ -13484,7 +14403,8 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-18": {
       "source": "ZXQOBFARYN0QXZ if the field is annotated with it",
@@ -13492,13 +14412,15 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-19": {
       "source": "the field to inspect",
       "sourceHash": "1ecf9725a07afd6f15d31abce70b5c4464e6e5b1d1b962197f23e14d55c692cb",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-2": {
       "source": "Moved to ZXQOBFARYN0QXZ",
@@ -13506,13 +14428,15 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-20": {
       "source": "the annotation's dotted or internal class name",
       "sourceHash": "83a64a4f5841106e1c5fc562aa10df5d4bb5d5e9312ea51d62b9dd67f384664b",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-21": {
       "source": "ZXQOBFARYN0QXZ if the field is annotated with it",
@@ -13536,7 +14460,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-24": {
       "source": "Reflection form of ZXQOBFARYN0QXZ: matches against the real annotation type instead of a hand-written name. Only usable when ZXQOBFARYN1QXZ is on the current classpath; a framework annotation the provider avoids depending on needs the string-based overload.",
@@ -13545,7 +14470,8 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<code class=\"lang-java\">annotation</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-25": {
       "source": "ZXQOBFARYN0QXZ if the method is annotated with it",
@@ -13553,19 +14479,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-26": {
       "source": "the method to inspect",
       "sourceHash": "fadbc4eb81f6541a971bc1dfa69b217a124517c09262c12f0edf61a194c35fb8",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-27": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-3": {
       "source": "Returns whether ZXQOBFARYN0QXZ carries the annotation named ZXQOBFARYN1QXZ, looking at both runtime-visible and runtime-invisible annotations. ZXQOBFARYN2QXZ may be dotted (ZXQOBFARYN3QXZ) or JVM internal form. Retention is not distinguished; ZXQOBFARYN4QXZ-retained annotations are already gone from the bytecode. Use this string form for a framework annotation the provider does not depend on.",
@@ -13577,7 +14506,8 @@
         "<code class=\"lang-java\">org.bukkit.event.EventHandler</code>",
         "<code class=\"lang-java\">SOURCE</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-30": {
       "source": "Moved to ZXQOBFARYN0QXZ",
@@ -13585,7 +14515,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-31": {
       "source": "Class-level counterpart of ZXQOBFARYN0QXZ.",
@@ -13593,7 +14524,8 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-32": {
       "source": "ZXQOBFARYN0QXZ if the class is annotated with it",
@@ -13601,19 +14533,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-33": {
       "source": "the class to inspect",
       "sourceHash": "8951c392b027f007fd0b67d45478364d470213af5dc0c1b4d17899990f06be45",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-34": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-37": {
       "source": "Moved to ZXQOBFARYN0QXZ",
@@ -13621,7 +14556,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-38": {
       "source": "Field-level counterpart of ZXQOBFARYN0QXZ.",
@@ -13629,7 +14565,8 @@
       "protectedNodes": [
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-39": {
       "source": "ZXQOBFARYN0QXZ if the field is annotated with it",
@@ -13637,7 +14574,8 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-4": {
       "source": "ZXQOBFARYN0QXZ if the method is annotated with it",
@@ -13645,31 +14583,36 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-40": {
       "source": "the field to inspect",
       "sourceHash": "1ecf9725a07afd6f15d31abce70b5c4464e6e5b1d1b962197f23e14d55c692cb",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-41": {
       "source": "the annotation type",
       "sourceHash": "a35cfae2882f546ebdfd29a7fcf7eb23d1219d6f78492838dca8d58c21479a10",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-5": {
       "source": "the method to inspect",
       "sourceHash": "fadbc4eb81f6541a971bc1dfa69b217a124517c09262c12f0edf61a194c35fb8",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-6": {
       "source": "the annotation's dotted or internal class name",
       "sourceHash": "83a64a4f5841106e1c5fc562aa10df5d4bb5d5e9312ea51d62b9dd67f384664b",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-annotated-with.html#paragraph-7": {
       "source": "the annotation's dotted or internal class name",
@@ -13693,7 +14636,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-annotated-with.html\">isAnnotatedWith</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-0": {
       "source": "ZXQOBFARYN0QXZ using this platform context's class map.",
@@ -13701,7 +14645,8 @@
       "protectedNodes": [
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
@@ -13711,7 +14656,8 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-10": {
       "source": "ZXQOBFARYN0QXZ using this platform context's class map.",
@@ -13719,7 +14665,8 @@
       "protectedNodes": [
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-11": {
       "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
@@ -13729,25 +14676,29 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-12": {
       "source": "the current platform run",
       "sourceHash": "3bc15e3df60a76972d72f997eaad2ad8822cb5c2acfc7d6c1270494c00edb375",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-13": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-14": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-15": {
       "source": "ZXQOBFARYN0QXZ using this obfuscation context's class map.",
@@ -13755,7 +14706,8 @@
       "protectedNodes": [
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-16": {
       "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
@@ -13765,31 +14717,36 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-17": {
       "source": "the current run",
       "sourceHash": "47aad8de0c9312de10575c8999eb3edb2a53048f920ac1c5ac6920d8373f027a",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-18": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-19": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-2": {
       "source": "the current platform run",
       "sourceHash": "3bc15e3df60a76972d72f997eaad2ad8822cb5c2acfc7d6c1270494c00edb375",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-20": {
       "source": "ZXQOBFARYN0QXZ using this platform context's class map.",
@@ -13817,7 +14774,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-23": {
       "source": "Returns whether ZXQOBFARYN0QXZ is, extends or implements ZXQOBFARYN1QXZ, walking superclasses and interfaces through ZXQOBFARYN2QXZ. Both names may be dotted or JVM internal form. A class absent from ZXQOBFARYN3QXZ (a dependency not loaded into the run) ends that branch of the walk rather than failing it, so a hierarchy crossing outside the application scope may under-report.",
@@ -13828,7 +14786,8 @@
         "<code class=\"lang-java\">nodes</code>",
         "<code class=\"lang-java\">nodes</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-24": {
       "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
@@ -13838,25 +14797,29 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-25": {
       "source": "the class map to walk, keyed by JVM internal name",
       "sourceHash": "b01667d120441261ebadd5a4bca01b5388411434ecd8cd8b3ed009089743f8af",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-26": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-27": {
       "source": "the supertype's name",
       "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-28": {
       "source": "the candidate subtype's name",
@@ -13876,7 +14839,8 @@
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-30": {
       "source": "Moved to ZXQOBFARYN0QXZ",
@@ -13884,7 +14848,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-31": {
       "source": "Reflection form of ZXQOBFARYN0QXZ: the supertype is a real class instead of a name. Only usable when ZXQOBFARYN1QXZ is on the current classpath.",
@@ -13893,7 +14858,8 @@
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-32": {
       "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
@@ -13903,31 +14869,36 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-33": {
       "source": "the class map to walk, keyed by JVM internal name",
       "sourceHash": "b01667d120441261ebadd5a4bca01b5388411434ecd8cd8b3ed009089743f8af",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-34": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-35": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-4": {
       "source": "the supertype's name",
       "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-5": {
       "source": "ZXQOBFARYN0QXZ using this obfuscation context's class map.",
@@ -13935,7 +14906,8 @@
       "protectedNodes": [
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-6": {
       "source": "ZXQOBFARYN0QXZ if ZXQOBFARYN1QXZ is or descends from ZXQOBFARYN2QXZ",
@@ -13945,25 +14917,29 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-7": {
       "source": "the current run",
       "sourceHash": "47aad8de0c9312de10575c8999eb3edb2a53048f920ac1c5ac6920d8373f027a",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-8": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/is-subtype-of.html#paragraph-9": {
       "source": "the supertype's name",
       "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class-name-only.html#paragraph-0": {
       "source": "Keeps only ZXQOBFARYN0QXZ's name (its members may still be renamed/transformed), via ZXQOBFARYN1QXZ.",
@@ -13972,7 +14948,8 @@
         "<code class=\"lang-java\">clazz</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class-name-only.html\">keepClassNameOnly</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class-name-only.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ, for chaining",
@@ -13980,19 +14957,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class-name-only.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class-name-only.html#paragraph-3": {
       "source": "the class whose name to keep",
       "sourceHash": "b04ad6582eef50723da5e55eea8c818193539b4582b76d5640a95bbeb9a3fa2a",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class.html#paragraph-0": {
       "source": "Keeps ZXQOBFARYN0QXZ (name and members) via ZXQOBFARYN1QXZ, using the real class instead of a hand-written name. Only usable when ZXQOBFARYN2QXZ is on the current classpath.",
@@ -14002,7 +14982,8 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">keepClass</a>",
         "<code class=\"lang-java\">clazz</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ, for chaining",
@@ -14010,19 +14991,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-class.html#paragraph-3": {
       "source": "the class to keep",
       "sourceHash": "4b1e8fbd8aa7ea61a5a7ab2ec511c0ba7c7e6518df8246290ce79c9739b32ac4",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-constructor.html#paragraph-0": {
       "source": "Keeps ZXQOBFARYN0QXZ (as ZXQOBFARYN1QXZ) via ZXQOBFARYN2QXZ.",
@@ -14032,7 +15016,8 @@
         "<code class=\"lang-java\">&lt;init&gt;</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">keepMethod</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-constructor.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ, for chaining",
@@ -14040,19 +15025,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-constructor.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-constructor.html#paragraph-3": {
       "source": "the constructor to keep",
       "sourceHash": "3f77bd9d802c871e8091a5b5f9fa855dcd83c75eb961443460a5132751d10a3e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-field.html#paragraph-0": {
       "source": "Keeps ZXQOBFARYN0QXZ via ZXQOBFARYN1QXZ, resolving its owner and name from the reflected field.",
@@ -14061,7 +15049,8 @@
         "<code class=\"lang-java\">field</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">keepField</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-field.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ, for chaining",
@@ -14069,19 +15058,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-field.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-field.html#paragraph-3": {
       "source": "the field to keep",
       "sourceHash": "f859e20cc97e9e29ac636bac724cadf05eaf2dc96f06d4fc0efdd5836f28167a",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-method.html#paragraph-0": {
       "source": "Keeps ZXQOBFARYN0QXZ via ZXQOBFARYN1QXZ, resolving its owner, name and descriptor from the reflected method. Only usable when the declaring class is on the current classpath.",
@@ -14090,7 +15082,8 @@
         "<code class=\"lang-java\">method</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">keepMethod</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-method.html#paragraph-1": {
       "source": "ZXQOBFARYN0QXZ, for chaining",
@@ -14098,19 +15091,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-method.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/keep-method.html#paragraph-3": {
       "source": "the method to keep",
       "sourceHash": "4891f7d721f52e28cd2513edd18a2427f347ab621f87d2d02ac4c573df3adc79",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/method-call-closure.html#paragraph-0": {
       "source": "Returns ZXQOBFARYN0QXZ plus every method transitively reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ. Constructors and static initializers are traversed but never returned as targets in their own right. A seed outside ZXQOBFARYN3QXZ or missing from this run is dropped silently rather than failing the call.",
@@ -14121,13 +15117,15 @@
         "<code class=\"lang-java\">scope</code>",
         "<code class=\"lang-java\">scope</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/method-call-closure.html#paragraph-1": {
       "source": "Typical use: start from methods classified as performance-sensitive (by name, annotation or supertype) and propagate that classification to their callees, so a hot callback's helpers are not virtualized out from under it.",
       "sourceHash": "de3440c585127f02c6e35c9d9245861f760858b6a989755d726208d772cfc270",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/method-call-closure.html#paragraph-2": {
       "source": "the closure: ZXQOBFARYN0QXZ (those present and in scope) plus their reachable callees",
@@ -14135,19 +15133,22 @@
       "protectedNodes": [
         "<code class=\"lang-java\">seeds</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/method-call-closure.html#paragraph-3": {
       "source": "the current run, supplying the class map to walk",
       "sourceHash": "a050c55761c65c1e5fb66e9a18b63ff7024769a6a80d9185d00b7884a218036b",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/method-call-closure.html#paragraph-4": {
       "source": "the starting methods",
       "sourceHash": "f34e8d53271874a542bb0ecfe3510be2f6df7def556ad58539ac563dbf15dcdb",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/method-call-closure.html#paragraph-5": {
       "source": "accepts the classes whose methods may be visited (return ZXQOBFARYN0QXZ for all)",
@@ -14155,7 +15156,8 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/object-descriptor-of.html#paragraph-0": {
       "source": "JVM object type descriptor (ZXQOBFARYN0QXZ) for a class named in dotted or internal form. For a reflected ZXQOBFARYN1QXZ, prefer ZXQOBFARYN2QXZ.",
@@ -14181,7 +15183,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/object-descriptor-of.html\">objectDescriptorOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/object-descriptor-of.html#paragraph-3": {
       "source": "JVM object type descriptor (ZXQOBFARYN0QXZ) for a class named in dotted or internal form. For a reflected ZXQOBFARYN1QXZ, prefer ZXQOBFARYN2QXZ.",
@@ -14191,19 +15194,22 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"get-descriptor.html\">getDescriptor</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/object-descriptor-of.html#paragraph-4": {
       "source": "its object descriptor",
       "sourceHash": "0819099651425e6b8957664b289c30df983ab8aeff46c41584d2c1076829d3c1",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/object-descriptor-of.html#paragraph-5": {
       "source": "a dotted or internal class name",
       "sourceHash": "08c3dcea0a033f17b1233b823ea376b2046bfe1e013840d4795a4689e559b93b",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-0": {
       "source": "Converts a dotted class name (ZXQOBFARYN0QXZ) to JVM internal form (ZXQOBFARYN1QXZ). An already-internal name passes through unchanged. Do not pass a descriptor (ZXQOBFARYN2QXZ) here.",
@@ -14229,7 +15235,8 @@
       "protectedNodes": [
         "<a href=\"../../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/to-internal-name.html\">toInternalName</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-3": {
       "source": "Converts a dotted class name (ZXQOBFARYN0QXZ) to JVM internal form (ZXQOBFARYN1QXZ). An already-internal name passes through unchanged. Do not pass a descriptor (ZXQOBFARYN2QXZ) here.",
@@ -14239,25 +15246,29 @@
         "<code class=\"lang-java\">java/lang/Runnable</code>",
         "<code class=\"lang-java\">Ljava/lang/Runnable;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-4": {
       "source": "the JVM internal name",
       "sourceHash": "c096cb370752354404e7fae93c9c952261332e941d41bc3687fa54370191672e",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/-platform-utils/to-internal-name.html#paragraph-5": {
       "source": "a dotted or internal class name",
       "sourceHash": "08c3dcea0a033f17b1233b823ea376b2046bfe1e013840d4795a4689e559b93b",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-0": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-1": {
       "source": "JVM type descriptor for this class (e.g. ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ), computed from the real ZXQOBFARYN3QXZ object instead of hand-written. Only usable when the class is actually loadable on the current classpath — a target framework's type that a platform provider deliberately does not depend on (to avoid pulling in that framework's jar) still needs the string-based ZXQOBFARYN4QXZ and ZXQOBFARYN5QXZ overloads instead.",
@@ -14270,13 +15281,15 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-2": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-3": {
       "source": "JVM method descriptor matching this reflected method's actual parameter and return types (e.g. ZXQOBFARYN0QXZ), instead of hand-written.",
@@ -14284,19 +15297,22 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(Ljava/lang/String;I)V</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-4": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/descriptor.html#paragraph-5": {
       "source": "JVM method descriptor matching this reflected constructor's actual parameter types.",
       "sourceHash": "3f41cb64e2b9a146a87fd5cbbbe0fc60cebc88389554d3e45c45b6c3617e7ea0",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/exclude-method-from-virtualization.html#paragraph-0": {
       "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor.",
@@ -14304,7 +15320,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-0": {
       "source": "JVM type descriptor for this class (e.g. ZXQOBFARYN0QXZ, ZXQOBFARYN1QXZ, ZXQOBFARYN2QXZ), computed from the real ZXQOBFARYN3QXZ object instead of hand-written. Only usable when the class is actually loadable on the current classpath — a target framework's type that a platform provider deliberately does not depend on (to avoid pulling in that framework's jar) still needs the string-based ZXQOBFARYN4QXZ and ZXQOBFARYN5QXZ overloads instead.",
@@ -14317,13 +15334,15 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-1": {
       "source": "JVM method descriptor matching this reflected constructor's actual parameter types.",
       "sourceHash": "3f41cb64e2b9a146a87fd5cbbbe0fc60cebc88389554d3e45c45b6c3617e7ea0",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-10": {
       "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ within this run's loaded classes. Both names may use dotted or JVM internal form; a class outside the run ends that branch of the walk, so a hierarchy that crosses the application boundary may under-report.",
@@ -14332,7 +15351,8 @@
         "<a href=\"is-subtype-of.html\">name</a>",
         "<a href=\"is-subtype-of.html\">supertypeName</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-11": {
       "source": "ZXQOBFARYN0QXZ for the real class instead of a hand-written name. Only usable when ZXQOBFARYN1QXZ is actually on the current classpath.",
@@ -14341,7 +15361,8 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">PlatformConfiguration.keepClass</a>",
         "<a href=\"keep-class.html\">type</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-12": {
       "source": "ZXQOBFARYN0QXZ for the real field instead of hand-writing its owner and name.",
@@ -14349,7 +15370,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">PlatformConfiguration.keepField</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-13": {
       "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor. Only usable when the declaring class is actually on the current classpath.",
@@ -14357,7 +15379,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">PlatformConfiguration.keepMethod</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-14": {
       "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
@@ -14370,7 +15393,8 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-15": {
       "source": "JVM object type descriptor (ZXQOBFARYN0QXZ) for a class named in dotted or internal form. For a reflected ZXQOBFARYN1QXZ, prefer ZXQOBFARYN2QXZ; use this only for a name held as a plain string.",
@@ -14380,7 +15404,8 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"descriptor.html\">descriptor</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-16": {
       "source": "Converts a dotted class name (ZXQOBFARYN0QXZ) to JVM internal form (ZXQOBFARYN1QXZ). An internal name passes through unchanged. Do not pass a descriptor (ZXQOBFARYN2QXZ) here.",
@@ -14390,7 +15415,8 @@
         "<code class=\"lang-kotlin\">java/lang/Runnable</code>",
         "<code class=\"lang-kotlin\">Ljava/lang/Runnable;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-17": {
       "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Constructors and static initializers are traversed but never added as targets in their own right, matching how callers usually only care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN3QXZ or missing from this context is dropped silently rather than failing the whole call.",
@@ -14432,7 +15458,8 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">(Ljava/lang/String;I)V</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-3": {
       "source": "JVM internal name for this class (e.g. ZXQOBFARYN0QXZ), computed instead of hand-written.",
@@ -14440,7 +15467,8 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">java/lang/String</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-4": {
       "source": "This constructor's identity as a ZXQOBFARYN0QXZ, using the JVM's own name (ZXQOBFARYN1QXZ) for it.",
@@ -14449,7 +15477,8 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<code class=\"lang-kotlin\">&lt;init&gt;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-5": {
       "source": "This field's identity as a ZXQOBFARYN0QXZ (owner, name, its type's descriptor).",
@@ -14457,7 +15486,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-6": {
       "source": "This method's identity as a ZXQOBFARYN0QXZ (owner, name, descriptor), instead of writing all three by hand. Only usable when the declaring class is actually on the current classpath; see ZXQOBFARYN1QXZ and ZXQOBFARYN2QXZ for matching a target framework's own methods by name alone.",
@@ -14467,7 +15497,8 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-7": {
       "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor.",
@@ -14475,7 +15506,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-8": {
       "source": "ZXQOBFARYN0QXZ; see the ZXQOBFARYN1QXZ-based overload above.",
@@ -14484,7 +15516,8 @@
         "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/index.html#paragraph-9": {
       "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ, computed from the real class. Only usable when ZXQOBFARYN2QXZ is on the current classpath; a framework type deliberately not depended on still needs the string-based overload above.",
@@ -14494,13 +15527,15 @@
         "<a href=\"is-subtype-of.html\">supertype</a>",
         "<a href=\"is-subtype-of.html\">supertype</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/internal-name.html#paragraph-0": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/internal-name.html#paragraph-1": {
       "source": "JVM internal name for this class (e.g. ZXQOBFARYN0QXZ), computed instead of hand-written.",
@@ -14508,25 +15543,29 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">java/lang/String</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-annotated-with.html#paragraph-0": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-annotated-with.html#paragraph-1": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-annotated-with.html#paragraph-2": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-0": {
       "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ within this run's loaded classes. Both names may use dotted or JVM internal form; a class outside the run ends that branch of the walk, so a hierarchy that crosses the application boundary may under-report.",
@@ -14535,7 +15574,8 @@
         "<a href=\"is-subtype-of.html\">name</a>",
         "<a href=\"is-subtype-of.html\">supertypeName</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-1": {
       "source": "True if ZXQOBFARYN0QXZ is or extends/implements ZXQOBFARYN1QXZ, computed from the real class. Only usable when ZXQOBFARYN2QXZ is on the current classpath; a framework type deliberately not depended on still needs the string-based overload above.",
@@ -14545,7 +15585,8 @@
         "<a href=\"is-subtype-of.html\">supertype</a>",
         "<a href=\"is-subtype-of.html\">supertype</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-2": {
       "source": "ZXQOBFARYN0QXZ; see the ZXQOBFARYN1QXZ-based overload above.",
@@ -14554,25 +15595,29 @@
         "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-3": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-4": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/is-subtype-of.html#paragraph-5": {
       "source": "Moved to obfaryn-bytecode",
       "sourceHash": "b8bea74ed432da183c9900531403511bff38ba555516669a9fa8cf7213e1fc30",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/keep-class.html#paragraph-0": {
       "source": "ZXQOBFARYN0QXZ for the real class instead of a hand-written name. Only usable when ZXQOBFARYN1QXZ is actually on the current classpath.",
@@ -14581,7 +15626,8 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">PlatformConfiguration.keepClass</a>",
         "<a href=\"keep-class.html\">type</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/keep-field.html#paragraph-0": {
       "source": "ZXQOBFARYN0QXZ for the real field instead of hand-writing its owner and name.",
@@ -14589,7 +15635,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">PlatformConfiguration.keepField</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/keep-method.html#paragraph-0": {
       "source": "ZXQOBFARYN0QXZ for the real method instead of hand-writing its owner, name and descriptor. Only usable when the declaring class is actually on the current classpath.",
@@ -14597,7 +15644,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">PlatformConfiguration.keepMethod</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/member-key.html#paragraph-0": {
       "source": "This method's identity as a ZXQOBFARYN0QXZ (owner, name, descriptor), instead of writing all three by hand. Only usable when the declaring class is actually on the current classpath; see ZXQOBFARYN1QXZ and ZXQOBFARYN2QXZ for matching a target framework's own methods by name alone.",
@@ -14607,7 +15655,8 @@
         "<a href=\"is-annotated-with.html\">isAnnotatedWith</a>",
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/member-key.html#paragraph-1": {
       "source": "This constructor's identity as a ZXQOBFARYN0QXZ, using the JVM's own name (ZXQOBFARYN1QXZ) for it.",
@@ -14616,7 +15665,8 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<code class=\"lang-kotlin\">&lt;init&gt;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/member-key.html#paragraph-2": {
       "source": "This field's identity as a ZXQOBFARYN0QXZ (owner, name, its type's descriptor).",
@@ -14624,7 +15674,8 @@
       "protectedNodes": [
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/method-call-closure.html#paragraph-0": {
       "source": "ZXQOBFARYN0QXZ plus every method reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are not followed, so those bodies are reached only when given directly as a seed; this matches how callers usually care about reachable <em>behavior</em>, not initialization. A seed outside ZXQOBFARYN5QXZ or missing from this context is dropped silently rather than failing the call.",
@@ -14637,13 +15688,15 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/method-call-closure.html#paragraph-1": {
       "source": "Typical use: start from methods identified as performance-sensitive by name/annotation, then propagate that classification to whatever they call, so a hot callback's helpers are not virtualized out from under it.",
       "sourceHash": "fe99f1d37cb17801992b1167fca199ca6dec76606f18d39c594edcab22a9be9d",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/method-call-closure.html#paragraph-2": {
       "source": "The reachability walk itself is the standard-free ZXQOBFARYN0QXZ in ZXQOBFARYN1QXZ; this wrapper adapts the host's ZXQOBFARYN2QXZ classes and translates between ZXQOBFARYN3QXZ and the module's ZXQOBFARYN4QXZ identity.",
@@ -14655,13 +15708,15 @@
         "<a href=\"../../obfaryn-api/com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html\">MethodRef</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/object-descriptor-of.html#paragraph-0": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/object-descriptor-of.html#paragraph-1": {
       "source": "JVM object type descriptor (ZXQOBFARYN0QXZ) for a class named in dotted or internal form. For a reflected ZXQOBFARYN1QXZ, prefer ZXQOBFARYN2QXZ; use this only for a name held as a plain string.",
@@ -14671,13 +15726,15 @@
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>",
         "<a href=\"descriptor.html\">descriptor</a>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/to-internal-name.html#paragraph-0": {
       "source": "Use obfaryn-bytecode",
       "sourceHash": "c29b50e126479108ec4b82ce2a1519e2a400b77973aac0d62a0f3feb40817445",
       "protectedNodes": [],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-platform-kit/com.peco2282.obfaryn.platformkit/to-internal-name.html#paragraph-1": {
       "source": "Converts a dotted class name (ZXQOBFARYN0QXZ) to JVM internal form (ZXQOBFARYN1QXZ). An internal name passes through unchanged. Do not pass a descriptor (ZXQOBFARYN2QXZ) here.",
@@ -14687,7 +15744,8 @@
         "<code class=\"lang-kotlin\">java/lang/Runnable</code>",
         "<code class=\"lang-kotlin\">Ljava/lang/Runnable;</code>"
       ],
-      "highRisk": false
+      "highRisk": false,
+      "orphaned": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.chain/-random-key-shard-writer/index.html#paragraph-0": {
       "source": "The OSS ZXQOBFARYN0QXZ: splits a key into ZXQOBFARYN1QXZ shards whose XOR reproduces the key. The first ZXQOBFARYN2QXZ shards are random (from the host's seeded generator, so reproducible builds stay reproducible) and the last is their XOR with the key. Shard paths sit beside the original under a per-split subdirectory so they do not collide. Reassembly (XOR) is a pure function — this is the weak base; a provider binds the reassembled key to runtime context for the real strength.",
