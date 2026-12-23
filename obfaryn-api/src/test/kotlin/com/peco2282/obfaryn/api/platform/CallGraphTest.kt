@@ -1,7 +1,5 @@
-package com.peco2282.obfaryn.platformkit
+package com.peco2282.obfaryn.api.platform
 
-import com.peco2282.obfaryn.api.PlatformContext
-import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.api.transformer.MemberKey
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
@@ -10,10 +8,6 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
-
-private class FakePlatformContext(override val classes: Map<String, ClassNode>) : PlatformContext {
-  override val resources: Map<String, ResourceEntry> = emptyMap()
-}
 
 private fun method(name: String, calls: List<MemberKey> = emptyList()) =
   MethodNode(Opcodes.ACC_PUBLIC, name, "()V", null, null).apply {

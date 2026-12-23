@@ -4,7 +4,7 @@
  * `isSubtypeOf` walks a class map to tell whether a type is or extends/implements another. Types
  * absent from the map end that branch of the walk, so results may under-report across whatever
  * boundary the map represents. This is the standard-free, framework-free core; the context-aware
- * overloads that resolve a run's `classes` map live in `obfaryn-platform-kit`.
+ * overloads that resolve a run's `classes` map live in `obfaryn-api` (`api.platform`).
  *
  * Relationship to [ClassHierarchy]: both answer subtype questions, but with deliberately different
  * missing-type policies. [isSubtypeOf] consults only the given map (no classpath, no JDK) and treats

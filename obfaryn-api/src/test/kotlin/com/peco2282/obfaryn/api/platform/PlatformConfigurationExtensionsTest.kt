@@ -1,4 +1,4 @@
-package com.peco2282.obfaryn.platformkit
+package com.peco2282.obfaryn.api.platform
 
 import com.peco2282.obfaryn.api.PlatformConfiguration
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -54,7 +54,7 @@ class PlatformConfigurationExtensionsTest {
   @Test
   fun `keeps a field from a real reflected Field`() {
     config.keepField(Holder::class.java.getDeclaredField("count"))
-    assertEquals(listOf("com/peco2282/obfaryn/platformkit/PlatformConfigurationExtensionsTest\$Holder" to "count"), config.keptFields)
+    assertEquals(listOf("com/peco2282/obfaryn/api/platform/PlatformConfigurationExtensionsTest\$Holder" to "count"), config.keptFields)
   }
 
   @Test

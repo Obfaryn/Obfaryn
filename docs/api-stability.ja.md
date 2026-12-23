@@ -45,7 +45,7 @@
 
 | モジュール | ティア | 理由 |
 | --- | --- | --- |
-| `obfaryn-api` | 安定サーフェス | 拡張の実装者が直接コンパイル対象にする |
+| `obfaryn-api` | 安定サーフェス | 拡張の実装者が直接コンパイル対象にする。`api.platform`の実装支援ヘルパー(到達可能性・サブタイプ判定・keep/exclude)を含む |
 | `obfaryn-annotations` | 安定サーフェス | 利用者自身のソースに現れる |
 | `obfaryn-runtime` | 安定サーフェス | 利用者の出力JARに埋め込まれる。挙動変更は他人のアプリ内で発生する |
 | `obfaryn-cli` | 安定サーフェス(フラグのみ) | 利用者向けの契約 |
@@ -53,7 +53,6 @@
 | `obfaryn-standard` | 部分的に安定 | `Obfuscator`/`ObfuscationConfig`/`ObfuscationResult`は安定、それ以外は対象外 |
 | `obfaryn-core` | 内部 | `obfaryn-api`経由で公開されている範囲を超えて外部利用者が依存することは想定しない |
 | `obfaryn-transformer` | 内部 | 同上 |
-| `obfaryn-platform-kit` | 安定サーフェス | 拡張/platform実装者が直接依存する。`obfaryn-api`に対する純粋な追加ヘルパー |
 | `obfaryn-platform-paper` | 安定サーフェス(provider契約のみ) | 外部platform providerは`obfaryn-api`の`PlatformProvider`を実装する。このモジュールはその参照実装の一つ |
 | `obfaryn-platform-springboot` | 安定サーフェス(provider契約のみ) | 同上、Spring Bootアプリケーション向け |
 

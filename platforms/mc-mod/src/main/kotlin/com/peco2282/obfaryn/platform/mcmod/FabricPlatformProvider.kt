@@ -1,7 +1,7 @@
 package com.peco2282.obfaryn.platform.mcmod
 
 import com.peco2282.obfaryn.api.*
-import com.peco2282.obfaryn.platformkit.isSubtypeOf
+import com.peco2282.obfaryn.api.platform.isSubtypeOf
 import org.objectweb.asm.tree.ClassNode
 
 /**

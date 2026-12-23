@@ -1,4 +1,4 @@
-package com.peco2282.obfaryn.platformkit
+package com.peco2282.obfaryn.api.platform
 
 import com.peco2282.obfaryn.api.transformer.MemberKey
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -20,7 +20,7 @@ class MemberKeyTest {
   @Test
   fun `field member key uses its type's descriptor`() {
     val field = Holder::class.java.getDeclaredField("count")
-    assertEquals(MemberKey("com/peco2282/obfaryn/platformkit/MemberKeyTest\$Holder", "count", "I"), field.memberKey)
+    assertEquals(MemberKey("com/peco2282/obfaryn/api/platform/MemberKeyTest\$Holder", "count", "I"), field.memberKey)
   }
 
   class Holder {

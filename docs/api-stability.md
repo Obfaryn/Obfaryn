@@ -50,7 +50,7 @@ can check against, instead of being re-litigated per pull request.
 
 | Module | Tier | Why |
 | --- | --- | --- |
-| `obfaryn-api` | Stable surface | Extension authors compile against this directly |
+| `obfaryn-api` | Stable surface | Extension authors compile against this directly; includes the `api.platform` authoring helpers (reachability, supertype tests, keep/exclude) |
 | `obfaryn-annotations` | Stable surface | Appears in consumers' own source |
 | `obfaryn-runtime` | Stable surface | Embedded into end-user output JARs; a behavior change there ships inside someone else's app |
 | `obfaryn-cli` | Stable surface (flags only) | User-facing contract |
@@ -58,7 +58,6 @@ can check against, instead of being re-litigated per pull request.
 | `obfaryn-standard` | Partially stable | `Obfuscator`/`ObfuscationConfig`/`ObfuscationResult` are stable; everything else inside is not |
 | `obfaryn-core` | Internal | No external consumer is expected to depend on it beyond what `obfaryn-api` re-exposes |
 | `obfaryn-transformer` | Internal | Same |
-| `obfaryn-platform-kit` | Stable surface | Extension/platform authors compile against this directly; purely additive helpers over `obfaryn-api` |
 | `obfaryn-platform-paper` | Stable surface (provider contract only) | External platform providers implement `obfaryn-api`'s `PlatformProvider`; this module is a reference implementation |
 | `obfaryn-platform-springboot` | Stable surface (provider contract only) | Same, for Spring Boot applications |
 

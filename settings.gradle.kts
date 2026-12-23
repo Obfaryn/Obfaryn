@@ -48,7 +48,6 @@ include("obfaryn-gradle-plugin")
 include("obfaryn-annotations")
 include("obfaryn-runtime")
 include("obfaryn-transformer")
-include("obfaryn-platform-kit")
 
 // external platforms
 include("platforms:paper")

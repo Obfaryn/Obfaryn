@@ -3,8 +3,8 @@ package com.peco2282.obfaryn.platform.paper
 import com.peco2282.obfaryn.api.*
 import com.peco2282.obfaryn.api.transformer.MemberKey
 import com.peco2282.obfaryn.bytecode.isAnnotatedWith
-import com.peco2282.obfaryn.platformkit.isSubtypeOf
-import com.peco2282.obfaryn.platformkit.methodCallClosure
+import com.peco2282.obfaryn.api.platform.isSubtypeOf
+import com.peco2282.obfaryn.api.platform.methodCallClosure
 import com.peco2282.obfaryn.bytecode.toInternalName
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type

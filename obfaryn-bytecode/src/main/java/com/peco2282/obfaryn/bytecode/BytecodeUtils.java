@@ -1,5 +1,6 @@
 package com.peco2282.obfaryn.bytecode;
 
+import com.peco2282.obfaryn.bytecode.asm.InstructionBuilder;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
 import org.objectweb.asm.tree.MethodNode;
@@ -193,5 +194,16 @@ public interface BytecodeUtils {
    */
   static boolean isSubtypeOf(Map<String, ClassNode> nodes, String name, Class<?> superType) {
     return SubtypingKt.isSubtypeOf(nodes, name, superType);
+  }
+
+  /**
+   * Creates a fresh {@link InstructionBuilder} for assembling one method body's instruction list.
+   * Equivalent to {@link InstructionBuilder#create()}.
+   *
+   * @see InstructionBuilder
+   * @return a new, empty instruction builder
+   */
+  static InstructionBuilder newInstruction() {
+    return InstructionBuilder.create();
   }
 }

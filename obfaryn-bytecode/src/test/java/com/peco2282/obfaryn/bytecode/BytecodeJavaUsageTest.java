@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.MethodNode;
 
 /**
  * Proves obfaryn-bytecode is usable from plain Java: the fluent {@link InstructionBuilder}, the
- * {@link ASMUtils} factory, and the Kotlin top-level helpers ({@code AnnotationsKt},
+ * {@link BytecodeUtils} factory, and the Kotlin top-level helpers ({@code AnnotationsKt},
  * {@code DescriptorsKt}) all call cleanly from Java, and a Java-assembled method runs on the JVM.
  */
 class BytecodeJavaUsageTest {
@@ -70,7 +70,7 @@ class BytecodeJavaUsageTest {
 
   @Test
   void asmUtilsFactoryIsUsableFromJava() {
-    assertNotNull(ASMUtils.newInstruction());
+    assertNotNull(BytecodeUtils.newInstruction());
   }
 
   @Test
