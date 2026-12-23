@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.15.0]
+
 ### Added
 
 - Gradle: an `obfarynProfiles` help task that lists the profiles selectable with
