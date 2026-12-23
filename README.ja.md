@@ -463,7 +463,6 @@ dependencies {
 obfaryn {
   platform = "paper"
   seed = 123L
-  verifyOutput = true
   recomputeFrames = true
   string {
     enabled = true
@@ -480,6 +479,7 @@ obfaryn {
     stripParameterNames = false // Intrinsics の null チェック/lateinit 名を空文字化。aggressive プロファイルでは既定 ON
   }
   output {
+    verify = true            // 実行時(obfuscation 時)の JVM バイトコード検証(verifyOutput の別名)
     directory = "build/obfaryn"
     fileName = "app-obfuscated.jar"
     mapping = "build/mappings/app.txt"
@@ -498,9 +498,11 @@ obfaryn {
 
 別途難読化した依存のマッピングを再適用する（先に配布して後から再ビルドする運用。`obfuscateAssembly` の対になるもの）には、`appliedMappings = listOf("api.mapping.txt")`（または同じリストを背後に持つ `applyMapping { from("api.mapping.txt") }`）を設定し、その難読化済み依存を classpath に残します。これにより依存への参照が配布済みの名前に一致します。衝突・同名クラス・stale の各ガードは同様に適用されます。[配布済み成果物のマッピング再適用](#配布済み成果物のマッピング再適用)および [docs/apply-mapping.md](docs/apply-mapping.md) を参照してください。
 
+**推奨スタイル:** 機能はネストブロック（`string`・`number`・`metadata`・`rename`・`virtualize`・`controlFlow`・`calls`・`arithmetic`・`exclude`・`annotations`・`integrity`・`reports`・`output`）で設定し、見出し級のスカラー（`profile`・`protection`・`seed`・`applicationPackages`・`keep`）はトップレベルに置きます。各ネストプロパティは対応するフラットプロパティと同じ値に裏打ちされており、フラット側は後方互換のため引き続きサポートされます。両者は自由に混在でき、後に代入した方が優先されます。
+
 ネストされた `string` / `number` の `enabled` フラグおよび `metadata` のプロパティは、既存のフラットプロパティ（`stringEncryption`、`numberObfuscation`、`stripDebugInfo` など）と値を共有し、後に代入された設定が優先されます。Groovy DSL でも同じブロックが機能します。`includeConstantFields = false` はその定数種別に対する展開処理のみを無効化します。`string { externalize = true }` ／ `number { externalize = true }`（CLI `--externalize-strings` ／ `--externalize-numbers`）は、暗号化された文字列ペイロード／選択された数値をクラスの定数プールから 1 つのアーカイブリソースへ移し、実行時に読み込みます。それぞれ文字列暗号化／数値難読化が前提で、既定は無効、無効時はインライン／算術変換とバイト単位で同一です。両方のリテラルブロックは任意の `random` ジェネレーターを受け付けます。省略した場合は既存の `seed` に従います。個別にカスタマイズする場合は `import java.util.Random` を追加し、`random = Random(10)` を設定します。`string.strategy` は暗号化と復号コード生成を対にする `StringEncryptionCodec` を受け付けます。数値には `number.strategy` と `number.selector` を指定できます。`number { floatingPointFields = true }`（CLI `--floating-point-constant-fields`）は、選択された各 `float`/`double` リテラルを合成した `static final` フィールドへ退避し、`GETSTATIC` 1 回で読み戻します。値の難読化を呼び出しごとのインラインではなく `<clinit>` での 1 回限りの代入へ移すことで、非仮想化のホットメソッド本体からリテラルを消しつつ定常コストをフィールド読み 1 回に抑えます。`float`/`double` のみ、かつ `externalize` が値を格納しない箇所に限り、無効時はインライン経路とバイト単位で同一です。
 
-`output.directory` / `fileName` で出力先フォルダーと名前をカスタマイズできます。明示的な `output.file = "dist/protected.jar"` は両方の設定に優先します。`mapping` を省略した場合は出力 JAR の隣に配置されます。パスはプロジェクト相対または絶対パスです。既定のディレクトリは Gradle の `buildDirectory` に従い、既存の `outputSuffix` も既定名に適用されます。入力 JAR、出力 JAR、およびマッピングのパスはすべて異なる必要があります。カスタム戦略や乱数ジェネレーターの状態を確実にフィンガープリントできないため、`obfuscateJar` は実行ごとに毎回実行されます。
+`output.directory` / `fileName` で出力先フォルダーと名前をカスタマイズできます。明示的な `output.file = "dist/protected.jar"` は両方の設定に優先します。`output.verify` と `output.reproducible` はフラットの `verifyOutput` / `reproducible` の別名で、出力まわりの挙動を同じブロックにまとめられます。`mapping` を省略した場合は出力 JAR の隣に配置されます。パスはプロジェクト相対または絶対パスです。既定のディレクトリは Gradle の `buildDirectory` に従い、既存の `outputSuffix` も既定名に適用されます。入力 JAR、出力 JAR、およびマッピングのパスはすべて異なる必要があります。カスタム戦略や乱数ジェネレーターの状態を確実にフィンガープリントできないため、`obfuscateJar` は実行ごとに毎回実行されます。
 
 ### 難読化 JAR のスモークテスト
 

@@ -218,7 +218,7 @@ open class ApplyMappingOptions internal constructor(private val extension: Obfar
 }
 
 /** Output paths resolve relative to the project, not the shell's working directory. */
-open class OutputOptions {
+open class OutputOptions internal constructor(private val extension: ObfarynExtension) {
   /** Null uses `build/libs`, including a customized Gradle build directory. */
   var directory: String? = null
   /** Optional JAR name within [directory]; defaults to the input name plus outputSuffix. */
@@ -227,6 +227,14 @@ open class OutputOptions {
   var file: String? = null
   /** Explicit mapping path; null puts the mapping beside the output JAR. */
   var mapping: String? = null
+  /** In-process JVM bytecode verification of the result; alias of the flat `verifyOutput`. */
+  var verify: Boolean
+    get() = extension.verifyOutput
+    set(value) { extension.verifyOutput = value }
+  /** Deterministic, timestamp-free output (byte-identical across builds); alias of the flat `reproducible`. */
+  var reproducible: Boolean
+    get() = extension.reproducible
+    set(value) { extension.reproducible = value }
 }
 
 /**
@@ -457,7 +465,7 @@ open class ObfarynExtension @Inject constructor(objects: ObjectFactory) {
   val annotations = AnnotationOptions(this)
   val integrity = IntegrityOptions(this)
   val applyMapping = ApplyMappingOptions(this)
-  val output = OutputOptions()
+  val output = OutputOptions(this)
   val smokeTest = SmokeTestOptions()
   internal val virtualization = VirtualizationOptions()
   fun rename(action: Action<RenameOptions>) = action.execute(rename)

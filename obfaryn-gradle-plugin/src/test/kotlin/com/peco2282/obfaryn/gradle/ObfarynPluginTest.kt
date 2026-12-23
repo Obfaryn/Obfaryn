@@ -91,6 +91,21 @@ class ObfarynPluginTest {
     assertFalse(Files.exists(dir.resolve("build/libs")))
   }
 
+  @Test fun outputBlockAliasesVerifyAndReproducibleToFlatProperties() {
+    val project = ProjectBuilder.builder().build()
+    project.plugins.apply(ObfarynPlugin::class.java)
+    val ext = project.extensions.getByType(ObfarynExtension::class.java)
+    // Nested writes reach the flat backing...
+    ext.output { it.verify = true; it.reproducible = false }
+    assertTrue(ext.verifyOutput)
+    assertFalse(ext.reproducible)
+    // ...and the flat properties are visible through the nested view.
+    ext.verifyOutput = false
+    ext.reproducible = true
+    assertFalse(ext.output.verify)
+    assertTrue(ext.output.reproducible)
+  }
+
   @Test fun loadsPaperFromDedicatedClasspath() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     val jars = System.getProperty("obfaryn.test.paperClasspath").split(java.io.File.pathSeparator)

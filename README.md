@@ -426,7 +426,6 @@ dependencies {
 obfaryn {
   platform = "paper"
   seed = 123L
-  verifyOutput = true
   recomputeFrames = true
   string {
     enabled = true
@@ -443,6 +442,7 @@ obfaryn {
     stripParameterNames = false // blank Intrinsics null-check / lateinit names; on under the aggressive profile
   }
   output {
+    verify = true            // in-process JVM bytecode verification (alias of verifyOutput)
     directory = "build/obfaryn"
     fileName = "app-obfuscated.jar"
     mapping = "build/mappings/app.txt"
@@ -461,9 +461,11 @@ obfaryn {
 
 To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebuild-later model, the counterpart of `obfuscateAssembly`), set `appliedMappings = listOf("api.mapping.txt")` (or `applyMapping { from("api.mapping.txt") }`, backed by the same list) and keep that obfuscated dependency on the classpath. References to it then match its shipped names; the same conflict, duplicate-class and stale-mapping guards apply. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping) and [docs/apply-mapping.md](docs/apply-mapping.md).
 
+**Recommended style:** configure features through the nested blocks — `string`, `number`, `metadata`, `rename`, `virtualize`, `controlFlow`, `calls`, `arithmetic`, `exclude`, `annotations`, `integrity`, `reports`, `output` — and keep the headline scalars (`profile`, `protection`, `seed`, `applicationPackages`, `keep`) at the top level. Every nested property is backed by the same value as its flat counterpart, which stays supported for backward compatibility; mix the two freely and the last assignment wins.
+
 The nested `string` / `number` `enabled` flags and `metadata` properties share values with the existing flat properties (`stringEncryption`, `numberObfuscation`, `stripDebugInfo`, etc.); the last assignment wins. The same blocks work in Groovy DSL. `includeConstantFields = false` disables extraction only for that constant type. `string { externalize = true }` / `number { externalize = true }` (CLI `--externalize-strings` / `--externalize-numbers`) move the encrypted string payload / selected numeric value out of the class constant pool into one archive resource read at run time; they require string encryption / numeric obfuscation respectively, are off by default, and are byte-identical to the inline/arithmetic path when off. Both literal blocks accept an optional `random` generator; omitted generators follow the existing `seed`. To customize one, add `import java.util.Random` and set `random = Random(10)`. `string.strategy` accepts `StringEncryptionCodec`, pairing encryption with runtime decoder generation. Numeric customization uses `number.strategy` and `number.selector`. `number { floatingPointFields = true }` (CLI `--floating-point-constant-fields`) instead hoists each selected `float`/`double` literal into a synthesized `static final` field read with a single `GETSTATIC`, obfuscating its value once in `<clinit>` rather than inline on every call: it removes the plaintext literal from a hot, non-virtualizable method's body while keeping its steady state at one field read. It applies to `float`/`double` only and only where `externalize` does not already store the value, and is byte-identical to the inline path when off.
 
-`output.directory` / `fileName` customize the output folder and name. An explicit `output.file = "dist/protected.jar"` takes precedence over both. An omitted `mapping` is placed beside the output JAR. Paths are project-relative or absolute. The default directory follows Gradle's `buildDirectory`, and the existing `outputSuffix` still applies to default names. Input, output, and mapping paths must differ. Because custom strategy and random-generator state cannot be reliably fingerprinted, `obfuscateJar` runs on every invocation.
+`output.directory` / `fileName` customize the output folder and name. An explicit `output.file = "dist/protected.jar"` takes precedence over both. `output.verify` and `output.reproducible` alias the flat `verifyOutput` / `reproducible` flags, so output behavior can be configured in the same block. An omitted `mapping` is placed beside the output JAR. Paths are project-relative or absolute. The default directory follows Gradle's `buildDirectory`, and the existing `outputSuffix` still applies to default names. Input, output, and mapping paths must differ. Because custom strategy and random-generator state cannot be reliably fingerprinted, `obfuscateJar` runs on every invocation.
 
 ### Smoke-testing the obfuscated JAR
 

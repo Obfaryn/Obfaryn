@@ -14,6 +14,13 @@ changes made after the latest such tag.
 
 ### Added
 
+- Gradle: an `obfarynProfiles` help task that lists the profiles selectable with
+  `obfaryn { profile = "..." }` — the shared built-ins plus any added with `registerProfile` — as the
+  Gradle counterpart of the CLI's `list-profiles`.
+- Gradle: the `output { }` block now also accepts `verify` and `reproducible`, aliases of the flat
+  `verifyOutput` / `reproducible` properties, so output behavior can be configured in the same block.
+  The README documents the recommended DSL style (nested feature blocks plus top-level headline
+  scalars) and the distinction between profiles, CLI presets and `registerProfile`.
 - `scripts/verify-ktor-runtime.py` — a networked runtime-compatibility check that builds a pinned
   real **Ktor/Netty HTTP server** (coroutine handlers, routing with path and body parameters, and
   `kotlinx.serialization` content negotiation), records the original server's responses, then starts
