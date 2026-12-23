@@ -11,6 +11,11 @@ name: Publish
 # limit, so only stable versions (no "-<prerelease>" suffix) are uploaded there automatically.
 # A pre-release can still be forced to Central with the `central` dispatch input if ever needed.
 #
+# Platform provider modules (obfaryn-platform-paper/-springboot/-mc-mod) are published to the
+# self-hosted repositories ONLY, never to Central: they are dropped from the nmcp Central
+# aggregation in build.gradle.kts (the self-hosted publish task still includes them). They change
+# rarely between releases, so keeping them off Central preserves its monthly quota.
+#
 # Central publishing is USER_MANAGED: this workflow only *uploads* a deployment via the nmcp
 # aggregation task; release it afterwards from https://central.sonatype.com/.
 #

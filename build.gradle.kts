@@ -52,6 +52,20 @@ val publishingUrl: String? = (providers.gradleProperty("publishRepositoryUrl").o
   ?: publishingSecrets.getProperty(publishingUrlKey))?.takeIf { it.isNotBlank() }
 val hasSecretsFile = rootProject.file("secrets.properties").isFile
 
+// Platform provider modules are published to the self-hosted Maven repositories only (every release
+// tag via publishAllPublicationsToDistributionRepository), never to Maven Central. Their bytecode
+// rarely changes between releases, so republishing them under Central's monthly release/file quota
+// would waste it; the self-hosted repositories have no such quota. The nmcp settings plugin adds
+// every project to the root `nmcpAggregation` configuration (the Central deployment), so drop the
+// platform projects from it here. withDependencies runs after the plugin has populated the
+// configuration, so this catches the plugin-added project dependencies regardless of ordering.
+val centralExcludedProjects = setOf(":platforms:paper", ":platforms:springboot", ":platforms:mc-mod")
+pluginManager.withPlugin("com.gradleup.nmcp.aggregation") {
+  configurations.named("nmcpAggregation") {
+    withDependencies { removeIf { it is ProjectDependency && it.path in centralExcludedProjects } }
+  }
+}
+
 repositories {
   mavenCentral()
 }
