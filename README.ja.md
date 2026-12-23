@@ -542,6 +542,8 @@ obfaryn {
 
 独自の束は `registerProfile("name") { ... }` で登録できます（それを使う `profile = "name"` より前に。例えば先に適用される convention/platform プラグインから）。組み込み名は再定義できません。プラットフォーム固有の束はここにハードコードせず、この方法でプラットフォームプロバイダーが供給します。プロファイルの選択は任意で、指定しなければ上記のデフォルトが適用されます。Groovy DSL でも同様に動作します。
 
+利用可能なプロファイル（`registerProfile` で登録したものを含む）は `./gradlew obfarynProfiles` で一覧できます——CLI の `list-profiles` に対応する Gradle 版です。概念は 3 つに分かれます。**profile** は共有の組み込み束で、CLI（`--profile`）と Gradle（`profile = "..."`）で同一。**preset** は CLI の編集可能な `.args` ファイル（CLI 固有の利便機能。Gradle では代わりに DSL を書きます）。**`registerProfile`** は Gradle 固有の、プログラム的に束を供給する方法です。これらは互いの重複ではなく、各サーフェスに適した別物です。
+
 具体例 — **公開 Paper プラグイン**向けの束。JAR はサーバーの `PluginClassLoader` が名前でロードするため、最大限の構造変更よりも検証とホットパスの軽さが重要になります。
 
 ```kotlin

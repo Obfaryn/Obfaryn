@@ -505,6 +505,8 @@ obfaryn {
 
 Register your own named bundle (for example from a convention or platform plugin) with `registerProfile("name") { ... }`, before the `profile = "name"` that uses it; a built-in name cannot be redefined. Platform-specific bundles are supplied this way by a platform provider rather than hard-coded here. Selecting a profile is optional; without one the defaults above apply. The same works in Groovy DSL.
 
+Run `./gradlew obfarynProfiles` to list the available profiles, including any added with `registerProfile` — the Gradle counterpart of the CLI's `list-profiles`. In short, there are three distinct concepts: **profiles** are the shared built-in bundles, identical on the CLI (`--profile`) and in Gradle (`profile = "..."`); **presets** are the CLI's editable `.args` files (a CLI convenience — in Gradle you write the DSL instead); and **`registerProfile`** is the Gradle-only way to contribute a programmatic bundle. They are not duplicates of one another — each fits its surface.
+
 A worked example — a bundle for a **public Paper plugin**, whose JAR is loaded by name by the server's `PluginClassLoader` and where verification and a cheap hot path matter more than maximum structural change:
 
 ```kotlin

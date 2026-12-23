@@ -77,6 +77,20 @@ class ObfarynPluginTest {
     assertFalse(Files.exists(dir.resolve("build/libs")))
   }
 
+  @Test fun obfarynProfilesListsBuiltInAndRegisteredProfilesWithoutObfuscating() {
+    Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
+    Files.writeString(dir.resolve("build.gradle.kts"), """
+      plugins { id("com.peco2282.obfaryn") }
+      obfaryn { registerProfile("my-bundle") { profile = "balanced" } }
+    """.trimIndent())
+    val build = GradleRunner.create().withProjectDir(dir.toFile()).withPluginClasspath()
+      .withArguments("obfarynProfiles", "--stacktrace").build()
+    for (name in listOf("minimal", "balanced", "aggressive", "my-bundle")) {
+      assertTrue(build.output.contains(name), build.output)
+    }
+    assertFalse(Files.exists(dir.resolve("build/libs")))
+  }
+
   @Test fun loadsPaperFromDedicatedClasspath() {
     Files.writeString(dir.resolve("settings.gradle.kts"), "rootProject.name = \"sample\"")
     val jars = System.getProperty("obfaryn.test.paperClasspath").split(java.io.File.pathSeparator)

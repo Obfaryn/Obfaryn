@@ -12,6 +12,7 @@ import com.peco2282.obfaryn.api.transformer.NumberObfuscationSelector
 import com.peco2282.obfaryn.api.transformer.PipelineConfigurer
 import com.peco2282.obfaryn.api.transformer.TransformerRegistry
 import com.peco2282.obfaryn.core.ExtensionListing
+import com.peco2282.obfaryn.core.Profiles
 import com.peco2282.obfaryn.core.TransformationPackages
 import com.peco2282.obfaryn.core.withExtensionClassLoader
 import com.peco2282.obfaryn.standard.StandardPackage
@@ -493,6 +494,32 @@ class ObfarynPlugin : Plugin<Project> {
       )
     }
     val extension = project.extensions.create("obfaryn", ObfarynExtension::class.java)
+
+    // Parity with the CLI's `list-profiles`: print the profiles selectable via `obfaryn { profile =
+    // "..." }`. The built-ins are the same shared `Profiles` the CLI uses; custom ones come from
+    // `registerProfile { }` (a platform or convention plugin), read at execution so late registrations
+    // during evaluation are included.
+    project.tasks.register("obfarynProfiles") { task ->
+      task.group = "help"
+      task.description = "Lists the profiles selectable with the obfaryn { profile = \"...\" } DSL."
+      task.doLast {
+        val log = task.logger
+        log.lifecycle("Obfaryn profiles (obfaryn { profile = \"NAME\" }); options set after it override the baseline:")
+        log.lifecycle("  built-in:")
+        Profiles.builtIn.forEach { (name, settings) ->
+          log.lifecycle("    $name")
+          log.lifecycle("      ${Profiles.describe(settings)}")
+        }
+        val custom = extension.customProfiles.keys
+        if (custom.isEmpty()) {
+          log.lifecycle("  registered via registerProfile { }: none in this project")
+        } else {
+          log.lifecycle("  registered via registerProfile { } (e.g. from a platform or convention plugin):")
+          custom.forEach { log.lifecycle("    $it") }
+        }
+      }
+    }
+
     val assembly = project.extensions.create("obfarynAssembly", ObfarynAssemblyExtension::class.java)
     val assembleTask = project.tasks.register("obfuscateAssembly") { task ->
       task.group = "build"
