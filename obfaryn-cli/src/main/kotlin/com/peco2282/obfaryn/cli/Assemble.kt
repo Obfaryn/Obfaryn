@@ -96,8 +96,8 @@ internal class AssembleCommand : Callable<Int> {
       AssemblyModule(
         id, input, output,
         command?.configuration() ?: ObfuscationConfig(),
-        packageIds = command?.packageIds ?: emptyList(),
-        noDefaultPackage = command?.noDefaultPackage ?: false,
+        packageIds = command?.recipe?.packageIds ?: emptyList(),
+        noDefaultPackage = command?.recipe?.noDefaultPackage ?: false,
       )
     }
 

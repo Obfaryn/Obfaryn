@@ -23,6 +23,7 @@ import com.peco2282.obfaryn.core.withExtensionClassLoader
 import com.peco2282.obfaryn.standard.StandardPackage
 import picocli.AutoComplete
 import picocli.CommandLine
+import picocli.CommandLine.ArgGroup
 import picocli.CommandLine.Command
 import picocli.CommandLine.Mixin
 import picocli.CommandLine.Option
@@ -200,7 +201,7 @@ internal class Version: CommandLine.IVersionProvider {
 }
 
 @Command(
-  name = "obfaryn", mixinStandardHelpOptions = true,
+  name = "obfaryn", mixinStandardHelpOptions = true, abbreviateSynopsis = true,
   description = ["Obfuscate a JAR. The default output is INPUT-obfuscated.jar beside the input."],
   footer = ["Options may precede or follow INPUT. Use @args.txt to read arguments from a file.",
     "Use --profile NAME (minimal, balanced or aggressive) to apply a built-in bundle of defaults as " +
@@ -219,94 +220,93 @@ internal class RootCommand : Callable<Int> {
   override fun call(): Int = obfuscation.call()
 }
 
-@Command(name = "obfuscate", mixinStandardHelpOptions = true, description = ["Obfuscate a JAR."])
-internal open class ObfuscateCommand : Callable<Int> {
-  @Spec lateinit var spec: CommandSpec
-
-  @Parameters(index = "0", arity = "0..1", paramLabel = "INPUT", description = ["Input JAR (required for obfuscation)."])
-  lateinit var input: Path
-
-  @Option(names = ["-o", "--output"], paramLabel = "JAR", description = ["Output JAR (default: INPUT-obfuscated.jar)."])
-  var output: Path? = null
-  @Option(names = ["--mapping"], paramLabel = "FILE", description = ["Write the rename mapping."])
-  var mapping: Path? = null
-  @Option(names = ["--report"], paramLabel = "FILE", description = ["Write a JSON summary."])
-  var report: Path? = null
-  @Option(names = ["--package"], paramLabel = "ID", description = ["Add an explicitly selected transformation package; repeatable."])
-  var packageIds = mutableListOf<String>()
-  @Option(names = ["--no-default-package"], description = ["Start with an empty pipeline instead of the standard recipe."])
-  var noDefaultPackage = false
-  @Option(names = ["--extension"], paramLabel = "JAR", description = ["Host extension JAR containing package or platform providers; repeatable."])
-  var extensionJars = mutableListOf<Path>()
-
+/** Recipe & scope: which pipeline runs, on what, with which platform and roots. */
+internal class RecipeOptions {
+  @Option(names = ["--protection"], paramLabel = "LEVEL", description = ["Protection level: standard (default) or strong; strong requires application roots and enables control flow and output checks; VM selection stays explicit."])
+  var protectionLevel = ProtectionLevel.STANDARD
   @Option(names = ["--platform"], paramLabel = "ID", completionCandidates = PlatformCandidates::class, description = ["Platform ID (default: auto)."])
   var platform = "auto"
   @Option(names = ["--also-platform"], paramLabel = "ID", description = ["Compose an additional explicitly named platform; repeatable."])
   var additionalPlatforms = mutableListOf<String>()
   @Option(names = ["--platform-option"], paramLabel = "KEY=VALUE", converter = [PlatformOptionConverter::class], description = ["Platform option; repeatable."])
   var platformOptions = mutableListOf<PlatformOption>()
-  @Option(names = ["--protection"], paramLabel = "LEVEL", description = ["Protection level: standard (default) or strong; strong requires application roots and enables control flow and output checks; VM selection stays explicit."])
-  var protectionLevel = ProtectionLevel.STANDARD
+  @Option(names = ["--application-package"], paramLabel = "PACKAGE", description = ["Additional application package root; repeatable."])
+  var applicationPackages = mutableListOf<String>()
   @Option(names = ["--seed"], paramLabel = "N", description = ["Seed for reproducible obfuscation."])
   var seed: Long? = null
-  @Option(names = ["--keep"], paramLabel = "RULE", description = ["Keep class, package.**, class#method(desc), or class#field; repeatable."])
-  var keep = mutableListOf<String>()
-  @Option(names = ["--exclude-class"], paramLabel = "REGEX", description = ["Exclude matching classes; repeatable."])
-  var excludeClasses = mutableListOf<String>()
-  @Option(names = ["--exclude-resource"], paramLabel = "REGEX", description = ["Exclude matching resources; repeatable."])
-  var excludeResources = mutableListOf<String>()
-  @Option(names = ["--exclude-renaming"], paramLabel = "REGEX", description = ["Prevent renaming matching classes; repeatable."])
-  var excludeRenaming = mutableListOf<String>()
-  @Option(names = ["--target-package"], paramLabel = "PACKAGE", description = ["Destination package; requires --flatten-packages."])
-  var targetPackage: String? = null
+  @Option(names = ["--package"], paramLabel = "ID", description = ["Add an explicitly selected transformation package; repeatable."])
+  var packageIds = mutableListOf<String>()
+  @Option(names = ["--no-default-package"], description = ["Start with an empty pipeline instead of the standard recipe."])
+  var noDefaultPackage = false
+  @Option(names = ["--extension"], paramLabel = "JAR", description = ["Host extension JAR containing package or platform providers; repeatable."])
+  var extensionJars = mutableListOf<Path>()
+  @Option(names = ["--classpath"], paramLabel = "PATH", description = ["Dependency JAR or directory; repeatable."])
+  var classpath = mutableListOf<Path>()
+  @Option(names = ["--apply-mapping"], paramLabel = "FILE", description = ["Re-apply the renames from a previously obfuscated artifact's mapping so references to it match its shipped names; repeatable. That artifact must also be on --classpath."])
+  var appliedMappings = mutableListOf<Path>()
+}
+
+/** Renaming & packages: name changes and package relocation. */
+internal class RenamingOptions {
+  @Option(names = ["--no-rename"], description = ["Disable class, method, and field renaming."])
+  var noRename = false
+  @Option(names = ["--no-rename-classes"], description = ["Disable class renaming."])
+  var noRenameClasses = false
+  @Option(names = ["--no-rename-methods"], description = ["Disable method renaming."])
+  var noRenameMethods = false
+  @Option(names = ["--no-rename-fields"], description = ["Disable field renaming."])
+  var noRenameFields = false
   @Option(names = ["--flatten-packages"], description = ["Flatten renamed classes into --target-package."])
   var flattenPackages = false
+  @Option(names = ["--target-package"], paramLabel = "PACKAGE", description = ["Destination package; requires --flatten-packages."])
+  var targetPackage: String? = null
+}
+
+/** Strings & numbers: literal obfuscation knobs. */
+internal class LiteralOptions {
+  @Option(names = ["--no-string-encryption"], description = ["Disable string literal encryption."])
+  var noStringEncryption = false
+  @Option(names = ["--diversify-string-codecs"], description = ["Draw one string-encryption codec per class from the bundled set (the configured strategy plus the other built-in codecs) instead of one codec for the whole archive, so a static attack that reimplements one decoder no longer covers every class. Baseline diversity only: it does not remove the per-class decoder oracle. Off (the default) keeps the single-codec path, byte-identical to builds without the option. Requires string encryption."])
+  var diversifyStringCodecs = false
+  @Option(names = ["--externalize-strings"], description = ["Store encrypted string payloads in one archive resource read at run time, instead of inline constant-pool entries. Requires string encryption."])
+  var externalizeStrings = false
+  @Option(names = ["--no-string-constant-fields"], description = ["Disable extraction of string constant fields."])
+  var noStringConstantFields = false
+  @Option(names = ["--no-number-obfuscation"], description = ["Disable numeric literal obfuscation."])
+  var noNumberObfuscation = false
+  @Option(names = ["--floating-point-constant-fields"], description = ["Hoist each selected float/double literal into a synthesized static final field (read via GETSTATIC), obfuscating its value once in <clinit> instead of inline on each call; keeps a hot method's body literal-free at near-zero steady-state cost. Requires numeric obfuscation."])
+  var floatingPointConstantFields = false
+  @Option(names = ["--externalize-numbers"], description = ["Store selected numeric constants in that same archive resource, read at run time by offset, instead of arithmetic expressions. Requires numeric obfuscation."])
+  var externalizeNumbers = false
+  @Option(names = ["--no-number-constant-fields"], description = ["Disable extraction of numeric constant fields."])
+  var noNumberConstantFields = false
+}
+
+/** Control flow & arithmetic: branch, call and integer-arithmetic transforms. */
+internal class FlowOptions {
   @Option(names = ["--control-flow"], description = ["Obfuscate branches and switches."])
   var controlFlow = false
   @Option(names = ["--control-flow-mode"], paramLabel = "MODE", description = ["Mode: inherit (default), none, light or dispatch. Explicit modes override --protection and legacy control-flow switches."])
   var controlFlowMode = ControlFlowMode.INHERIT
-  @Option(names = ["--disable-feature"], paramLabel = "FEATURE=REGEX", converter = [FeatureExclusionConverter::class], description = ["Disable a feature for matching original methods; repeatable. Features: strings, numbers, control-flow, calls, integer-arithmetic, constant-fields."])
-  var featureExclusions = mutableListOf<ProtectionRule>()
+  @Option(names = ["--lightweight-control-flow"], description = ["Reorder direct-branch blocks without a state dispatcher; overrides dispatch mode."])
+  var lightweightControlFlow = false
   @Option(names = ["--call-indirection"], description = ["Encrypt call linkage using constant invokedynamic sites; requires application roots."])
   var callIndirection = false
+  @Option(names = ["--prelink-calls"], description = ["Generate an explicit bounded prelink API; requires --call-indirection."])
+  var prelinkCalls = false
   @Option(names = ["--integer-arithmetic"], description = ["Rewrite bounded int/long addition, subtraction and XOR expressions."])
   var integerArithmetic = false
   @Option(names = ["--arithmetic-operations"], description = ["Maximum arithmetic rewrites per method (default: 16)."])
   var arithmeticOperations = 16
-  @Option(names = ["--prelink-calls"], description = ["Generate an explicit bounded prelink API; requires --call-indirection."])
-  var prelinkCalls = false
-  @Option(names = ["--max-input-instructions"], paramLabel = "N", description = ["Skip a body pass above this input instruction count (default: unlimited)."])
-  var maxInputInstructions: Int? = null
-  @Option(names = ["--max-input-branches"], paramLabel = "N", description = ["Skip a body pass above this input branch count (default: unlimited)."])
-  var maxInputBranches: Int? = null
-  @Option(names = ["--max-added-instructions"], paramLabel = "N", description = ["Maximum cumulative added instructions per method (default: unlimited)."])
-  var maxAddedInstructions: Int? = null
-  @Option(names = ["--max-growth-percent"], description = ["Maximum cumulative instruction size relative to original; subject to --growth-allowance-instructions (100 = unchanged with allowance 0)."])
-  var maxGrowthPercent: Int? = null
-  @Option(names = ["--growth-allowance-instructions"], paramLabel = "N", description = ["Minimum cumulative added-instruction allowance for the percentage check (default: 64; 0 = strict ratio). Other limits still apply."])
-  var growthAllowanceInstructions = 64
-  @Option(names = ["--max-output-code-bytes"], paramLabel = "N", description = ["Maximum estimated method code bytes, 1..65535 (default: 65535)."])
-  var maxOutputCodeBytes = 65535
-  @Option(names = ["--transformation-report"], paramLabel = "FILE", description = ["Write per-method decisions, reasons and structural costs as JSON."])
-  var transformationReport: Path? = null
-  @Option(names = ["--lightweight-control-flow"], description = ["Reorder direct-branch blocks without a state dispatcher; overrides dispatch mode."])
-  var lightweightControlFlow = false
-  @Option(names = ["--integrity-private-key"], paramLabel = "FILE", description = ["PKCS#8 RSA private key; requires a public key."])
-  var integrityPrivateKey: Path? = null
-  @Option(names = ["--integrity-public-key"], paramLabel = "FILE", description = ["X.509 RSA public key; requires a private key."])
-  var integrityPublicKey: Path? = null
-  @Option(names = ["--integrity-key-binding"], paramLabel = "MODE", completionCandidates = IntegrityKeyBindingCandidates::class, converter = [IntegrityKeyBindingConverter::class], description = ["Couple the integrity digest to the string-encryption key: off (default), detect (verify only), or key (bind; requires integrity keys)."])
-  var integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF
+}
 
-  @Option(names = ["--chained-keys"], paramLabel = "MODE", completionCandidates = ChainedKeysCandidates::class, converter = [ChainedKeysConverter::class], description = ["Chain string-decryption keys to execution order so a decode lifted out of its flow recovers the wrong key: off (default), or linear (straight-line runs)."])
-  var chainedKeys: ChainedKeys = ChainedKeys.OFF
-  @Option(names = ["--split-key-material"], description = ["Disperse a shipped decryption-key resource across shards (no single key resource) and let a provider codec bind the reassembled key to runtime context. Off by default; the standard pipeline ships no key resource, so it affects provider codecs (e.g. pro:hardened-*)."])
-  var splitKeyMaterial = false
+/** Virtualization: method-to-interpreter selection and reporting. */
+internal class VirtualizationOptions {
   @Option(names = ["--virtualize-method"], paramLabel = "REGEX", description = ["Select methods for virtualization; repeatable."])
   var virtualizeMethods = mutableListOf<String>()
   @Option(names = ["--exclude-virtualization"], paramLabel = "REGEX", description = ["Exclude methods from virtualization; repeatable."])
   var excludeVirtualization = mutableListOf<String>()
-  @Option(names = ["--virtualization-mode"], paramLabel = "MODE", completionCandidates = VirtualizationModeCandidates::class, converter = [VirtualizationModeConverter::class], description = ["Selection mode: strict (default) or eligible."])
+  @Option(names = ["--virtualization-mode"], paramLabel = "SELECTION", completionCandidates = VirtualizationModeCandidates::class, converter = [VirtualizationModeConverter::class], description = ["Selection mode: strict (default) or eligible."])
   var virtualizationMode = VirtualizationSelectionMode.STRICT
   @Option(names = ["--virtualization-analyze-only"], description = ["Analyze eligibility without writing output or mapping."])
   var virtualizationAnalyzeOnly = false
@@ -316,43 +316,14 @@ internal open class ObfuscateCommand : Callable<Int> {
   var virtualizationRuntimeGroupSize = 8
   @Option(names = ["--require-virtualized"], paramLabel = "REGEX", description = ["Fail the build unless a selected, eligible method matches this regex (over the original owner.method(descriptor) identity); a guardrail against a core method silently dropping out of virtualization. Repeatable."])
   var requiredVirtualized = mutableListOf<String>()
-
   @Option(names = ["--virtualize-follow-lambdas"], description = ["Also virtualize the synthetic bodies of lambdas/SAM conversions created inside a selected method (owner analysis over original identities). Opt a single lambda out with an Obfaryn.noVirtualize() call in its body. Requires virtualization."])
   var virtualizeFollowLambdas = false
-
   @Option(names = ["--virtualize-decoders"], description = ["Virtualize the injected runtime decoder itself so the plain decode routine is not in the shipped bytecode. With the built-in open-source codec this alone does not defeat static recovery (public algorithm, per-site key at the call sites); its value is with a non-public codec and key/tweak hiding. v1 covers the per-class string decryptor; its per-site cache keeps interpreter overhead to the first access of each string site. Requires string encryption."])
   var virtualizeDecoders = false
+}
 
-  @Option(names = ["--diversify-string-codecs"], description = ["Draw one string-encryption codec per class from the bundled set (the configured strategy plus the other built-in codecs) instead of one codec for the whole archive, so a static attack that reimplements one decoder no longer covers every class. Baseline diversity only: it does not remove the per-class decoder oracle. Off (the default) keeps the single-codec path, byte-identical to builds without the option. Requires string encryption."])
-  var diversifyStringCodecs = false
-  @Option(names = ["--classpath"], paramLabel = "PATH", description = ["Dependency JAR or directory; repeatable."])
-  var classpath = mutableListOf<Path>()
-  @Option(names = ["--apply-mapping"], paramLabel = "FILE", description = ["Re-apply the renames from a previously obfuscated artifact's mapping so references to it match its shipped names; repeatable. That artifact must also be on --classpath."])
-  var appliedMappings = mutableListOf<Path>()
-  @Option(names = ["--recompute-frames"], description = ["Recompute StackMap frames."])
-  var recomputeFrames = false
-  @Option(names = ["--no-string-encryption"], description = ["Disable string literal encryption."])
-  var noStringEncryption = false
-  @Option(names = ["--no-number-obfuscation"], description = ["Disable numeric literal obfuscation."])
-  var noNumberObfuscation = false
-  @Option(names = ["--no-string-constant-fields"], description = ["Disable extraction of string constant fields."])
-  var noStringConstantFields = false
-  @Option(names = ["--no-number-constant-fields"], description = ["Disable extraction of numeric constant fields."])
-  var noNumberConstantFields = false
-  @Option(names = ["--externalize-strings"], description = ["Store encrypted string payloads in one archive resource read at run time, instead of inline constant-pool entries. Requires string encryption."])
-  var externalizeStrings = false
-  @Option(names = ["--externalize-numbers"], description = ["Store selected numeric constants in that same archive resource, read at run time by offset, instead of arithmetic expressions. Requires numeric obfuscation."])
-  var externalizeNumbers = false
-  @Option(names = ["--floating-point-constant-fields"], description = ["Hoist each selected float/double literal into a synthesized static final field (read via GETSTATIC), obfuscating its value once in <clinit> instead of inline on each call; keeps a hot method's body literal-free at near-zero steady-state cost. Requires numeric obfuscation."])
-  var floatingPointConstantFields = false
-  @Option(names = ["--no-rename"], description = ["Disable class, method, and field renaming."])
-  var noRename = false
-  @Option(names = ["--no-rename-classes"], description = ["Disable class renaming."])
-  var noRenameClasses = false
-  @Option(names = ["--no-rename-methods"], description = ["Disable method renaming."])
-  var noRenameMethods = false
-  @Option(names = ["--no-rename-fields"], description = ["Disable field renaming."])
-  var noRenameFields = false
+/** Stripping & metadata: what readability evidence is removed or kept. */
+internal class StrippingOptions {
   @Option(names = ["--strip-kotlin-metadata"], description = ["Strip Kotlin metadata throughout the JAR."])
   @Suppress("UNUSED")
   fun stripKotlinMetadata(enabled: Boolean) {
@@ -366,16 +337,8 @@ internal open class ObfuscateCommand : Callable<Int> {
       kotlinMetadataMode = KotlinMetadataMode.PRESERVE
     }
   }
-  private var stripMetadata = false
-  private var kotlinMetadataMode = KotlinMetadataMode.AUTO
-  @Option(names = ["--application-package"], paramLabel = "PACKAGE", description = ["Additional application package root; repeatable."])
-  var applicationPackages = mutableListOf<String>()
-  @Option(names = ["--verify-output"], description = ["Validate emitted classes with ASM."])
-  var verifyOutput = false
-  @Option(names = ["--experimental-reflection-scan"], description = ["Experimental: also warn when a Class.forName/loadClass name is built dynamically but carries an application-package prefix. Heuristic; keeps nothing automatically."])
-  var experimentalReflectionScan = false
-  @Option(names = ["--dry-run"], description = ["Transform in memory without writing output or mapping."])
-  var dryRun = false
+  var stripMetadata = false
+  var kotlinMetadataMode = KotlinMetadataMode.AUTO
   @Option(names = ["--keep-debug-info"], description = ["Preserve source names, line numbers, and local variable debug data."])
   var keepDebugInfo = false
   @Option(names = ["--strip-generic-signatures"], description = ["Remove generic signature attributes."])
@@ -392,72 +355,165 @@ internal open class ObfuscateCommand : Callable<Int> {
   var keepAnnotations = mutableListOf<String>()
   @Option(names = ["--strip-annotation"], paramLabel = "ANNOTATION", description = ["Additional annotation type (FQCN or descriptor) to strip from output; repeatable."])
   var stripAnnotations = mutableListOf<String>()
+}
+
+/** Integrity & keys: shipped key material and digest coupling. */
+internal class IntegrityOptions {
+  @Option(names = ["--integrity-private-key"], paramLabel = "FILE", description = ["PKCS#8 RSA private key; requires a public key."])
+  var integrityPrivateKey: Path? = null
+  @Option(names = ["--integrity-public-key"], paramLabel = "FILE", description = ["X.509 RSA public key; requires a private key."])
+  var integrityPublicKey: Path? = null
+  @Option(names = ["--integrity-key-binding"], paramLabel = "BINDING", completionCandidates = IntegrityKeyBindingCandidates::class, converter = [IntegrityKeyBindingConverter::class], description = ["Couple the integrity digest to the string-encryption key: off (default), detect (verify only), or key (bind; requires integrity keys)."])
+  var integrityKeyBinding: IntegrityKeyBinding = IntegrityKeyBinding.OFF
+  @Option(names = ["--chained-keys"], paramLabel = "CHAIN", completionCandidates = ChainedKeysCandidates::class, converter = [ChainedKeysConverter::class], description = ["Chain string-decryption keys to execution order so a decode lifted out of its flow recovers the wrong key: off (default), or linear (straight-line runs)."])
+  var chainedKeys: ChainedKeys = ChainedKeys.OFF
+  @Option(names = ["--split-key-material"], description = ["Disperse a shipped decryption-key resource across shards (no single key resource) and let a provider codec bind the reassembled key to runtime context. Off by default; the standard pipeline ships no key resource, so it affects provider codecs (e.g. pro:hardened-*)."])
+  var splitKeyMaterial = false
+}
+
+/** Keep & exclude: what to protect from transformation. */
+internal class KeepExcludeOptions {
+  @Option(names = ["--keep"], paramLabel = "RULE", description = ["Keep class, package.**, class#method(desc), or class#field; repeatable."])
+  var keep = mutableListOf<String>()
+  @Option(names = ["--exclude-class"], paramLabel = "REGEX", description = ["Exclude matching classes; repeatable."])
+  var excludeClasses = mutableListOf<String>()
+  @Option(names = ["--exclude-resource"], paramLabel = "REGEX", description = ["Exclude matching resources; repeatable."])
+  var excludeResources = mutableListOf<String>()
+  @Option(names = ["--exclude-renaming"], paramLabel = "REGEX", description = ["Prevent renaming matching classes; repeatable."])
+  var excludeRenaming = mutableListOf<String>()
+  @Option(names = ["--disable-feature"], paramLabel = "FEATURE=REGEX", converter = [FeatureExclusionConverter::class], description = ["Disable a feature for matching original methods; repeatable. Features: strings, numbers, control-flow, calls, integer-arithmetic, constant-fields."])
+  var featureExclusions = mutableListOf<ProtectionRule>()
+}
+
+/** Output & diagnostics: destinations, reports and verification. */
+internal class OutputDiagnosticOptions {
+  @Option(names = ["-o", "--output"], paramLabel = "JAR", description = ["Output JAR (default: INPUT-obfuscated.jar)."])
+  var output: Path? = null
+  @Option(names = ["--mapping"], paramLabel = "FILE", description = ["Write the rename mapping."])
+  var mapping: Path? = null
+  @Option(names = ["--report"], paramLabel = "FILE", description = ["Write a JSON summary."])
+  var report: Path? = null
+  @Option(names = ["--transformation-report"], paramLabel = "FILE", description = ["Write per-method decisions, reasons and structural costs as JSON."])
+  var transformationReport: Path? = null
+  @Option(names = ["--verify-output"], description = ["Validate emitted classes with ASM."])
+  var verifyOutput = false
+  @Option(names = ["--recompute-frames"], description = ["Recompute StackMap frames."])
+  var recomputeFrames = false
+  @Option(names = ["--dry-run"], description = ["Transform in memory without writing output or mapping."])
+  var dryRun = false
+  @Option(names = ["--experimental-reflection-scan"], description = ["Experimental: also warn when a Class.forName/loadClass name is built dynamically but carries an application-package prefix. Heuristic; keeps nothing automatically."])
+  var experimentalReflectionScan = false
+}
+
+/** Budgets (advanced): caps on per-method growth and body-pass eligibility. */
+internal class BudgetOptions {
+  @Option(names = ["--max-input-instructions"], paramLabel = "N", description = ["Skip a body pass above this input instruction count (default: unlimited)."])
+  var maxInputInstructions: Int? = null
+  @Option(names = ["--max-input-branches"], paramLabel = "N", description = ["Skip a body pass above this input branch count (default: unlimited)."])
+  var maxInputBranches: Int? = null
+  @Option(names = ["--max-added-instructions"], paramLabel = "N", description = ["Maximum cumulative added instructions per method (default: unlimited)."])
+  var maxAddedInstructions: Int? = null
+  @Option(names = ["--max-growth-percent"], description = ["Maximum cumulative instruction size relative to original; subject to --growth-allowance-instructions (100 = unchanged with allowance 0)."])
+  var maxGrowthPercent: Int? = null
+  @Option(names = ["--growth-allowance-instructions"], paramLabel = "N", description = ["Minimum cumulative added-instruction allowance for the percentage check (default: 64; 0 = strict ratio). Other limits still apply."])
+  var growthAllowanceInstructions = 64
+  @Option(names = ["--max-output-code-bytes"], paramLabel = "N", description = ["Maximum estimated method code bytes, 1..65535 (default: 65535)."])
+  var maxOutputCodeBytes = 65535
+}
+
+@Command(name = "obfuscate", mixinStandardHelpOptions = true, abbreviateSynopsis = true, description = ["Obfuscate a JAR."])
+internal open class ObfuscateCommand : Callable<Int> {
+  @Spec lateinit var spec: CommandSpec
+
+  @Parameters(index = "0", arity = "0..1", paramLabel = "INPUT", description = ["Input JAR (required for obfuscation)."])
+  lateinit var input: Path
+
+  @ArgGroup(validate = false, exclusive = false, order = 10, heading = "%nRecipe & scope:%n")
+  var recipe = RecipeOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 20, heading = "%nRenaming & packages:%n")
+  var renaming = RenamingOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 30, heading = "%nStrings & numbers:%n")
+  var literals = LiteralOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 40, heading = "%nControl flow & arithmetic:%n")
+  var flow = FlowOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 50, heading = "%nVirtualization:%n")
+  var virtualization = VirtualizationOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 60, heading = "%nStripping & metadata:%n")
+  var stripping = StrippingOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 70, heading = "%nIntegrity & keys:%n")
+  var integrity = IntegrityOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 80, heading = "%nKeep & exclude:%n")
+  var keepExclude = KeepExcludeOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 90, heading = "%nOutput & diagnostics:%n")
+  var io = OutputDiagnosticOptions()
+  @ArgGroup(validate = false, exclusive = false, order = 100, heading = "%nBudgets (advanced):%n")
+  var budgets = BudgetOptions()
 
   internal fun configuration(): ObfuscationConfig {
-    require(virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
+    require(virtualization.virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
     return ObfuscationConfig(
-      protectionLevel = protectionLevel,
-      stripDebugInfo = !keepDebugInfo,
-      stripKotlinMetadata = stripMetadata, stringEncryption = !noStringEncryption, numberObfuscation = !noNumberObfuscation,
-      stringConstantFields = !noStringConstantFields, numberConstantFields = !noNumberConstantFields,
-      externalizeStrings = externalizeStrings, externalizeNumbers = externalizeNumbers,
-      floatingPointConstantFields = floatingPointConstantFields,
-      kotlinMetadataMode = kotlinMetadataMode, applicationPackages = applicationPackages,
-      renameClasses = !noRename && !noRenameClasses, renameMethods = !noRename && !noRenameMethods,
-      renameFields = !noRename && !noRenameFields,
-      seed = seed, platform = platform, additionalPlatforms = additionalPlatforms.toList(), platformOptions = platformOptions.associate { it.key to it.value }, keep = keep,
-      verifyOutput = verifyOutput, experimentalReflectionScan = experimentalReflectionScan, dryRun = dryRun,
-      stripGenericSignatures = stripGenericSignatures, stripMethodParameters = !keepMethodParameters,
-      stripParameterNames = stripParameterNames,
-      stripDataClassToString = stripDataClassToString,
-      keepObfuscationAnnotations = keepObfuscationAnnotations,
-      keepAnnotations = keepAnnotations, stripAnnotations = stripAnnotations,
-      classpath = classpath, appliedMappings = appliedMappings, recomputeFrames = recomputeFrames,
-      excludeClasses = excludeClasses, excludeResources = excludeResources, excludeRenaming = excludeRenaming,
-      targetPackage = targetPackage, flattenPackages = flattenPackages, controlFlow = controlFlow,
-      lightweightControlFlow = lightweightControlFlow, callIndirection = callIndirection,
-      controlFlowMode = controlFlowMode, protectionRules = featureExclusions.toList(),
-      integerArithmetic = integerArithmetic, maxArithmeticOperationsPerMethod = arithmeticOperations,
-      prelinkCalls = prelinkCalls, transformationReport = transformationReport,
+      protectionLevel = recipe.protectionLevel,
+      stripDebugInfo = !stripping.keepDebugInfo,
+      stripKotlinMetadata = stripping.stripMetadata, stringEncryption = !literals.noStringEncryption, numberObfuscation = !literals.noNumberObfuscation,
+      stringConstantFields = !literals.noStringConstantFields, numberConstantFields = !literals.noNumberConstantFields,
+      externalizeStrings = literals.externalizeStrings, externalizeNumbers = literals.externalizeNumbers,
+      floatingPointConstantFields = literals.floatingPointConstantFields,
+      kotlinMetadataMode = stripping.kotlinMetadataMode, applicationPackages = recipe.applicationPackages,
+      renameClasses = !renaming.noRename && !renaming.noRenameClasses, renameMethods = !renaming.noRename && !renaming.noRenameMethods,
+      renameFields = !renaming.noRename && !renaming.noRenameFields,
+      seed = recipe.seed, platform = recipe.platform, additionalPlatforms = recipe.additionalPlatforms.toList(), platformOptions = recipe.platformOptions.associate { it.key to it.value }, keep = keepExclude.keep,
+      verifyOutput = io.verifyOutput, experimentalReflectionScan = io.experimentalReflectionScan, dryRun = io.dryRun,
+      stripGenericSignatures = stripping.stripGenericSignatures, stripMethodParameters = !stripping.keepMethodParameters,
+      stripParameterNames = stripping.stripParameterNames,
+      stripDataClassToString = stripping.stripDataClassToString,
+      keepObfuscationAnnotations = stripping.keepObfuscationAnnotations,
+      keepAnnotations = stripping.keepAnnotations, stripAnnotations = stripping.stripAnnotations,
+      classpath = recipe.classpath, appliedMappings = recipe.appliedMappings, recomputeFrames = io.recomputeFrames,
+      excludeClasses = keepExclude.excludeClasses, excludeResources = keepExclude.excludeResources, excludeRenaming = keepExclude.excludeRenaming,
+      targetPackage = renaming.targetPackage, flattenPackages = renaming.flattenPackages, controlFlow = flow.controlFlow,
+      lightweightControlFlow = flow.lightweightControlFlow, callIndirection = flow.callIndirection,
+      controlFlowMode = flow.controlFlowMode, protectionRules = keepExclude.featureExclusions.toList(),
+      integerArithmetic = flow.integerArithmetic, maxArithmeticOperationsPerMethod = flow.arithmeticOperations,
+      prelinkCalls = flow.prelinkCalls, transformationReport = io.transformationReport,
       transformationBudget = TransformationBudget(
-        maxInputInstructions, maxInputBranches, maxAddedInstructions, maxGrowthPercent, maxOutputCodeBytes, growthAllowanceInstructions),
-      virtualizeMethods = virtualizeMethods,
-      excludeVirtualization = excludeVirtualization,
-      integrityPrivateKey = integrityPrivateKey, integrityPublicKey = integrityPublicKey,
-      integrityKeyBinding = integrityKeyBinding,
-      chainedKeys = chainedKeys,
-      splitKeyMaterial = splitKeyMaterial,
-      virtualizationRuntimeGroupSize = virtualizationRuntimeGroupSize,
-      virtualizationSelectionMode = virtualizationMode, virtualizationReport = virtualizationReport,
-      virtualizationAnalyzeOnly = virtualizationAnalyzeOnly,
-      requiredVirtualized = requiredVirtualized,
-      virtualizeFollowLambdas = virtualizeFollowLambdas,
-      virtualizeDecoders = virtualizeDecoders,
-      diversifyStringCodecs = diversifyStringCodecs,
+        budgets.maxInputInstructions, budgets.maxInputBranches, budgets.maxAddedInstructions, budgets.maxGrowthPercent, budgets.maxOutputCodeBytes, budgets.growthAllowanceInstructions),
+      virtualizeMethods = virtualization.virtualizeMethods,
+      excludeVirtualization = virtualization.excludeVirtualization,
+      integrityPrivateKey = integrity.integrityPrivateKey, integrityPublicKey = integrity.integrityPublicKey,
+      integrityKeyBinding = integrity.integrityKeyBinding,
+      chainedKeys = integrity.chainedKeys,
+      splitKeyMaterial = integrity.splitKeyMaterial,
+      virtualizationRuntimeGroupSize = virtualization.virtualizationRuntimeGroupSize,
+      virtualizationSelectionMode = virtualization.virtualizationMode, virtualizationReport = virtualization.virtualizationReport,
+      virtualizationAnalyzeOnly = virtualization.virtualizationAnalyzeOnly,
+      requiredVirtualized = virtualization.requiredVirtualized,
+      virtualizeFollowLambdas = virtualization.virtualizeFollowLambdas,
+      virtualizeDecoders = virtualization.virtualizeDecoders,
+      diversifyStringCodecs = literals.diversifyStringCodecs,
     )
   }
 
   override fun call(): Int {
     if (!::input.isInitialized) throw CommandLine.ParameterException(spec.commandLine(), "Missing required parameter: 'INPUT'. Use --help for usage.")
-    val out = output ?: input.resolveSibling(input.fileName.toString().removeSuffix(".jar") + "-obfuscated.jar")
+    val out = io.output ?: input.resolveSibling(input.fileName.toString().removeSuffix(".jar") + "-obfuscated.jar")
     val config = configuration()
-    report?.let { summary ->
-      val sensitive = listOfNotNull(input, out, mapping ?: out.resolveSibling(out.fileName.toString().removeSuffix(".jar") + ".mapping.txt"),
+    io.report?.let { summary ->
+      val sensitive = listOfNotNull(input, out, io.mapping ?: out.resolveSibling(out.fileName.toString().removeSuffix(".jar") + ".mapping.txt"),
         config.transformationReport, config.virtualizationReport ?: if (config.protectionLevel == ProtectionLevel.STRONG)
           out.resolveSibling(out.fileName.toString().removeSuffix(".jar") + ".virtualization.json") else null,
-        config.integrityPrivateKey, config.integrityPublicKey) + config.classpath + config.appliedMappings + extensionJars
+        config.integrityPrivateKey, config.integrityPublicKey) + config.classpath + config.appliedMappings + recipe.extensionJars
       if (Files.isDirectory(summary) || sensitive.any { ArtifactPaths.sameFile(it, summary) }) {
         throw CommandLine.ParameterException(spec.commandLine(), "--report must use a different file from input, output, dependencies, keys and other reports")
       }
     }
-    extensionJars.forEach { require(Files.isRegularFile(it)) { "Extension JAR does not exist: $it" } }
+    recipe.extensionJars.forEach { require(Files.isRegularFile(it)) { "Extension JAR does not exist: $it" } }
     val result = withExtensionClassLoader(
-      extensionJars.map { it.toUri().toURL() }, Thread.currentThread().contextClassLoader) {
-      val packages = (if (noDefaultPackage) emptyList() else listOf(StandardPackage(config))) +
-        TransformationPackages.select(packageIds,
+      recipe.extensionJars.map { it.toUri().toURL() }, Thread.currentThread().contextClassLoader) {
+      val packages = (if (recipe.noDefaultPackage) emptyList() else listOf(StandardPackage(config))) +
+        TransformationPackages.select(recipe.packageIds,
           MapPlatformOptions(config.platformOptions)
         )
-      Obfuscator(config, packages = packages, protectedInputs = extensionJars).obfuscate(input, out, mapping)
+      Obfuscator(config, packages = packages, protectedInputs = recipe.extensionJars).obfuscate(input, out, io.mapping)
     }
     val writer = spec.commandLine().out
     writer.println("Loaded ${result.classesLoaded} classes, ${result.resourcesLoaded} resources")
@@ -472,12 +528,12 @@ internal open class ObfuscateCommand : Callable<Int> {
     result.transformerReports.forEach { pass ->
       writer.println("Transformer ${pass.id}: ${pass.metrics.entries.joinToString { "${it.key}=${it.value}" }}")
     }
-    if (virtualizationAnalyzeOnly) writer.println("Analyze only: no output or mapping written")
-    else if (dryRun) writer.println("Dry run: no output or mapping written") else writer.println("Output: ${result.output}")
+    if (virtualization.virtualizationAnalyzeOnly) writer.println("Analyze only: no output or mapping written")
+    else if (io.dryRun) writer.println("Dry run: no output or mapping written") else writer.println("Output: ${result.output}")
     result.mappingPreview?.takeIf { it.isNotBlank() }?.let { writer.println("Planned renames:\n$it") }
     result.mapping?.let { writer.println("Mapping: $it") }
     result.warnings.forEach { spec.commandLine().err.println("WARNING: $it") }
-    report?.let { path ->
+    io.report?.let { path ->
       path.parent?.let(Files::createDirectories)
       fun quote(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\""
       val json = """{
@@ -495,7 +551,7 @@ internal open class ObfuscateCommand : Callable<Int> {
   "transformerReports": ${result.transformerReports.joinToString(", ", "[", "]") { pass ->
     "{\"id\": ${quote(pass.id)}, \"metrics\": ${pass.metrics.entries.joinToString(", ", "{", "}") { (key, value) -> "${quote(key)}: $value" }}}"
   }},
-  "dryRun": $dryRun,
+  "dryRun": ${io.dryRun},
   "warnings": ${result.warnings.joinToString(", ", "[", "]") { quote(it) }}
 }
 """

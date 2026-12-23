@@ -347,9 +347,9 @@ class CliParsingTest {
     val command = cli.getCommand<RootCommand>().obfuscation
     val config = command.configuration()
     assertEquals("input.jar", command.input.toString())
-    assertEquals("out.jar", command.output.toString())
-    assertEquals("mapping.txt", command.mapping.toString())
-    assertEquals("report.json", command.report.toString())
+    assertEquals("out.jar", command.io.output.toString())
+    assertEquals("mapping.txt", command.io.mapping.toString())
+    assertEquals("report.json", command.io.report.toString())
     assertEquals("generic", config.platform)
     assertEquals(mapOf("mode" to "second=value", "empty" to ""), config.platformOptions)
     assertEquals(-10L, config.seed)
@@ -432,7 +432,7 @@ class CliParsingTest {
       val command = if (prefix.isEmpty()) cli.getCommand<RootCommand>().obfuscation
         else parsed.subcommand().commandSpec().userObject() as ObfuscateCommand
       assertEquals(2L, command.configuration().seed)
-      assertEquals("two.jar", command.output.toString())
+      assertEquals("two.jar", command.io.output.toString())
     }
   }
 

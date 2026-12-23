@@ -82,6 +82,10 @@ changes made after the latest such tag.
 
 ### Fixed
 
+- CLI tab-completion now offers the right value candidates for `--virtualization-mode`,
+  `--integrity-key-binding` and `--chained-keys`. These options shared the `MODE` parameter label, so
+  the generated completion script collided their candidate lists into one variable and completed them
+  with the wrong set (or nothing). They now use distinct labels (`SELECTION`, `BINDING`, `CHAIN`).
 - Control-flow obfuscation no longer produces bytecode the JVM rejects (`VerifyError: Bad
   instruction`) for a **default-only switch** — a `switch (x) { default: … }`, which javac compiles to
   a zero-case `lookupswitch` (and which generated gRPC `MethodHandlers.invoke` dispatch contains).
@@ -92,6 +96,12 @@ changes made after the latest such tag.
 
 ### Changed
 
+- The `obfuscate` CLI `--help` now groups its options under English section headings — Recipe & scope,
+  Renaming & packages, Strings & numbers, Control flow & arithmetic, Virtualization, Stripping &
+  metadata, Integrity & keys, Keep & exclude, Output & diagnostics, Budgets (advanced) — and the usage
+  synopsis is abbreviated to `[OPTIONS]`. Option names, defaults and behavior are unchanged; this is a
+  help-layout change only, and it applies to both `obfaryn obfuscate` and the legacy top-level
+  `obfaryn` invocation.
 - `scripts/verify-springboot-runtime.py` now resolves its Spring Boot fixture dependencies into the
   isolated Gradle user home (`build/compat-gradle-home`, override with `$OBFARYN_COMPAT_GRADLE_HOME`),
   matching the other framework runtime checks, so it no longer writes into `~/.gradle`.
