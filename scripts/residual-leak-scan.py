@@ -110,6 +110,14 @@ _ANNO_CLOSE = re.compile(r'^(\s*)\)$')
 _QUOTED_SEGMENT = re.compile(r'"[^"]*"')
 _METADATA_ANNOTATIONS = frozenset({'kotlin.Metadata'})
 
+# java.lang.Object's overridable methods. An application method with one of these names is (or
+# overrides) an Object method, so the renamer keeps the name by necessity and it survives verbatim.
+# --ignore-jvm-object-method-names drops them from the renamed-name leak scan so that necessary
+# survival is not reported as a leak. OFF by default: such a name can also be an application's own
+# unrelated method the renamer genuinely failed to rewrite, and excluding it unconditionally would
+# hide that real leak -- so the caller opts in only when the Object-override noise is unwanted.
+_JVM_OBJECT_METHOD_NAMES = frozenset({'equals', 'hashCode', 'toString', 'clone', 'finalize'})
+
 
 def classify_leaked_names(class_files, candidates):
   """Split renamed-name candidates into genuine reference leaks vs preserved annotation values.
@@ -207,13 +215,16 @@ def renamed_pairs(mapping, min_length: int):
   return unique
 
 
-def scan_sets(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int):
+def scan_sets(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int,
+              ignore_jvm_object_methods: bool = False):
   """Raw leak sets for one artifact, before any truncation.
 
   Returns the full sets the summary and the cross-artifact classification both need:
   `leakedNames` (renamed originals still present verbatim), `renamedChecked` (how many renamed
   names were examined), `survivingStrings`/`survivingInts` and the original literal counts.
   `mappingProvided` is False when no mapping was supplied, so name-leak detection was skipped.
+  When `ignore_jvm_object_methods` is set, java.lang.Object's overridable method names are dropped
+  from the candidate set (neither checked nor reported) -- see `_JVM_OBJECT_METHOD_NAMES`.
   """
   with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
@@ -227,6 +238,8 @@ def scan_sets(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_
     if mapping:
       pairs = renamed_pairs(mapping, min_name_length)
       candidates = {original for original, _ in pairs}
+      if ignore_jvm_object_methods:
+        candidates -= _JVM_OBJECT_METHOD_NAMES
       leaked_names, annotation_value_names = classify_leaked_names(obfuscated_classes, candidates)
       renamed_checked = candidates
     else:
@@ -244,8 +257,9 @@ def scan_sets(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_
     }
 
 
-def scan(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int, top: int):
-  sets = scan_sets(original_jar, obfuscated_jar, mapping_path, min_name_length)
+def scan(original_jar: Path, obfuscated_jar: Path, mapping_path: Path, min_name_length: int, top: int,
+         ignore_jvm_object_methods: bool = False):
+  sets = scan_sets(original_jar, obfuscated_jar, mapping_path, min_name_length, ignore_jvm_object_methods)
   surviving_strings = sorted(sets['survivingStrings'])
   surviving_ints = sorted(sets['survivingInts'])
 
@@ -381,11 +395,11 @@ def classify_cross_artifact(per_artifact):
   }
 
 
-def scan_release_set(artifacts, min_name_length: int, top: int):
+def scan_release_set(artifacts, min_name_length: int, top: int, ignore_jvm_object_methods: bool = False):
   per_artifact = []
   for art in artifacts:
-    sets = scan_sets(art['original'], art['obfuscated'], art['mapping'], min_name_length)
-    summary = scan(art['original'], art['obfuscated'], art['mapping'], min_name_length, top)
+    sets = scan_sets(art['original'], art['obfuscated'], art['mapping'], min_name_length, ignore_jvm_object_methods)
+    summary = scan(art['original'], art['obfuscated'], art['mapping'], min_name_length, top, ignore_jvm_object_methods)
     per_artifact.append({'name': art['name'], 'sets': sets, 'summary': summary})
   cross = classify_cross_artifact(per_artifact)
   return {
@@ -669,6 +683,10 @@ def main() -> int:
                            'vs partial (rewritten in some, leaked in others; a genuine leak). '
                            'Mutually exclusive with --original/--obfuscated.')
   parser.add_argument('--min-name-length', type=int, default=4, help='skip renamed names shorter than this (default 4)')
+  parser.add_argument('--ignore-jvm-object-method-names', action='store_true',
+                      help="don't count java.lang.Object's overridable method names (equals, hashCode, "
+                           'toString, clone, finalize) as renamed-name leaks -- they survive by '
+                           'necessity when an application method overrides Object (default: counted)')
   parser.add_argument('--top', type=int, default=20, help='how many sample leaks to list per section (default 20)')
   parser.add_argument('--json', type=Path, help='write the machine-readable result here')
   parser.add_argument('--fail-on-leak', action='store_true',
@@ -688,7 +706,7 @@ def main() -> int:
       artifacts = read_manifest(args.release_set)
     except (ValueError, KeyError, json.JSONDecodeError) as error:
       parser.error(str(error))
-    result = scan_release_set(artifacts, args.min_name_length, args.top)
+    result = scan_release_set(artifacts, args.min_name_length, args.top, args.ignore_jvm_object_method_names)
     print(render_release_set_text(result))
     if args.json:
       args.json.write_text(json.dumps(result, indent=2, sort_keys=True))
@@ -706,7 +724,8 @@ def main() -> int:
     if not jar.is_file():
       parser.error(f'not a file: {jar}')
 
-  result = scan(args.original, args.obfuscated, args.mapping, args.min_name_length, args.top)
+  result = scan(args.original, args.obfuscated, args.mapping, args.min_name_length, args.top,
+                args.ignore_jvm_object_method_names)
   print(render_text(result))
   if args.json:
     args.json.write_text(json.dumps(result, indent=2, sort_keys=True))
