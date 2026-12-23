@@ -88,6 +88,16 @@ changes made after the latest such tag.
 - `scripts/verify-springboot-runtime.py` now resolves its Spring Boot fixture dependencies into the
   isolated Gradle user home (`build/compat-gradle-home`, override with `$OBFARYN_COMPAT_GRADLE_HOME`),
   matching the other framework runtime checks, so it no longer writes into `~/.gradle`.
+- **Retired the `obfaryn-platform-kit` module and its Maven coordinate.** Its live platform-authoring
+  helpers moved to `obfaryn-api` under the new `com.peco2282.obfaryn.api.platform` package
+  (`methodCallClosure`, the context-aware `isSubtypeOf` overloads, the reflected `keep*` /
+  `excludeMethodFromVirtualization` actions, the `memberKey` conversions and the Java `PlatformUtils`
+  facade) — update imports from `com.peco2282.obfaryn.platformkit.*` to
+  `com.peco2282.obfaryn.api.platform.*`. The `@Deprecated` shims that merely forwarded to
+  `obfaryn-bytecode` (`ASMUtils`, `isAnnotatedWith`, `descriptor`/`internalName`/`toInternalName`/
+  `objectDescriptorOf`, the `Map`-based `isSubtypeOf`, the `InstructionBuilder` aliases) are removed;
+  use the `obfaryn-bytecode` equivalents directly. The platform provider JARs (`obfaryn-platform-paper`
+  etc.) are unaffected — they bundled these helpers and now compile against `obfaryn-api`.
 
 ## [1.14.1]
 
