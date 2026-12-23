@@ -14,6 +14,50 @@ changes made after the latest such tag.
 
 ### Added
 
+- `scripts/verify-ktor-runtime.py` — a networked runtime-compatibility check that builds a pinned
+  real **Ktor/Netty HTTP server** (coroutine handlers, routing with path and body parameters, and
+  `kotlinx.serialization` content negotiation), records the original server's responses, then starts
+  each transformed plain application JAR against the same external dependencies and requires
+  byte-identical HTTP responses. It covers the OSS strong recipe and, when a Pro provider JAR is
+  present, the Pro provider in both `encrypt-classes` modes. Library dependencies resolve into an
+  isolated Gradle user home (default `build/compat-gradle-home`) so the check never writes into
+  `~/.gradle`.
+- `scripts/verify-springboot-web-runtime.py` — a networked runtime-compatibility check for a pinned
+  Spring Boot **web** (MVC REST) application over HTTP: embedded Tomcat, `@RestController` request
+  mapping, path and body parameters, and Jackson HTTP message conversion. It records the original
+  server's responses and requires each transformed plain application JAR to reproduce them byte for
+  byte. Complements the existing `WebApplicationType.NONE` check. Documents two standard keeps the
+  web stack needs — keeping the DTOs (reflective Jackson property binding) and
+  `--keep-method-parameters` (Spring MVC `@PathVariable`/`@RequestParam` name inference) — and that
+  `pro:encrypt-classes=true` is incompatible with Spring classpath component scanning.
+- `scripts/verify-jackson-polymorphic.py` — a networked runtime-compatibility check that builds a
+  Jackson polymorphic round-trip program (`@JsonTypeInfo(use = Id.NAME)` + `@JsonSubTypes`,
+  `@JsonProperty` wire keys, a Java record) and requires each transformed plain application JAR to
+  reproduce the original output. Confirms the `Id.NAME` type-id pattern survives renaming of the
+  subtype classes (the type id lives in kept strings, not the class name).
+- `scripts/verify-jpa-hibernate-runtime.py` — a networked runtime-compatibility check that boots
+  Hibernate ORM against an in-memory H2 database (schema generation from an `@Entity`, persist,
+  find-by-id, a JPQL entity+property query) and requires each transformed plain application JAR to
+  reproduce the original output. Confirms an ORM persistence layer survives the OSS strong recipe and
+  the Pro provider (both `encrypt-classes` modes) with the entities kept.
+- `scripts/verify-kotlin-coroutines.py` — a networked runtime-compatibility check that builds a
+  standalone Kotlin coroutines/Flow program (suspend state machines, Flow operators, async/await
+  structured concurrency, channels) and requires each transformed plain application JAR to reproduce
+  the original aggregate, confirming the compiler's synthetic continuation machinery survives the
+  OSS strong recipe and the Pro provider (both `encrypt-classes` modes).
+- `scripts/verify-bytecode-shapes.py` — a dependency-free (javac only) control-flow correctness
+  stressor over many awkward bytecode shapes (default-only/dense/string switches, synchronized,
+  try-finally, try-with-resources, labeled break/continue, do-while, ternary), checked under the
+  light and aggressive `dispatch` control-flow paths and the Pro provider.
+- `scripts/verify-grpc-runtime.py` — a networked runtime-compatibility check that compiles a
+  service `.proto` with `protoc` + the gRPC Java plugin and makes real unary and server-streaming
+  calls over gRPC's in-process transport, requiring each transformed plain application JAR to
+  reproduce the original result. Keeps the generated stub package; the hand-written service
+  implementation (an override of the generated base) is obfuscated.
+- `scripts/verify-protobuf-runtime.py` — a networked runtime-compatibility check that compiles a
+  `.proto` with `protoc` and round-trips a protobuf-java message (nested/repeated/map fields), requiring
+  each transformed plain application JAR to reproduce the original output. Keeps the generated
+  protobuf package (its descriptor/reflection machinery is renamer-fragile).
 - The virtualization pass now reports **selector match counts** as `--transformation-report` metrics:
   `selectorMatched` (how many methods `--virtualize-method` matched, before eligibility) and
   `selectorEligible` (how many of those were virtualizable), present only when the match count is
@@ -28,6 +72,22 @@ changes made after the latest such tag.
   breaks". A consumer that references none of the changed surface is reported binary-compatible.
   `--consumer` refines the report (text and `--json`) only; the exit code still gates on the producer
   surface. Reads the consumer JARs only.
+
+### Fixed
+
+- Control-flow obfuscation no longer produces bytecode the JVM rejects (`VerifyError: Bad
+  instruction`) for a **default-only switch** — a `switch (x) { default: … }`, which javac compiles to
+  a zero-case `lookupswitch` (and which generated gRPC `MethodHandlers.invoke` dispatch contains).
+  Carrying that degenerate switch through the block-layout change produced a form the runtime verifier
+  rejected, while the ASM-level `--verify-output` check did not catch it. The pass now normalizes a
+  no-case switch to the equivalent `POP; GOTO default` before rearranging or flattening. Non-degenerate
+  switches (one or more cases) were unaffected.
+
+### Changed
+
+- `scripts/verify-springboot-runtime.py` now resolves its Spring Boot fixture dependencies into the
+  isolated Gradle user home (`build/compat-gradle-home`, override with `$OBFARYN_COMPAT_GRADLE_HOME`),
+  matching the other framework runtime checks, so it no longer writes into `~/.gradle`.
 
 ## [1.14.1]
 
