@@ -88,6 +88,13 @@ changes made after the latest such tag.
 - `scripts/verify-springboot-runtime.py` now resolves its Spring Boot fixture dependencies into the
   isolated Gradle user home (`build/compat-gradle-home`, override with `$OBFARYN_COMPAT_GRADLE_HOME`),
   matching the other framework runtime checks, so it no longer writes into `~/.gradle`.
+- **Platform provider modules (`obfaryn-platform-paper`, `obfaryn-platform-springboot`,
+  `obfaryn-platform-mc-mod`) are no longer published to Maven Central.** They continue to publish to
+  the self-hosted Maven repositories (`maven.peco2282.com`, `maven.obfaryn.com`) on every release.
+  Consumers that resolved a platform provider from Central must add one of the self-hosted
+  repositories. The core libraries (`obfaryn-api`, `-annotations`, `-bytecode`, `-core`,
+  `-transformer`, `-standard`, `-runtime`, `-gradle-plugin`) are unchanged and remain on Central.
+  Versioning stays lockstep — every module still shares one release version.
 - **Retired the `obfaryn-platform-kit` module and its Maven coordinate.** Its live platform-authoring
   helpers moved to `obfaryn-api` under the new `com.peco2282.obfaryn.api.platform` package
   (`methodCallClosure`, the context-aware `isSubtypeOf` overloads, the reflected `keep*` /
