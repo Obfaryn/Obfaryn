@@ -12,6 +12,82 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+Bug-fix release: correctness fixes across renaming, string encryption, the CLI diagnostics, the
+Gradle plugin, publishing and the bytecode-authoring SPI, plus performance fixes. No new features
+and no public API additions or removals, so this is a patch over 1.15.0.
+
+### Changed
+
+- `obfarynAssembly` now carries each assembled subproject's `packageIds` and `useDefaultPackage`
+  into the whole-program run, and fails with a clear per-subproject message when a subproject
+  configures `transformationPackage { }` (custom packages) or `pipeline { }` configurers — which the
+  shared assembly session cannot yet apply — instead of silently producing an assembly output
+  without them.
+- The Gradle `annotationPolicy { }` builder now rejects a policy that could never match (a blank or
+  non-JVM field/method descriptor, or an empty target set) instead of accepting it silently.
+- A cross-artifact assembly now rejects more than one artifact externalizing constants
+  (`constantStore`), matching the existing call-indirection/integrity guards: the artifacts would
+  otherwise share one constant-store resource and decode against foreign data on a shared class loader.
+- `obfaryn abi-diff` now reports incompatible access changes as breaking — a `public` → `protected`
+  (or lower) member, a `static` ↔ instance flip, a `class` ↔ `interface` flip, and a newly `final`
+  or `abstract` member — which previously keyed identically in both JARs and were reported as
+  "no public API changes".
+- `StandardPassIds.all` now includes `DECODER_VIRTUALIZATION`, so a consumer that uses the set to
+  tell the standard recipe apart from extensions classifies it correctly.
+
+### Fixed
+
+- Inherited `static` methods invoked through a subclass owner (`Sub.foo()` where `foo` is declared on
+  `Base`) are no longer renamed inconsistently, which produced a `NoSuchMethodError` at run time.
+- A lambda whose functional interface also declares an overloaded `default` method of the same SAM
+  name no longer keeps its old name while the abstract method is renamed (`AbstractMethodError`).
+- A Bukkit `ConfigurationSerializable` with only a `(Map)` constructor (no `deserialize`/`valueOf`)
+  now keeps its class name, so YAML deserialization is no longer broken by renaming.
+- Classes that implement `Serializable`/`Externalizable` transitively (through a superclass or a
+  library/JDK supertype) now keep their field names, so default serialization is preserved. Enums are
+  excluded, matching the JVM's by-name enum serialization.
+- The optional `XorStringEncryptionCodec` (selected via `diversifyStringCodecs`) no longer corrupts
+  string literals containing unpaired surrogates; it now encodes per UTF-16 code unit.
+- String encryption no longer silently skips preview-version class files (class minor version
+  `0xFFFF`).
+- Kotlin `Intrinsics` null-check parameter/property names no longer leak inside virtualized methods
+  (the name-stripping pass now runs before virtualization compiles the body).
+- Reflection keep-rules now also recurse for targets reached via `MethodHandles.Lookup.findStatic`,
+  `findVarHandle` and the static getter/setter finders; hyphenated Kotlin method names (e.g.
+  `box-impl`) de-obfuscate correctly in stack traces; and dotted `Class.forName("com.app.X")`
+  literals in multi-release classes are now scanned.
+- `consistency-check` no longer raises a false MISMATCH for an artifact's own copy of a class that
+  another artifact also ships, no longer conflates two JARs with the same file name, and no longer
+  walks the supertype chain for constructors.
+- `assemble` now validates that a `--artifact-args` file exists before use (a missing path was
+  otherwise treated as a literal argument and the build ran with default settings).
+- `diagnose` no longer garbles a method descriptor when the method name also appears earlier in the
+  identity, and the hand-rolled JSON writers (`diagnose`, `--report`, `abi-diff`) now escape control
+  characters per RFC 8259, so their output is always valid JSON.
+- Published and integrity-sealed artifacts no longer inherit owner-only (`0600`) permissions from
+  their staging file; the umask-default/pre-existing permissions are restored (POSIX, best-effort).
+- A blank `SIGNING_KEY` / `signingKey` is now treated as unset instead of applying signing with an
+  empty key, and the build-time Dokka jackson version pin applies only to Dokka's resolver rather
+  than every project configuration.
+- Bytecode-authoring SPI: `BuiltMethod.insertBefore` prepends the spliced body's exception handlers
+  so an enclosing handler no longer shadows them; `InstructionBuilder.buildCopy()` throws
+  `IllegalStateException` if the builder was already consumed by `build()`; `PlatformUtils`'
+  `methodCallClosure` resolves a call target up the super/interface chain and follows `invokedynamic`
+  (lambda/method-reference) bodies; `tableSwitch` no longer overflows for wide ranges;
+  `BytecodeVerifier.verify` restores `maxStack`/`maxLocals` when analysis fails; `ControlFlowGraph`
+  no longer reports a trailing debug-only label block as unreachable; `ClassHierarchy` no longer
+  leaks a class-file `InputStream`; and `NameMapping` parsing no longer throws on a field name that
+  contains `)` without `(`.
+
+### Performance
+
+- Annotation-bundle resolution now caches negative results, so a non-bundle annotation no longer
+  re-opens every classpath JAR on each use.
+- `ResourceReferenceScanner` scans each text resource once with a single combined pattern (was
+  O(classes × resources)); `VirtualizationAnalyzer` validates branch targets in O(1); and
+  `ControlFlowGraph.blockContaining` answers from a one-time identity index instead of a per-call
+  linear scan.
+
 ## [1.15.0]
 
 ### Added
