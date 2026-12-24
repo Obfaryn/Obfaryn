@@ -171,6 +171,30 @@ class StringEncryptionCodecTest {
     assertNotEquals(codec.encrypt("same", 1).payload, codec.encrypt("same", 257).payload)
   }
 
+  @Test fun `XOR codec preserves arbitrary UTF16 code units and all key bits`() {
+    // Mirrors the rolling-codec case: the XOR codec now encodes per UTF-16 code unit, so a lone
+    // surrogate round-trips. With the previous UTF-8 round-trip "\uD800x\uDC00" came back as U+FFFD.
+    val values = listOf("", "hello", "日本語\u0000🔐", "\uD800x\uDC00", "\u0000\uFFFF") +
+      (0..65535).chunked(4096).map { codes -> String(codes.map(Int::toChar).toCharArray()) }
+    val codec = com.peco2282.obfaryn.transformer.XorStringEncryptionCodec()
+    for (inInterface in listOf(false, true)) {
+      val node = owner(inInterface).apply { methods.clear() }
+      val decoder = MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "decode",
+        "(Ljava/lang/String;I)Ljava/lang/String;", null, null)
+      codec.generateDecryptor(node.name, decoder)
+      node.methods.add(decoder)
+      val loaded = loadOutput(node)
+      val method = loaded.getMethod("decode", String::class.java, Int::class.javaPrimitiveType)
+      for (key in listOf(0, 1, -1, Int.MIN_VALUE, Int.MAX_VALUE, 0x12345678, 0x12345778)) {
+        for (value in values) {
+          val encrypted = codec.encrypt(value, key)
+          assertEquals(value, method.invoke(null, encrypted.payload, encrypted.key))
+          assertEquals(encrypted, codec.encrypt(value, key))
+        }
+      }
+    }
+  }
+
   @Test fun `large encrypted payloads fit the constant pool and remain cached`() {
     for (inInterface in listOf(false, true)) {
       val value = "a".repeat(60000)

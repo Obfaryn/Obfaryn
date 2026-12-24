@@ -89,7 +89,10 @@ class StringEncryptionTransformer(
     val mixerName = "m" + java.lang.Long.toUnsignedString(random.nextLong(), 36)
     var mixerUsed = false
     for (node in context.classes.values) {
-      if (node.version < Opcodes.V1_8 || node.access and Opcodes.ACC_ANNOTATION != 0 || node.access and Opcodes.ACC_MODULE != 0) continue
+      // Mask the minor-version bits: a preview class has minor 0xFFFF, so a bare `node.version`
+      // is negative and spuriously compares below V1_8, silently skipping string encryption. The
+      // sibling skipReason above already masks; keep the two consistent.
+      if (node.version and 0xffff < Opcodes.V1_8 || node.access and Opcodes.ACC_ANNOTATION != 0 || node.access and Opcodes.ACC_MODULE != 0) continue
       // Pick this class's codec once, so its literals and its generated decryptor agree. The draw
       // happens only when a pool is supplied; with none, the stream is untouched and output is
       // byte-identical to the single-codec path.

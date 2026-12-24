@@ -26,7 +26,10 @@ import org.objectweb.asm.tree.MethodInsnNode
  */
 class NullCheckMessageTransformer : Transformer {
   override val id: String = "null-check-message-strip"
-  override val order: Int = 12
+  // Must run before virtualization (order 5): once a method is compiled into a VM program the
+  // Intrinsics null-check call and its name LDC are gone from method.instructions, so a later strip
+  // is a silent no-op and the leaked Kotlin parameter/property names survive in the VM data.
+  override val order: Int = 3
 
   var count = 0
     private set
