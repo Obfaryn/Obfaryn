@@ -1720,14 +1720,12 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/-call-closure/apply.html#paragraph-1": {
       "source": "the class under consideration",
       "sourceHash": "685ae508b766d861d2f3f0a9cfe01f40d3a0cff86b8b8d2c29a45f1804c1e19f",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/-call-closure/index.html#paragraph-0": {
@@ -1736,7 +1734,6 @@
       "protectedNodes": [
         "<a href=\"../method-call-closure.html\">methodCallClosure</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-0": {
@@ -1747,7 +1744,6 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">excludeMethodFromVirtualization</a>",
         "<code class=\"lang-java\">reason</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-1": {
@@ -1756,28 +1752,24 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-3": {
       "source": "the method to leave un-virtualized",
       "sourceHash": "bc88ecf012c15bcd4e1dc1a00c966b55cd16cd3b475ef489d4fa556eb68434cf",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/exclude-method-from-virtualization.html#paragraph-4": {
       "source": "a short, human-readable justification for the report",
       "sourceHash": "dc68caf06654acb6159a778c1a88038873cc0b95bb29211e3419a7c22d19e97e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-0": {
@@ -1786,21 +1778,18 @@
       "protectedNodes": [
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-1": {
       "source": "its member key",
       "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-2": {
       "source": "the reflected method",
       "sourceHash": "9c5f8ded53d8fc71f3a7c10d3cc73df4e7835b4372544c9080afd8f6a1edd295",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-3": {
@@ -1810,21 +1799,18 @@
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<code class=\"lang-java\">&lt;init&gt;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-4": {
       "source": "its member key",
       "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-5": {
       "source": "the reflected constructor",
       "sourceHash": "be6c0ee30ef3ce9ff734c8e75554e16f75de02d56e2837c040debba8f3b27ffc",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-6": {
@@ -1833,28 +1819,24 @@
       "protectedNodes": [
         "<a href=\"../../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-7": {
       "source": "its member key",
       "sourceHash": "c3ce9d08487dc76b53dbe2c689916fec371243eff32f03d50ce89d9a5a47f5eb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/get-member-key.html#paragraph-8": {
       "source": "the reflected field",
       "sourceHash": "320958d8940c6535a067af2d3cb00ca5bfa54b79c9e54d87db95d72c63eadd4d",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/index.html#paragraph-0": {
       "source": "Java-friendly static facade over the platform authoring helpers, for platform providers written in Java. Every method here simply forwards to the corresponding Kotlin extension (reachability, member-key conversion, keep/exclude actions and supertype tests), so Java callers get the same behavior without Kotlin call-site syntax. The Kotlin sources carry the authoritative, fuller documentation.",
       "sourceHash": "62097075fa9a7c7fe76d1f1b9f56d664e1c6ef94ce034ccb173024e3cfa3de40",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-0": {
@@ -1864,7 +1846,6 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-1": {
@@ -1875,7 +1856,6 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-10": {
@@ -1884,7 +1864,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-11": {
@@ -1895,28 +1874,24 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-12": {
       "source": "the current platform run",
       "sourceHash": "3bc15e3df60a76972d72f997eaad2ad8822cb5c2acfc7d6c1270494c00edb375",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-13": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-14": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-15": {
@@ -1925,7 +1900,6 @@
       "protectedNodes": [
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-16": {
@@ -1936,49 +1910,42 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superType</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-17": {
       "source": "the current run",
       "sourceHash": "47aad8de0c9312de10575c8999eb3edb2a53048f920ac1c5ac6920d8373f027a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-18": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-19": {
       "source": "the supertype",
       "sourceHash": "4146c272943be14792d5f552e10a6da616692820045f1df8018ff1195aa7b3e9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-2": {
       "source": "the current platform run",
       "sourceHash": "3bc15e3df60a76972d72f997eaad2ad8822cb5c2acfc7d6c1270494c00edb375",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-3": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-4": {
       "source": "the supertype's name",
       "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-5": {
@@ -1987,7 +1954,6 @@
       "protectedNodes": [
         "<a href=\"is-subtype-of.html\">isSubtypeOf</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-6": {
@@ -1998,28 +1964,24 @@
         "<code class=\"lang-java\">name</code>",
         "<code class=\"lang-java\">superName</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-7": {
       "source": "the current run",
       "sourceHash": "47aad8de0c9312de10575c8999eb3edb2a53048f920ac1c5ac6920d8373f027a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-8": {
       "source": "the candidate subtype's name",
       "sourceHash": "654d8243bb988da284d9a16f475bc0e988ec0d353e7e7680c0886ac3963b151e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/is-subtype-of.html#paragraph-9": {
       "source": "the supertype's name",
       "sourceHash": "8b8cb47d84c2947f7089e1a1d7fbbe2614bd3aea7064edd7765f277858e01fba",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-0": {
@@ -2029,7 +1991,6 @@
         "<code class=\"lang-java\">clazz</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class-name-only.html\">keepClassNameOnly</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-1": {
@@ -2038,21 +1999,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class-name-only.html#paragraph-3": {
       "source": "the class whose name to keep",
       "sourceHash": "b04ad6582eef50723da5e55eea8c818193539b4582b76d5640a95bbeb9a3fa2a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-0": {
@@ -2063,7 +2021,6 @@
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">keepClass</a>",
         "<code class=\"lang-java\">clazz</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-1": {
@@ -2072,21 +2029,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-class.html#paragraph-3": {
       "source": "the class to keep",
       "sourceHash": "4b1e8fbd8aa7ea61a5a7ab2ec511c0ba7c7e6518df8246290ce79c9739b32ac4",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-0": {
@@ -2097,7 +2051,6 @@
         "<code class=\"lang-java\">&lt;init&gt;</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">keepMethod</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-1": {
@@ -2106,21 +2059,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-constructor.html#paragraph-3": {
       "source": "the constructor to keep",
       "sourceHash": "3f77bd9d802c871e8091a5b5f9fa855dcd83c75eb961443460a5132751d10a3e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-0": {
@@ -2130,7 +2080,6 @@
         "<code class=\"lang-java\">field</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">keepField</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-1": {
@@ -2139,21 +2088,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-field.html#paragraph-3": {
       "source": "the field to keep",
       "sourceHash": "f859e20cc97e9e29ac636bac724cadf05eaf2dc96f06d4fc0efdd5836f28167a",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-0": {
@@ -2163,7 +2109,6 @@
         "<code class=\"lang-java\">method</code>",
         "<a href=\"../../../obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">keepMethod</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-1": {
@@ -2172,21 +2117,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">configuration</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-2": {
       "source": "the configuration to add the rule to",
       "sourceHash": "af00d547a4f05076806195c2c1aa12d3362ee22ed73dce9a81f7ef457bd78791",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/keep-method.html#paragraph-3": {
       "source": "the method to keep",
       "sourceHash": "4891f7d721f52e28cd2513edd18a2427f347ab621f87d2d02ac4c573df3adc79",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-0": {
@@ -2198,14 +2140,12 @@
         "<code class=\"lang-java\">scope</code>",
         "<code class=\"lang-java\">scope</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-1": {
       "source": "Typical use: start from methods classified as performance-sensitive (by name, annotation or supertype) and propagate that classification to their callees, so a hot callback's helpers are not virtualized out from under it.",
       "sourceHash": "de3440c585127f02c6e35c9d9245861f760858b6a989755d726208d772cfc270",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-2": {
@@ -2214,21 +2154,18 @@
       "protectedNodes": [
         "<code class=\"lang-java\">seeds</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-3": {
       "source": "the current run, supplying the class map to walk",
       "sourceHash": "a050c55761c65c1e5fb66e9a18b63ff7024769a6a80d9185d00b7884a218036b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-4": {
       "source": "the starting methods",
       "sourceHash": "f34e8d53271874a542bb0ecfe3510be2f6df7def556ad58539ac563dbf15dcdb",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-5": {
@@ -2237,7 +2174,6 @@
       "protectedNodes": [
         "<code class=\"lang-java\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/exclude-method-from-virtualization.html#paragraph-0": {
@@ -2246,7 +2182,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-0": {
@@ -2256,7 +2191,6 @@
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<code class=\"lang-kotlin\">&lt;init&gt;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-1": {
@@ -2265,7 +2199,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-10": {
@@ -2279,7 +2212,6 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-2": {
@@ -2288,7 +2220,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-3": {
@@ -2297,7 +2228,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/exclude-method-from-virtualization.html\">PlatformConfiguration.excludeMethodFromVirtualization</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-4": {
@@ -2307,7 +2237,6 @@
         "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-5": {
@@ -2318,7 +2247,6 @@
         "<a href=\"is-subtype-of.html\">supertype</a>",
         "<a href=\"is-subtype-of.html\">supertype</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-6": {
@@ -2328,7 +2256,6 @@
         "<a href=\"is-subtype-of.html\">name</a>",
         "<a href=\"is-subtype-of.html\">supertypeName</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-7": {
@@ -2338,7 +2265,6 @@
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">PlatformConfiguration.keepClass</a>",
         "<a href=\"keep-class.html\">type</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-8": {
@@ -2347,7 +2273,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">PlatformConfiguration.keepField</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/index.html#paragraph-9": {
@@ -2356,7 +2281,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">PlatformConfiguration.keepMethod</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/is-subtype-of.html#paragraph-0": {
@@ -2366,7 +2290,6 @@
         "<a href=\"is-subtype-of.html\">name</a>",
         "<a href=\"is-subtype-of.html\">supertypeName</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/is-subtype-of.html#paragraph-1": {
@@ -2377,7 +2300,6 @@
         "<a href=\"is-subtype-of.html\">supertype</a>",
         "<a href=\"is-subtype-of.html\">supertype</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/is-subtype-of.html#paragraph-2": {
@@ -2387,7 +2309,6 @@
         "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/keep-class.html#paragraph-0": {
@@ -2397,7 +2318,6 @@
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-class.html\">PlatformConfiguration.keepClass</a>",
         "<a href=\"keep-class.html\">type</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/keep-field.html#paragraph-0": {
@@ -2406,7 +2326,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-field.html\">PlatformConfiguration.keepField</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/keep-method.html#paragraph-0": {
@@ -2415,7 +2334,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api/-platform-configuration/keep-method.html\">PlatformConfiguration.keepMethod</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/member-key.html#paragraph-0": {
@@ -2424,7 +2342,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/member-key.html#paragraph-1": {
@@ -2434,7 +2351,6 @@
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<code class=\"lang-kotlin\">&lt;init&gt;</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/member-key.html#paragraph-2": {
@@ -2443,7 +2359,6 @@
       "protectedNodes": [
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/method-call-closure.html#paragraph-0": {
@@ -2457,14 +2372,12 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/method-call-closure.html#paragraph-1": {
       "source": "Typical use: start from methods identified as performance-sensitive by name/annotation, then propagate that classification to whatever they call, so a hot callback's helpers are not virtualized out from under it.",
       "sourceHash": "fe99f1d37cb17801992b1167fca199ca6dec76606f18d39c594edcab22a9be9d",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/method-call-closure.html#paragraph-2": {
@@ -2477,7 +2390,6 @@
         "<a href=\"../com.peco2282.obfaryn.api.transformer/-member-key/index.html\">MemberKey</a>",
         "<a href=\"../../obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-method-ref/index.html\">MethodRef</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.protection/-body-feature/-companion/index.html#paragraph-0": {
@@ -6886,7 +6798,6 @@
       "source": "Preserves the name of a specific method, identified by owner, name, and descriptor. This does not automatically preserve the owner class name or suppress body transformations.",
       "sourceHash": "c3bbeac05c0ba51f0fcc0c4f63c57ba2d511e47e842e044c358fd48ed8c4f716",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-14": {
@@ -6895,14 +6806,12 @@
       "protectedNodes": [
         "<a href=\"keep-method.html\">PlatformConfiguration.keepMethod</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-15": {
       "source": "Preserves class and member names within the specified package. The core implementation includes subpackages as well as the named package itself.",
       "sourceHash": "b0bd526477ff7f95cc1f62bdefc9e9be5141606c976fabc6ea5f29e06811d354",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-16": {
@@ -6911,7 +6820,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">/</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-configuration/index.html#paragraph-2": {
@@ -7176,7 +7084,6 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"../../com.peco2282.obfaryn.api.platform/method-call-closure.html\">scope</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-2": {
@@ -7225,7 +7132,6 @@
         "<code class=\"lang-kotlin\">context.isSubtypeOf&lt;Runnable&gt;(name)</code>",
         "<a href=\"https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/Class.html\">Class</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-8": {
@@ -7236,7 +7142,6 @@
         "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">supertype</a>",
         "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">supertype</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/index.html#paragraph-9": {
@@ -7246,7 +7151,6 @@
         "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">name</a>",
         "<a href=\"../../com.peco2282.obfaryn.api.platform/is-subtype-of.html\">supertypeName</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api/-platform-context/resources.html#paragraph-0": {
@@ -9742,14 +9646,12 @@
         "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/index.html\">InstructionBuilder</a>",
         "<a href=\"../../com.peco2282.obfaryn.bytecode.asm/-instruction-builder/create.html\">create</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/new-instruction.html#paragraph-1": {
       "source": "a new, empty instruction builder",
       "sourceHash": "97dac84756f6b582b1352fd8f9364191aba7d6bcc92f9f4ddbfbae368a363cb8",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/-bytecode-utils/object-descriptor-of.html#paragraph-0": {
@@ -12860,10 +12762,46 @@
       "protectedNodes": [],
       "highRisk": false
     },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/index.html#paragraph-5": {
+      "source": "Deterministic, timestamp-free output (byte-identical across builds); alias of the flat ZXQOBFARYN0QXZ.",
+      "sourceHash": "35f447d9357dd568126418138beaf2b6f1b718bfd7b87f2d00ccb0c9c11fb558",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">reproducible</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/index.html#paragraph-6": {
+      "source": "In-process JVM bytecode verification of the result; alias of the flat ZXQOBFARYN0QXZ.",
+      "sourceHash": "bf6ee8b5ff4ac9a22a337ba1776698003dbae7baf5361659c8011052c43685c1",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">verifyOutput</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/mapping.html#paragraph-0": {
       "source": "Explicit mapping path; null puts the mapping beside the output JAR.",
       "sourceHash": "03db187d7b99e1ea7866eada361fd0dca4255fae58ca60c27e51fc361a00111b",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/reproducible.html#paragraph-0": {
+      "source": "Deterministic, timestamp-free output (byte-identical across builds); alias of the flat ZXQOBFARYN0QXZ.",
+      "sourceHash": "35f447d9357dd568126418138beaf2b6f1b718bfd7b87f2d00ccb0c9c11fb558",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">reproducible</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/verify.html#paragraph-0": {
+      "source": "In-process JVM bytecode verification of the result; alias of the flat ZXQOBFARYN0QXZ.",
+      "sourceHash": "bf6ee8b5ff4ac9a22a337ba1776698003dbae7baf5361659c8011052c43685c1",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">verifyOutput</code>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-performance-options/index.html#paragraph-0": {
