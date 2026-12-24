@@ -5,7 +5,7 @@
  * Obfaryn's own transformation passes and external recipes (OSS and Pro alike) can ask "which block
  * flows to which, and why" without re-walking the raw instruction list. This is a generation-side
  * structural tool, not a decompilation or recovery feature: it carries no obfuscation or protection
- * policy. The design is documented in `docs/bytecode-control-flow-graph.md`.
+ * policy.
  *
  * Scope (initial): fall-through, unconditional/conditional jumps, `tableswitch`/`lookupswitch`,
  * `return`/`athrow` terminals, exception-handler edges, and explicit unreachable-block detection.

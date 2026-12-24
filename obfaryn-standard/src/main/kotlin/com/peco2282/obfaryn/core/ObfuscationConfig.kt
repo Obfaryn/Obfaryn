@@ -280,7 +280,6 @@ data class ObfuscationConfig(
    * [classpath]. Their renames are injected as fixed assignments before this run allocates names,
    * so references to those artifacts resolve to the names they were actually given, and this run's
    * own names avoid them. The classes they describe must not also be inputs of this run.
-   * See [docs/apply-mapping.md](apply-mapping.md).
    */
   val appliedMappings: List<Path> = emptyList(),
 ) {

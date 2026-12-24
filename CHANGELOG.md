@@ -768,7 +768,7 @@ what it already shipped).
   `appliedMappings`, or core `ObfuscationConfig.appliedMappings`. Class, method, field and package
   assignments are reused so independently shipped artifacts link using their obfuscated names.
   Mapping provenance tracks contributing artifacts; stale or conflicting mappings are rejected.
-  See [apply-mapping](docs/apply-mapping.md) for requirements and limitations.
+  See the README's apply-mapping section for requirements and limitations.
 - Minecraft mod platform providers in the self-contained `obfaryn-platform-mc-mod` extension:
   `fabric`, `forge` and `neoforge`. Providers detect loader descriptors or entrypoint markers,
   preserve loader entrypoints/resources, and keep Forge/NeoForge event handlers and their callees

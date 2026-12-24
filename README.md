@@ -339,7 +339,7 @@ obfaryn consistency-check --artifact api-obfuscated.jar=api.mapping.txt --artifa
 
 ### Cross-artifact assembly (experimental)
 
-When an internal API library, its implementation, and the application that uses it are separate JARs, obfuscating them one at a time breaks the links between them: renaming an API symbol leaves the consumers pointing at the old name. The `assemble` subcommand obfuscates several JARs in **one naming universe**, so an API symbol and every implementation and consumer reference to it follow the same rename and keep linking. It writes one output JAR per input and a single combined mapping. This is for a whole program that is built together; it is not the model where an obfuscated API is shipped and rebuilt later. See [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) for the design.
+When an internal API library, its implementation, and the application that uses it are separate JARs, obfuscating them one at a time breaks the links between them: renaming an API symbol leaves the consumers pointing at the old name. The `assemble` subcommand obfuscates several JARs in **one naming universe**, so an API symbol and every implementation and consumer reference to it follow the same rename and keep linking. It writes one output JAR per input and a single combined mapping. This is for a whole program that is built together; it is not the model where an obfuscated API is shipped and rebuilt later.
 
 ```shell
 obfaryn assemble \
@@ -367,7 +367,7 @@ obfaryn app.jar --output app-obf.jar \
 
 `--apply-mapping` injects the API's renames as fixed assignments before the consumer allocates names, so references to the API resolve to its shipped names and the consumer's own names avoid them. Pass the shipped API JAR on `--classpath`. Repeat `--apply-mapping` for several upstream artifacts. The consumer's mapping is self-contained (it merges in the applied renames) and records each artifact's SHA-256 as provenance, so the whole chain stays verifiable.
 
-Guards: a class present in both an applied mapping and the consumer input is rejected; two applied mappings that disagree on a name are rejected (identical entries merge, so a shared upstream reaching through more than one file is fine); and an applied mapping whose artifact on the classpath differs from the build it was made against is rejected as stale. The Gradle equivalent is `appliedMappings`. See [docs/apply-mapping.md](docs/apply-mapping.md) for the design.
+Guards: a class present in both an applied mapping and the consumer input is rejected; two applied mappings that disagree on a name are rejected (identical entries merge, so a shared upstream reaching through more than one file is fine); and an applied mapping whose artifact on the classpath differs from the build it was made against is rejected as stale. The Gradle equivalent is `appliedMappings`.
 
 ### Compatibility rules
 
@@ -459,7 +459,7 @@ obfaryn {
 
 `obfuscateJar` uses `shadowJar` when available, otherwise `jar`. Without output settings it writes `build/libs/*-obfuscated.jar` with a mapping. The plugin automatically supplies `runtimeClasspath` and `compileClasspath` for method renaming, frame recomputation, and annotation-selected virtualization.
 
-To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebuild-later model, the counterpart of `obfuscateAssembly`), set `appliedMappings = listOf("api.mapping.txt")` (or `applyMapping { from("api.mapping.txt") }`, backed by the same list) and keep that obfuscated dependency on the classpath. References to it then match its shipped names; the same conflict, duplicate-class and stale-mapping guards apply. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping) and [docs/apply-mapping.md](docs/apply-mapping.md).
+To re-apply a separately-obfuscated dependency's mapping (the shipped-first-rebuild-later model, the counterpart of `obfuscateAssembly`), set `appliedMappings = listOf("api.mapping.txt")` (or `applyMapping { from("api.mapping.txt") }`, backed by the same list) and keep that obfuscated dependency on the classpath. References to it then match its shipped names; the same conflict, duplicate-class and stale-mapping guards apply. See [Re-applying a shipped artifact's mapping](#re-applying-a-shipped-artifacts-mapping).
 
 **Recommended style:** configure features through the nested blocks — `string`, `number`, `metadata`, `rename`, `virtualize`, `controlFlow`, `calls`, `arithmetic`, `exclude`, `annotations`, `integrity`, `reports`, `output` — and keep the headline scalars (`profile`, `protection`, `seed`, `applicationPackages`, `keep`) at the top level. Every nested property is backed by the same value as its flat counterpart, which stays supported for backward compatibility; mix the two freely and the last assignment wins.
 
@@ -529,7 +529,7 @@ This captures the choices a public Paper plugin otherwise keeps re-deriving — 
 
 ### Cross-artifact assembly (experimental)
 
-For a multi-module build where an internal API, its implementation, and the application are separate subprojects, obfuscating each JAR on its own breaks the references between them. The `obfarynAssembly` block obfuscates several subproject JARs in **one naming universe**, so a renamed API symbol stays consistent across every artifact. Apply the plugin on the aggregating project (usually the root) and list the participating subprojects; each subproject keeps configuring its **own** body passes through its own `obfaryn { }` block, while renaming is decided once for the whole program here. See [docs/multi-artifact-assembly.md](docs/multi-artifact-assembly.md) for the design.
+For a multi-module build where an internal API, its implementation, and the application are separate subprojects, obfuscating each JAR on its own breaks the references between them. The `obfarynAssembly` block obfuscates several subproject JARs in **one naming universe**, so a renamed API symbol stays consistent across every artifact. Apply the plugin on the aggregating project (usually the root) and list the participating subprojects; each subproject keeps configuring its **own** body passes through its own `obfaryn { }` block, while renaming is decided once for the whole program here.
 
 ```kotlin
 // root build.gradle.kts
