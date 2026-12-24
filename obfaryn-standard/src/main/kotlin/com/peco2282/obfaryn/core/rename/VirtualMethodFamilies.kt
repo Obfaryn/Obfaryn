@@ -25,6 +25,11 @@ internal class VirtualMethodFamilies(
   val declarations = linkedMapOf<MemberKey, String>()
   val inheritedReferences = linkedMapOf<MemberKey, String>()
   private val dynamicNames = mutableMapOf<Pair<String, String>, MutableSet<String>>()
+  // Candidates that belong to a family containing an abstract method (a functional-interface SAM).
+  // An invokedynamic (lambda) carries only the SAM's name, not its descriptor, so when another
+  // (default/static) overload shares that name the (owner, name) set in dynamicNames is ambiguous.
+  // Restricting to SAM-bearing families lets the lambda's reference resolve to the SAM's new name.
+  private val samNames = mutableMapOf<Pair<String, String>, MutableSet<String>>()
 
   fun plan() {
     val candidates = nodes.flatMap { node -> node.methods.asSequence()
@@ -68,20 +73,27 @@ internal class VirtualMethodFamilies(
         if (group in blocked) continue
         val owners = touches.filter { (_, related) -> related.any { root(it) == group } }.map { it.first }
         val candidate = generateName(owners, sig)
+        val samFamily = indexes.any { members[it].method.access and Opcodes.ACC_ABSTRACT != 0 }
         for (index in indexes) {
           val member = members[index]
           declarations[MemberKey(member.node.name, sig.name, sig.desc)] = candidate
           dynamicNames.getOrPut(member.node.name to sig.name) { mutableSetOf() }.add(candidate)
+          if (samFamily) samNames.getOrPut(member.node.name to sig.name) { mutableSetOf() }.add(candidate)
         }
         for (owner in owners) {
           inheritedReferences[MemberKey(owner, sig.name, sig.desc)] = candidate
           dynamicNames.getOrPut(owner to sig.name) { mutableSetOf() }.add(candidate)
+          if (samFamily) samNames.getOrPut(owner to sig.name) { mutableSetOf() }.add(candidate)
         }
       }
     }
   }
 
-  fun dynamicName(owner: String, name: String): String? = dynamicNames[owner to name]?.singleOrNull()
+  // Prefer a SAM-bearing family's name (the method a lambda actually implements); only fall back to
+  // the full (owner, name) set when no abstract method carries that name, so an overloaded default
+  // sharing the SAM name no longer makes the lambda's reference ambiguous and drop its rename.
+  fun dynamicName(owner: String, name: String): String? =
+    samNames[owner to name]?.singleOrNull() ?: dynamicNames[owner to name]?.singleOrNull()
 
   private fun generateName(owners: List<String>, sig: Signature): String {
     while (true) {
