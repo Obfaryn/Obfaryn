@@ -159,11 +159,13 @@ object MappingFormat {
           val owner = old.substringBeforeLast('.', "")
           val member = old.substringAfterLast('.')
           require(owner.isNotEmpty()) { "Invalid member mapping: $raw" }
-          // Distinguish a method from a field by the descriptor, not merely by the presence of
-          // '(': a method descriptor is parenthesized and always contains ')', while a field type
-          // descriptor never does. Keying on ')' lets a field whose name legitimately contains '('
-          // (e.g. `value(`) still round-trip through render/parse as a field.
-          if (')' in member) {
+          // A method member is rendered `name(paramDesc)ret`, so it contains '(' that precedes its
+          // first ')'; a field is `name:desc`. Require '(' to come before ')' rather than keying on
+          // ')' alone: a field whose name legitimately contains ')' but no '(' (e.g. `value)`) used
+          // to take the method branch and then `substring(indexOf('('))` with indexOf == -1 threw
+          // StringIndexOutOfBounds. A field name containing '(' with no ')' (e.g. `value(`) still
+          // round-trips as a field.
+          if ('(' in member && member.indexOf('(') < member.indexOf(')')) {
             methods[MemberKey(owner, member.substringBefore('('), member.substring(member.indexOf('(')))] = new
           } else {
             require(':' in member) { "Invalid field mapping: $raw" }

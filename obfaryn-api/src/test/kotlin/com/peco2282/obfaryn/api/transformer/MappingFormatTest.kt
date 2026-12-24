@@ -27,6 +27,24 @@ class MappingFormatTest {
     assertEquals(model.packages, parsed.packages)
   }
 
+  @Test fun fieldNamesWithParenthesesRoundTripAsFieldsNotMethods() {
+    // A JVMS-legal field name may contain '(' or ')'. A ')'-bearing name with no '(' (e.g. `value)`)
+    // used to be parsed as a method and threw StringIndexOutOfBounds; a '('-bearing name (`value(`)
+    // must still round-trip as a field, not a method.
+    val model = NameMapping(
+      classes = emptyMap(),
+      methods = emptyMap(),
+      fields = linkedMapOf(
+        MemberKey("com/example/Service", "value)", "I") to "a",
+        MemberKey("com/example/Service", "value(", "J") to "b",
+      ),
+      packages = emptyMap(),
+    )
+    val parsed = MappingFormat.parse(MappingFormat.render(model))
+    assertEquals(model.fields, parsed.fields)
+    assertTrue(parsed.methods.isEmpty())
+  }
+
   @Test fun packageLinesAreDistinctFromClassLines() {
     val text = MappingFormat.render(
       classes = linkedMapOf("com/example/Service" to "a/b"),

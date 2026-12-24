@@ -69,6 +69,15 @@ class BytecodeJavaUsageTest {
   }
 
   @Test
+  void buildCopyAfterBuildThrows() {
+    // build() consumes the builder (BuiltMethod.applyTo moves the shared list out); buildCopy() is
+    // the reuse path and must run before build(), else it would iterate an emptied list.
+    InstructionBuilder builder = InstructionBuilder.create().ldc("hi").insn(Opcodes.ARETURN);
+    builder.build();
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, builder::buildCopy);
+  }
+
+  @Test
   void asmUtilsFactoryIsUsableFromJava() {
     assertNotNull(BytecodeUtils.newInstruction());
   }

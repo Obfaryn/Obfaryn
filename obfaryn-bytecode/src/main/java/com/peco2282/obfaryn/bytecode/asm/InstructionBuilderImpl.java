@@ -220,6 +220,10 @@ final class InstructionBuilderImpl implements InstructionBuilder {
 
 	@Override
 	public BuiltMethod buildCopy() {
+		// buildCopy() is the reuse path and must run before the consuming build(): once build() has
+		// handed the shared instruction list to a BuiltMethod (whose applyTo moves it out, emptying
+		// the list), a later buildCopy() would iterate an empty list and return a corrupt body.
+		if (built) throw new IllegalStateException("Already built; buildCopy() must run before build()");
 		Map<LabelNode, LabelNode> labelMap = new IdentityHashMap<LabelNode, LabelNode>();
 		for (AbstractInsnNode node = insns.getFirst(); node != null; node = node.getNext()) {
 			if (node instanceof LabelNode) {
