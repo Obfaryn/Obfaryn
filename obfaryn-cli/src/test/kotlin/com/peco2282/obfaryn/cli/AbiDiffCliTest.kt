@@ -77,6 +77,46 @@ class AbiDiffCliTest {
     assertTrue(Regex("""keep\s*:\s*\(I\)I\s*->\s*\(J\)I""").containsMatchIn(text), text)
   }
 
+  @Test fun reportsReducedVisibilityAsBreakingAccessChange() {
+    // keep(int) stays under the same name/descriptor but drops from public to protected: a consumer
+    // calling it from outside the package loses access, yet the name/descriptor key is unchanged, so
+    // only the access-flag comparison can catch it.
+    val old = jarOf("acc-old.jar", base)
+    val new = jarOf("acc-new.jar", "package api;\n" +
+      "public class Api {\n" +
+      "  protected int keep(int x) { return x + 1; }\n" +
+      "  public String drop() { return \"g\"; }\n" +
+      "}\n")
+    val (status, text) = run("abi-diff", "--old", old.toString(), new.toString())
+    assertEquals(1, status, text)
+    assertTrue(text.contains("Changed access"), text)
+    assertTrue(Regex("(?s)Changed access.*keep.*public -> protected").containsMatchIn(text), text)
+  }
+
+  @Test fun reportsNewlyFinalClassAsBreakingAccessChange() {
+    val old = jarOf("fin-old.jar", base)
+    val new = jarOf("fin-new.jar", base.replace("public class Api", "public final class Api"))
+    val (status, text) = run("abi-diff", "--old", old.toString(), "--json", new.toString())
+    assertEquals(1, status, text)
+    assertTrue(text.contains("\"breaking\":true"), text)
+    assertTrue(text.contains("\"accessChanges\""), text)
+    assertTrue(text.contains("now final"), text)
+  }
+
+  @Test fun wideningVisibilityIsNotBreaking() {
+    // protected -> public is a compatible WIDENING: it must not be reported as a break.
+    val restricted = "package api;\n" +
+      "public class Api {\n" +
+      "  protected int keep(int x) { return x + 1; }\n" +
+      "  public String drop() { return \"g\"; }\n" +
+      "}\n"
+    val old = jarOf("wid-old.jar", restricted)
+    val new = jarOf("wid-new.jar", base) // keep() becomes public
+    val (status, text) = run("abi-diff", "--old", old.toString(), new.toString())
+    assertEquals(0, status, text)
+    assertFalse(text.contains("Changed access"), text)
+  }
+
   @Test fun identicalSurfaceIsCompatible() {
     val old = jarOf("same-a.jar", base)
     val new = jarOf("same-b.jar", base)

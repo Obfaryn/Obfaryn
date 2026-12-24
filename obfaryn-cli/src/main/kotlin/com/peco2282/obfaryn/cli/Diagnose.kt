@@ -240,7 +240,10 @@ internal class DiagnoseCommand : Callable<Int> {
     val byMethod = hits.groupBy { (it.second["method"] as String) }
     for ((identity, rows) in byMethod.toSortedMap()) {
       val (_, name) = splitIdentity(identity)!!
-      val desc = identity.substringAfter(name).ifEmpty { "" }
+      // The descriptor is everything from the first '(' — a method name never contains one. Using
+      // substringAfter(name) instead cut at the FIRST occurrence of the name, which garbles the
+      // descriptor when the name also appears earlier (e.g. in the owner/package part of the identity).
+      val desc = if ('(' in identity) identity.substring(identity.indexOf('(')) else ""
       val obfName = mapping?.methodsOf(originalClass)?.firstOrNull { it.name == name && (identity.endsWith(it.descriptor)) }?.obfuscatedName
       out.println()
       out.println("Method: $name$desc" + (obfName?.let { "   (obfuscated: $it)" } ?: ""))
@@ -272,7 +275,7 @@ internal class DiagnoseCommand : Callable<Int> {
     originalClass: String, mapping: Mapping?, hits: List<Pair<String, Map<String, Any?>>>,
     suggestions: List<Suggestion>,
   ): String {
-    fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+    fun q(s: String) = "\"" + jsonEscape(s) + "\""
     val obfClass = mapping?.obfuscatedClassOf(originalClass)
     val passesJson = hits.joinToString(",", "[", "]") { (pass, row) ->
       val fields = listOf(

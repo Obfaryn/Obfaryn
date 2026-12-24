@@ -24,9 +24,12 @@ import java.util.jar.JarFile
  * old obfuscated JAR must still resolve its types, methods and fields when the JAR is swapped for the
  * new one, without recompiling. So the comparison is over the raw names/descriptors as they appear in
  * each JAR: a kept public API keeps its name across builds and stays matched, while a public member
- * that was renamed, had its JVM descriptor changed, lost visibility or was dropped shows up as a
- * removal — which is exactly a break for such a consumer. Added members are reported separately and
- * are not breaking. The command exits non-zero when any breaking change is found, for CI gating.
+ * that was renamed, had its JVM descriptor changed, or dropped out of the visible surface shows up as
+ * a removal — which is exactly a break for such a consumer. A member that stays in the surface but
+ * whose access flags changed incompatibly (public → protected, a static/instance flip, a
+ * class/interface flip, or newly `final`/`abstract`) is reported as a breaking access change rather
+ * than being missed by the name/descriptor key. Added members are reported separately and are not
+ * breaking. The command exits non-zero when any breaking change is found, for CI gating.
  *
  * Only ACC_PUBLIC/ACC_PROTECTED, non-synthetic types and members are considered; a package-private
  * or synthetic member is not part of the consumer-visible contract. Reads the two JARs only.
@@ -54,8 +57,10 @@ internal class AbiDiffCommand : Callable<Int> {
     description = ["The current output JAR to check against the baseline."])
   lateinit var current: Path
 
-  /** A visible member of the public surface. `descriptor` is empty for a class row. */
-  private data class Member(val kind: Kind, val owner: String, val name: String, val descriptor: String)
+  /** A visible member of the public surface. `descriptor` is empty for a class row. `access` carries
+   * the JVM access flags so a flag-only incompatibility (reduced visibility, static/instance flip,
+   * class/interface flip, newly final/abstract) is detected even when name and descriptor are unchanged. */
+  private data class Member(val kind: Kind, val owner: String, val name: String, val descriptor: String, val access: Int = 0)
   private enum class Kind { CLASS, METHOD, FIELD }
 
   private fun Member.key(): String = "${kind.name} $owner#$name $descriptor"
@@ -92,7 +97,15 @@ internal class AbiDiffCommand : Callable<Int> {
     val pureRemoved = removed.filter { it.key() !in changedFromKeys }
     val pureAdded = added.filter { it.key() !in changedToKeys }
 
-    val breaking = pureRemoved.isNotEmpty() || changed.isNotEmpty()
+    // A member still present under the same key (name + descriptor) but whose access flags changed
+    // incompatibly is a break that the key-based remove/add/change sets cannot see on their own.
+    data class AccessChange(val member: Member, val reason: String)
+    val accessChanges = newSurface.mapNotNull { nw ->
+      val old = oldByKey[nw.key()] ?: return@mapNotNull null
+      breakingAccessChange(old.access, nw.access, nw.kind)?.let { AccessChange(nw, it) }
+    }
+
+    val breaking = pureRemoved.isNotEmpty() || changed.isNotEmpty() || accessChanges.isNotEmpty()
 
     // Transitive impact: which references in each supplied consumer JAR land on a member the new JAR
     // removed or whose descriptor it changed (matched by the OLD key the consumer was compiled with),
@@ -106,12 +119,15 @@ internal class AbiDiffCommand : Callable<Int> {
 
     val out = spec.commandLine().out
     if (json) {
-      fun q(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+      fun q(s: String) = "\"" + jsonEscape(s) + "\""
       fun arr(ms: List<Member>) = ms.sortedBy { it.render() }.joinToString(",", "[", "]") {
         "{${q("kind")}:${q(it.kind.name.lowercase())},${q("owner")}:${q(it.owner)},${q("name")}:${q(it.name)},${q("descriptor")}:${q(it.descriptor)}}"
       }
       val changedJson = changed.sortedBy { it.from.render() }.joinToString(",", "[", "]") {
         "{${q("owner")}:${q(it.from.owner)},${q("name")}:${q(it.from.name)},${q("from")}:${q(it.from.descriptor)},${q("to")}:${q(it.to.descriptor)}}"
+      }
+      val accessJson = accessChanges.sortedBy { it.member.render() }.joinToString(",", "[", "]") {
+        "{${q("member")}:${q(it.member.render())},${q("change")}:${q(it.reason)}}"
       }
       val consumersTail = if (consumers.isEmpty()) "" else {
         val cj = consumerReports.joinToString(",", "[", "]") { (jar, bks) ->
@@ -122,7 +138,7 @@ internal class AbiDiffCommand : Callable<Int> {
         }
         ",${q("consumers")}:$cj"
       }
-      out.println("{${q("breaking")}:$breaking,${q("removed")}:${arr(pureRemoved)},${q("changed")}:$changedJson,${q("added")}:${arr(pureAdded)}$consumersTail}")
+      out.println("{${q("breaking")}:$breaking,${q("removed")}:${arr(pureRemoved)},${q("changed")}:$changedJson,${q("accessChanges")}:$accessJson,${q("added")}:${arr(pureAdded)}$consumersTail}")
     } else {
       if (!breaking && pureAdded.isEmpty()) {
         out.println("No public API changes: a consumer built against $old can use $current unchanged.")
@@ -134,6 +150,10 @@ internal class AbiDiffCommand : Callable<Int> {
         if (changed.isNotEmpty()) {
           out.println("Changed signature (BREAKING):")
           changed.sortedBy { it.from.render() }.forEach { out.println("  ~ ${it.from.owner}#${it.from.name} : ${it.from.descriptor} -> ${it.to.descriptor}") }
+        }
+        if (accessChanges.isNotEmpty()) {
+          out.println("Changed access (BREAKING):")
+          accessChanges.sortedBy { it.member.render() }.forEach { out.println("  ~ ${it.member.render()}  (${it.reason})") }
         }
         if (pureAdded.isNotEmpty()) {
           out.println("Added to the public surface (compatible):")
@@ -162,6 +182,24 @@ internal class AbiDiffCommand : Callable<Int> {
     }
     out.flush()
     return if (breaking) 1 else 0
+  }
+
+  /**
+   * A reason string if the access flags changed from [old] to [new] in a way that breaks a consumer
+   * compiled against the old surface, or null if the change is compatible (e.g. protected → public, a
+   * dropped final/abstract). Covers reduced visibility, static/instance flips, class/interface flips
+   * (class rows only) and newly final/abstract members.
+   */
+  private fun breakingAccessChange(old: Int, new: Int, kind: Kind): String? {
+    val reasons = mutableListOf<String>()
+    if ((old and Opcodes.ACC_PUBLIC) != 0 && (new and Opcodes.ACC_PUBLIC) == 0) reasons += "public -> protected"
+    if ((old and Opcodes.ACC_STATIC) != (new and Opcodes.ACC_STATIC))
+      reasons += if ((new and Opcodes.ACC_STATIC) != 0) "instance -> static" else "static -> instance"
+    if ((old and Opcodes.ACC_FINAL) == 0 && (new and Opcodes.ACC_FINAL) != 0) reasons += "now final"
+    if ((old and Opcodes.ACC_ABSTRACT) == 0 && (new and Opcodes.ACC_ABSTRACT) != 0) reasons += "now abstract"
+    if (kind == Kind.CLASS && (old and Opcodes.ACC_INTERFACE) != (new and Opcodes.ACC_INTERFACE))
+      reasons += if ((new and Opcodes.ACC_INTERFACE) != 0) "class -> interface" else "interface -> class"
+    return reasons.ifEmpty { null }?.joinToString(", ")
   }
 
   /** One consumer reference that the new producer JAR would fail to link. */
@@ -228,14 +266,14 @@ internal class AbiDiffCommand : Callable<Int> {
     override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String?, interfaces: Array<out String>?) {
       owner = name
       visible = isVisible(access)
-      if (visible) sink += Member(Kind.CLASS, name, "", "")
+      if (visible) sink += Member(Kind.CLASS, name, "", "", access)
     }
     override fun visitMethod(access: Int, name: String, descriptor: String, signature: String?, exceptions: Array<out String>?): MethodVisitor? {
-      if (visible && isVisible(access)) sink += Member(Kind.METHOD, owner, name, descriptor)
+      if (visible && isVisible(access)) sink += Member(Kind.METHOD, owner, name, descriptor, access)
       return null
     }
     override fun visitField(access: Int, name: String, descriptor: String, signature: String?, value: Any?): FieldVisitor? {
-      if (visible && isVisible(access)) sink += Member(Kind.FIELD, owner, name, descriptor)
+      if (visible && isVisible(access)) sink += Member(Kind.FIELD, owner, name, descriptor, access)
       return null
     }
     /** Part of the consumer-visible surface: public or protected, and not compiler-synthetic. */

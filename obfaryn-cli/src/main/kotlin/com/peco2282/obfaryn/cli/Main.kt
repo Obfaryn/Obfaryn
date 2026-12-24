@@ -535,7 +535,7 @@ internal open class ObfuscateCommand : Callable<Int> {
     result.warnings.forEach { spec.commandLine().err.println("WARNING: $it") }
     io.report?.let { path ->
       path.parent?.let(Files::createDirectories)
-      fun quote(s: String) = "\"" + s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n") + "\""
+      fun quote(s: String) = "\"" + jsonEscape(s) + "\""
       val json = """{
   "classesLoaded": ${result.classesLoaded},
   "resourcesLoaded": ${result.resourcesLoaded},

@@ -79,6 +79,10 @@ internal class AssembleCommand : Callable<Int> {
       require(id.isNotBlank() && file.isNotBlank()) { "--artifact-args must be ID=FILE: $entry" }
       require(id !in argsById) { "--artifact-args has a duplicate entry for ID '$id'" }
       require(id in artifactIds) { "--artifact-args ID '$id' matches no --artifact" }
+      // picocli reads "@file" as an args file, but a path it cannot read is silently taken as a
+      // LITERAL argument instead of failing — a mistyped path would then build the artifact with
+      // default settings rather than the requested protections. Fail loudly on a missing file here.
+      require(Files.isRegularFile(Paths.get(file))) { "--artifact-args file for ID '$id' does not exist: $file" }
       argsById[id] = file
     }
     extensionJars.forEach { require(Files.isRegularFile(it)) { "Extension JAR does not exist: $it" } }

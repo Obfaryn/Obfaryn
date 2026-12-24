@@ -95,7 +95,11 @@ internal class ConsistencyCheckCommand : Callable<Int> {
 
   /** Check 1: every provenance source digest a mapping records must match a JAR in the audited set. */
   private fun checkProvenanceDigests(artifacts: List<Artifact>): List<Finding> {
-    val digestByName = artifacts.associate { it.id to MappingDigest.of(it.jar) }
+    // Group digests by id (= file name) into a SET: several audited JARs can share a file name (they
+    // live in different directories), so keeping only the last digest would raise a false stale-mapping
+    // MISMATCH for a mapping whose source is one of the others. A source matches if ANY same-named JAR
+    // in the set carries its digest.
+    val digestsByName = artifacts.groupBy({ it.id }) { MappingDigest.of(it.jar) }
     val findings = mutableListOf<Finding>()
     for (artifact in artifacts) {
       val sources = MappingFormat.parse(artifact.mapping.readText()).sources
@@ -105,12 +109,12 @@ internal class ConsistencyCheckCommand : Callable<Int> {
         continue
       }
       for (source in sources) {
-        val actual = digestByName[source.identifier]
+        val actual = digestsByName[source.identifier]
         when {
           actual == null -> findings += Finding(1, Severity.ADVISORY,
             "${artifact.mapping.fileName}: source '${source.identifier}' is not in the audited set, so it cannot be verified")
-          actual != source.digest -> findings += Finding(1, Severity.MISMATCH,
-            "${artifact.mapping.fileName}: source '${source.identifier}' records digest ${source.digest} but the JAR in the set is $actual (stale mapping or swapped JAR)")
+          source.digest !in actual -> findings += Finding(1, Severity.MISMATCH,
+            "${artifact.mapping.fileName}: source '${source.identifier}' records digest ${source.digest} but the JAR(s) in the set are ${actual.joinToString(", ")} (stale mapping or swapped JAR)")
         }
       }
     }
@@ -155,20 +159,26 @@ internal class ConsistencyCheckCommand : Callable<Int> {
     }
 
     // RESOLVED: found in-set. EXTERNAL: the chain left the set (not counting Object) so we cannot
-    // tell. UNRESOLVED: the chain stayed in-set (plus Object) and the member is absent.
-    fun resolve(owner: String, name: String, desc: String): String {
+    // tell. UNRESOLVED: the chain stayed in-set (plus Object) and the member is absent. [ownClasses]
+    // is the REFERENCING artifact's own classes, preferred over the global first-wins [allClasses] so
+    // a class a duplicate ships is resolved against that artifact's own copy, not another's.
+    fun resolve(owner: String, name: String, desc: String, ownClasses: Map<String, ShippedClass>): String {
+      // Constructors (and <clinit>) are NOT inherited, so a reference to one resolves only against the
+      // exact owner class, never a superclass that happens to declare a same-descriptor constructor.
+      val notInherited = name == "<init>" || name == "<clinit>"
       val seen = HashSet<String>()
       val queue = ArrayDeque<String>().apply { add(owner) }
       var reachedExternal = false
       while (queue.isNotEmpty()) {
         val current = queue.removeFirst()
         if (!seen.add(current)) continue
-        val shipped = allClasses[current]
+        val shipped = ownClasses[current] ?: allClasses[current]
         if (shipped == null) {
           if (current != "java/lang/Object") reachedExternal = true
           continue
         }
         if ((name to desc) in shipped.members) return "RESOLVED"
+        if (notInherited) continue // do not walk supertypes for a constructor/static initializer
         shipped.superName?.let { queue.add(it) }
         queue.addAll(shipped.interfaces)
       }
@@ -178,10 +188,13 @@ internal class ConsistencyCheckCommand : Callable<Int> {
     val findings = mutableListOf<Finding>()
     for (artifact in artifacts) for (reference in artifact.references) {
       if (reference.owner.startsWith("[")) continue // array type, not a shipped class
+      // The referencing artifact ships its OWN copy of the owner: intra-artifact, consistent by
+      // construction. This must be tested on the artifact's own classes, NOT the first-wins global
+      // owner, or a class two artifacts both ship would be checked against another artifact's copy.
+      if (reference.owner in artifact.classes) continue
       val owner = definingArtifact[reference.owner] ?: continue // external/JDK reference, or undefined
-      if (owner == artifact.id) continue // intra-artifact references are consistent by construction
       if ((reference.name to reference.desc) in OBJECT_METHODS) continue // inherited from java/lang/Object
-      if (resolve(reference.owner, reference.name, reference.desc) == "UNRESOLVED") {
+      if (resolve(reference.owner, reference.name, reference.desc, artifact.classes) == "UNRESOLVED") {
         findings += Finding(3, Severity.MISMATCH,
           "${artifact.id} references ${reference.owner}.${reference.name}${reference.desc}, which $owner does not define (a runtime link error)")
       }
