@@ -202,6 +202,12 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
         val virtual = method.access and (Opcodes.ACC_PRIVATE or Opcodes.ACC_STATIC) == 0
         if (MemberKey(node.name, method.name, method.desc) in defaultHelpers || !config.renameMethods || virtual || method.name.startsWith('<') || method.access and Opcodes.ACC_NATIVE != 0 ||
           keep.method(node.name, method.name, method.desc) || names.keepsMethodName(node, method) || ObfuscationAnnotationPolicy.keepName(method) ||
+          // A non-private method reaching here is static (virtual methods are routed through families
+          // above). javac emits a subclass as the owner of an inherited static call (`Sub.foo()`), and
+          // mapMethodName resolves only the exact reference owner, so renaming a static method of a
+          // class that has descendants would leave `Sub.foo` pointing at the old name -> NoSuchMethodError.
+          // Keep it, mirroring the non-private field guard below.
+          (method.access and Opcodes.ACC_PRIVATE == 0 && descendants[node.name].orEmpty().isNotEmpty()) ||
           protectedMembers(node) || objectMethod(method.name, method.desc)) continue
         if (node.name !in classMapping && method.access and (Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC) == (Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC)) continue
         if (method.name == "main" && method.desc == "([Ljava/lang/String;)V") continue
