@@ -262,19 +262,35 @@ internal class AbiDiffCommand : Callable<Int> {
 
   private inner class SurfaceVisitor(private val sink: MutableList<Member>) : ClassVisitor(Opcodes.ASM9) {
     private var owner = ""
+    private var classAccess = 0
     private var visible = false
+    // A local or anonymous class carries an EnclosingMethod attribute, which ASM surfaces through
+    // visitOuterClass with a non-null enclosing-method name. Such a class is a compiler-generated
+    // implementation detail: its name embeds a lexical ordinal (e.g. Foo$build$1) that shifts when
+    // unrelated code is added to the enclosing method, and no consumer can bind to it by name in
+    // source. A public anonymous object (Kotlin `object : Iface {}` is ACC_PUBLIC, not synthetic)
+    // would otherwise enter the surface and make an ordinal shift look like a removed/added type.
+    // visitOuterClass is guaranteed to run before visitField/visitMethod/visitEnd, so the class row
+    // (emitted in visitEnd) and its members are all gated on the final value.
+    private var enclosedInMethod = false
     override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String?, interfaces: Array<out String>?) {
       owner = name
+      classAccess = access
       visible = isVisible(access)
-      if (visible) sink += Member(Kind.CLASS, name, "", "", access)
+    }
+    override fun visitOuterClass(outerOwner: String?, name: String?, descriptor: String?) {
+      if (name != null) enclosedInMethod = true
     }
     override fun visitMethod(access: Int, name: String, descriptor: String, signature: String?, exceptions: Array<out String>?): MethodVisitor? {
-      if (visible && isVisible(access)) sink += Member(Kind.METHOD, owner, name, descriptor, access)
+      if (visible && !enclosedInMethod && isVisible(access)) sink += Member(Kind.METHOD, owner, name, descriptor, access)
       return null
     }
     override fun visitField(access: Int, name: String, descriptor: String, signature: String?, value: Any?): FieldVisitor? {
-      if (visible && isVisible(access)) sink += Member(Kind.FIELD, owner, name, descriptor, access)
+      if (visible && !enclosedInMethod && isVisible(access)) sink += Member(Kind.FIELD, owner, name, descriptor, access)
       return null
+    }
+    override fun visitEnd() {
+      if (visible && !enclosedInMethod) sink += Member(Kind.CLASS, owner, "", "", classAccess)
     }
     /** Part of the consumer-visible surface: public or protected, and not compiler-synthetic. */
     private fun isVisible(access: Int): Boolean =

@@ -66,6 +66,12 @@ and no public API additions or removals, so this is a patch over 1.15.0.
 - `diagnose` no longer garbles a method descriptor when the method name also appears earlier in the
   identity, and the hand-rolled JSON writers (`diagnose`, `--report`, `abi-diff`) now escape control
   characters per RFC 8259, so their output is always valid JSON.
+- `abi-diff` (and the `verify-api-compatibility.py` release gate built on it) no longer treats a
+  method-local or anonymous class as a removed/added public type when its compiler-assigned ordinal
+  shifts — e.g. a public Kotlin `object : Iface {}` renamed `…$build$1` → `…$build$4` after unrelated
+  code is added to the enclosing method. Such classes carry an `EnclosingMethod` attribute and are an
+  implementation detail no consumer can bind to by name, so the shift is no longer a false "breaking"
+  result.
 - Published and integrity-sealed artifacts no longer inherit owner-only (`0600`) permissions from
   their staging file; the umask-default/pre-existing permissions are restored (POSIX, best-effort).
 - A blank `SIGNING_KEY` / `signingKey` is now treated as unset instead of applying signing with an

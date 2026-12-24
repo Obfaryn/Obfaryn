@@ -3,6 +3,8 @@ package com.peco2282.obfaryn.cli
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.Opcodes
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.nio.file.Files
@@ -179,6 +181,57 @@ class AbiDiffCliTest {
     val (_, jsonText) = run("abi-diff", "--old", old.toString(), "--consumer", consumer.toString(), "--json", new.toString())
     assertTrue(jsonText.contains("\"consumers\":[{"), jsonText)
     assertTrue(jsonText.contains("\"member\":\"api/Api#drop()Ljava/lang/String;\""), jsonText)
+  }
+
+  /** Bytecode for a public, final class [internalName]. When [enclosingOwner] is non-null the class
+   * carries an EnclosingMethod attribute (as every local/anonymous class does), making it a
+   * method-local compiler artifact rather than a nameable API type. */
+  private fun classBytes(internalName: String, enclosingOwner: String?): ByteArray {
+    val cw = ClassWriter(0)
+    cw.visit(Opcodes.V1_8, Opcodes.ACC_PUBLIC or Opcodes.ACC_FINAL or Opcodes.ACC_SUPER,
+      internalName, null, "java/lang/Object", null)
+    if (enclosingOwner != null) cw.visitOuterClass(enclosingOwner, "build", "()V")
+    cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null).apply {
+      visitCode(); visitVarInsn(Opcodes.ALOAD, 0)
+      visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false)
+      visitInsn(Opcodes.RETURN); visitMaxs(1, 1); visitEnd()
+    }
+    cw.visitMethod(Opcodes.ACC_PUBLIC, "getX", "()I", null, null).apply {
+      visitCode(); visitInsn(Opcodes.ICONST_0); visitInsn(Opcodes.IRETURN); visitMaxs(1, 1); visitEnd()
+    }
+    cw.visitEnd()
+    return cw.toByteArray()
+  }
+
+  private fun jarOfClasses(jarName: String, classes: Map<String, ByteArray>): Path {
+    val jar = dir.resolve(jarName)
+    JarOutputStream(Files.newOutputStream(jar)).use { out ->
+      classes.forEach { (internalName, bytes) ->
+        out.putNextEntry(JarEntry("$internalName.class"))
+        out.write(bytes)
+        out.closeEntry()
+      }
+    }
+    return jar
+  }
+
+  @Test fun anonymousClassOrdinalShiftIsNotBreaking() {
+    // A public anonymous object (Kotlin `object : Iface {}` compiles to a public, non-synthetic class
+    // with an EnclosingMethod attribute) carries a lexical ordinal in its name. Adding unrelated code
+    // to the enclosing method shifts that ordinal (api/Api$build$1 -> api/Api$build$4) without
+    // changing any contract a consumer can name in source. The gate must not treat that as a break.
+    val owner = "api/Api"
+    val old = jarOfClasses("anon-old.jar", mapOf(
+      owner to classBytes(owner, null),
+      "api/Api\$build\$1" to classBytes("api/Api\$build\$1", owner)))
+    val new = jarOfClasses("anon-new.jar", mapOf(
+      owner to classBytes(owner, null),
+      "api/Api\$build\$4" to classBytes("api/Api\$build\$4", owner)))
+    val (status, text) = run("abi-diff", "--old", old.toString(), new.toString())
+    assertEquals(0, status, text)
+    assertTrue(text.contains("No public API changes"), text)
+    assertFalse(text.contains("build\$1"), text)
+    assertFalse(text.contains("build\$4"), text)
   }
 
   @Test fun consumerWithNoBrokenReferencesIsReportedCompatible() {
