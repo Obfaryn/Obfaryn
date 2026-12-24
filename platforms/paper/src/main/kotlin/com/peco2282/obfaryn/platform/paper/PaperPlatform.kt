@@ -103,7 +103,9 @@ class PaperPlatform(override val metadata: PlatformMetadata) : Platform {
           (method.name == "deserialize" || method.name == "valueOf") &&
           method.desc.startsWith("(Ljava/util/Map;)")
       }
-      if (deserializers.isEmpty()) continue // (Map) constructor form needs no name kept
+      // The (Map) constructor form needs no *method* name kept, but every un-aliased form still
+      // stores the class name as the `==` type token, so the class name must be kept even when
+      // there is no deserialize/valueOf method. Only the method-name keep is conditional.
       deserializers.forEach { config.keepMethod(owner.name, it.name, it.desc) }
       // No @SerializableAs alias means the stored type token is the class name itself.
       if (!owner.isAnnotatedWith("org.bukkit.configuration.serialization.SerializableAs")) {

@@ -165,8 +165,11 @@ class PaperPlatformTest {
     // Aliased type: deserializer kept, but the class name may still be renamed.
     assertTrue(keep.method("sample/Vec", "valueOf", "(Ljava/util/Map;)Lsample/Vec;"))
     assertFalse(keep.className("sample/Vec"))
-    // (Map) constructor form needs no name kept; a non-serializable class is untouched.
-    assertFalse(keep.className("sample/CtorOnly"))
+    // The (Map) constructor form needs no deserialize/valueOf method kept, but an un-aliased
+    // ConfigurationSerializable still stores its class name as the `==` type token, so the class
+    // name is kept (members other than the name stay renameable). A non-serializable class is untouched.
+    assertTrue(keep.className("sample/CtorOnly"))
+    assertFalse(keep.method("sample/CtorOnly", "value", "()I"))
     assertFalse(keep.className("sample/Plain"))
     assertFalse(keep.method("sample/Plain", "deserialize", "(Ljava/util/Map;)Lsample/Plain;"))
 
