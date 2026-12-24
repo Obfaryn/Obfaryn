@@ -12768,7 +12768,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">reproducible</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/index.html#paragraph-6": {
@@ -12777,7 +12776,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">verifyOutput</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/mapping.html#paragraph-0": {
@@ -12792,7 +12790,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">reproducible</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-output-options/verify.html#paragraph-0": {
@@ -12801,7 +12798,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">verifyOutput</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-gradle-plugin/com.peco2282.obfaryn.gradle/-performance-options/index.html#paragraph-0": {
