@@ -16870,8 +16870,8 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/applied-mappings.html#paragraph-0": {
-      "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on ZXQOBFARYN0QXZ. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run. See apply-mapping.md.",
-      "sourceHash": "bcbd7f013c6047d2051dbd375b977ac849f62ed8599f01a6e40f5bd58aba41ae",
+      "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on ZXQOBFARYN0QXZ. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run.",
+      "sourceHash": "732338d391e9402acb13decbbbe14711c595869469fc1d7463a8add00d54e06e",
       "protectedNodes": [
         "<a href=\"-obfuscation-config.html\">classpath</a>"
       ],
@@ -17162,8 +17162,8 @@
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-obfuscation-config/index.html#paragraph-4": {
-      "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on ZXQOBFARYN0QXZ. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run. See apply-mapping.md.",
-      "sourceHash": "bcbd7f013c6047d2051dbd375b977ac849f62ed8599f01a6e40f5bd58aba41ae",
+      "source": "Prior mapping files whose renames are re-applied to this run (apply-mapping). Each file was produced when an earlier artifact (typically a separately shipped API) was obfuscated; the named artifacts are referenced by this run but not part of it, so they must also be on ZXQOBFARYN0QXZ. Their renames are injected as fixed assignments before this run allocates names, so references to those artifacts resolve to the names they were actually given, and this run's own names avoid them. The classes they describe must not also be inputs of this run.",
+      "sourceHash": "732338d391e9402acb13decbbbe14711c595869469fc1d7463a8add00d54e06e",
       "protectedNodes": [
         "<a href=\"-obfuscation-config.html\">classpath</a>"
       ],
