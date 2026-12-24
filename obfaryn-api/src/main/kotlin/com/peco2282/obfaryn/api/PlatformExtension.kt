@@ -123,6 +123,17 @@ interface AnnotationPolicy {
       var reason: String = ""
 
       fun build(): AnnotationPolicy {
+        // Reject a policy that can never match rather than silently returning dead config: an empty or
+        // non-JVM descriptor matches no annotation, and an empty target set matches no declaration kind.
+        require(descriptor.isNotBlank()) {
+          "annotation policy descriptor must be set to a JVM annotation descriptor like \"Lcom/example/Keep;\""
+        }
+        require(descriptor.startsWith("L") && descriptor.endsWith(";")) {
+          "annotation policy descriptor must be a JVM annotation descriptor like \"Lcom/example/Keep;\", but was \"$descriptor\""
+        }
+        require(targets.isNotEmpty()) {
+          "annotation policy for \"$descriptor\" must declare at least one target; an empty target set never matches"
+        }
         // Snapshot every property so the returned policy is immutable and unaffected by any later
         // reuse of this builder; `targets` is detached from the configured set as well.
         val descriptor = this.descriptor

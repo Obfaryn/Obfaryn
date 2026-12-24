@@ -283,10 +283,13 @@ class VirtualizationAnalyzer(patterns: List<String>, exclusions: List<String> = 
    *
    * Two rename-resilient owner-analysis paths, resolved on original identities: (A) an `invokedynamic`
    * whose bootstrap is `LambdaMetafactory` carries a handle to its implementation method (the private
-   * synthetic `lambda$...` body in the same class); (B) a synthetic class whose `EnclosingMethod`
-   * attribute points at a selected method (an anonymous/SAM class, e.g. `object : Runnable`). Only
-   * compiler-generated synthetic targets are followed, so a method reference to a real named method or
-   * a non-synthetic local class is left alone. Following is transitive (a followed lambda's own
+   * synthetic `lambda$...` body in the same class); (B) a **synthetic** class whose `EnclosingMethod`
+   * attribute points at a selected method — the compiler-generated SAM/lambda adapter classes (e.g.
+   * Kotlin's synthetic `Outer$method$1` lambda class). Only compiler-generated synthetic targets are
+   * followed (both the enclosing-class collection and the per-target check require `ACC_SYNTHETIC`),
+   * so a method reference to a real named method, or a NON-synthetic anonymous/local class such as a
+   * plain `object : Runnable {}` (javac/kotlinc do not mark these synthetic), is deliberately left
+   * alone — following those would widen virtualization coverage, which is out of scope here. Following is transitive (a followed lambda's own
    * lambdas are followed) and stops at any target excluded by a [NoVirtualize]/[HotPath] directive, a
    * user exclusion, or the per-lambda [com.peco2282.obfaryn.annotations.Obfaryn.noVirtualize] marker.
    */
@@ -448,6 +451,16 @@ class VirtualizationAnalyzer(patterns: List<String>, exclusions: List<String> = 
         }
       }
     }
+    // Precompute the valid branch targets ONCE: a LabelNode present in the list with at least one real
+    // instruction at or after it. The per-jump check below is then an O(1) set lookup instead of a
+    // fresh O(method-size) scan per jump, which made branch-target validation quadratic in method size.
+    val validBranchTargets = HashSet<LabelNode>().apply {
+      var sawReal = false
+      for (i in instructions.indices.reversed()) {
+        val node = instructions[i]
+        if (node is LabelNode) { if (sawReal) add(node) } else if (node.opcode >= 0) sawReal = true
+      }
+    }
     instructions.forEachIndexed { index, insn ->
       if (insn.opcode >= 0 && insn.opcode !in supported)
         reject(VirtualizationRejectionReason.UNSUPPORTED_OPCODE, "unsupported opcode ${insn.opcode} at instruction $index", index, insn.opcode,
@@ -471,8 +484,7 @@ class VirtualizationAnalyzer(patterns: List<String>, exclusions: List<String> = 
         bridges += "string:${insn.cst}"
         types += "Ljava/lang/String;"
       }
-      if (insn is JumpInsnNode && (insn.label !in instructions ||
-          instructions.dropWhile { it !== insn.label }.none { it.opcode >= 0 }))
+      if (insn is JumpInsnNode && insn.label !in validBranchTargets)
         reject(VirtualizationRejectionReason.INVALID_PROGRAM, "invalid branch target at instruction $index", index, insn.opcode,
           VirtualizationRejectionCode.INVALID_CONTROL_FLOW)
       when (insn) {

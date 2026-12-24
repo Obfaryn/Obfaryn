@@ -40,22 +40,26 @@ object ResourceReferenceScanner {
    */
   fun scan(resources: Map<String, ByteArray>, renamedApplicationClasses: Map<String, String>): List<String> {
     if (renamedApplicationClasses.isEmpty()) return emptyList()
-    val patterns = renamedApplicationClasses.entries
-      .map { (original, renamed) ->
-        val dotted = original.replace('/', '.')
-        // Match the dotted FQN on identifier boundaries: not preceded by an identifier char or a dot
-        // (which would make it the tail of a longer, different FQN) and not followed by an identifier
-        // char (so `com.app.Foo` does not match `com.app.FooBar`; a trailing dot, an inner-class
-        // reference, is allowed).
-        Triple(Regex("(?<![\\w.$])" + Regex.escape(dotted) + "(?![\\w$])"), dotted, renamed.replace('/', '.'))
-      }
+    val renamedByDotted = renamedApplicationClasses.entries
+      .associate { (original, renamed) -> original.replace('/', '.') to renamed.replace('/', '.') }
+    // ONE combined pattern over every original FQN, so each resource is scanned once rather than once
+    // per renamed class (previously O(classes x resources) regex passes). The identifier-boundary
+    // look-around is unchanged — not preceded by an identifier char or a dot (which would make it the
+    // tail of a longer FQN) and not followed by an identifier char (so `com.app.Foo` does not match
+    // `com.app.FooBar`; a trailing dot for an inner class is allowed) — and makes alternation order
+    // irrelevant; longest-first is only belt-and-braces. `findAll` reports exactly which names hit.
+    val combined = Regex(
+      "(?<![\\w.$])(" +
+        renamedByDotted.keys.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } +
+        ")(?![\\w$])",
+    )
     val warnings = mutableListOf<String>()
     for ((path, bytes) in resources.toSortedMap()) {
       if (handled(path) || bytes.isEmpty() || bytes.contains(0)) continue  // 0 byte => treat as binary
       val text = bytes.toString(Charsets.UTF_8)
-      val hits = patterns.filter { it.first.containsMatchIn(text) }
-      if (hits.isEmpty()) continue
-      val named = hits.map { "${it.second} -> ${it.third}" }.sorted()
+      val hitDotted = combined.findAll(text).mapTo(sortedSetOf()) { it.value }
+      if (hitDotted.isEmpty()) continue
+      val named = hitDotted.map { "$it -> ${renamedByDotted[it]}" }
       warnings += "Resource $path names renamed application class(es) $named by their original name; " +
         "resources are not rewritten, so add a keep rule (or exclude the resource) if the name is " +
         "resolved by configuration or reflection (e.g. kotlin-reflect by original name)."

@@ -183,8 +183,29 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
       }
     }
 
-    val families = ClassHierarchyResolver(context, config.classpath).use { hierarchy ->
-      VirtualMethodFamilies(nodes, hierarchy, keep, classMapping).apply { if (config.renameMethods) plan() }
+    val (families, serializableOwners) = ClassHierarchyResolver(context, config.classpath).use { hierarchy ->
+      val fam = VirtualMethodFamilies(nodes, hierarchy, keep, classMapping).apply { if (config.renameMethods) plan() }
+      // Classes that implement Serializable/Externalizable TRANSITIVELY — through a superclass or a
+      // library/JDK supertype, not only a directly-declared interface — must keep their field names
+      // for default serialization compatibility, exactly like a direct implementor. Computed while the
+      // hierarchy resolver is open (it resolves library/JDK supertypes off the classpath too).
+      //
+      // isAssignable THROWS when the chain reaches a type it cannot resolve (a library super not on
+      // --classpath), so guard it: a direct interface is read from the node itself and never throws
+      // (preserving the original behaviour exactly), and the transitive probe falls back to "not
+      // provably Serializable" on an unresolvable chain rather than aborting the whole rename.
+      val serial = nodes.filter { node ->
+        // Direct interface: unchanged from the original behaviour, read from the node, never throws.
+        node.interfaces.any { it == "java/io/Serializable" || it == "java/io/Externalizable" } ||
+          // Transitive: only for non-enums. Every enum is transitively Serializable through
+          // java.lang.Enum, but an enum serializes BY NAME — its instance fields are not part of the
+          // serialized form — so keeping their names is both unnecessary and a behaviour regression.
+          (node.access and Opcodes.ACC_ENUM == 0 && runCatching {
+            hierarchy.isAssignable("java/io/Serializable", node.name) ||
+              hierarchy.isAssignable("java/io/Externalizable", node.name)
+          }.getOrDefault(false))
+      }.mapTo(hashSetOf()) { it.name }
+      fam to serial
     }
     methodMapping.putAll(families.declarations)
     // A Methodref may name the subclass even when the declaration belongs to its parent.
@@ -219,7 +240,7 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
       val fieldNames = node.fields.map { it.name }.toMutableSet()
       val fieldGenerator = SequentialNameGenerator()
       for (field in node.fields) {
-        if (!config.renameFields || keep.field(node.name, field.name) || names.keepsFieldName(node, field) || ObfuscationAnnotationPolicy.keepName(field) || protectedFieldOwner(node) ||
+        if (!config.renameFields || keep.field(node.name, field.name) || names.keepsFieldName(node, field) || ObfuscationAnnotationPolicy.keepName(field) || protectedFieldOwner(node, serializableOwners) ||
           field.access and Opcodes.ACC_ENUM != 0 ||
           (field.access and Opcodes.ACC_PRIVATE == 0 && descendants[node.name].orEmpty().isNotEmpty()) ||
           field.name == "serialVersionUID" ||
@@ -274,9 +295,11 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
 
   private fun protectedMembers(node: ClassNode) = protectedStructure(node)
 
-  private fun protectedFieldOwner(node: ClassNode) =
+  private fun protectedFieldOwner(node: ClassNode, serializableOwners: Set<String>) =
     node.access and (Opcodes.ACC_ANNOTATION or Opcodes.ACC_RECORD) != 0 ||
-    node.interfaces.any { it == "java/io/Serializable" || it == "java/io/Externalizable" } ||
+    // Transitively Serializable/Externalizable (precomputed via the hierarchy), which subsumes the
+    // old direct-interface-only check and also catches inheritance through a super/library type.
+    node.name in serializableOwners ||
     node.methods.any { it.access and Opcodes.ACC_NATIVE != 0 }
 
   private fun safeStaticConstantField(owner: String, access: Int, desc: String) =
