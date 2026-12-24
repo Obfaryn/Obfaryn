@@ -76,11 +76,25 @@ internal fun runAssembly(root: Project, assembly: ObfarynAssemblyExtension) {
     val dependencies = withoutSiblings(artifact.resolvedDependencies() + extraClasspath)
     val config = extension?.toObfuscationConfig(artifact, dependencies)
       ?: ObfuscationConfig(classpath = dependencies)
+    // Assembly honors each subproject's body-pass selection (packageIds / useDefaultPackage), mirroring
+    // single-artifact obfuscateJar. The shared AssemblySession pipeline cannot yet apply a subproject's
+    // programmatic customPackages or pipelineConfigurers, so fail loudly when one is configured rather
+    // than silently producing an assembly output without that protection.
+    require(extension == null || extension.customPackages.isEmpty()) {
+      "obfarynAssembly cannot yet apply ${artifact.path}'s transformationPackage(...) custom packages; " +
+        "apply them on a single-artifact obfuscateJar build, or remove them from the assembled subproject."
+    }
+    require(extension == null || extension.pipelineConfigurers.isEmpty()) {
+      "obfarynAssembly cannot yet apply ${artifact.path}'s pipeline { } configurers; " +
+        "apply them on a single-artifact obfuscateJar build, or remove them from the assembled subproject."
+    }
     val input = inputs.getValue(artifact)
     val directory = assembly.outputDirectory?.let(root::file)
       ?: artifact.layout.buildDirectory.dir("libs").get().asFile
     val output = directory.resolve(input.fileName.toString().removeSuffix(".jar") + "-${assembly.outputSuffix}.jar")
-    AssemblyModule(artifact.path, input, output.toPath(), config)
+    AssemblyModule(artifact.path, input, output.toPath(), config,
+      packageIds = extension?.packageIds.orEmpty(),
+      noDefaultPackage = extension?.useDefaultPackage == false)
   }
 
   val external = withoutSiblings(
