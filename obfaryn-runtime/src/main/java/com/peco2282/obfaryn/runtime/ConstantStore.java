@@ -14,9 +14,13 @@ import java.io.InputStream;
  * UTF-8 encoding would corrupt.
  *
  * <p>The class is dependency-free and Java 8, so the obfuscator embeds it into any output archive
- * exactly as it embeds the prelink runtime. It reads only its own archive's resource through an
- * absolute path, so a renamed owning class still resolves the store, and a named module on the
- * module path reads it without a package being opened.
+ * exactly as it embeds the prelink runtime. The absolute path keeps the lookup independent of this
+ * class's package, which renaming may rewrite, and lets a named module on the module path read it
+ * without a package being opened. The lookup goes through the class loader, so it resolves this
+ * archive's resource only when the archive owns that path on its loader: if several independently
+ * obfuscated archives that each externalize constants share one class loader, the first one found
+ * wins for all of them. Keep such archives on separate class loaders, or externalize constants in at
+ * most one of them. (A cross-artifact {@code assemble} run enforces the "at most one" rule directly.)
  */
 public final class ConstantStore {
 

@@ -46,6 +46,18 @@ class ControlFlowGraphTest {
     assertEquals(b, cfg.entry)
   }
 
+  @Test fun trailingLabelAfterReturnIsNotUnreachable() {
+    // Methods compiled with debug info end with a LabelNode after the final RETURN (it closes the
+    // local-variable scopes). That trailing pseudo-only run carries no real instruction and has no
+    // predecessor, so it must not be reported as dead code.
+    val m = method {
+      add(InsnNode(Opcodes.RETURN))
+      add(LabelNode(Label()))
+    }
+    val cfg = ControlFlowGraph.of(m)
+    assertTrue(cfg.unreachable.isEmpty(), "a trailing label after return is not dead code")
+  }
+
   @Test fun ifElseHasConditionalAndFallThroughWithMergePredecessors() {
     val thenL = LabelNode(Label())
     val endL = LabelNode(Label())

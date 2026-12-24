@@ -275,7 +275,10 @@ class ControlFlowGraph private constructor(
         }
       }
 
-      val unreachable = blocks.filter { !it.reachableFlag }
+      // A trailing pseudo-only block (e.g. a LabelNode after the final return, emitted with debug
+      // info to close local-variable scopes) carries no real instruction and no predecessor edge; it
+      // is not genuine dead code, so exclude last == null blocks from the unreachable set.
+      val unreachable = blocks.filter { !it.reachableFlag && it.last != null }
       return ControlFlowGraph(blocks, entry, unreachable)
     }
   }

@@ -107,7 +107,7 @@ open class ClassHierarchy(
         val entry = archive.getJarEntry("$name.class") ?: continue
         yield(archive.getInputStream(entry).use { it.readBytes() })
       }
-      resourceLoader.getResourceAsStream("$name.class").use { yield(it?.readBytes()) }
+      yield(resourceLoader.getResourceAsStream("$name.class")?.use { it.readBytes() })
     }.firstOrNull() ?: run { cache[name] = null; return null }
     val reader = ClassReader(bytes)
     val node = ClassNode()

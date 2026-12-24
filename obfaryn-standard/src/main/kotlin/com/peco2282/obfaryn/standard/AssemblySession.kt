@@ -127,6 +127,16 @@ class AssemblySession(
         "Artifact '${module.stableId}': integrity sealing is not supported in a cross-artifact assembly"
       }
     }
+    // Every artifact that externalizes constants writes the same fixed constant-store resource path and
+    // injects a reader class of the same name. In a cross-artifact assembly those collide: on a shared
+    // class loader the first archive's resource wins for all of them, so another artifact decodes its
+    // offsets against foreign data. Until the store is per-artifact, allow it on at most one artifact.
+    val externalizing = modules.filter { it.config.externalizeStrings || it.config.externalizeNumbers }
+    require(externalizing.size <= 1) {
+      "Externalized constant storage (externalizeStrings/externalizeNumbers) is supported for at most one " +
+        "artifact in a cross-artifact assembly, because every artifact would otherwise write the same " +
+        "constant-store resource and reader class. Enabled on: ${externalizing.joinToString { it.stableId }}."
+    }
   }
 
   private val externalClasspath = renameConfig.classpath
