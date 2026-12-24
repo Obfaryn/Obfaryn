@@ -136,7 +136,7 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
           }
         }
       }
-      Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING)
+      replacePreservingPermissions(temporary, output)
     } finally { Files.deleteIfExists(temporary) }
   }
 
@@ -177,6 +177,17 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
   // Must stay bit-identical to IntegrityRuntime.seedMix so D_build == D_runtime.
   private fun seedMix(accumulator: Int, value: Int): Int = Integer.rotateLeft(accumulator xor value, 7) * -1640531527
 
+  /**
+   * Replaces [output] with [temporary], preserving [output]'s existing permissions. The temp file
+   * comes from createTempFile (owner-only 0600), so a bare move would hand the sealed artifact 0600
+   * instead of the perms JarWriter already gave [output]. POSIX only; a no-op elsewhere.
+   */
+  private fun replacePreservingPermissions(temporary: Path, output: Path) {
+    val perms = runCatching { Files.getPosixFilePermissions(output) }.getOrNull()
+    Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING)
+    perms?.let { runCatching { Files.setPosixFilePermissions(output, it) } }
+  }
+
   private fun rewriteEntries(output: Path, overrides: Map<String, ByteArray>, reproducible: Boolean) {
     val temporary = Files.createTempFile(output.toAbsolutePath().parent, "obfaryn-keyseed-", ".jar")
     try {
@@ -193,7 +204,7 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
           }
         }
       }
-      Files.move(temporary, output, StandardCopyOption.REPLACE_EXISTING)
+      replacePreservingPermissions(temporary, output)
     } finally { Files.deleteIfExists(temporary) }
   }
 

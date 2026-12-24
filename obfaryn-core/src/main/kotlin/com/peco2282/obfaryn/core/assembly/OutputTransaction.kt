@@ -5,6 +5,7 @@ import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.PosixFilePermission
 
 /**
  * Stage-then-publish output for several files (JARs, mapping, reports) that must succeed or fail together.
@@ -31,9 +32,27 @@ class OutputTransaction {
     return entries.getOrPut(destination) {
       val parent = destination.toAbsolutePath().parent
       Files.createDirectories(parent)
-      Entry(destination, Files.createTempFile(parent, ".obfaryn-", ".staging"))
+      val staged = Files.createTempFile(parent, ".obfaryn-", ".staging")
+      // createTempFile forces owner-only perms (0600); the published artifact is then moved from it
+      // and would inherit 0600 instead of the umask default the direct JarWriter path produces.
+      // Restore the directory's umask-default perms (POSIX only; best-effort, skipped elsewhere).
+      umaskDefaultPermissions(parent)?.let { perms ->
+        runCatching { Files.setPosixFilePermissions(staged, perms) }
+      }
+      Entry(destination, staged)
     }.staged
   }
+
+  /** The permissions a plainly created file gets in [parent] (i.e. 0666 masked by umask), or null off POSIX. */
+  private fun umaskDefaultPermissions(parent: Path): Set<PosixFilePermission>? = runCatching {
+    val probe = parent.resolve(".obfaryn-perm-${java.util.UUID.randomUUID()}.probe")
+    try {
+      Files.createFile(probe)
+      Files.getPosixFilePermissions(probe)
+    } finally {
+      Files.deleteIfExists(probe)
+    }
+  }.getOrNull()
 
   /**
    * Publishes every staged file not yet published; may be called again after staging more. On

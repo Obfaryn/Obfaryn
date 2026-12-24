@@ -139,13 +139,20 @@ object AnnotationBundleExpander {
     descriptor: String,
     resolve: (String) -> ClassNode?,
     cache: MutableMap<String, BundleDecl?>,
-  ): BundleDecl? = cache.getOrPut(descriptor) {
-    val internalName = internalName(descriptor) ?: return@getOrPut null
-    val declaration = resolve(internalName) ?: return@getOrPut null
-    val own = (declaration.visibleAnnotations.orEmpty() + declaration.invisibleAnnotations.orEmpty())
-    val marker = own.firstOrNull { it.desc == Policy.OBFUSCATION_BUNDLE } ?: return@getOrPut null
-    val carried = own.filterNot { it.desc in STRUCTURAL_META_EXACT || STRUCTURAL_META_PREFIXES.any(it.desc::startsWith) }
-    BundleDecl(booleanValue(marker, "strip") ?: false, carried)
+  ): BundleDecl? {
+    // containsKey/put, not getOrPut: getOrPut treats a stored null as absent and recomputes, so the
+    // common non-bundle case would re-resolve (re-reading classpath JARs) on every usage.
+    if (cache.containsKey(descriptor)) return cache[descriptor]
+    val result = run {
+      val internalName = internalName(descriptor) ?: return@run null
+      val declaration = resolve(internalName) ?: return@run null
+      val own = (declaration.visibleAnnotations.orEmpty() + declaration.invisibleAnnotations.orEmpty())
+      val marker = own.firstOrNull { it.desc == Policy.OBFUSCATION_BUNDLE } ?: return@run null
+      val carried = own.filterNot { it.desc in STRUCTURAL_META_EXACT || STRUCTURAL_META_PREFIXES.any(it.desc::startsWith) }
+      BundleDecl(booleanValue(marker, "strip") ?: false, carried)
+    }
+    cache[descriptor] = result
+    return result
   }
 
   /** Reads a boolean element [name] from an annotation node's flat name/value pairs, or `null`. */
@@ -187,9 +194,10 @@ object AnnotationBundleExpander {
   fun classpathResolver(classes: Map<String, ClassNode>, classpath: List<Path>): (String) -> ClassNode? {
     val cache = HashMap<String, ClassNode?>()
     return { internalName ->
-      cache.getOrPut(internalName) {
-        classes[internalName] ?: readFromClasspath(internalName, classpath)
-      }
+      // containsKey/put, not getOrPut: a null (not found) must be cached, else every lookup of a
+      // non-bundle annotation reopens every classpath JAR again.
+      if (cache.containsKey(internalName)) cache[internalName]
+      else (classes[internalName] ?: readFromClasspath(internalName, classpath)).also { cache[internalName] = it }
     }
   }
 
