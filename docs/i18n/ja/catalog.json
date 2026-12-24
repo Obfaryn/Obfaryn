@@ -2132,12 +2132,14 @@
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.platform/-platform-utils/method-call-closure.html#paragraph-0": {
-      "source": "Returns ZXQOBFARYN0QXZ plus every method transitively reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ. Constructors and static initializers are traversed but never returned as targets in their own right. A seed outside ZXQOBFARYN3QXZ or missing from this run is dropped silently rather than failing the call.",
-      "sourceHash": "61b67de5837300657546e0a806c91da68e4b05ac405d887595c8b4ab87b9a2b3",
+      "source": "Returns ZXQOBFARYN0QXZ plus every method transitively reachable from them by following ZXQOBFARYN1QXZ instructions, restricted to methods declared on a class accepted by ZXQOBFARYN2QXZ. Calls to constructors and static initializers (ZXQOBFARYN3QXZ/ZXQOBFARYN4QXZ) are <em>not</em> followed, so such a body is in the closure only when given directly as a seed (seeds are returned as-is, not name-filtered). A seed outside ZXQOBFARYN5QXZ or missing from this run is dropped silently rather than failing the call.",
+      "sourceHash": "0cde5a1322e99d6420de11b5c75a78c9e82afada3fc4ab36e848e0c64dce2165",
       "protectedNodes": [
         "<code class=\"lang-java\">seeds</code>",
         "<code class=\"lang-java\">invoke*</code>",
         "<code class=\"lang-java\">scope</code>",
+        "<code class=\"lang-java\">&lt;init&gt;</code>",
+        "<code class=\"lang-java\">&lt;clinit&gt;</code>",
         "<code class=\"lang-java\">scope</code>"
       ],
       "highRisk": false
@@ -10421,6 +10423,23 @@
         "<code class=\"lang-kotlin\">&lt;clinit&gt;</code>",
         "<a href=\"method-call-closure.html\">scope</a>"
       ],
+      "highRisk": false
+    },
+    "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/method-call-closure.html#paragraph-2": {
+      "source": "A call target is resolved to the class that actually <em>declares</em> ZXQOBFARYN0QXZ: ZXQOBFARYN1QXZ records the static receiver type as the instruction owner, so ZXQOBFARYN2QXZ where ZXQOBFARYN3QXZ is declared in ZXQOBFARYN4QXZ is followed by walking ZXQOBFARYN5QXZ's superclass and interface chain (through this map) to ZXQOBFARYN6QXZ. The walk does not expand to overriding methods in subtypes. ZXQOBFARYN7QXZ sites are followed through the ZXQOBFARYN8QXZs in their bootstrap arguments (and bootstrap handle), so a callback written as a lambda or method reference reaches its synthetic/target body.",
+      "sourceHash": "da2df5bc74dd046c46ad6263682c4f21ff11b62cf03395e6cb548115eb8da6c8",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">(name, desc)</code>",
+        "<code class=\"lang-kotlin\">javac</code>",
+        "<code class=\"lang-kotlin\">invokevirtual Sub.helper()</code>",
+        "<code class=\"lang-kotlin\">helper</code>",
+        "<code class=\"lang-kotlin\">Base</code>",
+        "<code class=\"lang-kotlin\">Sub</code>",
+        "<code class=\"lang-kotlin\">Base</code>",
+        "<code class=\"lang-kotlin\">invokedynamic</code>",
+        "<code class=\"lang-kotlin\">Handle</code>"
+      ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-bytecode/com.peco2282.obfaryn.bytecode/object-descriptor-of.html#paragraph-0": {
