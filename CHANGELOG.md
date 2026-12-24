@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.15.1]
+
 Bug-fix release: correctness fixes across renaming, string encryption, the CLI diagnostics, the
 Gradle plugin, publishing and the bytecode-authoring SPI, plus performance fixes. No new features
 and no public API additions or removals, so this is a patch over 1.15.0.
