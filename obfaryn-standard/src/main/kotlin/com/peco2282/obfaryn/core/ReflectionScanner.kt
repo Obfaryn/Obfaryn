@@ -23,9 +23,6 @@ internal object ReflectionScanner {
   private const val LOOKUP_CONSTRUCTOR_FINDER = "findConstructor"
   private val LOOKUP_FIELD_FINDERS = setOf(
     "findGetter", "findSetter", "findStaticGetter", "findStaticSetter", "findVarHandle", "findStaticVarHandle")
-  /** Finders whose target is resolved virtually, so overriding declarations up the hierarchy must stay too. */
-  private val LOOKUP_VIRTUAL_FINDERS = setOf("findVirtual", "findGetter", "findSetter")
-
   /** A dotted/internal class name with no dynamic parts. */
   private val CONSTANT_CLASS_NAME = Regex("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*")
 
@@ -149,7 +146,12 @@ internal object ReflectionScanner {
               } else {
                 target.methods.filter { it.name == memberName }.forEach { keep.keepMethod(candidate, it.name, it.desc) }
               }
-              if (insn.name in LOOKUP_VIRTUAL_FINDERS) {
+              // Keep inherited targets too: findStatic, findVarHandle and the static field/getter
+              // finders resolve a member declared in a supertype, so an inherited target must be kept
+              // up the hierarchy as well, not only for the virtual finders. Walking a supertype that
+              // does not declare the member is harmless (the name filter above matches nothing there).
+              // Only the constructor finder is excluded, since <init> is never inherited.
+              if (insn.name != LOOKUP_CONSTRUCTOR_FINDER) {
                 target.superName?.let(::protect)
                 target.interfaces.forEach(::protect)
               }
@@ -182,7 +184,7 @@ internal object ReflectionScanner {
     return flowingConstants(call, frames, method, context).firstOrNull { literal ->
       val normalized = literal.replace('.', '/')
       applicationRoots.any { root ->
-        normalized == root || normalized.startsWith("$root/") || "$root/".startsWith(normalized)
+        normalized == root || normalized.startsWith("$root/") || (normalized.isNotEmpty() && "$root/".startsWith(normalized))
       }
     }
   }

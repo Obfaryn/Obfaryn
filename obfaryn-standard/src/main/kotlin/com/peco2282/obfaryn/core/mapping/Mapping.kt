@@ -65,7 +65,7 @@ class Mapping private constructor(
 
   companion object {
     // `at`, then an optional class-loader (`app//`) or module (`java.base/`) prefix, owner, method, location.
-    private val FRAME = Regex("(?m)(\\bat\\s+)((?:[\\w.$@-]+/+)?)([\\w$.]+)\\.([\\w$<>]+)(\\([^\\r\\n]*?\\))")
+    private val FRAME = Regex("(?m)(\\bat\\s+)((?:[\\w.$@-]+/+)?)([\\w$.]+)\\.([\\w$<>-]+)(\\([^\\r\\n]*?\\))")
     // An exception line: optional thread prefix, optional cause/suppressed marker, the class, then ': message' or the end.
     private val HEADER = Regex("(?m)^(\\s*(?:Exception in thread \"[^\"\\r\\n]*\" )?(?:(?:Caused by|Suppressed): )?)([\\w$]+(?:\\.[\\w$]+)*)(?=:|\\s*$)(.*)$")
 

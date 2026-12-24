@@ -203,6 +203,9 @@ class Obfuscator(
       .analyze(context.classes.values.filter { it.name !in excludedClasses &&
         (standardSelected || config.virtualizationAnalyzeOnly || config.virtualizationSelectionMode == VirtualizationSelectionMode.ANALYZE_ONLY) })
     val virtualizationRequested = virtualizationAnalysis.selected > 0
+    // Whether the user asked for virtualization at all (vs. how many methods were selected): used to
+    // warn when explicit selectors matched nothing, a case virtualizationRequested (selected > 0) hides.
+    val virtualizationConfigured = selectors.isNotEmpty()
     reportPath?.let(virtualizationAnalysis::write)
     val analyzeOnly = config.virtualizationAnalyzeOnly || config.virtualizationSelectionMode == VirtualizationSelectionMode.ANALYZE_ONLY
     val selectionMode = config.virtualizationSelectionMode
@@ -333,9 +336,12 @@ class Obfuscator(
       config.keepObfuscationAnnotations, config.keepAnnotations, config.stripAnnotations,
       bundleStrip = bundleStrip))
     processors.forEach { it.beforeWrite(context) }
-    if (virtualizationRequested && count(StandardPassIds.VIRTUALIZATION) == 0)
-      warnings += if (virtualizationAnalysis.selected == 0) "No methods virtualized: selectors matched no non-excluded methods"
-        else "No methods virtualized: selectors matched ${virtualizationAnalysis.selected} methods, but none were eligible"
+    if (count(StandardPassIds.VIRTUALIZATION) == 0) {
+      if (virtualizationRequested)
+        warnings += "No methods virtualized: selectors matched ${virtualizationAnalysis.selected} methods, but none were eligible"
+      else if (virtualizationConfigured)
+        warnings += "No methods virtualized: selectors matched no non-excluded methods"
+    }
     appliedPlatformExtensions.cleanup()
     val renameExecuted = renamer != null
     val mappingOutput = if (config.dryRun) null else mapping

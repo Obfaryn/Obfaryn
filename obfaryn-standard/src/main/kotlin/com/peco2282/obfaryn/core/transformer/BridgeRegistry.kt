@@ -133,6 +133,9 @@ internal class BridgeRegistry(private val random: Random) {
       fun receiver(owner: String, special: Boolean = false, protected: Boolean = false) =
         argument(0, Type.getObjectType(if (special || protected) entry.caller.name else owner))
       fun protectedMember(owner: String, name: String, desc: String, field: Boolean): Boolean {
+        // An array receiver (e.g. `arr.clone()`, owner "[I") has no resolvable class and no
+        // caller-package-protected members; without this guard lookup() throws and aborts the run.
+        if (owner.startsWith("[")) return false
         var node: ClassNode? = lookup(owner) ?: throw IllegalArgumentException(
           "Cannot resolve bridge owner $owner; add its dependency to classpath")
         val seen = mutableSetOf<String>()

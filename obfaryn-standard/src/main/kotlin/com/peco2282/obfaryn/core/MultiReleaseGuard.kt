@@ -23,7 +23,13 @@ object MultiReleaseGuard {
     for ((path, resource) in classes) {
       val name = ClassReader(resource.data).className
       val raw = resource.data.toString(Charsets.ISO_8859_1)
-      require(applicationRoots.none { name.startsWith("$it/") || raw.contains("$it/") }) {
+      // Check both the internal form (`com/app/`, descriptors and references) and the dotted form
+      // (`com.app.`), which is how a `Class.forName("com.app.X")` string literal is stored in the
+      // constant pool; a slash-only scan misses that and would pass an unsafe versioned class.
+      require(applicationRoots.none {
+        val dotted = it.replace('/', '.')
+        name.startsWith("$it/") || raw.contains("$it/") || raw.contains("$dotted.")
+      }) {
         "Versioned class $path may refer to renamed application classes; refusing unsafe transformation"
       }
     }

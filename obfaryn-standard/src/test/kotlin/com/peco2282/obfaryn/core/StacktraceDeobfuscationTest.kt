@@ -52,6 +52,14 @@ class StacktraceDeobfuscationTest {
       mapping.deobfuscateStacktrace(trace))
   }
 
+  @Test fun hyphenatedKeptMethodNameDoesNotBlockOwnerDeobfuscation() {
+    // A kept Kotlin inline-class method (e.g. `box-impl`) carries a hyphen. The frame owner class
+    // must still be restored; a hyphen-less method-name pattern used to fail the whole frame match
+    // and leave the obfuscated owner in place.
+    assertEquals("\tat com.example.Service.box-impl(SourceFile:5)\n",
+      mapping.deobfuscateStacktrace("\tat a.b.box-impl(SourceFile:5)\n"))
+  }
+
   @Test fun windowsLineEndingsSurvive() {
     assertEquals("Caused by: com.example.BadInput\r\n\tat com.example.Service.work(X)\r\n",
       mapping.deobfuscateStacktrace("Caused by: a.e\r\n\tat a.b.a(X)\r\n"))
