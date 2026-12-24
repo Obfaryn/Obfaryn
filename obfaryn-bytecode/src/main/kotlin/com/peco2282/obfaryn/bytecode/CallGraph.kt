@@ -7,7 +7,9 @@
  */
 package com.peco2282.obfaryn.bytecode
 
+import org.objectweb.asm.Handle
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.InvokeDynamicInsnNode
 import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 
@@ -34,6 +36,13 @@ data class MethodRef(val owner: String, val name: String, val desc: String) {
  * not name-filtered). This keeps the closure to ordinary call behavior rather than pulling in object
  * initialization. A seed outside [scope] or missing from this map is dropped silently rather than
  * failing the walk.
+ *
+ * A call target is resolved to the class that actually *declares* `(name, desc)`: `javac` records
+ * the static receiver type as the instruction owner, so `invokevirtual Sub.helper()` where `helper`
+ * is declared in `Base` is followed by walking `Sub`'s superclass and interface chain (through this
+ * map) to `Base`. The walk does not expand to overriding methods in subtypes. `invokedynamic` sites
+ * are followed through the `Handle`s in their bootstrap arguments (and bootstrap handle), so a
+ * callback written as a lambda or method reference reaches its synthetic/target body.
  */
 fun Map<String, ClassNode>.methodCallClosure(
   seeds: Set<MethodRef>,
@@ -44,17 +53,54 @@ fun Map<String, ClassNode>.methodCallClosure(
     .flatMap { owner -> owner.methods.asSequence().map { MethodRef.of(owner.name, it.name, it.desc) to it } }
     .toMap()
 
+  // Resolve (owner, name, desc) to the in-scope declared method, walking the superclass then
+  // interface chain since the instruction owner is only the static receiver type. Returns null when
+  // no declaring class in this map (and in scope) provides it.
+  fun resolve(owner: String, name: String, desc: String): MethodRef? {
+    val seen = HashSet<String>()
+    val stack = ArrayDeque<String>()
+    stack.addLast(owner.replace('.', '/'))
+    while (stack.isNotEmpty()) {
+      val current = stack.removeLast()
+      if (!seen.add(current)) continue
+      val ref = MethodRef(current, name, desc)
+      if (ref in methods) return ref
+      val node = this[current] ?: continue
+      node.superName?.let(stack::addLast)
+      node.interfaces?.forEach(stack::addLast)
+    }
+    return null
+  }
+
   val visited = linkedSetOf<MethodRef>()
   val queue = ArrayDeque<MethodRef>()
   for (seed in seeds) if (seed in methods && visited.add(seed)) queue.addLast(seed)
 
+  fun enqueue(target: MethodRef?) {
+    if (target != null && visited.add(target)) queue.addLast(target)
+  }
+
   while (queue.isNotEmpty()) {
     val method = methods.getValue(queue.removeFirst())
     for (instruction in method.instructions) {
-      val invoke = instruction as? MethodInsnNode ?: continue
-      if (invoke.name.startsWith("<")) continue
-      val target = MethodRef.of(invoke.owner, invoke.name, invoke.desc)
-      if (target in methods && visited.add(target)) queue.addLast(target)
+      when (instruction) {
+        is MethodInsnNode -> {
+          if (instruction.name.startsWith("<")) continue
+          enqueue(resolve(instruction.owner, instruction.name, instruction.desc))
+        }
+        is InvokeDynamicInsnNode -> {
+          // Lambda/method-reference bodies are reached only through the Handles the bootstrap
+          // carries, never through a plain invoke of the synthetic method.
+          val handles = sequence {
+            yield(instruction.bsm)
+            for (arg in instruction.bsmArgs) if (arg is Handle) yield(arg)
+          }
+          for (handle in handles) {
+            if (handle.name.startsWith("<")) continue
+            enqueue(resolve(handle.owner, handle.name, handle.desc))
+          }
+        }
+      }
     }
   }
   return visited

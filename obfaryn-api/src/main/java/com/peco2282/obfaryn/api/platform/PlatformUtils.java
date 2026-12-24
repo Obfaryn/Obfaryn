@@ -63,9 +63,10 @@ public interface PlatformUtils {
 	/**
 	 * Returns {@code seeds} plus every method transitively reachable from them by following
 	 * {@code invoke*} instructions, restricted to methods declared on a class accepted by
-	 * {@code scope}. Constructors and static initializers are traversed but never returned as targets
-	 * in their own right. A seed outside {@code scope} or missing from this run is dropped silently
-	 * rather than failing the call.
+	 * {@code scope}. Calls to constructors and static initializers ({@code <init>}/{@code <clinit>})
+	 * are <em>not</em> followed, so such a body is in the closure only when given directly as a seed
+	 * (seeds are returned as-is, not name-filtered). A seed outside {@code scope} or missing from this
+	 * run is dropped silently rather than failing the call.
 	 *
 	 * <p>Typical use: start from methods classified as performance-sensitive (by name, annotation or
 	 * supertype) and propagate that classification to their callees, so a hot callback's helpers are

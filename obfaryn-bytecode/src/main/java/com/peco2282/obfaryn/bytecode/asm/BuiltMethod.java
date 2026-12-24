@@ -68,7 +68,12 @@ public final class BuiltMethod {
 	public void insertBefore(MethodNode methodNode, AbstractInsnNode location) {
 		markApplied();
 		methodNode.instructions.insertBefore(location, instructions);
-		methodNode.tryCatchBlocks.addAll(tryCatchBlocks);
+		// The JVM scans the exception table in order and dispatches to the first entry whose range
+		// covers the throwing instruction. If {@code location} already sits inside an enclosing
+		// handler's range, appending would let that outer handler win over this spliced body's own
+		// handlers. Prepend so the spliced (inner) handlers take priority, keeping the builder's
+		// inner-before-outer order among themselves.
+		methodNode.tryCatchBlocks.addAll(0, tryCatchBlocks);
 	}
 
 	private void markApplied() {

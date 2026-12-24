@@ -128,12 +128,20 @@ class ControlFlowGraph private constructor(
   val entry: BasicBlock?,
   val unreachable: List<BasicBlock>,
 ) {
+  // Identity index from each instruction to its block, built once on first lookup. Without it,
+  // blockContaining is O(method size) per call, so mapping many instructions (e.g. every jump
+  // target) to their blocks is quadratic in method size.
+  private val blockByInsn: java.util.IdentityHashMap<AbstractInsnNode, BasicBlock> by lazy {
+    val index = java.util.IdentityHashMap<AbstractInsnNode, BasicBlock>()
+    for (block in blocks) for (insn in block.instructions) index[insn] = block
+    index
+  }
+
   /**
    * The block that contains [insn], or `null` if [insn] is not an instruction of the method this
    * graph was built from.
    */
-  fun blockContaining(insn: AbstractInsnNode): BasicBlock? =
-    blocks.firstOrNull { block -> block.instructions.any { it === insn } }
+  fun blockContaining(insn: AbstractInsnNode): BasicBlock? = blockByInsn[insn]
 
   companion object {
     /**

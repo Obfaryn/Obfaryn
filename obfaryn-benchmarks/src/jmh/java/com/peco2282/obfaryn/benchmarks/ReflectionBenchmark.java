@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.benchmarks;
 
 import org.openjdk.jmh.annotations.Benchmark;
 import org.openjdk.jmh.annotations.BenchmarkMode;
+import org.openjdk.jmh.annotations.CompilerControl;
 import org.openjdk.jmh.annotations.Level;
 import org.openjdk.jmh.annotations.Mode;
 import org.openjdk.jmh.annotations.OutputTimeUnit;
@@ -31,6 +32,9 @@ import java.util.concurrent.TimeUnit;
 public class ReflectionBenchmark {
   private MethodHandle handle;
   private Method reflective;
+  // Non-final, so the JIT cannot constant-fold the argument: otherwise directCall(41) folds to a
+  // literal and measures nothing, overstating the overhead of the two non-foldable call paths.
+  public int input = 41;
 
   @Setup(Level.Trial)
   public void setUp() throws Throwable {
@@ -39,11 +43,13 @@ public class ReflectionBenchmark {
     reflective = ObfuscatedFixtures.method(fixture.getBaseline(), "plain");
   }
 
-  @Benchmark public void directCall(Blackhole bh) { bh.consume(directPlain(41)); }
-  @Benchmark public void methodHandleInvokeExact(Blackhole bh) throws Throwable { bh.consume((int) handle.invokeExact(41)); }
-  @Benchmark public void reflectiveInvoke(Blackhole bh) throws Throwable { bh.consume((int) (Integer) reflective.invoke(null, 41)); }
+  @Benchmark public void directCall(Blackhole bh) { bh.consume(directPlain(input)); }
+  @Benchmark public void methodHandleInvokeExact(Blackhole bh) throws Throwable { bh.consume((int) handle.invokeExact(input)); }
+  @Benchmark public void reflectiveInvoke(Blackhole bh) throws Throwable { bh.consume((int) (Integer) reflective.invoke(null, input)); }
 
   // A statically-compiled copy of bench.Workload.plain's logic: ordinary JVM invocation cost with
-  // no classloading/reflection in the measured loop at all, as the floor the others are read against.
+  // no classloading/reflection in the measured loop at all, as the floor the others are read
+  // against. DONT_INLINE so the floor is a real call, matching the dispatch the others pay.
+  @CompilerControl(CompilerControl.Mode.DONT_INLINE)
   private static int directPlain(int x) { return x * 2 + 1; }
 }

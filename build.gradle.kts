@@ -12,7 +12,7 @@ plugins {
 
 // org.jetbrains.dokka:dokka-core:2.3.0 (no newer release exists yet) pulls in
 // jackson-core/jackson-databind 2.22.2, which carry four high-severity advisories fixed in
-// 2.22.3 (DoS and ReDoS in jackson-core; unbounded type-ID retention and quadratic
+// 2.22.3+ (DoS and ReDoS in jackson-core; unbounded type-ID retention and quadratic
 // forward-reference completion in jackson-databind). Two separate resolutions need forcing:
 // the root build's own plugin "classpath" configuration, and each subproject's own Dokka
 // generation-time resolver configuration ("dokkaHtmlGeneratorRuntimeResolver"), which resolves
@@ -29,7 +29,11 @@ buildscript {
 }
 
 allprojects {
-  configurations.all {
+  // Only the Dokka generation-time resolver needs the per-subproject force; pinning every
+  // configuration would also change the jackson version each module compiles, tests and publishes
+  // against (a mismatch with the declared POM for any module that uses jackson). Match just the
+  // Dokka resolver configurations.
+  configurations.matching { it.name.startsWith("dokka") }.configureEach {
     resolutionStrategy.force(
       "com.fasterxml.jackson.core:jackson-core:2.23.1",
       "com.fasterxml.jackson.core:jackson-databind:2.23.1"
@@ -133,8 +137,9 @@ subprojects {
         }
       }
     }
-    val signingKey = publishingSecrets.getProperty("signingKey")
-      ?: providers.environmentVariable("SIGNING_KEY").orNull
+    val signingKey = (publishingSecrets.getProperty("signingKey")
+      ?: providers.environmentVariable("SIGNING_KEY").orNull)
+      ?.takeIf { it.isNotBlank() }
     if (signingKey != null) {
       pluginManager.apply("signing")
       extensions.configure<SigningExtension> {

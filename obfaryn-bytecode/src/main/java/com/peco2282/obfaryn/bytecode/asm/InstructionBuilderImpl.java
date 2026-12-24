@@ -153,7 +153,16 @@ final class InstructionBuilderImpl implements InstructionBuilder {
 		LabelNode defaultLabel = newLabel();
 		LabelNode end = newLabel();
 
-		int span = max - min + 1;
+		// Compute the span in 64-bit arithmetic: max - min + 1 overflows int for wide ranges
+		// (e.g. [0, Integer.MAX_VALUE] wraps negative -> NegativeArraySizeException; [MIN, MAX]
+		// yields 0). A tableSwitch dense table must also fit a method body, so reject absurd spans.
+		long span64 = (long) max - (long) min + 1L;
+		if (span64 > 0x10000L) {
+			throw new IllegalArgumentException(
+				"tableSwitch range [" + min + ", " + max + "] spans " + span64
+					+ " entries, too large for a dense switch table");
+		}
+		int span = (int) span64;
 		LabelNode[] table = new LabelNode[span];
 		// Distinct case labels only for keys that have a body; others point at default.
 		List<LabelNode> caseLabels = new ArrayList<LabelNode>();

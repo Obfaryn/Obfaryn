@@ -128,6 +128,16 @@ object ObfuscatedFixtures {
   @JvmStatic
   fun build(): Fixture {
     val dir = Files.createTempDirectory("obfaryn-benchmarks-")
+    // The fixture tree (source, classes and the obfuscated variant JARs) is only needed for the
+    // duration of the forked trial. Delete it when this JVM exits so repeated benchmark runs do not
+    // accumulate full fixture trees in the system temp directory.
+    Runtime.getRuntime().addShutdownHook(Thread {
+      runCatching {
+        Files.walk(dir).use { paths ->
+          paths.sorted(java.util.Comparator.reverseOrder()).forEach { runCatching { Files.deleteIfExists(it) } }
+        }
+      }
+    })
     val original = compile(dir)
     val builds = linkedMapOf(
       "stringEncryption" to obfuscate(dir, "string", original) { copy(stringEncryption = true) },

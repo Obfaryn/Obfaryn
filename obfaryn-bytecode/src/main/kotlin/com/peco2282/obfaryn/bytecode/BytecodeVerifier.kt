@@ -37,8 +37,23 @@ object BytecodeVerifier {
    *
    * The caller should gate on [isVerifiable] first; verifying an ineligible method is undefined.
    */
-  fun verify(ownerInternalName: String, method: MethodNode): Throwable? =
-    runCatching { Analyzer(BasicVerifier()).analyzeAndComputeMaxs(ownerInternalName, method) }.exceptionOrNull()
+  fun verify(ownerInternalName: String, method: MethodNode): Throwable? {
+    // analyzeAndComputeMaxs sets maxLocals, then maxStack = -1, runs the analysis, and only writes
+    // the real maxStack afterwards. If the analysis throws, the method is left with maxStack = -1
+    // (and a possibly-wrong maxLocals), which corrupts a later COMPUTE_MAXS-free write. Restore the
+    // original frame sizes on failure so a caller that rolls back only the instruction list is not
+    // left with a broken method.
+    val savedMaxStack = method.maxStack
+    val savedMaxLocals = method.maxLocals
+    val failure = runCatching {
+      Analyzer(BasicVerifier()).analyzeAndComputeMaxs(ownerInternalName, method)
+    }.exceptionOrNull()
+    if (failure != null) {
+      method.maxStack = savedMaxStack
+      method.maxLocals = savedMaxLocals
+    }
+    return failure
+  }
 
   /** Convenience boolean form of [verify]: true when [method] verifies. */
   fun verifies(ownerInternalName: String, method: MethodNode): Boolean =
