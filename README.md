@@ -301,6 +301,8 @@ Keep the generated file and source it from `.bashrc` / `.zshrc` for subsequent s
 
 `--keep` accepts an exact class, `com.example.*` for one package, `com.example.api.**` recursively, `com.example.Class#method()V` for a method, and `com.example.Class#field` for a field. Method signatures use JVM descriptors. `@KeepName` preserves only a declaration's name.
 
+A class that declares a `native` method is kept automatically, with no `--keep` rule: its class name, its field names, its `native` method names, and its static/non-overridable method names are all preserved, so a hand-written JNI library keeps working with the default `Java_<package>_<Class>_<method>` link symbols and with `GetFieldID`-by-name lookups from native code. The one boundary: an *overridable* instance method on such a class is still renamed in lock-step with its inheritance family — required so an override stays name-aligned with the supertype method it implements (otherwise an `AbstractMethodError`) — so if native code resolves one by name through `GetMethodID`, keep it explicitly with `--keep`/`@KeepName`.
+
 To translate a stack trace using a saved mapping:
 
 ```shell

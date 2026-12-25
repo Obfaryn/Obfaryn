@@ -12,6 +12,16 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Documented
+
+- The renamer's native-method keep is now a documented, tested contract: a class that declares a
+  `native` method keeps its class name, field names, `native` method names and static/non-overridable
+  method names, so a hand-written JNI library keeps working with the default
+  `Java_<package>_<Class>_<method>` link symbols and `GetFieldID`-by-name lookups. Overridable
+  instance methods are still renamed with their inheritance family (override correctness); keep them
+  explicitly if native code resolves them via `GetMethodID`. This is existing behavior, now pinned by
+  `NativeMethodRenameKeepTest` so it cannot silently regress. No behavior change.
+
 ## [1.15.1]
 
 Bug-fix release: correctness fixes across renaming, string encryption, the CLI diagnostics, the

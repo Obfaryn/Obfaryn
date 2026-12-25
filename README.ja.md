@@ -338,6 +338,8 @@ source ./obfaryn-completion.zsh
 
 `--keep` は完全一致クラス名、単一パッケージ用の `com.example.*`、再帰パッケージ用の `com.example.api.**`、メソッド用の `com.example.Class#method()V`、フィールド用の `com.example.Class#field` を受け付けます。メソッドシグネチャには JVM 記述子（descriptor）を使用します。`@KeepName` は宣言の名前のみを保持します。
 
+`native` メソッドを宣言するクラスは、`--keep` 指定なしで自動的に保持されます。クラス名・フィールド名・`native` メソッド名・static/オーバーライド不可のメソッド名がいずれも保持されるため、手書きの JNI ライブラリがデフォルトの `Java_<package>_<Class>_<method>` リンクシンボルや、ネイティブ側からの `GetFieldID`（名前引き）でそのまま動作します。唯一の境界として、そのクラスの *オーバーライド可能な* インスタンスメソッドは、継承ファミリーと歩調を合わせて改名されます（実装元のスーパータイプのメソッドと名前を揃えるために必須で、揃えないと `AbstractMethodError` になります）。そのため、ネイティブコードが `GetMethodID` で名前引きするインスタンスメソッドがある場合は、`--keep`/`@KeepName` で明示的に保持してください。
+
 保存されたマッピングを使用してスタックトレースを復元する場合:
 
 ```shell
