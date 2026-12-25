@@ -4,9 +4,10 @@
 External recipes, platform providers and the paid tier compile against Obfaryn's SPI modules
 (obfaryn-api, obfaryn-annotations, obfaryn-transformer, obfaryn-bytecode). A rename, dropped member, reduced
 visibility or changed descriptor in any of them silently breaks every such consumer at their next
-build. This downloads each module's baseline (a released version) from Maven Central, builds the
-current working tree's jar of the same module, and runs `obfaryn abi-diff` between them; a breaking
-change in any module fails the check (non-zero exit), for use as a pre-release / CI gate.
+build. This downloads each module's baseline (a released version) from the self-hosted release
+repositories (Maven Central as a fallback), builds the current working tree's jar of the same
+module, and runs `obfaryn abi-diff` between them; a breaking change in any module fails the check
+(non-zero exit), for use as a pre-release / CI gate.
 
 `abi-diff` compares the raw public/protected, non-synthetic surface, which for these un-obfuscated
 library jars is exactly their source-visible API. Added members are reported but are not breaking.
@@ -18,7 +19,8 @@ Usage:
 
   --baseline  Released version to compare against (default: the latest `v*` git tag that is not
               listed in scripts/yanked-releases.txt). An explicit value is used as given.
-  --repo      Maven base URL to try before Maven Central when fetching the baseline; repeatable.
+  --repo      Maven base URL to try first when fetching the baseline, before the built-in
+              self-hosted repositories and Maven Central; repeatable.
   --json      Pass through to abi-diff for machine-readable per-module output.
 """
 from __future__ import annotations
@@ -35,6 +37,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GROUP_PATH = "com/peco2282/obfaryn"
 CENTRAL = "https://repo1.maven.org/maven2"
+# Baseline download order. The self-hosted release repositories are tried FIRST, with Central as the
+# final fallback. Maven Central (repo1) rate-limits shared CI runner IPs and routinely returns HTTP
+# 429 for the baseline read, failing this gate on an unrelated infrastructure hiccup rather than a
+# real SPI break; the self-hosted mirrors publish every release tag (see publish.yml) and are not
+# rate-limited, so they are the reliable source. Central still backstops a self-hosted outage. Any
+# repo whose host is unreachable or returns a non-404 is simply skipped to the next one.
+SELF_HOSTED_REPOS = [
+    "https://maven.obfaryn.com/maven-releases",
+    "https://maven.peco2282.com/maven-releases",
+]
 # The SPI a downstream consumer (external provider / Obfaryn-Pro) compiles against.
 MODULES = ["obfaryn-api", "obfaryn-annotations", "obfaryn-transformer", "obfaryn-bytecode"]
 # Stamp the working-tree build with a distinctive version so its jar is unambiguous even when
@@ -153,8 +165,11 @@ def download_baseline(module: str, version: str, repos, into: Path) -> Path:
     only_not_found = True
     for base in [r.rstrip("/") for r in repos] + [CENTRAL]:
         url = f"{base}/{GROUP_PATH}/{module}/{version}/{name}"
+        # Central is the patient fallback for its own 429s; a self-hosted/explicit mirror that is
+        # unreachable should fail over quickly rather than burn the full backoff before the next one.
+        attempts = 5 if base == CENTRAL else 2
         try:
-            dest.write_bytes(fetch(url, timeout=60))
+            dest.write_bytes(fetch(url, timeout=60, attempts=attempts))
             return dest
         except urllib.error.HTTPError as error:
             errors.append(f"{url} -> {error}")
@@ -190,9 +205,12 @@ def main() -> int:
     breaking = []
     with tempfile.TemporaryDirectory(prefix="obfaryn-api-baseline-") as temp:
         into = Path(temp)
+        # Explicit --repo overrides take precedence, then the self-hosted mirrors, then (inside
+        # download_baseline) Central as the final fallback.
+        repos = args.repo + SELF_HOSTED_REPOS
         skipped = []
         for module in MODULES:
-            old = download_baseline(module, baseline, args.repo, into)
+            old = download_baseline(module, baseline, repos, into)
             if old is None:
                 print(f"=== {module}: no baseline at {baseline} (new module); skipping ===")
                 skipped.append(module)

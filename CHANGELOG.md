@@ -12,6 +12,16 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- The API-compatibility gate (`scripts/verify-api-compatibility.py`, run by CI Verification and
+  Publish) now fetches each baseline jar from the self-hosted release repositories first, falling
+  back to Maven Central, instead of reading Central directly. Central rate-limits shared CI runner
+  IPs and routinely returned HTTP 429 on the baseline read, failing the gate on an infrastructure
+  hiccup rather than a real SPI break; the self-hosted mirrors carry every release tag and are not
+  rate-limited. An unreachable mirror fails over quickly to the next source. `--repo` still takes
+  precedence for an explicit override.
+
 ### Documented
 
 - The renamer's native-method keep is now a documented, tested contract: a class that declares a
