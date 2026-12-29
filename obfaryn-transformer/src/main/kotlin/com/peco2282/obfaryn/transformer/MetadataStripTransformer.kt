@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.transformer
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.Transformer
 import org.objectweb.asm.tree.AbstractInsnNode
 
@@ -13,7 +14,7 @@ class MetadataStripTransformer(
   private val stripMethodParameters: Boolean = true,
 ) : Transformer {
 
-  override val id: String = "metadata-strip"
+  override val id: String = StandardPassIds.METADATA_STRIP
   override val order: Int = 10
 
   override fun transform(context: ObfuscationContext) {
@@ -22,8 +23,8 @@ class MetadataStripTransformer(
       if (stripDebugInfo) {
         classNode.sourceFile = null
         classNode.sourceDebug = null
-        classNode.visibleAnnotations?.removeIf { it.desc == "Lkotlin/jvm/internal/SourceDebugExtension;" }
-        classNode.invisibleAnnotations?.removeIf { it.desc == "Lkotlin/jvm/internal/SourceDebugExtension;" }
+        classNode.visibleAnnotations?.removeIf { it.desc in KOTLIN_DEBUG_ANNOTATIONS }
+        classNode.invisibleAnnotations?.removeIf { it.desc in KOTLIN_DEBUG_ANNOTATIONS }
       }
       if (stripGenericSignatures) {
         classNode.signature = null
@@ -56,5 +57,14 @@ class MetadataStripTransformer(
         }
       }
     }
+  }
+
+  private companion object {
+    /**
+     * Source maps of inlined code, and the file, class, method and local-variable names recorded on every
+     * suspend state machine. The coroutine runtime treats a missing `DebugMetadata` as "no stack element".
+     */
+    val KOTLIN_DEBUG_ANNOTATIONS = setOf(
+      "Lkotlin/jvm/internal/SourceDebugExtension;", "Lkotlin/coroutines/jvm/internal/DebugMetadata;")
   }
 }

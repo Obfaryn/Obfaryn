@@ -100,4 +100,33 @@ class NullCheckMessageTransformerTest {
     NullCheckMessageTransformer().transform(context)
     assertEquals(listOf("name"), ldcStrings(method))
   }
+
+  private fun intrinsic(name: String, desc: String, vararg constants: String) =
+    MethodNode(Opcodes.ACC_STATIC, "check", "(Ljava/lang/Object;)V", null, null).apply {
+      if (desc.startsWith("(Ljava/lang/Object;")) instructions.add(VarInsnNode(Opcodes.ALOAD, 0))
+      constants.forEach { instructions.add(LdcInsnNode(it)) }
+      instructions.add(MethodInsnNode(Opcodes.INVOKESTATIC, "kotlin/jvm/internal/Intrinsics", name, desc, false))
+      instructions.add(InsnNode(Opcodes.RETURN))
+    }
+
+  @Test fun `blanks cast and legacy messages including both names of a two string check`() {
+    val string = "Ljava/lang/String;"
+    val methods = arrayOf(
+      intrinsic("checkNotNull", "(Ljava/lang/Object;$string)V", "null cannot be cast to non-null type app.User"),
+      intrinsic("throwNpe", "($string)V", "app.User"),
+      intrinsic("checkFieldIsNotNull", "(Ljava/lang/Object;$string$string)V", "app.User", "name"))
+    assertEquals(4, run(classOf(*methods)).count)
+    assertEquals(listOf("", "", "", ""), methods.flatMap(::ldcStrings))
+  }
+
+  @Test fun `leaves the constant checked by an overload without a message`() {
+    val method = MethodNode(Opcodes.ACC_STATIC, "check", "()V", null, null).apply {
+      instructions.add(LdcInsnNode("value"))
+      instructions.add(MethodInsnNode(Opcodes.INVOKESTATIC, "kotlin/jvm/internal/Intrinsics",
+        "checkNotNull", "(Ljava/lang/Object;)V", false))
+      instructions.add(InsnNode(Opcodes.RETURN))
+    }
+    assertEquals(0, run(classOf(method)).count)
+    assertEquals(listOf("value"), ldcStrings(method))
+  }
 }

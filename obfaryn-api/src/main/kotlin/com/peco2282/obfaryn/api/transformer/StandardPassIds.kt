@@ -55,6 +55,15 @@ object StandardPassIds {
   /** Kotlin data-class `toString()` label stripping from eligible string-concatenation recipes. */
   const val DATA_CLASS_TOSTRING = "data-class-tostring"
 
+  /** Debug-info, Kotlin-metadata, generic-signature and parameter-name stripping. */
+  const val METADATA_STRIP = "metadata-strip"
+
+  /** Stripping of parameter/property names from Kotlin null-check messages. */
+  const val NULL_CHECK_MESSAGES = "null-check-message-strip"
+
+  /** Declaration of the original default `serialVersionUID` on serializable classes that keep their name. */
+  const val SERIAL_VERSION = "serial-version"
+
   /**
    * Every standard pass ID above. A [Transformer] whose [Transformer.id] is absent from this set is
    * a non-standard pass — supplied by an external recipe, a platform provider or a custom pass — so
@@ -63,6 +72,6 @@ object StandardPassIds {
   val all: Set<String> = setOf(
     RENAME, CONTROL_FLOW, VIRTUALIZATION, DECODER_VIRTUALIZATION, STRING_ENCRYPTION, CONSTANT_STORE,
     NUMBER_OBFUSCATION, INTEGER_ARITHMETIC, CONSTANT_FIELDS, CALL_INDIRECTION, PRELINK_RUNTIME,
-    DATA_CLASS_TOSTRING,
+    DATA_CLASS_TOSTRING, METADATA_STRIP, NULL_CHECK_MESSAGES, SERIAL_VERSION,
   )
 }

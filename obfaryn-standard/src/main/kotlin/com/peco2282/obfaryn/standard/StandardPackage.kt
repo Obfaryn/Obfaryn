@@ -117,6 +117,7 @@ class StandardPackage internal constructor(
     val rename = RenameTransformer(config.copy(classpath = context.classpath), keep)
     if (preparedKeep == null) rename.warnings += ReflectionScanner.scan(input, keep)
     val passes = listOfNotNull(
+      SerialVersionTransformer(input.classes, context.classpath),
       // `java.nio.file.Path` implements `Iterable<Path>`, so `List<Path> + aPath` resolves to
       // Kotlin's `plus(Iterable<T>)` overload and silently explodes the single path into its
       // filesystem segments (e.g. "/tmp/x/input.jar" -> ["tmp", "x", "input.jar"]) instead of
