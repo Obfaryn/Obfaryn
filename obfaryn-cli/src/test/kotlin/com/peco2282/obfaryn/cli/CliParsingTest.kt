@@ -541,6 +541,24 @@ class CliParsingTest {
     assertEquals(ControlFlowMode.NONE, config.controlFlowMode)
     assertFalse(config.renameClasses)
     assertTrue(config.renameMethods)
+    // Overriding one option keeps the rest of the profile, also the options of the same help section.
+    assertEquals("STRONG", config.protectionLevel.name)
+    assertTrue(config.integerArithmetic && config.callIndirection)
+    assertTrue(config.stripKotlinMetadata && config.verifyOutput)
+  }
+
+  @Test fun repeatingAnOptionKeepsTheOthersOfItsHelpSection() {
+    for (prefix in listOf(emptyList(), listOf("obfuscate"))) {
+      val cli = cliCommandLine()
+      val parsed = cli.parseArgs(*(prefix + listOf("input.jar", "--application-package", "com.example", "--protection", "strong",
+        "--seed", "1", "--keep", "com.example.A", "--seed", "2", "--application-package", "com.other", "--keep", "com.example.B")).toTypedArray())
+      val command = if (prefix.isEmpty()) cli.getCommand<RootCommand>().obfuscation
+        else parsed.subcommand().commandSpec().userObject() as ObfuscateCommand
+      val config = command.configuration()
+      assertEquals("STRONG", config.protectionLevel.name)
+      assertEquals(2L, config.seed)
+      assertEquals(listOf("com.example", "com.other"), config.applicationPackages)
+    }
   }
 
   @Test fun listProfilesListsBuiltInBundlesAndTheirSettings() {

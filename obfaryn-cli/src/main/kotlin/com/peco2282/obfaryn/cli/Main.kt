@@ -23,13 +23,13 @@ import com.peco2282.obfaryn.core.withExtensionClassLoader
 import com.peco2282.obfaryn.standard.StandardPackage
 import picocli.AutoComplete
 import picocli.CommandLine
-import picocli.CommandLine.ArgGroup
 import picocli.CommandLine.Command
 import picocli.CommandLine.Mixin
 import picocli.CommandLine.Option
 import picocli.CommandLine.Parameters
 import picocli.CommandLine.Spec
 import picocli.CommandLine.Model.CommandSpec
+import picocli.CommandLine.Model.UsageMessageSpec
 import java.io.PrintWriter
 import java.nio.file.Files
 import java.nio.file.Path
@@ -187,7 +187,40 @@ fun runCli(
   }.execute(*expanded)
 }
 
-internal fun cliCommandLine(): CommandLine = CommandLine(RootCommand()).apply {
+internal fun cliCommandLine(): CommandLine = CommandLine(RootCommand()).withCliParsing().apply {
+  val obfuscate = subcommands.getValue("obfuscate")
+  renderHelpSections(this, commandSpec.mixins().getValue("obfuscation"))
+  renderHelpSections(obfuscate, obfuscate.commandSpec)
+}
+
+/** Help headings of the option mixins of [ObfuscateCommand], by property name and in display order. */
+private val helpSections = listOf(
+  "recipe" to "Recipe & scope",
+  "renaming" to "Renaming & packages",
+  "literals" to "Strings & numbers",
+  "flow" to "Control flow & arithmetic",
+  "virtualization" to "Virtualization",
+  "stripping" to "Stripping & metadata",
+  "integrity" to "Integrity & keys",
+  "keepExclude" to "Keep & exclude",
+  "io" to "Output & diagnostics",
+  "budgets" to "Budgets (advanced)",
+)
+
+/** Lists the options of each mixin of [options] under its own heading in the usage help of [command]. */
+private fun renderHelpSections(command: CommandLine, options: CommandSpec) {
+  val sections = helpSections.map { (mixin, heading) -> heading to options.mixins().getValue(mixin).options() }
+  val sectioned = sections.flatMap { (_, members) -> members.map { it.longestName() } }.toSet()
+  command.helpSectionMap[UsageMessageSpec.SECTION_KEY_OPTION_LIST] = CommandLine.IHelpSectionRenderer { help ->
+    val general = help.commandSpec().options().filter { !it.hidden() && it.longestName() !in sectioned }
+    help.optionListExcludingGroups(general) + sections.joinToString("") { (heading, members) ->
+      help.createHeading("%n$heading:%n") + help.optionListExcludingGroups(members.filter { !it.hidden() })
+    }
+  }
+}
+
+/** The parser settings of the whole CLI, also for options read from an `assemble --artifact-args` file. */
+internal fun CommandLine.withCliParsing(): CommandLine = apply {
   isCaseInsensitiveEnumValuesAllowed = true
   isOverwrittenOptionsAllowed = true
 }
@@ -428,26 +461,18 @@ internal open class ObfuscateCommand : Callable<Int> {
   @Parameters(index = "0", arity = "0..1", paramLabel = "INPUT", description = ["Input JAR (required for obfuscation)."])
   lateinit var input: Path
 
-  @ArgGroup(validate = false, exclusive = false, order = 10, heading = "%nRecipe & scope:%n")
-  var recipe = RecipeOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 20, heading = "%nRenaming & packages:%n")
-  var renaming = RenamingOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 30, heading = "%nStrings & numbers:%n")
-  var literals = LiteralOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 40, heading = "%nControl flow & arithmetic:%n")
-  var flow = FlowOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 50, heading = "%nVirtualization:%n")
-  var virtualization = VirtualizationOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 60, heading = "%nStripping & metadata:%n")
-  var stripping = StrippingOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 70, heading = "%nIntegrity & keys:%n")
-  var integrity = IntegrityOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 80, heading = "%nKeep & exclude:%n")
-  var keepExclude = KeepExcludeOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 90, heading = "%nOutput & diagnostics:%n")
-  var io = OutputDiagnosticOptions()
-  @ArgGroup(validate = false, exclusive = false, order = 100, heading = "%nBudgets (advanced):%n")
-  var budgets = BudgetOptions()
+  // Mixins, not argument groups: Picocli starts a group over, resetting all its options, when one of
+  // them is repeated, which silently dropped settings. The help sections come from [helpSections].
+  @Mixin var recipe = RecipeOptions()
+  @Mixin var renaming = RenamingOptions()
+  @Mixin var literals = LiteralOptions()
+  @Mixin var flow = FlowOptions()
+  @Mixin var virtualization = VirtualizationOptions()
+  @Mixin var stripping = StrippingOptions()
+  @Mixin var integrity = IntegrityOptions()
+  @Mixin var keepExclude = KeepExcludeOptions()
+  @Mixin var io = OutputDiagnosticOptions()
+  @Mixin var budgets = BudgetOptions()
 
   internal fun configuration(): ObfuscationConfig {
     require(virtualization.virtualizationRuntimeGroupSize > 0) { "--virtualization-runtime-group-size must be positive" }
