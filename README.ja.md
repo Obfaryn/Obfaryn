@@ -317,14 +317,14 @@ source ./obfaryn-completion.zsh
 | `--mapping path` | マッピングファイルの出力パスを指定。既定では名前変更時に出力 JAR の隣に `*.mapping.txt` を生成。 |
 | `--report path` | 変換件数と警告を JSON 形式で出力。 |
 | `--dry-run` | JAR やマッピングを書き込まずに、計画された件数とマッピングのみを確認。 |
-| `--verify-output` | ASM の `CheckClassAdapter` を使用して出力クラスを検証。失敗時は `--classpath` に無い型(環境側の欠落で、依存を案内)と、真に不正なバイトコードを区別し、対象クラスと実行中の非標準パスを名指しする。 |
+| `--verify-output` | ASM の `CheckClassAdapter` を使用して出力クラスを検証。フレーム再計算時は、参照の型も JVM の検証器と同様に検査する。失敗時は `--classpath` に無い型(環境側の欠落で、依存を案内)と、真に不正なバイトコードを区別し、対象クラスと実行中の非標準パスを名指しする。 |
 | `--experimental-reflection-scan` | オプトインのヒューリスティック: `Class.forName`/`ClassLoader.loadClass` の名前が動的に組み立てられつつアプリのパッケージ接頭辞を含む場合にも警告する。既定で無効、単独では何も keep しない——対象クラスには明示的な `--keep` か除外を追加する。 |
 | `--classpath dependency.jar` | 外部依存関係を追加（複数指定可能）。 |
 | `--apply-mapping file` | 別途難読化した成果物のマッピングを再適用し、その成果物への参照を配布済みの名前に合わせる（複数指定可能）。対象成果物は `--classpath` にも必要。[配布済み成果物のマッピング再適用](#配布済み成果物のマッピング再適用)を参照。 |
 | `--recompute-frames` | StackMap フレームを再計算。 |
 | `--application-package package` | アプリケーションパッケージルートを追加（複数指定可能）。 |
 | `--strip-generic-signatures`, `--keep-method-parameters` | シグネチャおよびメソッドパラメータのメタデータを制御。 |
-| `--strip-parameter-names` | Kotlin の `Intrinsics` null チェックや lateinit アクセスエラーに埋め込まれる名前を空文字化。opt-in。該当例外メッセージが変わるため、それをリフレクションで読むクラスは keep すること。 |
+| `--strip-parameter-names` | Kotlin の `Intrinsics` null チェック・非 null 型へのキャスト・lateinit アクセスエラーに埋め込まれる名前を空文字化。opt-in。該当例外メッセージが変わるため、それをリフレクションで読むクラスは keep すること。 |
 | `--keep-obfuscation-annotations` | Obfaryn 自身のビルド時ポリシーアノテーションを出力に残す。既定では除去される（実行時には不可視だが、どのメソッドを保護対象としたかが平文で露見するため）。 |
 | `--keep-annotation ANNOTATION`, `--strip-annotation ANNOTATION` | 特定のアノテーション型（FQCN または descriptor）を出力で保持／追加で除去。繰り返し可。keep はすべての strip 指定に優先し、両方に挙げると拒否。 |
 | `--no-string-encryption`, `--no-number-obfuscation`, `--no-rename` | 各難読化パスを個別に無効化。 |
@@ -392,7 +392,7 @@ obfaryn assemble \
 
 各 `--artifact`/`-a` は `ID=INPUT[=OUTPUT]`（繰り返し可）で、出力を省略すると入力の隣に `INPUT-obfuscated.jar` を生成します。改名はセッションオプション（`--no-rename[-classes|-methods|-fields]`、`--flatten-packages`、`--target-package`、`--application-package`、`--seed`）でプログラム全体に対して 1 回だけ決定されます。各成果物は `--artifact-args ID=FILE` によって**自分の** platform と body 系パスを個別に選択します。この引数ファイルは `obfuscate` と同じオプションを使います（改名オプションは無視されます＝改名はプログラム全体）。兄弟成果物は命名宇宙を構成するため `--classpath` から自動で除外されます。`--classpath` には外部依存のみを、プロバイダー JAR は `--extension` で指定してください。単一マッピングは既定で最初の出力の隣の `assembly.mapping.txt` です。
 
-同名の内部クラスを持つ 2 つの成果物は拒否されます（1 つの命名宇宙では重複を許しません）。成果物個別の `--call-indirection`/`--prelink-calls` と integrity 署名は、グローバル改名の後に実行する必要があるため拒否されます。出力 JAR は出力先の隣にステージングされ、全成果物の書き出しと検証が終わってからまとめて公開されます。失敗時（出力プロセッサ内を含む）は以前のファイルが復元されます。ベストエフォートであり、ファイルロックやクラッシュ耐性のあるトランザクションではありません。
+同名の内部クラスを持つ 2 つの成果物は拒否されます（1 つの命名宇宙では重複を許しません）。成果物個別の `--call-indirection`/`--prelink-calls` と integrity 署名は、グローバル改名の後に実行されます。署名済みの各 JAR が検証するのは自分自身だけです。引数ファイル内の `--dry-run` は拒否されます。body の `--seed` を共有する成果物にも、別々のヘルパー名が割り当てられます。複数の成果物が名前付きモジュールで、同じ（生成ヘルパーの）パッケージを含む結果になった場合は、クラスパス上でしか同時に読み込めないことを警告します。出力 JAR は出力先の隣にステージングされ、全成果物の書き出しと検証が終わってからまとめて公開されます。失敗時（出力プロセッサ内を含む）は以前のファイルが復元されます。ベストエフォートであり、ファイルロックやクラッシュ耐性のあるトランザクションではありません。
 
 ### 配布済み成果物のマッピング再適用
 
@@ -585,7 +585,7 @@ obfarynAssembly {
 }
 ```
 
-`obfuscateAssembly` タスクは列挙した各サブプロジェクトの `jar`（または `shadowJar`）に依存し、それらの設定と JAR を 1 つのセッションに集約して、サブプロジェクトごとに難読化 JAR を 1 つと単一マッピング（既定 `build/obfaryn/assembly.mapping.txt`）を書き出します。兄弟成果物は命名宇宙を構成するため依存 classpath から自動で除外されます。タスクはプラグイン適用先すべてに登録されますが、`artifact(...)` を宣言したプロジェクトでのみ実行されます。成果物間の同名クラスは拒否され、成果物個別の `callIndirection`/`prelinkCalls` と integrity 署名は拒否されます（グローバル改名の後に実行する必要があるため）。出力 JAR はステージングされてまとめて公開され、失敗時は以前のファイルが復元されます（ベストエフォート、ロックなし）。Groovy DSL でも同じブロックが使えます。既存の単一成果物向け `obfuscateJar` タスクは変更ありません。
+`obfuscateAssembly` タスクは列挙した各サブプロジェクトの `jar`（または `shadowJar`）に依存し、それらの設定と JAR を 1 つのセッションに集約して、サブプロジェクトごとに難読化 JAR を 1 つと単一マッピング（既定 `build/obfaryn/assembly.mapping.txt`）を書き出します。兄弟成果物は命名宇宙を構成するため依存 classpath から自動で除外されます。タスクはプラグイン適用先すべてに登録されますが、`artifact(...)` を宣言したプロジェクトでのみ実行されます。成果物間の同名クラスは拒否され、成果物個別の `callIndirection`/`prelinkCalls`、integrity 署名、`transformationPackage(...)`、`pipeline { }` は `obfuscateJar` と同様に適用されます。ただし独自の改名パスは実行されず（警告が出ます）、`dryRun` は拒否されます。出力 JAR はステージングされてまとめて公開され、失敗時は以前のファイルが復元されます（ベストエフォート、ロックなし）。Groovy DSL でも同じブロックが使えます。既存の単一成果物向け `obfuscateJar` タスクは変更ありません。
 
 ## Core および Platform API
 

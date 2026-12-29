@@ -12,8 +12,72 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Cross-artifact assembly (`assemble`, `obfarynAssembly`) now supports per-artifact call indirection,
+  prelinking and integrity sealing (including `integrityKeyBinding`), which were rejected before. They
+  run after the whole-program rename; each sealed JAR verifies itself.
+- `obfarynAssembly` now applies a subproject's `transformationPackage(...)` recipes and `pipeline { }`
+  configurers instead of failing. A custom renaming pass is not run, and a warning says so.
+- `StandardPassIds.METADATA_STRIP` and `StandardPassIds.NULL_CHECK_MESSAGES`, both part of
+  `StandardPassIds.all`.
+- Serializable classes that keep their name now declare their original default `serialVersionUID`
+  (`StandardPassIds.SERIAL_VERSION`), so the original and the obfuscated program can read each other's
+  streams. Enums, records, interfaces and classes excluded from obfuscation are unchanged.
+- Output verification now also checks reference types as the JVM verifier does when frames are recomputed.
+  A wrongly typed body fails the build instead of throwing `VerifyError` at run time.
+
+### Changed
+
+- In a cross-artifact assembly, passes ordered after the rename and `OutputProcessor.beforeWrite` hooks
+  now run after the whole-program rename and see final names, as in a single-artifact run. They used to
+  run before it, contrary to their declared order. Growth budgets still accumulate from the original body.
+- Artifacts of one assembly that share a body seed no longer draw the same generated helper names. Their
+  output for a given seed therefore differs from earlier versions; it is still reproducible.
+- An artifact with `dryRun` is now rejected by an assembly; it used to be ignored and the JAR written.
+
+- `stripDebugInfo` (on by default) also removes Kotlin's `DebugMetadata`, which recorded the original file,
+  class, method and local names of every suspend function. Coroutine stack traces recovered through that
+  annotation lose those elements.
+- `stripParameterNames` also blanks "null cannot be cast to non-null type ..." messages, and
+  `stripDataClassToString` also covers JVM 8 targets, data classes whose first property is internal or of a
+  value-class type, value classes and `data object`s.
+- The manifest is now the first entry of the output JAR, so `JarInputStream` can read it.
+- `TransformationEngine` publishes its output only after it is completely written. A failure leaves an
+  existing file untouched instead of truncated.
+
 ### Fixed
 
+- Renaming gave a private or static method, or a field, a name that a subclass or caller already used for an
+  inherited member, so the wrong member was read or called.
+- Renaming broke Java serialization hooks (`writeObject`, `readObject`, `readResolve` and others) of classes
+  that are serializable only through a supertype, and deserialization of serializable lambdas.
+- Names passed as constants to `Lookup.findClass`, the atomic field updaters, `ResourceBundle.getBundle` (class
+  bundles) or `Class.forName` with an array name were renamed away. In an assembly this also applied to
+  reflective member lookups into a sibling artifact.
+- Renaming crashed on Java 21 pattern switches with enum-constant labels.
+- Dispatch control flow produced a class rejected with `VerifyError` when a local slot was reused for
+  unrelated reference types.
+- `floatingPointConstantFields` returned `0.0` when a superclass initializer called into the class; such
+  classes now keep the inline expression.
+- Call indirection failed at run time for calls with more than 253 argument slots; they stay direct.
+- Constant-field extraction and interface-method virtualization skipped class files compiled with
+  `--enable-preview`.
+- Cross-artifact assembly failed with "a referenced type ... is not on the classpath" when control-flow
+  obfuscation or virtualization was enabled for an artifact whose code merges types defined in a sibling
+  artifact. Sibling types are now resolved, both for stack-map frames and for virtualized calls.
+- Cross-artifact assembly silently ignored an artifact's `chainedKeys`, `splitKeyMaterial`,
+  `recomputeFrames` and annotation keep/strip settings, and did not verify the output of a `strong`
+  artifact. These now apply as in a single-artifact run, as does the "No methods virtualized" warning.
+- Cross-artifact assembly now also uses the class path configured for a single artifact when renaming and
+  recomputing frames; a dependency named only there used to be reported as missing.
+- Repeating a CLI option (for example to override one from `--profile`, `--preset` or `@file`) silently
+  reset the other options of the same help section, such as `--protection strong` and
+  `--application-package` when `--seed` was given twice. All other options are now kept.
+- An `assemble --artifact-args` file now accepts option values in any case (`--protection strong`) and
+  repeated options with the last one winning, like the `obfuscate` command line; both were rejected.
+- `obfaryn diagnose` and verification-failure messages no longer list the standard metadata and
+  null-check stripping passes as extension passes.
 - The API-compatibility gate (`scripts/verify-api-compatibility.py`, run by CI Verification and
   Publish) now fetches each baseline jar from the self-hosted release repositories first, falling
   back to Maven Central, instead of reading Central directly. Central rate-limits shared CI runner

@@ -125,6 +125,8 @@ Recipes may call `excludeClass`, `excludeResource`, and `protectInput` on `Assem
 
 Output tools register `OutputProcessor` through assembly. `beforeWrite` runs after passes, including on dry runs; `afterWrite` runs only after the JAR has been written. Hooks run in registration order. Integrity sealing is supplied by the standard recipe through this contract. Arbitrary extension code is trusted code; these contracts are not a security sandbox or filesystem lock.
 
+In a cross-artifact assembly each artifact's pipeline is cut at its renaming pass: passes ordered before it run on original names, then the whole program is renamed once, then passes ordered after it (`after = setOf(StandardPassIds.RENAME)`) and `beforeWrite` hooks run per artifact on final names. The artifact's `ObfuscationContext` stays the same object throughout, and growth budgets keep accumulating against the original bodies. A pass that itself renames after that point only sees its own artifact, so it must not rename anything a sibling refers to.
+
 Assembly output is staged: every JAR is written and verified to a `.obfaryn-*.staging` file beside its destination, then all destinations — the JARs, the mapping and each artifact's `transformationReport` — are replaced together (existing files are moved aside first), and `afterWrite` hooks run on the final paths. Any failure restores the previous files and removes new ones. This is best-effort: each replacement is atomic where the filesystem allows, but the set is not, and a killed process can leave `.obfaryn-*` files behind.
 
 ## External provider stability contract
