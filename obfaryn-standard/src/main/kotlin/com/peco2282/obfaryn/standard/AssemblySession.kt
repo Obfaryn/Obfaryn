@@ -6,20 +6,25 @@ import com.peco2282.obfaryn.api.assembly.AssemblyContext
 import com.peco2282.obfaryn.api.assembly.AssemblyResult
 import com.peco2282.obfaryn.api.assembly.OutputProcessor
 import com.peco2282.obfaryn.api.assembly.PlatformPackages
+import com.peco2282.obfaryn.api.assembly.TransformationPackage
+import com.peco2282.obfaryn.api.protection.ControlFlowMode
 import com.peco2282.obfaryn.api.transformer.MappingFormat
 import com.peco2282.obfaryn.api.transformer.MappingSource
+import com.peco2282.obfaryn.api.transformer.PipelineConfigurer
 import com.peco2282.obfaryn.api.transformer.RenamingTransformer
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.TransformationInputs
 import com.peco2282.obfaryn.api.transformer.Transformer
 import com.peco2282.obfaryn.api.transformer.TransformerReport
 import com.peco2282.obfaryn.api.context.ResourceEntry
+import com.peco2282.obfaryn.bytecode.MethodMetrics
 import com.peco2282.obfaryn.core.KotlinMetadataMode
 import com.peco2282.obfaryn.core.MultiReleaseGuard
 import com.peco2282.obfaryn.core.ProtectionLevel
 import com.peco2282.obfaryn.core.transformer.VirtualizationAnalyzer
 import com.peco2282.obfaryn.core.transformer.VirtualizationTransformer
 import com.peco2282.obfaryn.core.RunChecks
+import com.peco2282.obfaryn.core.RunKeySources
 import com.peco2282.obfaryn.core.ObfuscationConfig
 import com.peco2282.obfaryn.core.PipelineExecutor
 import com.peco2282.obfaryn.core.ReflectionScanner
@@ -37,6 +42,7 @@ import com.peco2282.obfaryn.core.assembly.WholeProgramView
 import com.peco2282.obfaryn.core.context.ObfuscationContext
 import com.peco2282.obfaryn.core.io.ArtifactPaths
 import com.peco2282.obfaryn.core.jar.JarReader
+import com.peco2282.obfaryn.core.jar.JarWriter
 import com.peco2282.obfaryn.core.keep.KeepNamePreservation
 import com.peco2282.obfaryn.core.keep.KeepRules
 import com.peco2282.obfaryn.core.mapping.MappingDigest
@@ -59,13 +65,17 @@ import java.util.jar.Manifest
  * [ObfuscationConfig] (platform selection, string/number/control-flow choices, flags, body seed).
  *
  * The config's renaming switches are not used here — renaming is decided once for the whole program
- * by [AssemblySession.renameConfig], not per artifact. Per-artifact `callIndirection`/`prelinkCalls`
- * are rejected, because those passes must run after renaming and renaming is global (see §8.3).
+ * by [AssemblySession.renameConfig], not per artifact. Everything else applies per artifact, including
+ * the work that follows renaming (`callIndirection`/`prelinkCalls`, integrity sealing). `dryRun` is
+ * rejected: an assembly has no preview mode.
  *
  * Body-pass package selection is per artifact, mirroring single-artifact `obfuscate`: [noDefaultPackage]
  * starts this artifact from an empty pipeline instead of the standard recipe, and [packageIds] names
- * additional provider-supplied packages (resolved on the host/extension classloader). The global
- * rename runs regardless; any renamer a selected package registers is dropped, as for the standard one.
+ * additional provider-supplied packages (resolved on the host/extension classloader). [customPackages]
+ * are recipes the host already holds, run after those, and [pipelineConfigurers] edit the finished
+ * pipeline last. Like any stateful recipe they must not be shared between modules unless they keep no
+ * state across runs. The global rename runs regardless: a renamer that any of them registers is not run,
+ * which is reported as a warning.
  */
 data class AssemblyModule(
   override val stableId: String,
@@ -74,6 +84,8 @@ data class AssemblyModule(
   val config: ObfuscationConfig = ObfuscationConfig(),
   val packageIds: List<String> = emptyList(),
   val noDefaultPackage: Boolean = false,
+  val customPackages: List<TransformationPackage> = emptyList(),
+  val pipelineConfigurers: List<PipelineConfigurer> = emptyList(),
 ) : AssemblyArtifact
 
 private class AssemblyRun(
@@ -87,20 +99,22 @@ private class AssemblyRun(
  * Obfuscates several artifacts in a single naming universe so cross-artifact references survive.
  *
  * Names are global and owned by the session: one keep set, one hierarchy, one rename, one mapping.
- * Bodies, resources and I/O are local to each artifact. The run has three phases over a shared
+ * Bodies, resources and I/O are local to each artifact. The run has four phases over a shared
  * [KeepRules]:
  *
  * - **Phase A (per artifact):** read the JAR, run platform detection/configuration against the
- *   whole-program view, collect manifest/service/platform keep rules, and run every body pass
- *   *except* renaming.
+ *   whole-program view, collect manifest/service/platform keep rules, and run every pass that its
+ *   pipeline orders *before* renaming.
  * - **Phase B (once):** union every artifact's classes into one [ProgramUnion] and run a single
  *   [RenameTransformer] over it, producing the global mapping.
- * - **Phase C (per artifact):** split the renamed union back out by origin, remap each artifact's
- *   `module-info`, and write its JAR.
+ * - **Phase C (per artifact):** split the renamed union back out by origin into the artifact's own
+ *   context, remap its `module-info`, run the passes its pipeline orders *after* renaming, then the
+ *   output processors' `beforeWrite` -- so both see final names, as in a single-artifact run.
+ * - **Phase D:** write every JAR to staging, publish them together, and run `afterWrite`.
  *
- * Writing the JARs is not atomic: a mid-run failure can leave only some of them written. This is not
- * the distribution model where an obfuscated API is shipped and rebuilt later; it requires every
- * artifact to be present at assembly time.
+ * A failure restores every previous output (best effort, see [OutputTransaction]). This is not the
+ * distribution model where an obfuscated API is shipped and rebuilt later; it requires every artifact
+ * to be present at assembly time.
  *
  * @param modules the artifacts to assemble, in any order; ids must be unique and non-blank.
  * @param renameConfig the session-wide rename settings (class/method/field renaming, package
@@ -119,12 +133,8 @@ class AssemblySession(
     require(modules.all { it.stableId.isNotBlank() }) { "Every artifact needs a non-blank stableId" }
     require(modules.map { it.stableId }.distinct().size == modules.size) { "Artifact stableIds must be unique" }
     for (module in modules) {
-      require(!module.config.callIndirection && !module.config.prelinkCalls) {
-        "Artifact '${module.stableId}': callIndirection/prelinkCalls are not supported in a cross-artifact assembly, " +
-          "because they must run after the global rename"
-      }
-      require(module.config.integrityPrivateKey == null && module.config.integrityPublicKey == null) {
-        "Artifact '${module.stableId}': integrity sealing is not supported in a cross-artifact assembly"
+      require(!module.config.dryRun) {
+        "Artifact '${module.stableId}': dryRun is not supported in a cross-artifact assembly, which always writes its outputs"
       }
     }
     // Every artifact that externalizes constants writes the same fixed constant-store resource path and
@@ -139,7 +149,37 @@ class AssemblySession(
     }
   }
 
-  private val externalClasspath = renameConfig.classpath
+  /** Every dependency outside the program: the session's plus those only one artifact names. */
+  private val externalClasspath = (renameConfig.classpath + modules.flatMap { it.config.classpath }).distinct()
+    .filterNot { path -> modules.any { ArtifactPaths.sameFile(it.input, path) } }
+
+  /**
+   * Stands in for the global rename in an artifact's pipeline that registers no renamer of its own
+   * (renaming switched off for it, or a custom recipe), so ordering relative to it still resolves.
+   */
+  private object GlobalRename : Transformer {
+    override val id = StandardPassIds.RENAME
+    override val order = 40
+    override fun transform(context: com.peco2282.obfaryn.api.ObfuscationContext) = Unit
+  }
+
+  /** What phase A prepared for one artifact and the later phases continue with. */
+  private class Prepared(
+    val module: AssemblyModule,
+    val context: ObfuscationContext,
+    val roots: List<String>,
+    val excludedClasses: Set<String>,
+    val excludedResources: Set<String>,
+    val baseline: Map<String, MethodMetrics>,
+    val postRenamePasses: List<Transformer>,
+    val processors: List<OutputProcessor>,
+    val virtualizationReport: String?,
+    val recomputeFrames: Boolean,
+    val warnings: MutableList<String>,
+    val reports: MutableList<TransformerReport>,
+    val stripAnnotations: (String) -> Boolean,
+    val cleanup: () -> Unit,
+  )
 
   /** The artifact's virtualization report path: explicit, or beside the output under strong protection (as in a single run). */
   private fun virtualizationReportPath(module: AssemblyModule): Path? = module.config.virtualizationReport
@@ -161,11 +201,10 @@ class AssemblySession(
     val wholeView = WholeProgramView.of(contexts.values)
     contexts.values.forEach { it.wholeProgramView = wholeView }
 
-    // Phase A: body-only transformation of each artifact, accumulating global keep rules.
+    // Phase A: everything each artifact does before renaming, accumulating global keep rules.
     val keep = KeepRules()
-    val reports = LinkedHashMap<String, List<TransformerReport>>()
-    val roots = LinkedHashSet<String>()
-    for (module in modules) roots += bodyPhase(module, contexts.getValue(module.stableId), keep, reports)
+    val prepared = modules.map { bodyPhase(it, contexts.getValue(it.stableId), keep) }
+    val roots = prepared.flatMapTo(LinkedHashSet()) { it.roots }
 
     // Phase B: one rename over the union of every artifact's post-body classes.
     val union = ProgramUnion.build(modules.map { it.stableId to contexts.getValue(it.stableId) })
@@ -183,14 +222,15 @@ class AssemblySession(
     // Multi-Release safety, as in the single path but against the roots of the whole program: a versioned
     // class in one artifact may refer to a class another artifact renames.
     val stripMetadata = renameConfig.stripKotlinMetadata || renameConfig.kotlinMetadataMode == KotlinMetadataMode.STRIP
-    for (module in modules) {
+    for (artifact in prepared) {
+      val module = artifact.module
       val note = try {
         MultiReleaseGuard.check(contexts.getValue(module.stableId).resources, rootList, stripMetadata)
       } catch (failure: IllegalArgumentException) {
         throw IllegalArgumentException("Artifact '${module.stableId}': ${failure.message}", failure)
       }
       val moduleContext = contexts.getValue(module.stableId)
-      warnings.getValue(module.stableId) += note + RunChecks.metadataAndSignatureWarnings(
+      artifact.warnings += note + RunChecks.metadataAndSignatureWarnings(
         stripMetadata, moduleContext.classes.values.count(keep::kotlinClass), moduleContext.resources.keys)
     }
     unionContext.transformationInputs = object : TransformationInputs {
@@ -221,45 +261,55 @@ class AssemblySession(
       unionContext.resources[unionPath]?.let { contexts.getValue(id).putResource(ResourceEntry(path, it.data)) }
     }
 
-    // Phase C: split the renamed union back out and write one JAR per artifact.
     // Renamed application classes (original -> new) across the whole program, for the per-artifact
     // resource-reference diagnostic below (parity with the single-artifact path).
     val renamedApplicationClasses = renamer.classMapping
       .filter { (original, renamed) -> original != renamed && rootList.any { original.startsWith("$it/") } }
+
+    // Phase C: give each artifact its renamed classes back and finish its pipeline under final names.
     val splitter = ArtifactSplitter(unionContext, union.origins, renamer.classMapping, renamer.packageMapping)
+    val renamedView = WholeProgramView(unionContext.classes, wholeView.resources)
+    for (artifact in prepared) {
+      splitter.restore(artifact.module.stableId, artifact.context)
+      artifact.context.wholeProgramView = renamedView
+    }
+    for (artifact in prepared) postRenamePhase(artifact, renamedApplicationClasses, renameWarnings)
+    warnAboutSplitPackages(prepared)
+    // Every artifact's final classes, so frames in one can merge types defined in another.
+    val program = LinkedHashMap<String, ClassNode>()
+    for (artifact in prepared) for ((name, node) in artifact.context.classes)
+      if (name != ProgramUnion.MODULE_INFO) program.putIfAbsent(name, node)
+
+    // Phase D: write one JAR per artifact.
     // All-or-nothing publication: every JAR is staged and verified first, then the destinations are
     // replaced together; any later failure (including afterWrite) restores the previous files.
     val transaction = OutputTransaction()
     var mappingText = ""
     try {
-      for (module in modules) {
-        val context = contexts.getValue(module.stableId)
-        // Warn when a renamed application class's original name survives in this artifact's retained
-        // resources (config/descriptor/kotlin-reflect-by-name), then fold in the global rename warnings.
-        warnings.getValue(module.stableId) += ResourceReferenceScanner.scan(
-          context.resources.mapValues { it.value.data }, renamedApplicationClasses)
-        warnings.getValue(module.stableId) += renameWarnings
-        splitter.write(
-          module.stableId,
-          context.resources,
-          context.findClass(ProgramUnion.MODULE_INFO),
-          transaction.stage(module.output),
+      for (artifact in prepared) {
+        val config = artifact.module.config
+        JarWriter().write(
+          artifact.context,
+          transaction.stage(artifact.module.output),
           renameConfig.reproducible,
-          module.config.verifyOutput,
-          frameRecompute.getValue(module.stableId),
+          config.verifyOutput || config.protectionLevel == ProtectionLevel.STRONG,
+          artifact.recomputeFrames,
           externalClasspath,
           // So a verification failure can name the extension passes that ran on this artifact, matching
           // the single-artifact path; the global rename pass is standard and excluded.
-          reports.getValue(module.stableId).map { it.id }.filter { it !in StandardPassIds.all },
+          artifact.reports.map { it.id }.filter { it !in StandardPassIds.all },
+          program,
         )
-      }
-      for ((module, json) in pendingVirtualizationReports) Files.write(transaction.stage(virtualizationReportPath(module)!!), json.toByteArray())
-      for ((module, moduleReports) in pendingReports) {
-        TransformationReportWriter.writeContent(transaction.stage(module.config.transformationReport!!), moduleReports)
+        artifact.virtualizationReport?.let {
+          Files.write(transaction.stage(virtualizationReportPath(artifact.module)!!), it.toByteArray())
+        }
+        // The artifact's own passes; the global rename is one whole-program pass and is not part of any
+        // single artifact's report. Staged with the JARs so a failed run leaves no report behind.
+        config.transformationReport?.let { TransformationReportWriter.writeContent(transaction.stage(it), artifact.reports) }
       }
       transaction.commit()
       // Match single-artifact write ordering: output processors see the finished JAR after it lands.
-      for (module in modules) outputProcessors.getValue(module.stableId).forEach { it.afterWrite(module.output) }
+      for (artifact in prepared) artifact.processors.forEach { it.afterWrite(artifact.module.output) }
 
       // Provenance (gap closed): stamp the single cross-artifact mapping with one MappingSource per
       // output artifact (identifier = stableId, digest of the written JAR), mirroring the single-artifact
@@ -281,15 +331,62 @@ class AssemblySession(
     }
 
     transaction.finish()
-    return AssemblyRun(modules.associate { it.stableId to it.output }, mappingText, reports,
-      warnings.mapValues { it.value.toList() })
+    return AssemblyRun(modules.associate { it.stableId to it.output }, mappingText,
+      prepared.associate { it.module.stableId to it.reports.toList() },
+      prepared.associate { it.module.stableId to it.warnings.toList() })
   }
 
-  /** Runs one artifact's platform setup and body passes (never the renamer), returning its app roots. */
-  private fun bodyPhase(
-    module: AssemblyModule, context: ObfuscationContext, keep: KeepRules,
-    reports: MutableMap<String, List<TransformerReport>>,
-  ): List<String> {
+  /** Runs what one artifact's pipeline orders after renaming, on its restored context. */
+  private fun postRenamePhase(
+    artifact: Prepared, renamedApplicationClasses: Map<String, String>, renameWarnings: List<String>,
+  ) {
+    val context = artifact.context
+    val reports = try {
+      PipelineExecutor().execute(context, artifact.postRenamePasses, artifact.excludedClasses,
+        artifact.excludedResources, detailed = true, baseline = artifact.baseline)
+    } catch (failure: IllegalStateException) {
+      throw IllegalStateException("Artifact '${artifact.module.stableId}': ${failure.message}", failure)
+    }
+    artifact.reports += reports
+    artifact.warnings += reports.flatMap { it.warnings }
+    // Warn when a renamed application class's original name survives in this artifact's retained
+    // resources (config/descriptor/kotlin-reflect-by-name), then fold in the global rename warnings.
+    artifact.warnings += ResourceReferenceScanner.scan(
+      context.resources.filterKeys { it !in artifact.excludedResources }.mapValues { it.value.data },
+      renamedApplicationClasses)
+    artifact.warnings += renameWarnings
+    AnnotationStripper.strip(context.classes.values, artifact.stripAnnotations)
+    artifact.processors.forEach { it.beforeWrite(context) }
+    artifact.cleanup()
+  }
+
+  /**
+   * Generated helpers live in fixed packages, so two artifacts that are both named modules can end up
+   * containing the same package, which the module system refuses to load from one layer.
+   */
+  private fun warnAboutSplitPackages(prepared: List<Prepared>) {
+    val modular = prepared.filter { it.context.hasClass(ProgramUnion.MODULE_INFO) }
+    val owners = modular.flatMap { artifact ->
+      artifact.context.classes.keys.filter { '/' in it }.map { it.substringBeforeLast('/') }.distinct().map { it to artifact }
+    }.groupBy({ it.first }, { it.second })
+    for ((pkg, artifacts) in owners) if (artifacts.size > 1) for (artifact in artifacts) artifact.warnings +=
+      "Package ${pkg.replace('/', '.')} exists in several named modules (${artifacts.joinToString { it.module.stableId }}); " +
+        "they cannot be loaded together on the module path, only on the class path."
+  }
+
+  /**
+   * The artifact's own generator. Artifacts that share a body seed (one convention applied to every
+   * subproject) would otherwise draw identical names for the helper classes they generate, so a shared
+   * seed is mixed with the artifact id; a seed only one artifact uses is taken as is.
+   */
+  private fun bodyRandom(module: AssemblyModule): Random {
+    val seed = module.config.seed ?: return Random(SecureRandom().nextLong())
+    return Random(if (modules.count { it.config.seed == seed } == 1) seed
+      else seed * 31 + module.stableId.hashCode())
+  }
+
+  /** Runs one artifact's platform setup and the passes its pipeline orders before renaming. */
+  private fun bodyPhase(module: AssemblyModule, context: ObfuscationContext, keep: KeepRules): Prepared {
     val config = module.config
     val options = MapPlatformOptions(config.platformOptions)
     val primary = Platforms.select(config.platform, context)
@@ -359,6 +456,10 @@ class AssemblySession(
     context.resources.keys.filter { name -> resourceExclusions.any { it.matches(name) } }
       .forEach { excludedResources += it; keep.keepResource(it) }
     val processors = mutableListOf<OutputProcessor>()
+    val random = bodyRandom(module)
+    val keySources = RunKeySources.allocate(config, context, random)
+    // Bodies still carry original names in this phase, so a sibling's input JAR resolves its types.
+    val bodyClasspath = config.classpath + modules.filter { it !== module }.map { it.input }
     val assembly = object : AssemblyContext {
       override val input = module.input
       override val output = module.output
@@ -374,8 +475,11 @@ class AssemblySession(
       override val configuration = keep
       override val options = options
       override val applicationPackages = roots
-      override val classpath = config.classpath
-      override val random = Random(config.seed ?: SecureRandom().nextLong())
+      override val classpath = bodyClasspath
+      override val random = random
+      override val keySeed = keySources.keySeed
+      override val keyChain = keySources.keyChain
+      override val keyShards = keySources.keyShards
       override fun outputProcessor(processor: OutputProcessor) { processors += processor }
     }
     val registry = TransformerPipeline()
@@ -397,7 +501,7 @@ class AssemblySession(
     }
     val virtualizationRequested = virtualizationAnalysis.selected > 0
     val packages = (if (module.noDefaultPackage) emptyList() else listOf(StandardPackage(config, keep, virtualizationRequested))) +
-      TransformationPackages.select(module.packageIds, options)
+      TransformationPackages.select(module.packageIds, options) + module.customPackages
     try {
       packages.forEach { it.configure(assembly, registry) }
     } catch (failure: IllegalArgumentException) {
@@ -406,6 +510,7 @@ class AssemblySession(
     }
     platform.extensions().filterIsInstance<PlatformPackages>()
       .flatMap { it.packages(context, options) }.forEach { it.configure(assembly, registry) }
+    module.pipelineConfigurers.forEach { it.configure(registry) }
     // Full reflection scan (application roots + the experimental dynamic scan flag), matching the
     // single path; the warnings it returns are surfaced, not discarded.
     val moduleWarnings = ReflectionScanner.scan(context, keep, roots, config.experimentalReflectionScan).toMutableList()
@@ -419,35 +524,45 @@ class AssemblySession(
           "exclude the resource to let them rename."
     }
     if (virtualizationRequested) moduleWarnings += virtualizationWarnings
-    val bodyPasses: List<Transformer> = registry.ordered().filterNot { it is RenamingTransformer }
-    val moduleReports = PipelineExecutor().execute(context, bodyPasses, excludedClasses, excludedResources, detailed = true)
-    reports[module.stableId] = moduleReports
-    // Virtualization report (as in a single run): the eligibility analysis plus the methods whose encoded
-    // program overflowed at build time. Staged and published with the JARs.
-    if (virtualizationReportPath(module) != null) {
-      val skips = registry.ordered().filterIsInstance<VirtualizationTransformer>().singleOrNull()?.oversizeSkips.orEmpty()
-      pendingVirtualizationReports += module to virtualizationAnalysis.copy(skipped = skips).toJson()
+    // The pipeline is cut at its renamer: that step is the whole-program rename, and what it orders
+    // afterwards must wait for final names.
+    if (registry[StandardPassIds.RENAME] == null) registry.add(GlobalRename)
+    val ordered = registry.ordered()
+    val cut = ordered.indexOfFirst { it.id == StandardPassIds.RENAME }
+    val renamers = ordered.filter { it is RenamingTransformer || it.id == StandardPassIds.RENAME }
+    renamers.filter { it !is RenameTransformer && it !== GlobalRename }.forEach {
+      moduleWarnings += "Renaming pass '${it.id}' was not run: an assembly renames the whole program once, by its own settings"
     }
-    moduleWarnings += moduleReports.flatMap { it.warnings }
-    warnings[module.stableId] = moduleWarnings
-    // Per-module transformation report (gap closed): the single path writes config.transformationReport,
-    // so honor each artifact's own. These are this artifact's BODY passes; the global rename is one
-    // whole-program pass and is not part of any single artifact's report.
-    // Staged and published with the JARs (see run) so a failed run leaves no report from it behind.
-    if (config.transformationReport != null) pendingReports += module to moduleReports
-    AnnotationStripper.strip(context.classes.values, AnnotationStripper.decider(
-      renameConfig.keepObfuscationAnnotations, renameConfig.keepAnnotations, renameConfig.stripAnnotations,
-      bundleStrip = bundleStrip))
-    processors.forEach { it.beforeWrite(context) }
-    outputProcessors[module.stableId] = processors.toList()
-    applied.cleanup()
-    frameRecompute[module.stableId] = bodyPasses.any { it.requiresFrameRecomputation }
-    return roots
+    val executor = PipelineExecutor()
+    val baseline = executor.baseline(context)
+    val bodyReports = executor.execute(context, ordered.take(cut) - renamers, excludedClasses, excludedResources,
+      detailed = true, baseline = baseline)
+    moduleWarnings += bodyReports.flatMap { it.warnings }
+    if (bodyReports.none { it.id == StandardPassIds.VIRTUALIZATION && (it.metrics["transformed"] ?: 0L) > 0L }) {
+      if (virtualizationRequested) moduleWarnings +=
+        "No methods virtualized: selectors matched ${virtualizationAnalysis.selected} methods, but none were eligible"
+      else if (config.virtualizeMethods.isNotEmpty()) moduleWarnings +=
+        "No methods virtualized: selectors matched no non-excluded methods"
+    }
+    return Prepared(
+      module, context, roots, excludedClasses, excludedResources, baseline,
+      postRenamePasses = ordered.drop(cut) - renamers,
+      processors = processors,
+      // The eligibility analysis plus the methods whose encoded program overflowed at build time.
+      virtualizationReport = virtualizationReportPath(module)?.let {
+        val skips = ordered.filterIsInstance<VirtualizationTransformer>().singleOrNull()?.oversizeSkips.orEmpty()
+        virtualizationAnalysis.copy(skipped = skips).toJson()
+      },
+      recomputeFrames = config.recomputeFrames || config.effectiveControlFlowMode != ControlFlowMode.NONE ||
+        virtualizationRequested || ordered.any { it.requiresFrameRecomputation },
+      warnings = moduleWarnings,
+      reports = bodyReports.toMutableList(),
+      // Session-wide annotation retention plus the artifact's own.
+      stripAnnotations = AnnotationStripper.decider(
+        renameConfig.keepObfuscationAnnotations || config.keepObfuscationAnnotations,
+        renameConfig.keepAnnotations + config.keepAnnotations,
+        renameConfig.stripAnnotations + config.stripAnnotations, bundleStrip = bundleStrip),
+      cleanup = applied::cleanup,
+    )
   }
-
-  private val pendingReports = ArrayList<Pair<AssemblyModule, List<TransformerReport>>>()
-  private val pendingVirtualizationReports = ArrayList<Pair<AssemblyModule, String>>()
-  private val frameRecompute = LinkedHashMap<String, Boolean>()
-  private val outputProcessors = LinkedHashMap<String, List<OutputProcessor>>()
-  private val warnings = LinkedHashMap<String, MutableList<String>>()
 }

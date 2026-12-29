@@ -1,15 +1,12 @@
 package com.peco2282.obfaryn.core.assembly
 
-import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.core.context.ObfuscationContext
-import com.peco2282.obfaryn.core.jar.JarWriter
 import org.objectweb.asm.commons.ClassRemapper
 import org.objectweb.asm.commons.Remapper
 import org.objectweb.asm.tree.ClassNode
-import java.nio.file.Path
 
 /**
- * Splits a renamed [ProgramUnion] back into one output JAR per artifact.
+ * Splits a renamed [ProgramUnion] back into its artifacts.
  *
  * After the whole-program rename, every class in [union] carries its new name while
  * [ObfuscationContext.originalClassNames] still maps it to its pre-rename name. Combined with
@@ -27,7 +24,6 @@ class ArtifactSplitter(
   private val origins: Map<String, String>,
   private val classMapping: Map<String, String>,
   private val packageMapping: Map<String, String>,
-  private val jarWriter: JarWriter = JarWriter(),
 ) {
   private val moduleRemapper = object : Remapper() {
     override fun map(internalName: String): String = classMapping[internalName] ?: internalName
@@ -41,31 +37,20 @@ class ArtifactSplitter(
     }
 
   /**
-   * Writes [artifactId]'s output JAR: its renamed classes, its [resources], and its [moduleInfo]
-   * descriptor remapped with the global mappings.
-   *
-   * @param moduleInfo the artifact's original `module-info` node, or `null` when it has none.
-   * @param recomputeFrames recompute StackMap frames, using [classpath] to resolve external
-   *   supertypes; pass `true` when a body pass that needed it ran on this artifact.
+   * Replaces the pre-rename classes of [context] with [artifactId]'s renamed ones, so the artifact can
+   * go on being transformed under its final names. The context keeps its identity (passes and output
+   * processors configured against it stay valid) and its resources; its `module-info` is remapped, and
+   * the original-name tables are carried over so rules still match original identities.
    */
-  fun write(
-    artifactId: String,
-    resources: Map<String, ResourceEntry>,
-    moduleInfo: ClassNode?,
-    output: Path,
-    reproducible: Boolean,
-    verifyOutput: Boolean,
-    recomputeFrames: Boolean,
-    classpath: List<Path>,
-    nonStandardTransformerIds: List<String> = emptyList(),
-  ) {
-    val classes = LinkedHashMap(classesFor(artifactId))
-    if (moduleInfo != null) {
-      val remapped = ClassNode()
-      moduleInfo.accept(ClassRemapper(remapped, moduleRemapper))
-      classes[remapped.name] = remapped
-    }
-    val context = ObfuscationContext(classes, LinkedHashMap(resources))
-    jarWriter.write(context, output, reproducible, verifyOutput, recomputeFrames, classpath, nonStandardTransformerIds)
+  fun restore(artifactId: String, context: ObfuscationContext) {
+    val moduleInfo = context.findClass(ProgramUnion.MODULE_INFO)?.let(::remapModule)
+    context.classes.keys.toList().forEach(context::removeClass)
+    moduleInfo?.let(context::putClass)
+    classesFor(artifactId).values.forEach(context::putClass)
+    context.originalClassNames.putAll(union.originalClassNames)
+    context.originalMethodIdentities.putAll(union.originalMethodIdentities)
   }
+
+  private fun remapModule(moduleInfo: ClassNode): ClassNode =
+    ClassNode().also { moduleInfo.accept(ClassRemapper(it, moduleRemapper)) }
 }

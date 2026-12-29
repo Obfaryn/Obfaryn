@@ -39,7 +39,8 @@ class IntegrityTest {
     writer.visitEnd()
     val input = dir.resolve("input.jar")
     JarOutputStream(Files.newOutputStream(input)).use { out ->
-      for ((name, bytes) in listOf("Sample.class" to writer.toByteArray(), "data.txt" to byteArrayOf(1, 2, 3))) {
+      for ((name, bytes) in listOf("Sample.class" to writer.toByteArray(), "data.txt" to byteArrayOf(1, 2, 3),
+        "META-INF/MANIFEST.MF" to "Manifest-Version: 1.0\r\nImplementation-Title: sample\r\n\r\n".toByteArray())) {
         out.putNextEntry(JarEntry(name)); out.write(bytes); out.closeEntry()
       }
     }
@@ -71,6 +72,9 @@ class IntegrityTest {
     JarFile(output.toFile()).use { jar ->
       assertTrue(jar.getJarEntry("META-INF/")?.isDirectory == true)
       assertTrue(jar.getJarEntry("META-INF/obfaryn/")?.isDirectory == true)
+    }
+    java.util.jar.JarInputStream(Files.newInputStream(output)).use {
+      assertEquals("sample", it.manifest?.mainAttributes?.getValue("Implementation-Title"))
     }
     val repeated = dir.resolve("repeated.jar")
     Obfuscator(config).obfuscate(input, repeated)

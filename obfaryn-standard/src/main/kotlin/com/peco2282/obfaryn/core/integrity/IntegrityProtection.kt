@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.core.integrity
 
 import com.peco2282.obfaryn.api.ObfuscationContext
 import com.peco2282.obfaryn.core.jar.jarDirectoryNames
+import com.peco2282.obfaryn.core.jar.manifestFirst
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassWriter
 import org.objectweb.asm.Opcodes
@@ -121,13 +122,11 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
         }
         JarOutputStream(Files.newOutputStream(temporary)).use { out ->
           val outputNames = entries.map { it.name } + listOf(MANIFEST, SIGNATURE)
-          for (name in jarDirectoryNames(outputNames)) {
-            out.putNextEntry(JarEntry(name).apply { if (reproducible) time = 0 })
-            out.closeEntry()
-          }
-          for (entry in entries) {
-            out.putNextEntry(JarEntry(entry.name).apply { time = if (reproducible) 0 else entry.time })
-            jar.getInputStream(entry).use { it.copyTo(out) }
+          val written = entries.associateBy { it.name }
+          for (name in manifestFirst(jarDirectoryNames(outputNames) + entries.map { it.name }) { it }) {
+            val entry = written[name]
+            out.putNextEntry(JarEntry(name).apply { if (reproducible) time = 0 else if (entry != null) time = entry.time })
+            if (entry != null) jar.getInputStream(entry).use { it.copyTo(out) }
             out.closeEntry()
           }
           for ((name, data) in listOf(MANIFEST to bytes.toByteArray(), SIGNATURE to sign(bytes.toByteArray()))) {

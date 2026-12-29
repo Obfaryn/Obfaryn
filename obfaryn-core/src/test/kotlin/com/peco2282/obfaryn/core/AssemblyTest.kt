@@ -206,4 +206,20 @@ class AssemblyTest {
     assertArrayEquals(byteArrayOf(1, 2, 3), Files.readAllBytes(output))
   }
 
+
+  @Test fun `failed output processor restores the previous output and leaves no staging file`() {
+    val source = input()
+    val folder = Files.createDirectories(dir.resolve("published"))
+    val output = folder.resolve("output.jar").also { Files.write(it, byteArrayOf(1, 2, 3)) }
+    val failing = TransformationPackage { assembly, _ ->
+      assembly.outputProcessor(object : OutputProcessor {
+        override fun afterWrite(output: Path) = error("processor failed")
+      })
+    }
+    assertThrows(IllegalStateException::class.java) { TransformationEngine().transform(source, output, listOf(failing)) }
+    assertArrayEquals(byteArrayOf(1, 2, 3), Files.readAllBytes(output))
+    assertEquals(listOf("output.jar"), folder.toFile().list()!!.toList())
+    TransformationEngine().transform(source, output)
+    assertEquals(7, answer(output))
+  }
 }

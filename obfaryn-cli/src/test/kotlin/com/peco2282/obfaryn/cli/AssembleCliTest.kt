@@ -80,7 +80,7 @@ class AssembleCliTest {
     val mappingFile = dir.resolve("assembly.mapping.txt")
     // api keeps its literals plaintext; app encrypts its own. Per-artifact body via args files.
     val apiArgs = dir.resolve("api.args").also { it.writeText("--no-string-encryption --no-number-obfuscation --application-package api --verify-output") }
-    val appArgs = dir.resolve("app.args").also { it.writeText("--application-package app --no-number-obfuscation --verify-output") }
+    val appArgs = dir.resolve("app.args").also { it.writeText("--application-package app --no-number-obfuscation --call-indirection --verify-output") }
 
     val out = StringWriter()
     val err = StringWriter()
@@ -118,6 +118,9 @@ class AssembleCliTest {
     }
     assertTrue(classBytes(apiOut).contains(apiToken)) { "api kept its string literal (encryption off)" }
     assertFalse(classBytes(appOut).contains(appSecret)) { "app encrypted its string literal (encryption on)" }
+    java.util.jar.JarFile(appOut.toFile()).use { jf ->
+      assertTrue(jf.entries().toList().any { it.name.startsWith("obf/L") }) { "app's calls are indirected after the rename" }
+    }
   }
 
   @Test fun assemblePrintsPerArtifactWarningsToStderr(@TempDir dir: Path) {
@@ -146,6 +149,16 @@ class AssembleCliTest {
     }
     assertFalse(err.toString().contains("[app]")) { "app has no dangling reference: $err" }
     assertFalse(out.toString().contains("WARNING")) { "warnings stay off stdout" }
+  }
+
+  @Test fun artifactArgsParseLikeTheObfuscateCommandLine(@TempDir dir: Path) {
+    val apiIn = jar(dir.resolve("api.jar"), mapOf("api/Greeter.class" to greeterBytes()))
+    val args = dir.resolve("api.args").also { it.writeText("--application-package api --protection standard --seed 1 --protection strong --seed 2") }
+    val err = StringWriter()
+    val status = runCli(arrayOf("assemble", "-a", "api=$apiIn=${dir.resolve("out.jar")}", "--artifact-args", "api=$args"),
+      PrintWriter(StringWriter()), PrintWriter(err))
+    assertEquals(0, status) { "$err" }
+    assertTrue(Files.isRegularFile(dir.resolve("out.virtualization.json"))) { "strong protection was applied" }
   }
 
   @Test fun assembleRejectsDuplicateArtifactArgsId(@TempDir dir: Path) {

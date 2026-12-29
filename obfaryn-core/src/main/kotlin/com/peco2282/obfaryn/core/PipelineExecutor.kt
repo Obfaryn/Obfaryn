@@ -6,21 +6,30 @@ import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.context.ObfuscationContext
 import com.peco2282.obfaryn.core.protection.*
 import com.peco2282.obfaryn.core.transformer.FilteredContext
+import com.peco2282.obfaryn.bytecode.MethodMetrics
 import org.objectweb.asm.commons.Remapper
 
 /** Executes any registered parts with the same budgeting, identity tracking and reporting. */
 class PipelineExecutor {
+  /**
+   * The size of every method in [context], keyed by original identity: the reference point for
+   * cumulative growth budgets. A host that splits one pipeline over several [execute] calls takes it
+   * once, before the first, and passes it to each call so growth keeps accumulating across them.
+   */
+  fun baseline(context: ObfuscationContext): Map<String, MethodMetrics> =
+    context.classes.values.flatMap { owner -> owner.methods.map { method ->
+      context.transformationInputs.methodIdentity(owner, method) to MethodSize.of(method)
+    } }.toMap()
+
   fun execute(
     context: ObfuscationContext,
     passes: List<Transformer>,
     excludedClasses: Set<String> = emptySet(),
     excludedResources: Set<String> = emptySet(),
     detailed: Boolean = false,
+    baseline: Map<String, MethodMetrics> = baseline(context),
   ): List<TransformerReport> {
     require(passes.count { it is RenamingTransformer } <= 1) { "Only one renaming pass may run per pipeline" }
-    val baseline = context.classes.values.flatMap { owner -> owner.methods.map { method ->
-      context.transformationInputs.methodIdentity(owner, method) to MethodSize.of(method)
-    } }.toMap()
     return passes.map { transformer ->
       try {
         val renamer = transformer as? RenamingTransformer

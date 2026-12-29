@@ -2,6 +2,7 @@ package com.peco2282.obfaryn.core.assembly
 
 import com.peco2282.obfaryn.api.context.ResourceEntry
 import com.peco2282.obfaryn.core.context.ObfuscationContext
+import com.peco2282.obfaryn.core.jar.JarWriter
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -58,8 +59,8 @@ class AssemblyMechanicsTest {
     val union = ObfuscationContext(linkedMapOf("app/Bad" to bad), linkedMapOf())
     val splitter = ArtifactSplitter(union, mapOf("app/Bad" to "app"), emptyMap(), emptyMap())
     val error = assertThrows(IllegalStateException::class.java) {
-      splitter.write("app", emptyMap(), null, dir.resolve("app.jar"), reproducible = true,
-        verifyOutput = true, recomputeFrames = false, classpath = emptyList(),
+      val app = context(classNode("app/Bad")).also { splitter.restore("app", it) }
+      JarWriter().write(app, dir.resolve("app.jar"), reproducible = true, verifyOutput = true,
         nonStandardTransformerIds = listOf("ext-pass"))
     }
     val message = error.message!!
@@ -133,9 +134,12 @@ class AssemblyMechanicsTest {
     assertEquals(setOf("shaded/b"), splitter.classesFor("app").keys)
 
     val apiOut = dir.resolve("api.jar")
-    splitter.write("api", mapOf("api.txt" to ResourceEntry("api.txt", "hi".toByteArray())),
-      moduleInfo("api.module", "api"), apiOut, reproducible = true, verifyOutput = true,
-      recomputeFrames = false, classpath = emptyList())
+    val api = context(classNode("api/Foo"), moduleInfo("api.module", "api"))
+    api.putResource(ResourceEntry("api.txt", "hi".toByteArray()))
+    splitter.restore("api", api)
+    assertNull(api.findClass("api/Foo")) { "the pre-rename class is gone" }
+    assertEquals("api/Foo", api.originalClassNames["shaded/a"]) { "original identities are carried over" }
+    JarWriter().write(api, apiOut, reproducible = true, verifyOutput = true)
 
     JarFile(apiOut.toFile()).use { jar ->
       assertNotNull(jar.getJarEntry("shaded/a.class")) { "api's renamed class is written" }

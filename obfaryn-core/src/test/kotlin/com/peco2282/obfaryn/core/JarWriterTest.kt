@@ -14,10 +14,13 @@ import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.InsnNode
 import org.objectweb.asm.tree.JumpInsnNode
 import org.objectweb.asm.tree.LabelNode
+import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import org.objectweb.asm.tree.VarInsnNode
+import java.nio.file.Files
 import java.nio.file.Path
 import java.util.jar.JarFile
+import java.util.jar.JarInputStream
 
 class JarWriterTest {
   @TempDir lateinit var dir: Path
@@ -126,4 +129,41 @@ class JarWriterTest {
     assertTrue("acme-pack" in message, message) // the suspect extension pass, de-duplicated
     assertFalse("not on the classpath" in message, message)
   }
+
+  @Test fun manifestLeadsTheArchiveForStreamingReaders() {
+    val node = ClassNode().apply { version = Opcodes.V1_8; access = Opcodes.ACC_PUBLIC; name = "a/A"; superName = "java/lang/Object" }
+    val context = ObfuscationContext(linkedMapOf(node.name to node), linkedMapOf(
+      "A.txt" to ResourceEntry("A.txt", byteArrayOf(1)),
+      "META-INF/MANIFEST.MF" to ResourceEntry("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\r\nMain-Class: a.A\r\n\r\n".toByteArray())))
+    for (reproducible in listOf(true, false)) {
+      val output = dir.resolve("manifest-$reproducible.jar")
+      JarWriter().write(context, output, reproducible)
+      JarInputStream(Files.newInputStream(output)).use { assertEquals("a.A", it.manifest?.mainAttributes?.getValue("Main-Class")) }
+      JarFile(output.toFile()).use { jar ->
+        assertEquals(listOf("A.txt", "META-INF/", "META-INF/MANIFEST.MF", "a/", "a/A.class"), jar.entries().toList().map { it.name }.sorted())
+      }
+    }
+  }
+
+  /** `static int length(Object)` that calls [owner]`.length()` on its argument without a cast. */
+  private fun untypedCall(owner: String) = ClassNode().apply {
+    version = Opcodes.V1_8; access = Opcodes.ACC_PUBLIC; name = "sample/Typed"; superName = "java/lang/Object"
+    methods.add(MethodNode(Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC, "length", "(Ljava/lang/Object;)I", null, null).apply {
+      instructions.add(VarInsnNode(Opcodes.ALOAD, 0))
+      instructions.add(MethodInsnNode(Opcodes.INVOKEVIRTUAL, owner, "length", "()I", false))
+      instructions.add(InsnNode(Opcodes.IRETURN))
+    })
+  }
+
+  private fun writeTyped(node: ClassNode, verify: Boolean = true) = JarWriter().write(
+    ObfuscationContext(linkedMapOf(node.name to node), linkedMapOf()), dir.resolve("typed.jar"),
+    verifyOutput = verify, recomputeFrames = true)
+
+  @Test fun verificationRejectsAReferenceOfTheWrongType() {
+    val failure = assertThrows(IllegalStateException::class.java) { writeTyped(untypedCall("java/lang/String")) }
+    assertTrue("sample/Typed" in failure.message!! && "length(Ljava/lang/Object;)I" in failure.message!!, failure.message)
+    writeTyped(untypedCall("java/lang/String"), verify = false)
+  }
+
+  @Test fun verificationDoesNotJudgeBodiesThatNeedAMissingClass() = writeTyped(untypedCall("missing/Dependency"))
 }

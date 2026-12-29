@@ -24,9 +24,9 @@ import java.util.concurrent.Callable
  * `obfuscate` (the renaming options in that file are ignored, since rename is global). Sibling
  * artifacts form the naming universe and must not be listed on `--classpath`.
  *
- * Writing the output JARs is not a single transaction: a mid-run failure can leave only some
- * written. Per-artifact `--call-indirection`/`--prelink-calls` and integrity sealing are rejected,
- * because they would have to run after the global rename.
+ * Output JARs are staged and published together. Per-artifact work that needs final names
+ * (`--call-indirection`/`--prelink-calls`, integrity sealing) runs after the global rename; `--dry-run`
+ * is rejected, because an assembly always writes its outputs.
  */
 @Command(
   name = "assemble", mixinStandardHelpOptions = true,
@@ -95,7 +95,7 @@ internal class AssembleCommand : Callable<Int> {
       val output = if (parts.size == 3) Paths.get(parts[2])
       else input.resolveSibling(input.fileName.toString().removeSuffix(".jar") + "-obfuscated.jar")
       val command = argsById[id]?.let { file ->
-        ObfuscateCommand().also { CommandLine(it).parseArgs("@$file") }
+        ObfuscateCommand().also { CommandLine(it).withCliParsing().parseArgs("@$file") }
       }
       AssemblyModule(
         id, input, output,

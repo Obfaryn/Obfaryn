@@ -56,7 +56,11 @@ class ObfarynAssemblyPluginTest {
         write(project.resolve("app/build.gradle.kts"), """
           plugins { java; id("com.peco2282.obfaryn") }
           dependencies { implementation(project(":api")) }
-          obfaryn { applicationPackages = listOf("app"); stringEncryption = true; numberObfuscation = false; verifyOutput = true }
+          obfaryn {
+            applicationPackages = listOf("app"); stringEncryption = true; numberObfuscation = true; verifyOutput = true
+            callIndirection = true
+            pipeline { disable("number-obfuscation") }
+          }
         """)
         write(project.resolve("build.gradle.kts"), """
           plugins { id("com.peco2282.obfaryn") }
@@ -76,7 +80,11 @@ class ObfarynAssemblyPluginTest {
         write(project.resolve("app/build.gradle"), """
           plugins { id 'java'; id 'com.peco2282.obfaryn' }
           dependencies { implementation project(':api') }
-          obfaryn { applicationPackages = ['app']; stringEncryption = true; numberObfuscation = false; verifyOutput = true }
+          obfaryn {
+            applicationPackages = ['app']; stringEncryption = true; numberObfuscation = true; verifyOutput = true
+            callIndirection = true
+            pipeline { disable('number-obfuscation') }
+          }
         """)
         write(project.resolve("build.gradle"), """
           plugins { id 'com.peco2282.obfaryn' }
@@ -111,7 +119,10 @@ class ObfarynAssemblyPluginTest {
         }
       }
 
-      // Per-artifact body settings still apply inside the assembly.
+      // Per-artifact body settings still apply inside the assembly, including work after the rename.
+      java.util.jar.JarFile(appOut.toFile()).use { jar ->
+        assertTrue(jar.entries().toList().any { it.name.startsWith("obf/L") }) { "app's calls are indirected" }
+      }
       assertTrue(decompressedClasses(apiOut).contains("APIKEY-PLAINTEXT-VALUE")) { "api kept its literal plaintext" }
       assertFalse(decompressedClasses(appOut).contains("SECRET-TOKEN-VALUE-XYZ")) { "app encrypted its literal" }
     }

@@ -4,6 +4,7 @@ import com.peco2282.obfaryn.api.*
 import com.peco2282.obfaryn.api.assembly.*
 import com.peco2282.obfaryn.api.protection.*
 import com.peco2282.obfaryn.api.transformer.*
+import com.peco2282.obfaryn.core.assembly.OutputTransaction
 import com.peco2282.obfaryn.core.annotation.AnnotationBundleExpander
 import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.io.ArtifactPaths
@@ -124,9 +125,18 @@ class TransformationEngine(private val options: EngineOptions = EngineOptions())
     applied.cleanup()
     if (!options.dryRun) {
       val nonStandardTransformerIds = passes.map { it.id }.filterNot { it in StandardPassIds.all }
-      JarWriter().write(context, output, options.reproducible, options.verifyOutput,
-        passes.any { it.requiresFrameRecomputation }, options.classpath, nonStandardTransformerIds)
-      processors.forEach { it.afterWrite(output) }
+      // A failed write or output processor must leave a previous output untouched, not truncated.
+      val transaction = OutputTransaction()
+      try {
+        JarWriter().write(context, transaction.stage(output), options.reproducible, options.verifyOutput,
+          passes.any { it.requiresFrameRecomputation }, options.classpath, nonStandardTransformerIds)
+        transaction.commit()
+        processors.forEach { it.afterWrite(output) }
+        transaction.finish()
+      } catch (failure: Throwable) {
+        transaction.rollback(failure)
+        throw failure
+      }
     }
     return EngineResult(output, selected.map { it.id }, reports,
       passes.filterIsInstance<RenamingTransformer>().joinToString("") { it.mappingText() })
