@@ -14,6 +14,11 @@ changes made after the latest such tag.
 
 ### Added
 
+- A build-time diagnostic now warns when `@HotPath` exempts application code that still carries
+  high-value string literals or non-trivial numeric constants: because `@HotPath` suppresses all body
+  obfuscation, those secrets ship in plaintext. The warning reports the class and the counts so the
+  author can move the secret off the hot path or narrow `@HotPath`. It changes no bytecode and fires
+  only for a literal kind whose global pass is enabled.
 - Cross-artifact assembly (`assemble`, `obfarynAssembly`) now supports per-artifact call indirection,
   prelinking and integrity sealing (including `integrityKeyBinding`), which were rejected before. They
   run after the whole-program rename; each sealed JAR verifies itself.

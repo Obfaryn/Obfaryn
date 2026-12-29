@@ -218,6 +218,8 @@ class Obfuscator(
     }
     val warnings = ReflectionScanner.scan(
       context, keep, applicationRoots, config.experimentalReflectionScan).toMutableList()
+    warnings += HotPathLeakScanner.scan(
+      context, applicationRoots, config.stringEncryption, config.numberObfuscation)
     if (virtualizationRequested) warnings += virtualizationWarnings
     val stripAllMetadata = config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP
     warnings += MultiReleaseGuard.check(context.resources, applicationRoots, stripAllMetadata)
