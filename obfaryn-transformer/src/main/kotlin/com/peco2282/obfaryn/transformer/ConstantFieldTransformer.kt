@@ -49,7 +49,7 @@ class ConstantFieldTransformer(
     count = 0
     initializationSkippedClasses = 0
     for (node in context.classes.values) {
-      if (node.version < Opcodes.V1_8 || node.access and (Opcodes.ACC_ANNOTATION or Opcodes.ACC_MODULE) != 0 ||
+      if (node.version and 0xffff < Opcodes.V1_8 || node.access and (Opcodes.ACC_ANNOTATION or Opcodes.ACC_MODULE) != 0 ||
         !(applicationRoots?.any { node.name.startsWith("$it/") }
           ?: context.transformationInputs.isApplicationClass(node.name))) continue
       if (hasInitializationPredecessors(node)) {

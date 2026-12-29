@@ -104,6 +104,8 @@ class CallIndirectionTransformer @JvmOverloads constructor(
             Type.getMethodDescriptor(Type.getReturnType(call.desc),
               Type.getObjectType(receiver), *Type.getArgumentTypes(call.desc))
           }
+          // The size includes one implicit receiver slot that a dynamic call site does not have.
+          if ((Type.getArgumentsAndReturnSizes(descriptor) shr 2) - 1 > MAX_SITE_SLOTS) { skipped++; continue }
           // Unknown external protected methods cannot safely use a statically narrowed receiver.
           if (target == null && call.opcode != Opcodes.INVOKESTATIC && call.owner != owner.name &&
             call.owner != "java/lang/Object" && call.name == "clone") { skipped++; continue }
@@ -171,5 +173,10 @@ class CallIndirectionTransformer @JvmOverloads constructor(
     return encodedOwner.length.toUInt().toString(16).padStart(8, '0') +
       encodedName.length.toUInt().toString(16).padStart(8, '0') +
       encodedOwner + encodedName + encode(descriptor, key)
+  }
+
+  private companion object {
+    /** A method handle and its linkage appendix occupy two of the 255 argument slots of a linked call site. */
+    const val MAX_SITE_SLOTS = 253
   }
 }

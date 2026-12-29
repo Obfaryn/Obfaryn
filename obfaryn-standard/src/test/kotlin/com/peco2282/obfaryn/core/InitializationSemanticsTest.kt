@@ -91,14 +91,30 @@ class InitializationSemanticsTest {
     checkResult(input, "result", "ready", strings = true, numbers = false)
   }
 
-  private fun checkResult(input: Path, method: String, expected: Any, strings: Boolean, numbers: Boolean) {
+  @Test fun superclassCanUseHoistedFloatingPointLiteralsBeforeSubclassInitializer() {
+    val input = JavaJarFixture.compile(dir, mapOf(
+      "app/Base" to "package app; public class Base { public static double observed = Child.scale(3) + Child.half(); }",
+      "app/Middle" to "package app; public class Middle extends Base { }",
+      "app/Child" to """
+        package app; public class Child extends Middle {
+          public static double scale(int x) { return x * 2.7182; }
+          public static float half() { return 7.25f; }
+          public static double result() { return observed; }
+        }
+      """.trimIndent(),
+    ))
+    checkResult(input, "result", 3 * 2.7182 + 7.25f, strings = false, numbers = true, hoist = true)
+  }
+
+  private fun checkResult(input: Path, method: String, expected: Any, strings: Boolean, numbers: Boolean,
+    hoist: Boolean = false) {
     fun run(jar: Path): Any? = URLClassLoader(arrayOf(jar.toUri().toURL()), null).use {
       it.loadClass("app.Child").getMethod(method).invoke(null)
     }
     assertEquals(expected, run(input), "untransformed oracle")
     val output = dir.resolve("output.jar")
     Obfuscator(ObfuscationConfig(applicationPackages = listOf("app"), seed = 42,
-      stringEncryption = strings, numberObfuscation = numbers,
+      stringEncryption = strings, numberObfuscation = numbers, floatingPointConstantFields = hoist,
       renameClasses = false, renameMethods = false, renameFields = false,
       verifyOutput = true)).obfuscate(input, output)
     assertEquals(expected, run(output), "transformed behavior")

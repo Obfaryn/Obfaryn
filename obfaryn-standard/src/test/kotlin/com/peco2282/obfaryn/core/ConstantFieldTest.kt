@@ -1,10 +1,15 @@
 package com.peco2282.obfaryn.core
 
+import com.peco2282.obfaryn.api.transformer.TransformationInputs
+import com.peco2282.obfaryn.core.context.ObfuscationContext
+import com.peco2282.obfaryn.transformer.ConstantFieldTransformer
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.objectweb.asm.ClassReader
+import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
+import org.objectweb.asm.tree.FieldNode
 import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.Path
@@ -81,5 +86,23 @@ class ConstantFieldTest {
       assertEquals(-3.5f, value("FLOAT", "F"))
       assertEquals(0.7, value("DOUBLE", "D"))
     }
+  }
+
+  @Test fun previewClassFilesAreConvertedToo() {
+    // The minor version of a preview class is 0xFFFF, which makes the combined version word negative.
+    val node = ClassNode().apply {
+      version = Opcodes.V21 or Opcodes.V_PREVIEW
+      access = Opcodes.ACC_PUBLIC or Opcodes.ACC_SUPER
+      name = "sample/Preview"
+      superName = "java/lang/Object"
+      fields.add(FieldNode(Opcodes.ACC_STATIC or Opcodes.ACC_FINAL, "TEXT", "Ljava/lang/String;", null, "secret"))
+    }
+    val context = ObfuscationContext(linkedMapOf(node.name to node), linkedMapOf())
+    context.transformationInputs = object : TransformationInputs {
+      override fun isApplicationClass(internalName: String) = true
+    }
+    ConstantFieldTransformer(strings = true, numbers = true).transform(context)
+    assertNull(node.fields.single().value)
+    assertTrue(node.methods.any { it.name == "<clinit>" })
   }
 }

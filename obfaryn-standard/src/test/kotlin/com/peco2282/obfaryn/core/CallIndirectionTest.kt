@@ -1,5 +1,6 @@
 package com.peco2282.obfaryn.core
 
+import com.peco2282.obfaryn.core.fixtures.DifferentialRun
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -180,5 +181,26 @@ class CallIndirectionTest {
     assertThrows(IllegalArgumentException::class.java) {
       Obfuscator(ObfuscationConfig(callIndirection = true)).obfuscate(input(), dir.resolve("bad.jar"))
     }
+  }
+
+  @Test fun callsAtTheParameterSlotLimitStillLink() {
+    // A method takes up to 255 argument slots, receiver included; a dynamic call site takes fewer.
+    fun parameters(count: Int) = (0 until count).joinToString { "int p$it" }
+    fun arguments(count: Int) = (0 until count).joinToString()
+    val statics = 251..255
+    val instances = 250..254
+    val sources = mapOf("app/Main" to buildString {
+      append("package app; public class Main {")
+      statics.forEach { append("static int s$it(${parameters(it)}) { return p${it - 1}; }") }
+      instances.forEach { append("int i$it(${parameters(it)}) { return p${it - 1}; }") }
+      append("static long wide(${(0 until 127).joinToString { "long p$it" }}, int last) { return p126 + last; }")
+      append("public static String run() { Main m = new Main(); return \"\"")
+      statics.forEach { append(" + s$it(${arguments(it)}) + '/'") }
+      instances.forEach { append(" + m.i$it(${arguments(it)}) + '/'") }
+      append(" + wide(${(0 until 127).joinToString { "${it}L" }}, 5); } }")
+    })
+    assertEquals("250/251/252/253/254/249/250/251/252/253/131", DifferentialRun.java(dir, ObfuscationConfig(
+      applicationPackages = listOf("app"), seed = 42, keep = listOf("app.Main"), callIndirection = true,
+      stringEncryption = false, numberObfuscation = false, verifyOutput = true), sources))
   }
 }

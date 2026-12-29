@@ -45,6 +45,9 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
    * state at one field read while still removing the plaintext literal from its body; the per-value
    * obfuscation runs once at class initialization rather than on every call.
    *
+   * A class with an in-archive ancestor that has its own initializer keeps the inline expression: that
+   * initializer can call into this class before the fields are assigned.
+   *
    * Applies to `float`/`double` only (inline `int`/`long` arithmetic is already cheap) and only when
    * [constantStore] is null, so external-storage mode takes precedence for a value it would store.
    * Null/false (the default) is byte-identical to the inline path. Set once before [transform].
@@ -64,6 +67,7 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
     // names so a synthesized name never collides with an existing or earlier-synthesized one.
     val fieldsByOwner = HashMap<String, MutableMap<Pair<String, Long>, String>>()
     val usedNames = HashMap<String, MutableSet<String>>()
+    val earlyExecution = HashMap<String, Boolean>()
     context.forEachTransformableMethod(BodyFeature.NUMBERS) { node, method ->
       for (insn in InstructionEditor.snapshot(method)) {
         val value: Number = when (insn) {
@@ -88,7 +92,8 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
         // Field-hoist mode for float/double (not in <clinit>, which is already cold and is where the
         // hoisted assignment itself lands). Replace the site with GETSTATIC of a per-class field.
         if (store == null && floatingPointFields && (value is Float || value is Double) &&
-          method.name != "<clinit>" && canHoldFields(node)) {
+          method.name != "<clinit>" && canHoldFields(node) &&
+          !earlyExecution.getOrPut(node.name) { ancestorInitializerRuns(context, node) }) {
           val descriptor = if (value is Float) "F" else "D"
           val key = descriptor to rawBits(value)
           val name = fieldsByOwner.getOrPut(node.name) { HashMap() }.getOrPut(key) {
@@ -145,6 +150,19 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
       }
       InstructionEditor.prepend(clinit, initializers)
     }
+  }
+
+  /** Whether an in-archive ancestor of [node] has an initializer that runs before the one of [node]. */
+  private fun ancestorInitializerRuns(context: ObfuscationContext, node: ClassNode): Boolean {
+    val pending = ArrayDeque(listOfNotNull(node.superName) + node.interfaces)
+    val seen = HashSet<String>()
+    while (pending.isNotEmpty()) {
+      val ancestor = pending.removeFirst().takeIf(seen::add)?.let(context::findClass) ?: continue
+      if (ancestor.methods.any { it.name == "<clinit>" }) return true
+      ancestor.superName?.let(pending::add)
+      pending += ancestor.interfaces
+    }
+    return false
   }
 
   private fun canHoldFields(node: ClassNode): Boolean =

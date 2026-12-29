@@ -11,7 +11,6 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.*
 import org.objectweb.asm.tree.analysis.Analyzer
-import org.objectweb.asm.tree.analysis.SourceInterpreter
 import java.util.Collections
 import java.util.Random
 import java.util.WeakHashMap
@@ -53,7 +52,7 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
         val light = mode == ControlFlowMode.LIGHT ||
           mode == ControlFlowMode.INHERIT && lightweight
         normalizeDegenerateSwitches(method)
-        if (!light) flatten(owner.name, method)
+        if (!light) flatten(context, owner, method)
         if (method !in flattened) rearrange(method)
       }
     }
@@ -164,7 +163,7 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
   }
 
   @Suppress("UnnecessaryVariable")
-  private fun flatten(owner: String, method: MethodNode) {
+  private fun flatten(context: ObfuscationContext, owner: ClassNode, method: MethodNode) {
     if (method in flattened) return
     if (method.name.startsWith('<') || method.instructions.size() < 2 || method.instructions.size() > 10000 ||
       method.tryCatchBlocks.isNotEmpty() || method.access and (Opcodes.ACC_ABSTRACT or Opcodes.ACC_NATIVE) != 0) return
@@ -233,7 +232,7 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
     val savedMaxStack = method.maxStack
     val savedMaxLocals = method.maxLocals
     val frames = try {
-      Analyzer(SourceInterpreter()).analyzeAndComputeMaxs(owner, method)
+      Analyzer(ReferenceTypeInterpreter()).analyzeAndComputeMaxs(owner.name, method)
     } catch (_: Exception) {
       method.maxStack = savedMaxStack
       method.maxLocals = savedMaxLocals
@@ -248,6 +247,7 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
         val frame = frames[method.instructions.indexOf(instruction)]
         frame == null || frame.stackSize != 0
       }) return
+    val localRepairs = DispatchedLocals.repairs(context, owner, method, frames) ?: return
     val blocks = starts.mapIndexed { index, start ->
       original.subList(start, starts.getOrElse(index + 1) { original.size })
     }
@@ -292,6 +292,12 @@ class ControlFlowTransformer(private val random: Random, private val lightweight
     // The dispatcher establishes this state for the entire block. Bind payloads to it rather
     // than adding another expression whose operands are all constants.
     fun InsnList.emit(node: AbstractInsnNode, block: Int) {
+      val repair = localRepairs[node]
+      if (repair != null) {
+        if (repair.opcode == Opcodes.CHECKCAST) add(node)
+        add(repair)
+        return
+      }
       val value: Number? = when (node) {
         is LdcInsnNode -> node.cst as? Number
         is IntInsnNode -> if (node.opcode in Opcodes.BIPUSH..Opcodes.SIPUSH) node.operand else null
