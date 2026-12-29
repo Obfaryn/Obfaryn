@@ -146,7 +146,7 @@ internal object JvmToVirtualCompiler {
         else -> null
       }
       if (target != null) {
-        if (owner.access and Opcodes.ACC_INTERFACE != 0 && owner.version < Opcodes.V1_8)
+        if (owner.access and Opcodes.ACC_INTERFACE != 0 && owner.version and 0xffff < Opcodes.V1_8)
           unsupported("interface bridges require Java 8 or later")
         val entry = bridges.register(owner, target)
         signatures[entry.id] = entry.signature

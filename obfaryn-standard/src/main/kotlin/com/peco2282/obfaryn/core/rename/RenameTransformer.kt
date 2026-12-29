@@ -17,6 +17,8 @@ import com.peco2282.obfaryn.core.annotation.ObfuscationAnnotationPolicy
 import com.peco2282.obfaryn.core.mapping.MappingDigest
 import com.peco2282.obfaryn.core.keep.KeepRules
 import com.peco2282.obfaryn.core.jar.ClassHierarchyResolver
+import org.objectweb.asm.ConstantDynamic
+import org.objectweb.asm.Handle
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.commons.ClassRemapper
@@ -212,12 +214,13 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
     // A new private or static declaration must not intercept that inherited signature.
     val inheritedSignatures = families.inheritedReferences.entries.groupBy { it.key.owner }
       .mapValues { (_, entries) -> entries.mapTo(hashSetOf()) { it.value to it.key.desc } }
+    val inheritedMembers = InheritedMembers(nodes)
 
     for (node in nodes) {
       val methodNames = node.methods.map { it.name }.toMutableSet()
       methodNames += node.methods.mapNotNull { methodMapping[MemberKey(node.name, it.name, it.desc)] }
       methodNames += node.methods.map { it.name.removeSuffix("\$default") }
-      val inherited = inheritedSignatures[node.name].orEmpty()
+      val inherited = inheritedSignatures[node.name].orEmpty() + inheritedMembers.methodSignatures(node.name)
       val methodGenerator = SequentialNameGenerator()
       for (method in node.methods) {
         val virtual = method.access and (Opcodes.ACC_PRIVATE or Opcodes.ACC_STATIC) == 0
@@ -232,12 +235,14 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
           protectedMembers(node) || objectMethod(method.name, method.desc)) continue
         if (node.name !in classMapping && method.access and (Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC) == (Opcodes.ACC_PUBLIC or Opcodes.ACC_STATIC)) continue
         if (method.name == "main" && method.desc == "([Ljava/lang/String;)V") continue
+        if (SerializationHooks.isHook(method)) continue
         var candidate: String
         do { candidate = methodGenerator.next() } while (candidate in methodNames || (candidate to method.desc) in inherited)
         methodMapping[MemberKey(node.name, method.name, method.desc)] = candidate
         methodNames += candidate
       }
       val fieldNames = node.fields.map { it.name }.toMutableSet()
+      val inheritedFields = inheritedMembers.fieldNames(node.name)
       val fieldGenerator = SequentialNameGenerator()
       for (field in node.fields) {
         if (!config.renameFields || keep.field(node.name, field.name) || names.keepsFieldName(node, field) || ObfuscationAnnotationPolicy.keepName(field) || protectedFieldOwner(node, serializableOwners) ||
@@ -248,7 +253,7 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
             !safeStaticConstantField(node.name, field.access, field.desc) &&
             !safeCompanionField(field.name, field.access, field.desc))) continue
         var candidate: String
-        do { candidate = fieldGenerator.next() } while (candidate in fieldNames)
+        do { candidate = fieldGenerator.next() } while (candidate in fieldNames || candidate in inheritedFields)
         fieldMapping[MemberKey(node.name, field.name, field.desc)] = candidate
         fieldNames += candidate
       }
@@ -268,11 +273,30 @@ class RenameTransformer(private val config: ObfuscationConfig, private val keep:
       override fun mapMethodName(owner: String, name: String, descriptor: String): String =
         methodMapping[MemberKey(owner, name, descriptor)] ?: families.inheritedReferences[MemberKey(owner, name, descriptor)] ?: name
 
+      // ASM asks this for the name of an invokedynamic site and of a dynamic constant alike; the latter
+      // has a field descriptor and no functional interface whose method it could name.
       override fun mapInvokeDynamicMethodName(name: String, descriptor: String): String {
+        if (!descriptor.startsWith("(")) return name
         val result = Type.getReturnType(descriptor)
         return if (result.sort == Type.OBJECT) families.dynamicName(result.internalName, name) ?: name else name
       }
       override fun mapFieldName(owner: String, name: String, descriptor: String): String = fieldMapping[MemberKey(owner, name, descriptor)] ?: name
+
+      // javac describes an enum label of a pattern switch as `EnumDesc.of(ClassDesc.of("app.Color"), "RED")`,
+      // a dynamic constant that names the class in a string the class mapping would not reach.
+      override fun mapValue(value: Any?): Any? {
+        val mapped = super.mapValue(value)
+        if (mapped !is ConstantDynamic || mapped.bootstrapMethodArgumentCount != 2) return mapped
+        val factory = mapped.getBootstrapMethodArgument(0) as? Handle ?: return mapped
+        val text = mapped.getBootstrapMethodArgument(1) as? String ?: return mapped
+        if (factory.owner != "java/lang/constant/ClassDesc") return mapped
+        val renamed = when (factory.name) {
+          "of" -> map(text.replace('.', '/')).replace('/', '.')
+          "ofDescriptor" -> mapDesc(text)
+          else -> return mapped
+        }
+        return ConstantDynamic(mapped.name, mapped.descriptor, mapped.bootstrapMethod, factory, renamed)
+      }
     }
     for (node in nodes) {
       val mapped = ClassNode()

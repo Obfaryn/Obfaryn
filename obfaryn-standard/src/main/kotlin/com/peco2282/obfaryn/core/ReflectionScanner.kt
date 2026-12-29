@@ -1,10 +1,13 @@
 package com.peco2282.obfaryn.core
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.api.PlatformContext
 import com.peco2282.obfaryn.core.keep.KeepRules
+import org.objectweb.asm.Handle
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
 import org.objectweb.asm.tree.AbstractInsnNode
+import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.FieldInsnNode
 import org.objectweb.asm.tree.InvokeDynamicInsnNode
 import org.objectweb.asm.tree.MethodNode
@@ -14,6 +17,7 @@ import org.objectweb.asm.tree.analysis.SourceInterpreter
 import org.objectweb.asm.tree.analysis.SourceValue
 import org.objectweb.asm.tree.LdcInsnNode
 import org.objectweb.asm.tree.MethodInsnNode
+import java.lang.invoke.LambdaMetafactory
 
 /** Protects names used by straightforward constant-string reflection calls. */
 internal object ReflectionScanner {
@@ -25,6 +29,11 @@ internal object ReflectionScanner {
     "findGetter", "findSetter", "findStaticGetter", "findStaticSetter", "findVarHandle", "findStaticVarHandle")
   /** A dotted/internal class name with no dynamic parts. */
   private val CONSTANT_CLASS_NAME = Regex("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)*")
+
+  /** `Class.forName`'s spelling of an array of a reference type, e.g. `[Lcom.app.Item;`. */
+  private val ARRAY_CLASS_NAME = Regex("\\[+L([^;]+);")
+  private val FIELD_UPDATERS = setOf("Integer", "Long", "Reference")
+    .mapTo(hashSetOf()) { "java/util/concurrent/atomic/Atomic${it}FieldUpdater" }
 
   /**
    * Scans for reflection whose names must be protected.
@@ -44,6 +53,9 @@ internal object ReflectionScanner {
     experimentalDynamicScan: Boolean = false,
   ): List<String> {
     val warnings = linkedSetOf<String>()
+    // In a cross-artifact assembly the target may live in a sibling; its members need the same protection.
+    val siblings = (context as? PlatformContext)?.wholeProgramView?.classes.orEmpty()
+    fun classNode(name: String): ClassNode? = context.classes[name] ?: siblings[name]
     for (node in context.classes.values) for (method in node.methods) {
       val frames by lazy {
         runCatching { Analyzer(object : SourceInterpreter(ASM9) {
@@ -51,13 +63,15 @@ internal object ReflectionScanner {
         }).analyze(node.name, method) }.getOrNull()
       }
       for ((index, insn) in method.instructions.withIndex()) {
+        if (insn is InvokeDynamicInsnNode) protectSerializableLambda(insn, keep)
         if (insn !is MethodInsnNode) continue
         // getDeclaredMethod(name, parameterTypes) puts an array construction between
         // the name literal and the call. Scan a bounded straight-line window.
         val location = "${node.name}.${method.name}${method.desc}"
         when {
           (insn.owner == "java/lang/Class" && insn.name == "forName" && insn.desc.startsWith("(Ljava/lang/String;")) ||
-            (insn.owner == "java/lang/ClassLoader" && insn.name == "loadClass" && insn.desc.startsWith("(Ljava/lang/String;")) -> {
+            (insn.owner == "java/lang/ClassLoader" && insn.name == "loadClass" && insn.desc.startsWith("(Ljava/lang/String;")) ||
+            (insn.owner == "java/lang/invoke/MethodHandles\$Lookup" && insn.name == "findClass") -> {
             // Resolve the class-name argument by dataflow: the first parameter sits at
             // stackSize - argCount. Keep it only when a single string literal actually reaches the
             // argument. A nearest-constant window could pick an unrelated literal (keeping the wrong
@@ -65,7 +79,8 @@ internal object ReflectionScanner {
             val frame = frames?.get(index)
             val argCount = Type.getArgumentTypes(insn.desc).size
             val nameSource = frame?.takeIf { it.stackSize >= argCount }?.getStack(frame.stackSize - argCount)
-            val value = (nameSource?.insns?.singleOrNull() as? LdcInsnNode)?.cst as? String
+            val value = ((nameSource?.insns?.singleOrNull() as? LdcInsnNode)?.cst as? String)
+              ?.let { ARRAY_CLASS_NAME.matchEntire(it)?.groupValues?.get(1) ?: it }
             if (value != null && value.matches(CONSTANT_CLASS_NAME)) {
               keep.keepClass(value)
               warnings += "Possible reflective class reference: $value at $location (class kept)"
@@ -106,7 +121,7 @@ internal object ReflectionScanner {
             val visited = mutableSetOf<String>()
             fun protect(owner: String) {
               if (!visited.add(owner)) return
-              val target = context.classes[owner] ?: return
+              val target = classNode(owner) ?: return
               if (insn.name in setOf("getMethod", "getDeclaredMethod")) {
                 target.methods.filter { it.name == memberName }.forEach { keep.keepMethod(owner, it.name, it.desc) }
               } else {
@@ -140,7 +155,7 @@ internal object ReflectionScanner {
             val visited = mutableSetOf<String>()
             fun protect(candidate: String) {
               if (!visited.add(candidate)) return
-              val target = context.classes[candidate] ?: return
+              val target = classNode(candidate) ?: return
               if (insn.name in LOOKUP_FIELD_FINDERS) {
                 target.fields.filter { it.name == memberName }.forEach { keep.keepField(candidate, it.name) }
               } else {
@@ -159,10 +174,59 @@ internal object ReflectionScanner {
             protect(owner)
             warnings += "MethodHandles.Lookup target: $owner:$memberName at $location (owner-scoped keep)"
           }
+          insn.owner in FIELD_UPDATERS && insn.name == "newUpdater" -> {
+            // newUpdater(Class owner, [Class fieldType,] String field): the field must be declared by owner itself.
+            val frame = frames?.get(index)
+            val argumentCount = Type.getArgumentTypes(insn.desc).size
+            fun literal(argument: Int) = (frame?.takeIf { it.stackSize >= argumentCount }
+              ?.getStack(frame.stackSize - argumentCount + argument)?.insns?.singleOrNull() as? LdcInsnNode)?.cst
+            val owner = (literal(0) as? Type)?.takeIf { it.sort == Type.OBJECT }?.internalName
+            val fieldName = literal(argumentCount - 1) as? String
+            if (owner == null || fieldName == null) {
+              warnings += "Unresolved atomic field updater target at $location; use an explicit owner/member keep rule"
+              continue
+            }
+            keep.keepField(owner, fieldName)
+            warnings += "Atomic field updater target: $owner:$fieldName at $location (owner-scoped keep)"
+          }
+          insn.owner == "java/util/ResourceBundle" && insn.name == "getBundle" -> {
+            // A base name can denote bundle classes: Name, Name_ja, Name_ja_JP...
+            val frame = frames?.get(index)
+            val argumentCount = Type.getArgumentTypes(insn.desc).size
+            val baseName = ((frame?.takeIf { it.stackSize >= argumentCount }
+              ?.getStack(frame.stackSize - argumentCount)?.insns?.singleOrNull() as? LdcInsnNode)?.cst as? String)
+              ?.replace('.', '/') ?: continue
+            val bundles = (context.classes.keys + siblings.keys).filter { it == baseName || it.startsWith("${baseName}_") }
+            if (bundles.isEmpty()) continue
+            bundles.forEach(keep::keepClassNameOnly)
+            warnings += "Resource bundle classes: ${bundles.sorted()} at $location (class names kept)"
+          }
         }
       }
     }
     return warnings.toList()
+  }
+
+  /**
+   * Keeps what a serializable lambda is found again by. The compiler's `$deserializeLambda$` compares
+   * the implementation method, the functional interface and every type in their signatures with string
+   * literals (switching on their hash codes), so none of those names can be remapped.
+   */
+  private fun protectSerializableLambda(site: InvokeDynamicInsnNode, keep: KeepRules) {
+    if (site.bsm.owner != "java/lang/invoke/LambdaMetafactory" || site.bsm.name != "altMetafactory") return
+    val flags = site.bsmArgs.getOrNull(3) as? Int ?: return
+    if (flags and LambdaMetafactory.FLAG_SERIALIZABLE == 0) return
+    val interfaceMethod = site.bsmArgs[0] as? Type ?: return
+    val implementation = site.bsmArgs[1] as? Handle ?: return
+    val functionalInterface = Type.getReturnType(site.desc)
+    keep.keepMethod(functionalInterface.internalName, site.name, interfaceMethod.descriptor)
+    keep.keepMethod(implementation.owner, implementation.name, implementation.desc)
+    val signatures = listOf(interfaceMethod.descriptor) +
+      implementation.desc.takeIf { it.startsWith("(") }.let(::listOfNotNull)
+    val types = signatures.flatMap { Type.getArgumentTypes(it).toList() + Type.getReturnType(it) } +
+      functionalInterface + Type.getObjectType(implementation.owner)
+    types.map { if (it.sort == Type.ARRAY) it.elementType else it }.filter { it.sort == Type.OBJECT }
+      .forEach { keep.keepClassNameOnly(it.internalName) }
   }
 
   /**

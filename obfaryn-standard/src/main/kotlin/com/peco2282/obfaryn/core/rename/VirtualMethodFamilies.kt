@@ -140,8 +140,7 @@ internal class VirtualMethodFamilies(
       // Enum identity is tied to its class/constant names, not to unrelated virtual getters.
       // Keeping every enum method would also freeze its internal interface's entire family.
       node.access and (Opcodes.ACC_ANNOTATION or Opcodes.ACC_RECORD) != 0 ||
-      (node.interfaces.any { it == "java/io/Serializable" || it == "java/io/Externalizable" } &&
-        method.name in setOf("readResolve", "writeReplace")) ||
+      SerializationHooks.isHook(method) ||
       (keep.publicMembers(node.name) && method.access and (Opcodes.ACC_PUBLIC or Opcodes.ACC_PROTECTED) != 0) ||
       objectMethod(method.name, method.desc)
 
