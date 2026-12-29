@@ -24,6 +24,9 @@ import org.objectweb.asm.tree.MethodNode
  * the hot path. It fires only for a literal kind whose global pass is actually enabled (there is no
  * leak to warn about when string or number obfuscation is off for the whole run).
  */
+/** One `@HotPath` class's plaintext-constant leak: the [owner]'s internal name and the warning [message]. */
+internal data class HotPathLeak(val owner: String, val message: String)
+
 internal object HotPathLeakScanner {
   /** Shorter strings (keys, single words) are rarely worth flagging; longer ones usually are. */
   private const val MIN_STRING_LENGTH = 4
@@ -36,9 +39,9 @@ internal object HotPathLeakScanner {
     applicationRoots: List<String>,
     strings: Boolean,
     numbers: Boolean,
-  ): List<String> {
+  ): List<HotPathLeak> {
     if (!strings && !numbers) return emptyList()
-    val warnings = mutableListOf<String>()
+    val leaks = mutableListOf<HotPathLeak>()
     for (node in context.classes.values) {
       if (applicationRoots.isNotEmpty() && applicationRoots.none { node.name.startsWith("$it/") }) continue
       val classHotPath = ObfuscationAnnotationPolicy.has(node, ObfuscationAnnotationPolicy.HOT_PATH)
@@ -93,9 +96,9 @@ internal object HotPathLeakScanner {
       }
 
       if (stringCount == 0 && numberCount == 0) continue
-      warnings += format(node.name, stringCount, numberCount, stringSample, numberSample)
+      leaks += HotPathLeak(node.name, format(node.name, stringCount, numberCount, stringSample, numberSample))
     }
-    return warnings
+    return leaks
   }
 
   /** Whether [method]'s body obfuscation is suppressed specifically by `@HotPath` (not NoObfuscation/RenameOnly). */

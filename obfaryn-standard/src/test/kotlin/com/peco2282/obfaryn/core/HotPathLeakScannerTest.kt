@@ -56,7 +56,7 @@ class HotPathLeakScannerTest {
       stringMethod("domain"), numberMethod("mix"))
     val warnings = scan(node)
     assertEquals(1, warnings.size)
-    val w = warnings.single()
+    val w = warnings.single().message
     assertTrue(w.contains("@HotPath"), w)
     assertTrue(w.contains("sample.Hot"), w)
     assertTrue(w.contains("string literal"), w)
@@ -69,7 +69,7 @@ class HotPathLeakScannerTest {
     // Only the @HotPath method's string leaks; the cold method's number would be obfuscated normally.
     val warnings = scan(node)
     assertEquals(1, warnings.size)
-    assertTrue(warnings.single().contains("string literal"))
+    assertTrue(warnings.single().message.contains("string literal"))
   }
 
   @Test fun `no HotPath means no warning even with high-value literals`() {

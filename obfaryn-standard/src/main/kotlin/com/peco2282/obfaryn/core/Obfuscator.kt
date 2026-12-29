@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.core
 
 import com.peco2282.obfaryn.api.assembly.*
+import com.peco2282.obfaryn.api.transformer.HotPathConstantHardener
 import com.peco2282.obfaryn.api.transformer.MappingFormat
 import com.peco2282.obfaryn.api.transformer.StandardPassIds
 import com.peco2282.obfaryn.api.transformer.MappingSource
@@ -218,7 +219,10 @@ class Obfuscator(
     }
     val warnings = ReflectionScanner.scan(
       context, keep, applicationRoots, config.experimentalReflectionScan).toMutableList()
-    warnings += HotPathLeakScanner.scan(
+    // Computed now (annotations present, original names) but only emitted after the pipeline runs, so
+    // a pass that hardens @HotPath constants (via HotPathConstantHardener) can suppress the leaks it
+    // covered; what remains reflects what actually ships.
+    val hotPathLeaks = HotPathLeakScanner.scan(
       context, applicationRoots, config.stringEncryption, config.numberObfuscation)
     if (virtualizationRequested) warnings += virtualizationWarnings
     val stripAllMetadata = config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP
@@ -299,6 +303,12 @@ class Obfuscator(
     if (reportPath != null && virtualizationSkips.isNotEmpty())
       virtualizationAnalysis.copy(skipped = virtualizationSkips).write(reportPath)
     warnings += transformerReports.flatMap { it.warnings }
+    // Emit the @HotPath constant-leak warnings for only the classes no pass hardened. A
+    // HotPathConstantHardener (e.g. an extension's constant-hoist pass) declares the owners it fully
+    // covered; the host never names or depends on any such pass, only this neutral capability.
+    val hotPathHardened = orderedPipeline.filterIsInstance<HotPathConstantHardener>()
+      .flatMapTo(HashSet()) { it.hardenedHotPathOwners }
+    warnings += hotPathLeaks.filterNot { it.owner in hotPathHardened }.map { it.message }
     // A renamed application class whose original name survives in a retained config/descriptor
     // resource is a dangling reference the keep machinery above does not cover; warn so the author
     // can add a keep rule. Scoped to application classes that actually changed name.

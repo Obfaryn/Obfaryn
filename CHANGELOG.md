@@ -18,7 +18,10 @@ changes made after the latest such tag.
   high-value string literals or non-trivial numeric constants: because `@HotPath` suppresses all body
   obfuscation, those secrets ship in plaintext. The warning reports the class and the counts so the
   author can move the secret off the hot path or narrow `@HotPath`. It changes no bytecode and fires
-  only for a literal kind whose global pass is enabled.
+  only for a literal kind whose global pass is enabled. The warning is now computed against what
+  actually ships: a transformer that implements the new `HotPathConstantHardener` SPI declares which
+  classes it hardened (for example by hoisting the constants), and the diagnostic omits those, so a
+  pass that removes the plaintext also silences the (now-false) warning.
 - Cross-artifact assembly (`assemble`, `obfarynAssembly`) now supports per-artifact call indirection,
   prelinking and integrity sealing (including `integrityKeyBinding`), which were rejected before. They
   run after the whole-program rename; each sealed JAR verifies itself.
