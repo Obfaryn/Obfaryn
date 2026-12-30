@@ -37,6 +37,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 GROUP_PATH = "com/peco2282/obfaryn"
 CENTRAL = "https://repo1.maven.org/maven2"
+# Some release repositories sit behind a WAF (e.g. Cloudflare) that returns 403 for the
+# default "Python-urllib/x.y" User-Agent, so the baseline read would fail on the UA string
+# alone rather than on the artifact. Send a plain descriptive UA so the fetch is not blocked.
+USER_AGENT = "obfaryn-abi-diff"
 # Baseline download order. The self-hosted release repositories are tried FIRST, with Central as the
 # final fallback. Maven Central (repo1) rate-limits shared CI runner IPs and routinely returns HTTP
 # 429 for the baseline read, failing this gate on an unrelated infrastructure hiccup rather than a
@@ -135,7 +139,8 @@ def fetch(url: str, *, timeout: int = 60, attempts: int = 5) -> bytes:
     delay = 2.0
     for attempt in range(1, attempts + 1):
         try:
-            with urllib.request.urlopen(url, timeout=timeout) as response:
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request, timeout=timeout) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
             retryable = error.code == 429 or 500 <= error.code < 600
