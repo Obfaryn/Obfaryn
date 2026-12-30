@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.16.0]
+
 ### Added
 
 - A build-time diagnostic now warns when number obfuscation leaves high-value numeric constants
