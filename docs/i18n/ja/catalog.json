@@ -2798,7 +2798,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">@HotPath</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-0": {
@@ -2808,7 +2807,6 @@
         "<a href=\"../-transformer/index.html\">Transformer</a>",
         "<code class=\"lang-kotlin\">@HotPath</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-1": {
@@ -2818,7 +2816,6 @@
         "<code class=\"lang-kotlin\">@HotPath</code>",
         "<code class=\"lang-kotlin\">private static final</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-2": {
@@ -2828,14 +2825,12 @@
         "<a href=\"../-transformer/transform.html\">Transformer.transform</a>",
         "<code class=\"lang-kotlin\">com/acme/Foo</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-3": {
       "source": "This is a diagnostic-suppression hook only. Implementing it makes no claim about protection strength and the host reads it solely to keep the warning honest; it never changes transformation.",
       "sourceHash": "e62408dc43af547be4c594beec2d7d3ffd95009166c0b1bfc990a9d98c85653e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-4": {
@@ -2844,7 +2839,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">@HotPath</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/accumulator-at.html#paragraph-0": {
@@ -3478,7 +3472,6 @@
       "source": "Whether the expressions this strategy generates resist <strong>constant folding</strong> — that is, whether a value-propagating decompiler is prevented from recovering the original constant by statically evaluating the expression.",
       "sourceHash": "08dbdcf0ab270bcc8225e6ce1595e960d8ad09593b15999491979be0345fdc09",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-number-obfuscation-strategy/fold-resistant.html#paragraph-1": {
@@ -3489,14 +3482,12 @@
         "<code class=\"lang-kotlin\">Integer.rotateLeft(encoded, distance)</code>",
         "<code class=\"lang-kotlin\">true</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-number-obfuscation-strategy/fold-resistant.html#paragraph-2": {
       "source": "This is advisory metadata only. The host reads it to decide whether to warn that high-value numeric constants (salts, keys) can be recovered from the output by folding; it never changes how a constant is transformed, and a wrong value only makes that one diagnostic over- or under-fire.",
       "sourceHash": "3f15fbe883629a8a7832bd1589dc9825bf63a5993e975841ea15405db00b3332",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-number-obfuscation-strategy/generate-double.html#paragraph-0": {
@@ -3644,7 +3635,6 @@
       "protectedNodes": [
         "<a href=\"generate-long.html\">value</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-pipeline-configurer/-companion/index.html#paragraph-0": {
@@ -3942,14 +3932,12 @@
       "source": "Debug-info, Kotlin-metadata, generic-signature and parameter-name stripping.",
       "sourceHash": "70f3307482789735cf076b89ce51e39e697abc64908a527827d9fd1fdd4b5e96",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-n-u-l-l_-c-h-e-c-k_-m-e-s-s-a-g-e-s.html#paragraph-0": {
       "source": "Stripping of parameter/property names from Kotlin null-check messages.",
       "sourceHash": "e044fdb98d1ca45eabd4536bf06a617d5f23b5c2eec140fb4bb60bb59096623e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-n-u-m-b-e-r_-o-b-f-u-s-c-a-t-i-o-n.html#paragraph-0": {
@@ -3981,7 +3969,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">serialVersionUID</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/-s-t-r-i-n-g_-e-n-c-r-y-p-t-i-o-n.html#paragraph-0": {
@@ -4070,21 +4057,18 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">serialVersionUID</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-17": {
       "source": "String-literal encryption.",
       "sourceHash": "7e008eeb8f2d55da6a57c0898f86491c8c74ef9d72b0dbc4ff26c67626fd740c",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-18": {
       "source": "Method-body virtualization.",
       "sourceHash": "f75997dd92c6276d7f23958a6552016974463f6061a0d43d0cd418cd89c27661",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-standard-pass-ids/index.html#paragraph-2": {
@@ -4891,7 +4875,6 @@
       "source": "Fold-resistant only if every entry is: any foldable entry can be selected for a given constant.",
       "sourceHash": "7b5d3eafe81759c66290b55a0fd78dfaeb903b4a521063805f53b700371c8b1e",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-weighted-number-obfuscation-strategy/generate-double.html#paragraph-0": {
@@ -5016,7 +4999,6 @@
       "protectedNodes": [
         "<a href=\"../-number-obfuscation-strategy/generate-long.html\">value</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-weighted-number-strategy/index.html#paragraph-0": {
@@ -5175,7 +5157,6 @@
       "source": "Finds an unused method name, conservatively avoiding every existing overload.",
       "sourceHash": "7c943d965be90f231a0a2b269720b5f6474e55b8ae744de307e61968cfe24fd9",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/index.html#paragraph-3": {
@@ -11075,7 +11056,6 @@
         "<a href=\"restore.html\">artifactId</a>",
         "<code class=\"lang-kotlin\">module-info</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-artifact-splitter/write.html#paragraph-0": {
@@ -11452,7 +11432,6 @@
       "protectedNodes": [
         "<a href=\"-class-hierarchy-resolver.html\">siblingClasses</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/-jar-reader/index.html#paragraph-0": {
@@ -11566,7 +11545,6 @@
       "protectedNodes": [
         "<a href=\"manifest-first.html\">entries</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/jar-directory-names.html#paragraph-0": {
@@ -11583,7 +11561,6 @@
       "protectedNodes": [
         "<a href=\"manifest-first.html\">entries</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/manifest-first.html#paragraph-1": {
@@ -11593,7 +11570,6 @@
         "<code class=\"lang-kotlin\">JarInputStream</code>",
         "<code class=\"lang-kotlin\">Main-Class</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.keep/-keep-name-preservation/index.html#paragraph-0": {
@@ -11955,7 +11931,6 @@
         "<a href=\"baseline.html\">context</a>",
         "<a href=\"execute.html\">execute</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core/-pipeline-executor/index.html#paragraph-0": {
@@ -11971,7 +11946,6 @@
         "<a href=\"baseline.html\">context</a>",
         "<a href=\"execute.html\">execute</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core/-transformation-engine/index.html#paragraph-0": {
@@ -16468,7 +16442,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">serialVersionUID</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-serial-version-transformer/index.html#paragraph-1": {
@@ -16477,7 +16450,6 @@
       "protectedNodes": [
         "<a href=\"-serial-version-transformer.html\">original</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.transformer/-virtualization-analysis-report/index.html#paragraph-0": {
@@ -16947,7 +16919,6 @@
       "source": "Replaces eligible selected methods with wrappers that execute encoded virtual programs.",
       "sourceHash": "700ed85c13e2bf1ae9230704a31dda3256f06b6ec5d3f330aeb6d7e5d22c7060",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core/-chained-keys/index.html#paragraph-0": {
@@ -18236,7 +18207,6 @@
       "source": "the session-wide rename settings (class/method/field renaming, package flattening and target, rename seed, application-package roots) and the external classpath for hierarchy and frame resolution. Sibling artifacts must not appear on this classpath: they are in the union already.",
       "sourceHash": "a20877a5378a7a2bfe5cbbcd47c4372d7b71c79520dd5bc818383995b96b75c4",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.standard/-standard-package-provider/index.html#paragraph-0": {
@@ -19130,7 +19100,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">scrubbed</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-18": {
@@ -19141,7 +19110,6 @@
         "<code class=\"lang-kotlin\">toString()</code>",
         "<a href=\"transform.html\">context</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-2": {
@@ -19335,7 +19303,6 @@
         "<a href=\"constant-store.html\">constantStore</a>",
         "<a href=\"transform.html\">transform</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/index.html#paragraph-0": {
@@ -19371,7 +19338,6 @@
         "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/strategy.html\">strategy</a>",
         "<a href=\"../-default-number-obfuscation-strategy/index.html#-746459192%2FProperties%2F1185547635\">NumberObfuscationStrategy.foldResistant</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/strategy-fold-resistant.html#paragraph-0": {
@@ -19381,7 +19347,6 @@
         "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-number-obfuscation-transformer/strategy.html\">strategy</a>",
         "<a href=\"../-default-number-obfuscation-strategy/index.html#-746459192%2FProperties%2F1185547635\">NumberObfuscationStrategy.foldResistant</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-rolling-string-encryption-codec/index.html#paragraph-0": {
