@@ -12,6 +12,18 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.16.1]
+
+### Fixed
+
+- Release process: the publish workflow's SPI-compatibility gate could not fetch a baseline that
+  is published only to the self-hosted Maven mirrors, because they sit behind a WAF (Cloudflare)
+  that rejects the default `Python-urllib` User-Agent with HTTP 403. `scripts/verify-api-compatibility.py`
+  now sends a plain, descriptive User-Agent so the baseline read reaches the origin. No library or
+  CLI bytecode changes: 1.16.1 republishes the 1.16.0 content (the Part B number-obfuscation
+  constant-folding advisory and the `foldResistant` strategy metadata), whose Maven artifacts were
+  never uploaded because this gate failed to fetch its baseline.
+
 ## [1.16.0]
 
 ### Added
