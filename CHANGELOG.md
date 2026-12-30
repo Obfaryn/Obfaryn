@@ -14,6 +14,17 @@ changes made after the latest such tag.
 
 ### Added
 
+- A build-time diagnostic now warns when number obfuscation leaves high-value numeric constants
+  recoverable by **constant folding**. The default number scheme replaces a literal with a reversible
+  expression whose operands are all compile-time constants (e.g. `Long.reverseBytes(Long.rotateRight(
+  encoded, n))`), which a value-propagating decompiler folds straight back — so salts, keys and
+  thresholds can be read from the output; the salt even leaks from a `@Virtualize` class, because its
+  constructor and class initializer are ineligible for virtualization and fall back to this scheme.
+  The one advisory names the affected classes (and the `@Virtualize`-constructor subset) and points to
+  the remedies that already exist: `--externalize-numbers` (stores the value in a resource read at run
+  time) or a fold-resistant number strategy. It changes no bytecode and is suppressed when the active
+  strategy declares itself fold-resistant (new `NumberObfuscationStrategy.foldResistant`, default
+  `false`) or the values are externalized.
 - A build-time diagnostic now warns when `@HotPath` exempts application code that still carries
   high-value string literals or non-trivial numeric constants: because `@HotPath` suppresses all body
   obfuscation, those secrets ship in plaintext. The warning reports the class and the counts so the

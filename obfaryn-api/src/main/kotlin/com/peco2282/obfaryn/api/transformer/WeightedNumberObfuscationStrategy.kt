@@ -34,4 +34,7 @@ class WeightedNumberObfuscationStrategy(entries: List<WeightedNumberStrategy>) :
   override fun generateLong(value: Long, random: Random): InsnList? = select(random).generateLong(value, random)
   override fun generateFloat(value: Float, random: Random): InsnList? = select(random).generateFloat(value, random)
   override fun generateDouble(value: Double, random: Random): InsnList? = select(random).generateDouble(value, random)
+
+  /** Fold-resistant only if every entry is: any foldable entry can be selected for a given constant. */
+  override val foldResistant: Boolean get() = entries.all { it.strategy.foldResistant }
 }

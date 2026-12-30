@@ -25,6 +25,9 @@ class NumberObfuscationTransformer @JvmOverloads constructor(
   var count = 0
     private set
 
+  /** Whether the active [strategy] resists constant folding (see [NumberObfuscationStrategy.foldResistant]). */
+  val strategyFoldResistant: Boolean get() = strategy.foldResistant
+
   /**
    * When set, enables external-storage mode: each selected numeric literal is appended to this shared
    * store (one archive resource, materialized by [ConstantStoreMaterializer]) and its site reconstructs

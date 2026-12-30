@@ -26,6 +26,7 @@ import com.peco2282.obfaryn.core.platform.Platforms
 import com.peco2282.obfaryn.core.platform.PlatformExtensionApplier
 import com.peco2282.obfaryn.core.transformer.*
 import com.peco2282.obfaryn.core.protection.*
+import com.peco2282.obfaryn.transformer.NumberObfuscationTransformer
 import com.peco2282.obfaryn.transformer.linkage.PrelinkRuntimeTransformer
 import com.peco2282.obfaryn.api.protection.*
 import org.objectweb.asm.ClassReader
@@ -224,6 +225,12 @@ class Obfuscator(
     // covered; what remains reflects what actually ships.
     val hotPathLeaks = HotPathLeakScanner.scan(
       context, applicationRoots, config.stringEncryption, config.numberObfuscation)
+    // High-value numeric constants that the default (foldable) number scheme leaves recoverable by
+    // constant folding. Scanned now (original names/annotations); emitted after the pipeline, once we
+    // know whether the active strategy is fold-resistant and whether the values were externalized.
+    val foldableNumbers = if (config.numberObfuscation)
+      FoldableNumberLeakScanner.scan(context, applicationRoots)
+    else FoldableNumberLeakScanner.Finding(emptyList(), emptyList(), null)
     if (virtualizationRequested) warnings += virtualizationWarnings
     val stripAllMetadata = config.stripKotlinMetadata || config.kotlinMetadataMode == KotlinMetadataMode.STRIP
     warnings += MultiReleaseGuard.check(context.resources, applicationRoots, stripAllMetadata)
@@ -309,6 +316,13 @@ class Obfuscator(
     val hotPathHardened = orderedPipeline.filterIsInstance<HotPathConstantHardener>()
       .flatMapTo(HashSet()) { it.hardenedHotPathOwners }
     warnings += hotPathLeaks.filterNot { it.owner in hotPathHardened }.map { it.message }
+    // Emit the foldable-number advisory only when the active strategy is not fold-resistant and the
+    // values were not externalized; a Pro keyed strategy or --externalize-numbers removes the fold.
+    val numberPass = orderedPipeline.filterIsInstance<NumberObfuscationTransformer>().firstOrNull()
+    if (!foldableNumbers.isEmpty && !config.externalizeNumbers &&
+      numberPass != null && !numberPass.strategyFoldResistant) {
+      warnings += FoldableNumberLeakScanner.message(foldableNumbers)
+    }
     // A renamed application class whose original name survives in a retained config/descriptor
     // resource is a dangling reference the keep machinery above does not cover; warn so the author
     // can add a keep rule. Scoped to application classes that actually changed name.

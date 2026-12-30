@@ -96,6 +96,24 @@ interface NumberObfuscationStrategy {
       require(size() > 0) { "NumberObfuscationStrategy must generate a non-empty expression or return null" }
       add(MethodInsnNode(Opcodes.INVOKESTATIC, "java/lang/Double", "longBitsToDouble", "(J)D", false))
     }
+
+  /**
+   * Whether the expressions this strategy generates resist **constant folding** — that is, whether a
+   * value-propagating decompiler is prevented from recovering the original constant by statically
+   * evaluating the expression.
+   *
+   * The default is `false`: an expression built only from compile-time constants and pure operations
+   * (for example `Integer.rotateLeft(encoded, distance)` with both operands constant) is a pure
+   * function of constants, so a decompiler folds it straight back to the literal. A strategy whose
+   * generated code depends on a value the decompiler cannot resolve statically — a key or payload
+   * read at run time, not a source constant — overrides this to `true` to state that its constants do
+   * not survive folding.
+   *
+   * This is advisory metadata only. The host reads it to decide whether to warn that high-value
+   * numeric constants (salts, keys) can be recovered from the output by folding; it never changes how
+   * a constant is transformed, and a wrong value only makes that one diagnostic over- or under-fire.
+   */
+  val foldResistant: Boolean get() = false
 }
 
 /** Called only after the host's body transformation policy allows a method. */
