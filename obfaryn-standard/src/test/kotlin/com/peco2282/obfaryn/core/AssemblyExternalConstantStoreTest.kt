@@ -23,8 +23,10 @@ import java.util.jar.JarOutputStream
 class AssemblyExternalConstantStoreTest {
   private val alphaString = "ALPHA-SECRET-STRING-\u0414\uD83D\uDE00"
   private val betaString = "BETA-SECRET-STRING-\u00e9\u0000"
+  private val gammaString = "GAMMA-SECRET-STRING-\u651b\u00e9\uD83C\uDF00"
   private val alphaNumber = 1_700_000_001
   private val betaNumber = 1_700_000_002
+  private val gammaNumber = 1_700_000_003
 
   /** A class with s() -> a string literal and n() -> an int literal, both externalization candidates. */
   private fun holder(internalName: String, text: String, number: Int): ByteArray {
@@ -111,6 +113,49 @@ class AssemblyExternalConstantStoreTest {
     // The externalized payloads really left the bytecode (otherwise the test would pass trivially).
     assertFalse(JarFile(alphaOut.toFile()).use { j -> j.getInputStream(j.getJarEntry("api/Alpha.class")).readBytes() }
       .toString(Charsets.ISO_8859_1).contains(alphaString)) { "alpha's literal moved into its store" }
+  }
+
+  @Test fun threeExternalizingArtifactsEachKeepTheirOwnStoreOnOneLoader(@TempDir dir: Path) {
+    // Beyond two: the namespace token is the externalizing artifact's ordinal (index + 1), so the third
+    // externalizer must land at c2 behind ConstantStore_2 with no collision or off-by-one against c1.
+    val alphaIn = jar(dir.resolve("alpha-in.jar"), mapOf("api/Alpha.class" to holder("api/Alpha", alphaString, alphaNumber)))
+    val betaIn = jar(dir.resolve("beta-in.jar"), mapOf("app/Beta.class" to holder("app/Beta", betaString, betaNumber)))
+    val gammaIn = jar(dir.resolve("gamma-in.jar"), mapOf("svc/Gamma.class" to holder("svc/Gamma", gammaString, gammaNumber)))
+    val alphaOut = dir.resolve("alpha-out.jar")
+    val betaOut = dir.resolve("beta-out.jar")
+    val gammaOut = dir.resolve("gamma-out.jar")
+
+    val result = AssemblySession(
+      modules = listOf(
+        externalizing("alpha", "api", alphaIn, alphaOut, seed = 1),
+        externalizing("beta", "app", betaIn, betaOut, seed = 2),
+        externalizing("gamma", "svc", gammaIn, gammaOut, seed = 3),
+      ),
+      renameConfig = ObfuscationConfig(renameClasses = false, renameMethods = false, renameFields = false, seed = 7),
+    ).run()
+
+    assertEquals(setOf("alpha", "beta", "gamma"), result.outputs.keys)
+
+    // The first externalizer keeps the canonical store; each later one gets the next distinct ordinal.
+    assertEquals(listOf("META-INF/obfaryn/c0"), storePaths(alphaOut)) { "first externalizer keeps the canonical store path" }
+    assertEquals(listOf("META-INF/obfaryn/c1"), storePaths(betaOut)) { "second externalizer gets c1" }
+    assertEquals(listOf("META-INF/obfaryn/c2"), storePaths(gammaOut)) { "third externalizer gets c2, not a reused c1" }
+    assertEquals(listOf("com/peco2282/obfaryn/runtime/ConstantStore"), readerClasses(alphaOut))
+    assertEquals(listOf("com/peco2282/obfaryn/runtime/ConstantStore_1"), readerClasses(betaOut))
+    assertEquals(listOf("com/peco2282/obfaryn/runtime/ConstantStore_2"), readerClasses(gammaOut))
+
+    // All three on ONE loader: each decodes its own string and number store, none shadowing another.
+    URLClassLoader(arrayOf(alphaOut.toUri().toURL(), betaOut.toUri().toURL(), gammaOut.toUri().toURL()), null).use { loader ->
+      val alpha = loader.loadClass("api.Alpha")
+      val beta = loader.loadClass("app.Beta")
+      val gamma = loader.loadClass("svc.Gamma")
+      assertEquals(alphaString, alpha.getMethod("s").invoke(null)) { "alpha decodes its own string store" }
+      assertEquals(betaString, beta.getMethod("s").invoke(null)) { "beta decodes its own string store" }
+      assertEquals(gammaString, gamma.getMethod("s").invoke(null)) { "gamma decodes its own string store, not c0/c1" }
+      assertEquals(alphaNumber, alpha.getMethod("n").invoke(null)) { "alpha reconstructs its own number" }
+      assertEquals(betaNumber, beta.getMethod("n").invoke(null)) { "beta reconstructs its own number" }
+      assertEquals(gammaNumber, gamma.getMethod("n").invoke(null)) { "gamma reconstructs its own number" }
+    }
   }
 
   @Test fun loadingBothOrdersIsConsistentRegardlessOfClassLoaderSearchOrder(@TempDir dir: Path) {
