@@ -137,17 +137,19 @@ class AssemblySession(
         "Artifact '${module.stableId}': dryRun is not supported in a cross-artifact assembly, which always writes its outputs"
       }
     }
-    // Every artifact that externalizes constants writes the same fixed constant-store resource path and
-    // injects a reader class of the same name. In a cross-artifact assembly those collide: on a shared
-    // class loader the first archive's resource wins for all of them, so another artifact decodes its
-    // offsets against foreign data. Until the store is per-artifact, allow it on at most one artifact.
-    val externalizing = modules.filter { it.config.externalizeStrings || it.config.externalizeNumbers }
-    require(externalizing.size <= 1) {
-      "Externalized constant storage (externalizeStrings/externalizeNumbers) is supported for at most one " +
-        "artifact in a cross-artifact assembly, because every artifact would otherwise write the same " +
-        "constant-store resource and reader class. Enabled on: ${externalizing.joinToString { it.stableId }}."
-    }
   }
+
+  /**
+   * The per-artifact constant-store namespace token, for artifacts that externalize string/number
+   * constants. Every such artifact would otherwise write the same fixed store resource and inject a
+   * reader of the same name, which collide on a shared class loader (the first archive's store wins for
+   * all). The first externalizing artifact keeps the canonical name and path (so a one-externalizer
+   * assembly is byte-identical to the single-artifact path); each further one gets a distinct token so
+   * [com.peco2282.obfaryn.transformer.ConstantStoreMaterializer] materializes an independent store.
+   */
+  private val constantStoreNamespaces: Map<String, String> =
+    modules.filter { it.config.externalizeStrings || it.config.externalizeNumbers }
+      .drop(1).mapIndexed { index, module -> module.stableId to (index + 1).toString() }.toMap()
 
   /** Every dependency outside the program: the session's plus those only one artifact names. */
   private val externalClasspath = (renameConfig.classpath + modules.flatMap { it.config.classpath }).distinct()
@@ -500,7 +502,8 @@ class AssemblySession(
       throw IllegalArgumentException("Artifact '${module.stableId}': ${failure.message}", failure)
     }
     val virtualizationRequested = virtualizationAnalysis.selected > 0
-    val packages = (if (module.noDefaultPackage) emptyList() else listOf(StandardPackage(config, keep, virtualizationRequested))) +
+    val packages = (if (module.noDefaultPackage) emptyList() else listOf(
+      StandardPackage(config, keep, virtualizationRequested, constantStoreNamespaces[module.stableId]))) +
       TransformationPackages.select(module.packageIds, options) + module.customPackages
     try {
       packages.forEach { it.configure(assembly, registry) }

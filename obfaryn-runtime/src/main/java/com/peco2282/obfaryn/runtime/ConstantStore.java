@@ -20,7 +20,9 @@ import java.io.InputStream;
  * archive's resource only when the archive owns that path on its loader: if several independently
  * obfuscated archives that each externalize constants share one class loader, the first one found
  * wins for all of them. Keep such archives on separate class loaders, or externalize constants in at
- * most one of them. (A cross-artifact {@code assemble} run enforces the "at most one" rule directly.)
+ * most one of them. (A cross-artifact {@code assemble} run avoids this automatically: it gives each
+ * externalizing artifact its own store path and a distinctly named reader, so their stores coexist on
+ * one loader.)
  */
 public final class ConstantStore {
 

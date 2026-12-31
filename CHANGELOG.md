@@ -12,6 +12,17 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Changed
+
+- Cross-artifact `assemble`: every artifact may now externalize its string and number constants
+  (`externalizeStrings`/`externalizeNumbers`) into the resource-backed constant store. Previously the
+  assembly accepted the option on at most one artifact, because each wrote the same fixed store
+  resource behind a reader class of the same name and, on a shared class loader, the first archive's
+  store shadowed the rest. Each externalizing artifact now gets an independent store (a per-artifact
+  resource path and a distinctly named reader), so their stores coexist on one loader. The first
+  externalizing artifact keeps the canonical store, so a single-artifact build and an assembly with
+  one externalizing artifact are byte-identical to before.
+
 ## [1.16.1]
 
 ### Fixed
