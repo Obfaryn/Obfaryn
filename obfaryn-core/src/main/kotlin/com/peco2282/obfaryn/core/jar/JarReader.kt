@@ -21,10 +21,13 @@ class JarReader {
    * Class keys come from the bytecode's internal name, not the ZIP entry path; two entries
    * defining the same class are rejected. So is a class stored below another root, such as
    * `BOOT-INF/classes/` or `WEB-INF/classes/`: only the internal name survives a round trip, so the
-   * writer would move that class to the archive root. Resource bytes and paths, including manifests and
-   * signatures, are retained without interpretation. The archive is closed before returning.
+   * writer would move that class to the archive root. Libraries nested in `BOOT-INF/lib/` or
+   * `WEB-INF/lib/` are rejected too, because their classes would silently stay untransformed.
+   * Resource bytes and paths, including manifests and signatures, are retained without
+   * interpretation. The archive is closed before returning.
    *
-   * @throws IllegalArgumentException If duplicate class definitions or a nested class root are encountered.
+   * @throws IllegalArgumentException If duplicate class definitions, a nested class root or a nested
+   *   library are encountered.
    */
   fun read(path: Path): ObfuscationContext {
     val classes = linkedMapOf<String, ClassNode>()
@@ -34,6 +37,10 @@ class JarReader {
       val entries = jar.entries().asSequence().filterNot { it.isDirectory }.sortedBy { it.name }.toList()
 
       for (entry in entries) {
+        require(!NESTED_LIBRARY.matches(entry.name)) {
+          "Unsupported archive layout: ${entry.name} is a nested library, whose classes would not be transformed." +
+            PACKAGED_APPLICATION_HINT
+        }
 
         val data = jar.getInputStream(entry).use { input ->
           input.readBytes()
@@ -72,8 +79,14 @@ class JarReader {
     val classPath = "$className.class"
     require(!entryName.endsWith("/$classPath")) {
       "Unsupported archive layout: $entryName stores class $className under " +
-        "'${entryName.removeSuffix(classPath)}' instead of the archive root. Executable Spring Boot JARs and WARs " +
-        "cannot be transformed directly; obfuscate the plain application JAR first, then package the result."
+        "'${entryName.removeSuffix(classPath)}' instead of the archive root." +
+        if (entryName.startsWith("BOOT-INF/") || entryName.startsWith("WEB-INF/")) PACKAGED_APPLICATION_HINT else ""
     }
+  }
+
+  private companion object {
+    val NESTED_LIBRARY = Regex("(BOOT|WEB)-INF/lib/.+\\.jar")
+    const val PACKAGED_APPLICATION_HINT = " Executable Spring Boot JARs and WARs cannot be transformed directly; " +
+      "obfuscate the plain application JAR first, then package the result."
   }
 }

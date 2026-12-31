@@ -17,7 +17,8 @@ changes made after the latest such tag.
 - An input whose classes are stored below another root, such as an executable Spring Boot JAR
   (`BOOT-INF/classes/`) or a WAR (`WEB-INF/classes/`), is now rejected with an explanation. Its classes
   used to be moved to the archive root without a warning, which produced an archive that could not start.
-  Obfuscate the plain application JAR first, then package the result.
+  An archive with libraries in `BOOT-INF/lib/` or `WEB-INF/lib/` is rejected too, because the classes in
+  them would stay untransformed. Obfuscate the plain application JAR first, then package the result.
 
 ## [1.16.1]
 

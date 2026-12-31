@@ -42,6 +42,22 @@ class JarReaderTest {
     }
   }
 
+  @Test fun rejectsAPackagedApplicationWhoseClassesAreOnlyInNestedLibraries() {
+    for (library in listOf("BOOT-INF/lib/app.jar", "WEB-INF/lib/app.jar")) {
+      val input = jar(library to byteArrayOf(1, 2, 3))
+      val failure = assertThrows(IllegalArgumentException::class.java) { JarReader().read(input) }
+      assertTrue(library in failure.message!!, failure.message)
+      assertTrue("plain application JAR" in failure.message!!, failure.message)
+    }
+  }
+
+  @Test fun doesNotCallAnotherNestedClassRootASpringBootJarOrWar() {
+    val input = jar("templates/sample/App.class" to classBytes("sample/App"))
+    val failure = assertThrows(IllegalArgumentException::class.java) { JarReader().read(input) }
+    assertTrue("'templates/'" in failure.message!!, failure.message)
+    assertFalse("Spring Boot" in failure.message!!, failure.message)
+  }
+
   @Test fun readsRootClassesAndKeepsVersionedClassesAndNestedResourcesAsResources() {
     val versioned = classBytes("sample/App")
     val context = JarReader().read(jar(
