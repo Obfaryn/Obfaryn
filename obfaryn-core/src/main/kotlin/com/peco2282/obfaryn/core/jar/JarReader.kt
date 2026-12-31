@@ -85,7 +85,7 @@ class JarReader {
   }
 
   private companion object {
-    val NESTED_LIBRARY = Regex("(BOOT|WEB)-INF/lib/.+\\.jar")
+    val NESTED_LIBRARY = Regex("(BOOT-INF/lib|WEB-INF/lib(-provided)?)/.+\\.jar")
     const val PACKAGED_APPLICATION_HINT = " Executable Spring Boot JARs and WARs cannot be transformed directly; " +
       "obfuscate the plain application JAR first, then package the result."
   }

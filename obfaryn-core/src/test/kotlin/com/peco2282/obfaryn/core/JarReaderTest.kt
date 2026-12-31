@@ -43,7 +43,7 @@ class JarReaderTest {
   }
 
   @Test fun rejectsAPackagedApplicationWhoseClassesAreOnlyInNestedLibraries() {
-    for (library in listOf("BOOT-INF/lib/app.jar", "WEB-INF/lib/app.jar")) {
+    for (library in listOf("BOOT-INF/lib/app.jar", "WEB-INF/lib/app.jar", "WEB-INF/lib-provided/app.jar")) {
       val input = jar(library to byteArrayOf(1, 2, 3))
       val failure = assertThrows(IllegalArgumentException::class.java) { JarReader().read(input) }
       assertTrue(library in failure.message!!, failure.message)
