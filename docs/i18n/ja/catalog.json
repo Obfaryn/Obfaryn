@@ -11447,20 +11447,30 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/-jar-reader/index.html#paragraph-2": {
-      "source": "Reads non-directory entries in path order, expanding ASM frames for base class entries. Class keys come from the bytecode's internal name, not the ZIP entry path; two entries defining the same class are rejected. Resource bytes and paths, including manifests and signatures, are retained without interpretation. The archive is closed before returning.",
-      "sourceHash": "07630321cf9d02e081f54cb6941dff39730a2afdb9091d02ddc77de5d2766d8c",
-      "protectedNodes": [],
+      "source": "Reads non-directory entries in path order, expanding ASM frames for base class entries. Class keys come from the bytecode's internal name, not the ZIP entry path; two entries defining the same class are rejected. So is a class stored below another root, such as ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ: only the internal name survives a round trip, so the writer would move that class to the archive root. Libraries nested in ZXQOBFARYN2QXZ or ZXQOBFARYN3QXZ are rejected too, because their classes would silently stay untransformed. Resource bytes and paths, including manifests and signatures, are retained without interpretation. The archive is closed before returning.",
+      "sourceHash": "1852e52e74f09d5f561cf3a83ba8bbb64b7205b707bbd60f9e01a8d972b3c5e6",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">BOOT-INF/classes/</code>",
+        "<code class=\"lang-kotlin\">WEB-INF/classes/</code>",
+        "<code class=\"lang-kotlin\">BOOT-INF/lib/</code>",
+        "<code class=\"lang-kotlin\">WEB-INF/lib/</code>"
+      ],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/-jar-reader/read.html#paragraph-0": {
-      "source": "Reads non-directory entries in path order, expanding ASM frames for base class entries. Class keys come from the bytecode's internal name, not the ZIP entry path; two entries defining the same class are rejected. Resource bytes and paths, including manifests and signatures, are retained without interpretation. The archive is closed before returning.",
-      "sourceHash": "07630321cf9d02e081f54cb6941dff39730a2afdb9091d02ddc77de5d2766d8c",
-      "protectedNodes": [],
+      "source": "Reads non-directory entries in path order, expanding ASM frames for base class entries. Class keys come from the bytecode's internal name, not the ZIP entry path; two entries defining the same class are rejected. So is a class stored below another root, such as ZXQOBFARYN0QXZ or ZXQOBFARYN1QXZ: only the internal name survives a round trip, so the writer would move that class to the archive root. Libraries nested in ZXQOBFARYN2QXZ or ZXQOBFARYN3QXZ are rejected too, because their classes would silently stay untransformed. Resource bytes and paths, including manifests and signatures, are retained without interpretation. The archive is closed before returning.",
+      "sourceHash": "1852e52e74f09d5f561cf3a83ba8bbb64b7205b707bbd60f9e01a8d972b3c5e6",
+      "protectedNodes": [
+        "<code class=\"lang-kotlin\">BOOT-INF/classes/</code>",
+        "<code class=\"lang-kotlin\">WEB-INF/classes/</code>",
+        "<code class=\"lang-kotlin\">BOOT-INF/lib/</code>",
+        "<code class=\"lang-kotlin\">WEB-INF/lib/</code>"
+      ],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.jar/-jar-reader/read.html#paragraph-1": {
-      "source": "If duplicate class definitions are encountered.",
-      "sourceHash": "1bfc3daab2f2076e98bebc0dc3714e310da41cbfae3c99e62a0d880ca692f6e6",
+      "source": "If duplicate class definitions, a nested class root or a nested library are encountered.",
+      "sourceHash": "ec6657c24e017e56d351be396b32221e4a9c20267813de250c906518e9f991d6",
       "protectedNodes": [],
       "highRisk": false
     },
@@ -18997,6 +19007,20 @@
       ],
       "highRisk": false
     },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-store-materializer/index.html#paragraph-2": {
+      "source": "ZXQOBFARYN0QXZ is ZXQOBFARYN1QXZ for a single-artifact run and for the first store-externalizing artifact of a cross-artifact assembly: the reader keeps its canonical name and the store its canonical <span data-unresolved-link=\"@\">ConstantStore.RESOURCE</span> path, so output is byte-identical to a build without assembly. For every further artifact the assembly passes a distinct token, and this pass materializes an independent store: the resource moves to a per-artifact path, the injected reader is renamed to a per-artifact class, its own <span data-unresolved-link=\"@\">ConstantStore.RESOURCE</span> constant is rewritten to the new path, and this artifact's call sites that referenced the canonical reader are repointed at the renamed one. That makes several independently externalized archives coexist on one class loader without the first archive's store shadowing the rest (see <span data-unresolved-link=\"@\">ConstantStore</span>).",
+      "sourceHash": "36c3b189207d969257ac3d5f01b9ef6b183382bbf46e28363bcec2f296864d46",
+      "protectedNodes": [
+        "<a href=\"../../../obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-store-materializer/namespace.html\">namespace</a>",
+        "<code class=\"lang-kotlin\">null</code>"
+      ],
+      "unresolvedLinks": [
+        "com.peco2282.obfaryn.runtime/ConstantStore/RESOURCE/#/companion/PointingToDeclaration/",
+        "com.peco2282.obfaryn.runtime/ConstantStore/RESOURCE/#/companion/PointingToDeclaration/",
+        "com.peco2282.obfaryn.runtime/ConstantStore///PointingToDeclaration/"
+      ],
+      "highRisk": false
+    },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-control-flow-transformer/index.html#paragraph-0": {
       "source": "Uses keyed dispatch or direct-branch block layout changes without an interpreter.",
       "sourceHash": "e932a0ad73db76831d2690857198c1906ea7e1cb47f318cbab91d88f80a3b44c",
@@ -19651,8 +19675,8 @@
       "highRisk": false
     },
     "platforms/springboot/com.peco2282.obfaryn.platform.springboot/-spring-boot-platform/index.html#paragraph-1": {
-      "source": "Detection and entrypoint discovery work from the compiled classes and ZXQOBFARYN0QXZ alone, so this platform does not need the actual Spring Boot/Framework jars on the classpath and does not unpack a Spring Boot executable jar's nested ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ layout; point the host at an already-exploded set of classes, or a plain (non-fat) jar.",
-      "sourceHash": "ccbaea1fb125afdcc80995057fd0d9e1286340de37238018a00bd2f40fddb051",
+      "source": "Detection and entrypoint discovery work from the compiled classes and ZXQOBFARYN0QXZ alone, so this platform does not need the actual Spring Boot/Framework jars on the classpath and does not unpack a Spring Boot executable jar's nested ZXQOBFARYN1QXZ/ZXQOBFARYN2QXZ layout, which the host rejects; obfuscate the plain (non-fat) jar and package the result.",
+      "sourceHash": "e7cc310e8663be7e851221d507819430c68828e8be2c54839321b93f23d32207",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">META-INF/MANIFEST.MF</code>",
         "<code class=\"lang-kotlin\">BOOT-INF/classes</code>",
