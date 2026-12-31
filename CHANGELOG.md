@@ -12,6 +12,13 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- An input whose classes are stored below another root, such as an executable Spring Boot JAR
+  (`BOOT-INF/classes/`) or a WAR (`WEB-INF/classes/`), is now rejected with an explanation. Its classes
+  used to be moved to the archive root without a warning, which produced an archive that could not start.
+  Obfuscate the plain application JAR first, then package the result.
+
 ## [1.16.1]
 
 ### Fixed

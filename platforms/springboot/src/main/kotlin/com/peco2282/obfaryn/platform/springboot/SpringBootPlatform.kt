@@ -21,7 +21,7 @@ import java.util.jar.Manifest
  * Detection and entrypoint discovery work from the compiled classes and `META-INF/MANIFEST.MF`
  * alone, so this platform does not need the actual Spring Boot/Framework jars on the classpath
  * and does not unpack a Spring Boot executable jar's nested `BOOT-INF/classes`/`BOOT-INF/lib`
- * layout; point the host at an already-exploded set of classes, or a plain (non-fat) jar.
+ * layout, which the host rejects; obfuscate the plain (non-fat) jar and package the result.
  */
 class SpringBootPlatform(override val metadata: PlatformMetadata) : Platform {
   override fun detect(context: PlatformContext): PlatformDetection = when {

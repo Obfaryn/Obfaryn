@@ -230,4 +230,31 @@ class SpringBootPlatformTest {
       assertNotNull(jar.getJarEntry("sample/Application.class"))
     }
   }
+
+  @Test
+  fun executableJarIsRejectedInsteadOfBeingWrittenWithMovedClasses() {
+    val input = dir.resolve("boot.jar")
+    JarOutputStream(Files.newOutputStream(input)).use { jar ->
+      val manifest = Manifest()
+      manifest.mainAttributes[Attributes.Name.MANIFEST_VERSION] = "1.0"
+      manifest.mainAttributes.putValue("Main-Class", "org.springframework.boot.loader.launch.JarLauncher")
+      manifest.mainAttributes.putValue("Start-Class", "sample.Application")
+      manifest.mainAttributes.putValue("Spring-Boot-Classes", "BOOT-INF/classes/")
+      jar.putNextEntry(JarEntry("META-INF/MANIFEST.MF")); manifest.write(jar); jar.closeEntry()
+      for ((root, name) in listOf(
+        "" to "org/springframework/boot/loader/launch/JarLauncher", "BOOT-INF/classes/" to "sample/Application",
+      )) {
+        val writer = ClassWriter(0)
+        writer.visit(Opcodes.V17, Opcodes.ACC_PUBLIC, name, null, "java/lang/Object", null)
+        writer.visitEnd()
+        jar.putNextEntry(JarEntry("$root$name.class")); jar.write(writer.toByteArray()); jar.closeEntry()
+      }
+    }
+    val output = dir.resolve("boot-obfuscated.jar")
+    val failure = assertThrows(IllegalArgumentException::class.java) {
+      Obfuscator(ObfuscationConfig(platform = "springboot", seed = 19)).obfuscate(input, output)
+    }
+    assertTrue("BOOT-INF/classes/sample/Application.class" in failure.message!!, failure.message)
+    assertFalse(Files.exists(output))
+  }
 }
