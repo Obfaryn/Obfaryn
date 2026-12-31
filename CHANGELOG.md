@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.17.0]
+
 ### Fixed
 
 - An input whose classes are stored below another root, such as an executable Spring Boot JAR
