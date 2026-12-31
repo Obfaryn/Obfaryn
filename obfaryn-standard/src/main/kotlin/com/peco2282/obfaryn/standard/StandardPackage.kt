@@ -22,6 +22,10 @@ class StandardPackage internal constructor(
   private val config: ObfuscationConfig,
   private val preparedKeep: KeepRules?,
   private val selectedVirtualization: Boolean?,
+  // Per-artifact constant-store namespace for a cross-artifact assembly: null for a single-artifact run
+  // (and the first store-externalizing artifact), so output stays byte-identical; a distinct token for
+  // every further externalizing artifact so their stores do not shadow each other on a shared loader.
+  private val constantStoreNamespace: String? = null,
 ) : TransformationPackage {
   constructor(config: ObfuscationConfig = ObfuscationConfig()) : this(config, null, null)
   override fun configure(context: AssemblyContext, registry: TransformerRegistry) {
@@ -146,7 +150,7 @@ class StandardPackage internal constructor(
       strings.takeIf { config.stringEncryption },
       decoderTargets?.let { DecoderVirtualizationTransformer(it, random,
         config.virtualizationRuntimeGroupSize, context.classpath + listOf(context.input)) },
-      constantStore?.let { ConstantStoreMaterializer(it) },
+      constantStore?.let { ConstantStoreMaterializer(it, constantStoreNamespace) },
       numbers.takeIf { config.numberObfuscation },
       IntegerArithmeticTransformer(random, config.maxArithmeticOperationsPerMethod).takeIf { config.integerArithmetic },
       ControlFlowTransformer(random, config.effectiveControlFlowMode == ControlFlowMode.LIGHT)
