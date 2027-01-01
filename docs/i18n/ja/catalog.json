@@ -2834,11 +2834,18 @@
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-4": {
+      "source": "1.16.1",
+      "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-hot-path-constant-hardener/index.html#paragraph-5": {
       "source": "Internal names of classes whose ZXQOBFARYN0QXZ high-value constants this pass fully hardened this run. Empty when the pass hardened nothing (for example when it is disabled).",
       "sourceHash": "a4b809006ed22388bf2657fb75afeef86a4e95f70d22300973421171d287a13f",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">@HotPath</code>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/accumulator-at.html#paragraph-0": {
@@ -3488,6 +3495,13 @@
       "source": "This is advisory metadata only. The host reads it to decide whether to warn that high-value numeric constants (salts, keys) can be recovered from the output by folding; it never changes how a constant is transformed, and a wrong value only makes that one diagnostic over- or under-fire.",
       "sourceHash": "3f15fbe883629a8a7832bd1589dc9825bf63a5993e975841ea15405db00b3332",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-api/com.peco2282.obfaryn.api.transformer/-number-obfuscation-strategy/fold-resistant.html#paragraph-3": {
+      "source": "1.16.1",
+      "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-number-obfuscation-strategy/generate-double.html#paragraph-0": {
@@ -15955,7 +15969,6 @@
       "protectedNodes": [
         "<a href=\"rebind.html\">rebind</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/bake.html#paragraph-0": {
@@ -15970,7 +15983,6 @@
       "source": "if a carrier no longer contains the seed call. Its archive could only decode garbage, so the build fails instead.",
       "sourceHash": "93f088689e28578657b08387a22a24ad2ff96f226cc2a479c7c5183735d2f744",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/carrier-class-nodes.html#paragraph-0": {
@@ -16066,7 +16078,6 @@
       "source": "Entry names the runtime digest must skip: this helper and every carrier class.",
       "sourceHash": "b0421a59e099d353d9d7e82cf97afc95fe2d4100fb15178eed6f3d2ff6a56e7b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": true
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-9": {
@@ -16077,7 +16088,6 @@
         "<a href=\"rebind.html\">classes</a>",
         "<code class=\"lang-kotlin\">keySeed()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/rebind.html#paragraph-0": {
@@ -16088,7 +16098,6 @@
         "<a href=\"rebind.html\">classes</a>",
         "<code class=\"lang-kotlin\">keySeed()</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/bake-key-seed.html#paragraph-0": {
@@ -18948,9 +18957,16 @@
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-10": {
+      "source": "True until the first value is added.",
+      "sourceHash": "9d123188303d3f19f4857f425275ca8354d715793ea9e808e80006c86b2e5376",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-11": {
       "source": "Snapshot of the accumulated store.",
       "sourceHash": "49cbc270e84cabc6762ccd1996ecbeff23c792cbf6cb2e6727ce58df77945d9b",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-2": {
@@ -18960,12 +18976,18 @@
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-3": {
+      "source": "1.16.1",
+      "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-4": {
       "source": "Current store size in bytes.",
       "sourceHash": "63c2cc6b562de932aff161a2ece963f274628a37097e128f2e247ae9124d6edc",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-4": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-5": {
       "source": "Appends ZXQOBFARYN0QXZ if not already stored and returns the byte offset of its first UTF-16 code unit.",
       "sourceHash": "a5667f2d69d22b2131e67865b8e25a52bb9117f894e1e3babb0a948fc06bef4d",
       "protectedNodes": [
@@ -18973,7 +18995,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-5": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-6": {
       "source": "Appends ZXQOBFARYN0QXZ (raw 8-byte big-endian bits) if new and returns its byte offset.",
       "sourceHash": "97b351ea1aacd622e0cc6bf4f6c5bbee5708d0827f43d47b92dec6ea30f5f463",
       "protectedNodes": [
@@ -18981,7 +19003,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-6": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-7": {
       "source": "Appends ZXQOBFARYN0QXZ (raw 4-byte big-endian bits) if new and returns its byte offset.",
       "sourceHash": "ee03796e2952d849e9cf2e61dc3493162170848251f022e492575d7ba1310af4",
       "protectedNodes": [
@@ -18989,7 +19011,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-7": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-8": {
       "source": "Appends ZXQOBFARYN0QXZ (4 big-endian bytes) if new and returns its byte offset.",
       "sourceHash": "14e38f712572ae1c626a714a7dcbf82c01c82ed03254286ee8b15cf4069daa41",
       "protectedNodes": [
@@ -18997,18 +19019,12 @@
       ],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-8": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-9": {
       "source": "Appends ZXQOBFARYN0QXZ (8 big-endian bytes) if new and returns its byte offset.",
       "sourceHash": "e30c44d10768d32b1b6902115e39319d0e1d41f5008ed5cbc6e0ac11aa41a426",
       "protectedNodes": [
         "<a href=\"add-long.html\">value</a>"
       ],
-      "highRisk": false
-    },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-9": {
-      "source": "True until the first value is added.",
-      "sourceHash": "9d123188303d3f19f4857f425275ca8354d715793ea9e808e80006c86b2e5376",
-      "protectedNodes": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/is-empty.html#paragraph-0": {
@@ -19067,6 +19083,13 @@
         "com.peco2282.obfaryn.runtime/ConstantStore/RESOURCE/#/companion/PointingToDeclaration/",
         "com.peco2282.obfaryn.runtime/ConstantStore///PointingToDeclaration/"
       ],
+      "highRisk": false
+    },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-store-materializer/index.html#paragraph-3": {
+      "source": "1.16.1",
+      "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-control-flow-transformer/index.html#paragraph-0": {
@@ -19135,12 +19158,18 @@
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-12": {
+      "source": "1.16.1",
+      "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
+      "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-13": {
       "source": "Passes that must run after recipes have been scrubbed.",
       "sourceHash": "f2d2fa6c8101272e3ca65a01720f3f639b69241840e1455a456165d6e0c8edd0",
       "protectedNodes": [],
       "highRisk": true
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-13": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-14": {
       "source": "Generated ZXQOBFARYN0QXZ texts rewritten by the most recent invocation.",
       "sourceHash": "f56e38bc3ec4b227408442886c11ac130f05cb551f32fd1bf8c83d09e909745b",
       "protectedNodes": [
@@ -19148,25 +19177,25 @@
       ],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-14": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-15": {
       "source": "Stable identifier used to register and report this pass.",
       "sourceHash": "d5015b96b638f15957d6648bca6a4d8754d8f5e155be7c1b99fb6a157cf236a1",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-15": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-16": {
       "source": "Early execution priority for removing labels before body-rewriting passes.",
       "sourceHash": "9a487d55fa4b407c075c2e69e263818eac267742761e7dd90dceb00908d797e4",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-16": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-17": {
       "source": "Number of rewritten texts, rather than classes or methods.",
       "sourceHash": "0db2d4000dea61ced065c95034b8057d40c883ac0482f32a53c37d727b23ea1a",
       "protectedNodes": [],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-17": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-18": {
       "source": "Reports the most recent invocation's rewritten-text count under the ZXQOBFARYN0QXZ metric.",
       "sourceHash": "72b7a4d6a3d62cff4e6d9a6f62996234f4679a60a8c3b0877466073c6ac8f0f2",
       "protectedNodes": [
@@ -19174,7 +19203,7 @@
       ],
       "highRisk": false
     },
-    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-18": {
+    "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-19": {
       "source": "Resets ZXQOBFARYN0QXZ and strips labels from eligible generated ZXQOBFARYN1QXZ bodies in ZXQOBFARYN2QXZ. Recipes retain their argument and bootstrap-constant markers in their original order.",
       "sourceHash": "59f0dfec0c73ba1ff8c15b9b97221cb804b495ae806b60144f339ba1cf97ea65",
       "protectedNodes": [
@@ -19182,6 +19211,7 @@
         "<code class=\"lang-kotlin\">toString()</code>",
         "<a href=\"transform.html\">context</a>"
       ],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-2": {
