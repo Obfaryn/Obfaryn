@@ -12,6 +12,13 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- `integrityKeyBinding=KEY` together with renaming (the default) produced an archive whose encrypted
+  strings decoded to garbage, without a warning. The generated class that holds the key constant was
+  tracked under its name before renaming, so the constant was never written to the renamed class. It is
+  now tracked through renaming, and a build that loses the key constant fails instead of publishing.
+
 ## [1.17.0]
 
 ### Fixed

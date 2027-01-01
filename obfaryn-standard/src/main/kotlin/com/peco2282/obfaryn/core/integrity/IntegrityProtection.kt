@@ -1,6 +1,7 @@
 package com.peco2282.obfaryn.core.integrity
 
 import com.peco2282.obfaryn.api.ObfuscationContext
+import com.peco2282.obfaryn.core.context.ObfuscationContext as ArchiveContext
 import com.peco2282.obfaryn.core.jar.jarDirectoryNames
 import com.peco2282.obfaryn.core.jar.manifestFirst
 import org.objectweb.asm.ClassReader
@@ -62,6 +63,9 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
   fun inject(context: ObfuscationContext, excluded: Set<String>, random: Random,
     keyBinding: IntegrityKeyBindingSource? = null) {
     require(context.resources.keys.none { it == MANIFEST || it == SIGNATURE }) { "Input already contains integrity metadata" }
+    // Names are final here; the carriers were registered before renaming replaced their nodes.
+    val originalNames = (context as? ArchiveContext)?.originalClassNames.orEmpty()
+    keyBinding?.rebind(context.classes.values) { originalNames[it] ?: it }
     // Carrier classes hold key material and are excluded from the digest, so they must not self-verify.
     val verifyExcluded = excluded + (keyBinding?.carrierClasses ?: emptySet())
     val targets = context.classes.values.filter { it.name !in verifyExcluded && it.name != "module-info" }
@@ -142,8 +146,8 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
   /**
    * Computes the build digest `D_build` from the written [output] (over the same entries the runtime
    * `keySeed()` digests: all non-directory entries except the integrity metadata, this helper and the
-   * carriers), bakes `secret ^ D_build` into [keyBinding]'s carrier constants, and rewrites the
-   * carrier class entries with the baked value. Run after the archive is written and before [seal].
+   * carriers), bakes `secret ^ D_build` into [keyBinding]'s carriers, and rewrites the carrier class
+   * entries with the baked value. Run after the archive is written and before [seal].
    */
   fun bakeKeySeed(output: Path, keyBinding: IntegrityKeyBindingSource, reproducible: Boolean) {
     val excluded = keyBinding.excludedEntryNames().toSet() + setOf(MANIFEST, SIGNATURE)

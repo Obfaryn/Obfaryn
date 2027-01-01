@@ -117,6 +117,17 @@ class KeyBindingRichFixtureDifferentialTest {
     }
   }
 
+  @Test fun keyBindingDecodesRichFixtureUnderRenaming() {
+    val input = fixture()
+    val (secret, public) = keys()
+    val output = dir.resolve("key-renamed.jar")
+    Obfuscator(ObfuscationConfig(
+      integrityPrivateKey = secret, integrityPublicKey = public, integrityKeyBinding = IntegrityKeyBinding.KEY,
+      chainedKeys = ChainedKeys.LINEAR, excludeRenaming = listOf("app/Harness", "contract/Workload"),
+      seed = 7, verifyOutput = true)).obfuscate(input, output)
+    assertRunsLikeOriginal(input, output)
+  }
+
   @Test fun chainedKeysLinearPreservesBehaviorOnRichFixture() {
     val input = fixture()
     fun cfg(mode: ChainedKeys) = ObfuscationConfig(

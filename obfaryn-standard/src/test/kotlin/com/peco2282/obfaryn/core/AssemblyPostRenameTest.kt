@@ -92,7 +92,8 @@ class AssemblyPostRenameTest {
 
   private class Output(val mapping: String, val api: Path, val app: Path)
 
-  private fun assemble(dir: Path, api: ObfuscationConfig, app: ObfuscationConfig): Output {
+  private fun assemble(dir: Path, api: ObfuscationConfig, app: ObfuscationConfig,
+    rename: ObfuscationConfig = this.rename): Output {
     val program = compile(dir)
     val apiOut = dir.resolve("api-out.jar"); val appOut = dir.resolve("app-out.jar")
     val result = AssemblySession(listOf(AssemblyModule("api", program.api, apiOut, api),
@@ -253,6 +254,16 @@ class AssemblyPostRenameTest {
     val output = assemble(dir, bound("api"), bound("app"))
     assertTrue(nodes(output.app).any { node -> node.methods.any { it.name == "keySeed" && it.desc == "()I" } })
     assertRuns(output)
+  }
+
+  @Test fun integrityKeyBindingSurvivesRenamedCarriers(@TempDir dir: Path) {
+    // Stripping metadata lets the whole-program rename reach generated classes outside the roots.
+    val (private, public) = keys(dir)
+    fun bound(root: String) = config(root, 5).copy(stringEncryption = true, integrityPrivateKey = private,
+      integrityPublicKey = public, integrityKeyBinding = IntegrityKeyBinding.KEY)
+    val output = assemble(dir, bound("api"), bound("app"), rename.copy(stripKotlinMetadata = true))
+    assertRuns(output)
+    assertTrue(output.mapping.lineSequence().any { it.startsWith("obf/S") }) { output.mapping }
   }
 
   @Test fun aFailingSealRestoresPreviousOutputs(@TempDir dir: Path) {
