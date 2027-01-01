@@ -114,8 +114,16 @@ internal class AbiDiffCommand : Callable<Int> {
     val brokenMemberKeys = (pureRemoved.filter { it.kind != Kind.CLASS } + changed.map { it.from })
       .mapTo(HashSet()) { it.key() }
     val removedClassOwners = pureRemoved.filter { it.kind == Kind.CLASS }.mapTo(HashSet()) { it.owner }
+    // A consumer binds an inherited member through the static receiver type, which javac records as
+    // the instruction owner — so a call to a member declared in a supertype names a subclass that
+    // never declared it. Resolve such a reference up the OLD JAR's hierarchy to the class that
+    // actually declared it before deciding whether it broke.
+    val oldMemberKeys = oldSurface.filter { it.kind != Kind.CLASS }.mapTo(HashSet()) { it.key() }
+    val oldHierarchy = classHierarchy(old)
     consumers.forEach { require(Files.isRegularFile(it)) { "Consumer JAR does not exist: $it" } }
-    val consumerReports = consumers.map { it to consumerBreaks(it, brokenMemberKeys, removedClassOwners) }
+    val consumerReports = consumers.map {
+      it to consumerBreaks(it, brokenMemberKeys, removedClassOwners, oldMemberKeys, oldHierarchy)
+    }
 
     val out = spec.commandLine().out
     if (json) {
@@ -209,8 +217,18 @@ internal class AbiDiffCommand : Callable<Int> {
    * References in [consumer] that land on a producer member in [brokenMemberKeys] (a removed or
    * descriptor-changed method/field, keyed as the consumer was compiled) or on a class in
    * [removedClassOwners]. Reads code (method/field instructions) and the class's own supertypes.
+   *
+   * An inherited member is referenced through the static receiver type, so the instruction owner may
+   * be a subclass that never declared it. [oldMemberKeys] and [oldHierarchy] let the reference resolve
+   * up the old JAR's class/interface hierarchy to the declaring class (JVM resolution order:
+   * superclass chain, then superinterfaces) before it is checked against [brokenMemberKeys], so a
+   * broken inherited member is not missed — and a reference that still resolves to a surviving nearer
+   * declaration is not falsely flagged.
    */
-  private fun consumerBreaks(consumer: Path, brokenMemberKeys: Set<String>, removedClassOwners: Set<String>): List<Break> {
+  private fun consumerBreaks(
+    consumer: Path, brokenMemberKeys: Set<String>, removedClassOwners: Set<String>,
+    oldMemberKeys: Set<String>, oldHierarchy: Map<String, Hierarchy>,
+  ): List<Break> {
     val breaks = LinkedHashSet<Break>()
     JarFile(consumer.toFile()).use { archive ->
       val entries = archive.entries()
@@ -228,12 +246,18 @@ internal class AbiDiffCommand : Callable<Int> {
             override fun visitMethod(access: Int, mName: String, mDesc: String, signature: String?, exceptions: Array<out String>?): MethodVisitor =
               object : MethodVisitor(Opcodes.ASM9) {
                 override fun visitMethodInsn(opcode: Int, o: String, n: String, d: String, itf: Boolean) {
-                  if ("METHOD $o#$n $d" in brokenMemberKeys) breaks += Break(owner, "$mName$mDesc", "$o#$n$d", "removed/changed method")
-                  else if (o in removedClassOwners) breaks += Break(owner, "$mName$mDesc", "$o#$n$d", "class removed")
+                  val declarer = declaringOwner("METHOD", o, n, d, oldMemberKeys, oldHierarchy)
+                  if (declarer != null) {
+                    if ("METHOD $declarer#$n $d" in brokenMemberKeys)
+                      breaks += Break(owner, "$mName$mDesc", "$declarer#$n$d", "removed/changed method")
+                  } else if (o in removedClassOwners) breaks += Break(owner, "$mName$mDesc", "$o#$n$d", "class removed")
                 }
                 override fun visitFieldInsn(opcode: Int, o: String, n: String, d: String) {
-                  if ("FIELD $o#$n $d" in brokenMemberKeys) breaks += Break(owner, "$mName$mDesc", "$o#$n : $d", "removed/changed field")
-                  else if (o in removedClassOwners) breaks += Break(owner, "$mName$mDesc", "$o#$n : $d", "class removed")
+                  val declarer = declaringOwner("FIELD", o, n, d, oldMemberKeys, oldHierarchy)
+                  if (declarer != null) {
+                    if ("FIELD $declarer#$n $d" in brokenMemberKeys)
+                      breaks += Break(owner, "$mName$mDesc", "$declarer#$n : $d", "removed/changed field")
+                  } else if (o in removedClassOwners) breaks += Break(owner, "$mName$mDesc", "$o#$n : $d", "class removed")
                 }
               }
           }, ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
@@ -241,6 +265,58 @@ internal class AbiDiffCommand : Callable<Int> {
       }
     }
     return breaks.toList()
+  }
+
+  /** Supertypes of a class in a JAR, for resolving inherited references. */
+  private data class Hierarchy(val superName: String?, val interfaces: List<String>)
+
+  /**
+   * The class that declared ([name], [desc]) as a visible member in the old surface, found by
+   * resolving from [owner] in JVM order — the superclass chain first, then superinterfaces
+   * breadth-first — or null if no class on that chain declared it (an unrelated reference, or a
+   * member outside the producer surface). Returning the nearest declarer means a reference that still
+   * resolves to a surviving declaration is not mistaken for a break against a removed farther one.
+   */
+  private fun declaringOwner(
+    prefix: String, owner: String, name: String, desc: String,
+    oldMemberKeys: Set<String>, hierarchy: Map<String, Hierarchy>,
+  ): String? {
+    val seen = HashSet<String>()
+    val interfaces = ArrayDeque<String>()
+    var current: String? = owner
+    while (current != null && seen.add(current)) {
+      if ("$prefix $current#$name $desc" in oldMemberKeys) return current
+      val node = hierarchy[current]
+      node?.interfaces?.forEach(interfaces::addLast)
+      current = node?.superName
+    }
+    while (interfaces.isNotEmpty()) {
+      val iface = interfaces.removeFirst()
+      if (!seen.add(iface)) continue
+      if ("$prefix $iface#$name $desc" in oldMemberKeys) return iface
+      hierarchy[iface]?.interfaces?.forEach(interfaces::addLast)
+    }
+    return null
+  }
+
+  /** Reads every class's declared supertypes (superName + interfaces) from [jar]. */
+  private fun classHierarchy(jar: Path): Map<String, Hierarchy> {
+    val map = HashMap<String, Hierarchy>()
+    JarFile(jar.toFile()).use { archive ->
+      val entries = archive.entries()
+      while (entries.hasMoreElements()) {
+        val entry = entries.nextElement()
+        if (entry.isDirectory || !entry.name.endsWith(".class")) continue
+        archive.getInputStream(entry).use { stream ->
+          ClassReader(stream.readBytes()).accept(object : ClassVisitor(Opcodes.ASM9) {
+            override fun visit(version: Int, access: Int, name: String, signature: String?, superName: String?, interfaces: Array<out String>?) {
+              map[name] = Hierarchy(superName, interfaces?.toList() ?: emptyList())
+            }
+          }, ClassReader.SKIP_CODE or ClassReader.SKIP_DEBUG or ClassReader.SKIP_FRAMES)
+        }
+      }
+    }
+    return map
   }
 
   /** Collects the public/protected, non-synthetic classes, methods and fields of [jar]. */

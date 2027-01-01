@@ -234,6 +234,49 @@ class AbiDiffCliTest {
     assertFalse(text.contains("build\$4"), text)
   }
 
+  /** Compiles several producer sources into a classes dir and packs their .class files into [jarName]. */
+  private fun producerJar(jarName: String, classesDirName: String, sources: Map<String, String>): Pair<Path, Path> {
+    val srcDir = dir.resolve("$classesDirName-src/api"); Files.createDirectories(srcDir)
+    val files = sources.map { (simpleName, src) ->
+      srcDir.resolve("$simpleName.java").apply { writeText(src) }.toString()
+    }
+    val classes = dir.resolve(classesDirName); Files.createDirectories(classes)
+    assertEquals(0, ToolProvider.getSystemJavaCompiler().run(null, null, null,
+      "--release", "8", "-d", classes.toString(), *files.toTypedArray()))
+    val jar = dir.resolve(jarName)
+    JarOutputStream(Files.newOutputStream(jar)).use { out ->
+      sources.keys.forEach { simpleName ->
+        out.putNextEntry(JarEntry("api/$simpleName.class"))
+        out.write(Files.readAllBytes(classes.resolve("api/$simpleName.class")))
+        out.closeEntry()
+      }
+    }
+    return jar to classes
+  }
+
+  @Test fun consumerImpactFollowsInheritedMemberToItsDeclaringClass() {
+    // PV-8f0f795e: a consumer calls an inherited member through the subclass (javac records the static
+    // receiver Sub as the instruction owner), but the member is declared in — and removed from — Base.
+    // Matching the owner literally would miss it ("Sub#foo" is never a broken key); resolving up the
+    // old hierarchy to api/Base#foo catches the real NoSuchMethodError at that call site.
+    val (old, oldClasses) = producerJar("inh-old.jar", "inh-old-classes", mapOf(
+      "Base" to "package api;\npublic class Base { public int foo() { return 1; } public int keep() { return 2; } }\n",
+      "Sub" to "package api;\npublic class Sub extends Base { }\n"))
+    val (new, _) = producerJar("inh-new.jar", "inh-new-classes", mapOf(
+      "Base" to "package api;\npublic class Base { public int keep() { return 2; } }\n", // foo() removed
+      "Sub" to "package api;\npublic class Sub extends Base { }\n"))
+    val consumer = consumerJar("inh-con.jar", oldClasses, "package con;\n" +
+      "public class Con { public static int use() { return new api.Sub().foo() + new api.Sub().keep(); } }\n")
+
+    val (status, text) = run("abi-diff", "--old", old.toString(), "--consumer", consumer.toString(), new.toString())
+    assertEquals(1, status, text) // producer surface lost Base#foo
+    // The inherited foo() call site is attributed to its declaring class, not the subclass owner.
+    assertTrue(Regex("(?s)con/Con#use.*api/Base#foo\\(\\)I.*removed/changed method").containsMatchIn(text), text)
+    assertFalse(text.contains("api/Sub#foo"), text) // not reported under the subclass owner
+    // The surviving inherited keep() (also resolved through Sub) is not flagged.
+    assertFalse(Regex("->\\s*api/Base#keep").containsMatchIn(text), text)
+  }
+
   @Test fun consumerWithNoBrokenReferencesIsReportedCompatible() {
     val old = jarOf("cc-old.jar", base)
     val new = jarOf("cc-new.jar", "package api;\n" +

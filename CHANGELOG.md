@@ -14,6 +14,12 @@ changes made after the latest such tag.
 
 ### Fixed
 
+- `abi-diff --consumer` missed a broken reference made through an inherited member: when a consumer
+  called a method (or read a field) it inherited from a supertype, the bytecode names the subclass as
+  the owner, so the literal owner match never found the removed member declared in the supertype and
+  the consumer was reported binary-compatible although it would fail with `NoSuchMethodError`/
+  `NoSuchFieldError`. The reference now resolves up the old JAR's class and interface hierarchy to the
+  declaring class. The exit-code gate (which already compares the declared surface) is unchanged.
 - Renaming virtual methods could produce an archive that threw `AbstractMethodError` when a lambda or
   method reference targeted a functional interface whose single abstract method collided by name with
   a narrowing override in a subinterface (e.g. a generic `accept(T)` erased to `accept(Object)` plus a
