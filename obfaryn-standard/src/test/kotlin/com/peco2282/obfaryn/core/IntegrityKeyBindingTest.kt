@@ -1,5 +1,6 @@
 package com.peco2282.obfaryn.core
 
+import com.peco2282.obfaryn.core.integrity.IntegrityKeyBindingSource
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
@@ -9,6 +10,9 @@ import org.objectweb.asm.Opcodes
 import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.InsnNode
+import org.objectweb.asm.tree.LdcInsnNode
+import org.objectweb.asm.tree.MethodInsnNode
+import org.objectweb.asm.tree.MethodNode
 import java.net.URLClassLoader
 import java.nio.file.Files
 import java.nio.file.Path
@@ -33,12 +37,14 @@ class IntegrityKeyBindingTest {
     return secret to public
   }
 
-  private fun config(binding: IntegrityKeyBinding, withKeys: Boolean = true): ObfuscationConfig {
+  private fun config(binding: IntegrityKeyBinding, withKeys: Boolean = true, rename: Boolean = false): ObfuscationConfig {
     val (secret, public) = if (withKeys) keys() else (null to null)
     return ObfuscationConfig(
       integrityPrivateKey = secret, integrityPublicKey = public, integrityKeyBinding = binding,
-      renameClasses = false, renameMethods = false, renameFields = false,
-      stringEncryption = true, numberObfuscation = false, seed = 7)
+      renameClasses = rename, renameMethods = rename, renameFields = rename,
+      // Keeps the entry point callable by name; generated classes such as the key carrier are renamed.
+      excludeRenaming = listOf("Sample"),
+      stringEncryption = true, numberObfuscation = rename, seed = 7)
   }
 
   private fun input(): Path {
@@ -97,6 +103,47 @@ class IntegrityKeyBindingTest {
     val repeated = dir.resolve("key-repeat.jar")
     Obfuscator(config).obfuscate(input(), repeated)
     assertArrayEquals(Files.readAllBytes(output), Files.readAllBytes(repeated))
+  }
+
+  /** Renaming replaces the carrier's class node and name, which used to leave its constant unbaked. */
+  @Test fun keyModeFollowsTheCarrierThroughRenaming() {
+    val config = config(IntegrityKeyBinding.KEY, rename = true)
+    val output = dir.resolve("key-renamed.jar")
+    val result = Obfuscator(config).obfuscate(input(), output)
+    val carrier = JarFile(output.toFile()).use { jar ->
+      jar.entries().toList().filter { it.name.endsWith(".class") }
+        .map { entry -> ClassNode().also { ClassReader(jar.getInputStream(entry).readBytes()).accept(it, 0) } }
+        .single { node -> node.methods.any { method ->
+          method.instructions.any { it is MethodInsnNode && it.name == "keySeed" && it.desc == "()I" } } }.name
+    }
+    assertTrue(Files.readAllLines(result.mapping!!).any { it.startsWith("obf/S") && it.endsWith(" -> $carrier") }) {
+      "the key carrier itself must be renamed, but it is $carrier"
+    }
+    assertEquals(message, message(output))
+    val repeated = dir.resolve("key-renamed-repeat.jar")
+    Obfuscator(config).obfuscate(input(), repeated)
+    assertArrayEquals(Files.readAllBytes(output), Files.readAllBytes(repeated))
+    // Still bound to the digest: with verify disabled, tampering alone must break decoding.
+    val tampered = rewrite(output, "key-renamed-tampered.jar") {
+      neutralizeVerify(it); it["data.txt"] = byteArrayOf(9, 9, 9)
+    }
+    assertNotEquals(message, message(tampered))
+  }
+
+  /** Output that could only decode to garbage must not be published as a success. */
+  @Test fun bakeFailsWhenTheWrittenCarrierLostItsSeedCall() {
+    fun method() = MethodNode(Opcodes.ACC_STATIC, "mix", "(I)I", null, null)
+    fun carrier(name: String, method: MethodNode) = ClassNode().apply { this.name = name; methods.add(method) }
+    val emitted = method()
+    val source = IntegrityKeyBindingSource(1, "obfaryn/integrity/V1")
+    source.emitSeedCorrection(carrier("obf/Carrier", emitted), emitted)
+    source.rebind(listOf(carrier("a", emitted))) { "obf/Carrier" }
+    assertEquals(setOf("a"), source.carrierClasses)
+    source.bake(2)
+    assertEquals(1 xor 2, (emitted.instructions.first as LdcInsnNode).cst)
+    // A renamed copy without the call: the original, which still has it, must not vouch for the copy.
+    source.rebind(listOf(carrier("b", method()))) { "a" }
+    assertThrows(IllegalStateException::class.java) { source.bake(2) }
   }
 
   @Test fun offAndDetectAreByteIdenticalAndKeyDiffers() {
