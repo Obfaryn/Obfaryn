@@ -15949,12 +15949,28 @@
       ],
       "highRisk": false
     },
+    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/archived-entry-names.html#paragraph-0": {
+      "source": "Entry names of the carriers ZXQOBFARYN0QXZ found in the archive; each must still be there to be baked.",
+      "sourceHash": "2d4f2a5b360b143853d4822816b4fe72510788e524103b50c9d9dd24b3d67255",
+      "protectedNodes": [
+        "<a href=\"rebind.html\">rebind</a>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": true
+    },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/bake.html#paragraph-0": {
-      "source": "Bakes ZXQOBFARYN0QXZ into every carrier constant. Call once, after the digest is known.",
-      "sourceHash": "2834b59f85b94cde0efe154e6ba2f532158ec1f0982fcff4a4c585ed7bdda409",
+      "source": "Adds the ZXQOBFARYN0QXZ constant beside every carrier's seed call. Call once, after the digest is known.",
+      "sourceHash": "fc93478ba59aba44e6e1094ab0f336cb029095c3610773868660b454881f8746",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">secret ^ dBuild</code>"
       ],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/bake.html#paragraph-1": {
+      "source": "if a carrier no longer contains the seed call. Its archive could only decode garbage, so the build fails instead.",
+      "sourceHash": "93f088689e28578657b08387a22a24ad2ff96f226cc2a479c7c5183735d2f744",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/carrier-class-nodes.html#paragraph-0": {
@@ -15988,11 +16004,12 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-1": {
-      "source": "The transformer folds ZXQOBFARYN0QXZ into each stored key constant and calls ZXQOBFARYN1QXZ on the per-build key-mixer carrier. After the sealed archive's digest is known, ZXQOBFARYN2QXZ writes ZXQOBFARYN3QXZ into every recorded carrier constant; the matching runtime ZXQOBFARYN4QXZ recovers it only when the archive is intact. ZXQOBFARYN5QXZ are re-serialized by the host because they change after the output is first written, and ZXQOBFARYN6QXZ / this helper are excluded from the digest.",
-      "sourceHash": "e508b4ee0a094cc348bff37925b3e4122a43f7a5e56138d472168bfc72fc5c32",
+      "source": "The transformer folds ZXQOBFARYN0QXZ into each stored key constant and calls ZXQOBFARYN1QXZ on the per-build key-mixer carrier. Later passes replace class nodes, and renaming also changes their names, so the host calls ZXQOBFARYN2QXZ once names are final and before the exclusion list is read. After the sealed archive's digest is known, ZXQOBFARYN3QXZ adds ZXQOBFARYN4QXZ to every carrier; the matching runtime ZXQOBFARYN5QXZ recovers it only when the archive is intact. ZXQOBFARYN6QXZ are re-serialized by the host because they change after the output is first written, and ZXQOBFARYN7QXZ / this helper are excluded from the digest.",
+      "sourceHash": "37006b2a14a2943393af75aa92ebbb8e02cd9f298aabe4a7a830fdaf0a8bfc69",
       "protectedNodes": [
         "<a href=\"secret.html\">secret</a>",
         "<a href=\"emit-seed-correction.html\">emitSeedCorrection</a>",
+        "<a href=\"rebind.html\">rebind</a>",
         "<a href=\"bake.html\">bake</a>",
         "<code class=\"lang-kotlin\">secret ^ D_build</code>",
         "<code class=\"lang-kotlin\">keySeed()</code>",
@@ -16030,22 +16047,53 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-6": {
-      "source": "Bakes ZXQOBFARYN0QXZ into every carrier constant. Call once, after the digest is known.",
-      "sourceHash": "2834b59f85b94cde0efe154e6ba2f532158ec1f0982fcff4a4c585ed7bdda409",
+      "source": "Entry names of the carriers ZXQOBFARYN0QXZ found in the archive; each must still be there to be baked.",
+      "sourceHash": "2d4f2a5b360b143853d4822816b4fe72510788e524103b50c9d9dd24b3d67255",
+      "protectedNodes": [
+        "<a href=\"rebind.html\">rebind</a>"
+      ],
+      "highRisk": true
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-7": {
+      "source": "Adds the ZXQOBFARYN0QXZ constant beside every carrier's seed call. Call once, after the digest is known.",
+      "sourceHash": "fc93478ba59aba44e6e1094ab0f336cb029095c3610773868660b454881f8746",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">secret ^ dBuild</code>"
       ],
       "highRisk": false
     },
-    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-7": {
+    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-8": {
       "source": "Entry names the runtime digest must skip: this helper and every carrier class.",
       "sourceHash": "b0421a59e099d353d9d7e82cf97afc95fe2d4100fb15178eed6f3d2ff6a56e7b",
       "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": true
     },
+    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/index.html#paragraph-9": {
+      "source": "Follows the registered carriers to the nodes that are written. A renaming pass puts a remapped copy of every class in place of the original, usually under another name; a carrier still registered under its old identity would be digested instead of excluded, and its constant would be baked into a node that is never written. ZXQOBFARYN0QXZ maps the current name of a class in ZXQOBFARYN1QXZ to its name before renaming. Any other class that calls this source's ZXQOBFARYN2QXZ becomes a carrier too. A carrier that is not in the archive yet (an extension may inject one later) stays registered as is.",
+      "sourceHash": "dee9cf1e16cfecb0035d50394ba41088dbe93109aa68999a77422b16b9fd6e9b",
+      "protectedNodes": [
+        "<a href=\"rebind.html\">originalName</a>",
+        "<a href=\"rebind.html\">classes</a>",
+        "<code class=\"lang-kotlin\">keySeed()</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
+    "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-key-binding-source/rebind.html#paragraph-0": {
+      "source": "Follows the registered carriers to the nodes that are written. A renaming pass puts a remapped copy of every class in place of the original, usually under another name; a carrier still registered under its old identity would be digested instead of excluded, and its constant would be baked into a node that is never written. ZXQOBFARYN0QXZ maps the current name of a class in ZXQOBFARYN1QXZ to its name before renaming. Any other class that calls this source's ZXQOBFARYN2QXZ becomes a carrier too. A carrier that is not in the archive yet (an extension may inject one later) stays registered as is.",
+      "sourceHash": "dee9cf1e16cfecb0035d50394ba41088dbe93109aa68999a77422b16b9fd6e9b",
+      "protectedNodes": [
+        "<a href=\"rebind.html\">originalName</a>",
+        "<a href=\"rebind.html\">classes</a>",
+        "<code class=\"lang-kotlin\">keySeed()</code>"
+      ],
+      "unresolvedLinks": [],
+      "highRisk": false
+    },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/bake-key-seed.html#paragraph-0": {
-      "source": "Computes the build digest ZXQOBFARYN0QXZ from the written ZXQOBFARYN1QXZ (over the same entries the runtime ZXQOBFARYN2QXZ digests: all non-directory entries except the integrity metadata, this helper and the carriers), bakes ZXQOBFARYN3QXZ into ZXQOBFARYN4QXZ's carrier constants, and rewrites the carrier class entries with the baked value. Run after the archive is written and before ZXQOBFARYN5QXZ.",
-      "sourceHash": "ad8528210ba2fd851a2d67da46c626bf3b8fad0f6648b03179b1de524b1036ab",
+      "source": "Computes the build digest ZXQOBFARYN0QXZ from the written ZXQOBFARYN1QXZ (over the same entries the runtime ZXQOBFARYN2QXZ digests: all non-directory entries except the integrity metadata, this helper and the carriers), bakes ZXQOBFARYN3QXZ into ZXQOBFARYN4QXZ's carriers, and rewrites the carrier class entries with the baked value. Run after the archive is written and before ZXQOBFARYN5QXZ.",
+      "sourceHash": "603262eca175fdc21407091e784de6c78c9bbe888a2bdd9cb111d2794da706c9",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">D_build</code>",
         "<a href=\"bake-key-seed.html\">output</a>",
@@ -16072,8 +16120,8 @@
       "highRisk": false
     },
     "obfaryn-standard/com.peco2282.obfaryn.core.integrity/-integrity-protection/index.html#paragraph-2": {
-      "source": "Computes the build digest ZXQOBFARYN0QXZ from the written ZXQOBFARYN1QXZ (over the same entries the runtime ZXQOBFARYN2QXZ digests: all non-directory entries except the integrity metadata, this helper and the carriers), bakes ZXQOBFARYN3QXZ into ZXQOBFARYN4QXZ's carrier constants, and rewrites the carrier class entries with the baked value. Run after the archive is written and before ZXQOBFARYN5QXZ.",
-      "sourceHash": "ad8528210ba2fd851a2d67da46c626bf3b8fad0f6648b03179b1de524b1036ab",
+      "source": "Computes the build digest ZXQOBFARYN0QXZ from the written ZXQOBFARYN1QXZ (over the same entries the runtime ZXQOBFARYN2QXZ digests: all non-directory entries except the integrity metadata, this helper and the carriers), bakes ZXQOBFARYN3QXZ into ZXQOBFARYN4QXZ's carriers, and rewrites the carrier class entries with the baked value. Run after the archive is written and before ZXQOBFARYN5QXZ.",
+      "sourceHash": "603262eca175fdc21407091e784de6c78c9bbe888a2bdd9cb111d2794da706c9",
       "protectedNodes": [
         "<code class=\"lang-kotlin\">D_build</code>",
         "<a href=\"bake-key-seed.html\">output</a>",
