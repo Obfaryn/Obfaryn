@@ -18,6 +18,8 @@ import java.io.ByteArrayOutputStream
  * Append-only and deterministic: an offset handed out stays valid even though the store resource is
  * written later by a separate global pass. A budget-rejected class may leave its values unreferenced
  * in the store (dead bytes), which is harmless; strict dead-byte elimination is a later refinement.
+ *
+ * @since 1.16.1
  */
 class ConstantBlobBuilder {
   private val bytes = ByteArrayOutputStream()

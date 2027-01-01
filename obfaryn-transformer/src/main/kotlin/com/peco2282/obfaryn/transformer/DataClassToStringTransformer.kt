@@ -50,6 +50,8 @@ import org.objectweb.asm.tree.MethodNode
  *
  * Opt-in via [com.peco2282.obfaryn.core.ObfuscationConfig.stripDataClassToString]. Keep any class
  * whose `toString()` output is parsed at runtime (rare for a data class).
+ *
+ * @since 1.16.1
  */
 class DataClassToStringTransformer : Transformer {
   /** Stable identifier used to register and report this pass. */

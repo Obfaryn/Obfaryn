@@ -37,11 +37,14 @@ import org.objectweb.asm.tree.MethodInsnNode
  * call sites that referenced the canonical reader are repointed at the renamed one. That makes several
  * independently externalized archives coexist on one class loader without the first archive's store
  * shadowing the rest (see [ConstantStore]).
+ *
+ * @since 1.16.1
  */
 class ConstantStoreMaterializer @JvmOverloads constructor(
   private val store: ConstantBlobBuilder,
   // @JvmOverloads keeps the original single-argument constructor in the bytecode, so adding this
-  // per-artifact namespace does not break the frozen obfaryn-transformer provider ABI.
+  // per-artifact namespace does not break the frozen obfaryn-transformer provider ABI. The two-argument
+  // (namespace) form is @since 1.17.0; the single-argument form is @since 1.16.1.
   private val namespace: String? = null,
 ) : Transformer {
   override val id = StandardPassIds.CONSTANT_STORE

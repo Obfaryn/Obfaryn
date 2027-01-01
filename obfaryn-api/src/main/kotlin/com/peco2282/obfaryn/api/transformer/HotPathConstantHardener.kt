@@ -18,6 +18,8 @@ package com.peco2282.obfaryn.api.transformer
  *
  * This is a diagnostic-suppression hook only. Implementing it makes no claim about protection
  * strength and the host reads it solely to keep the warning honest; it never changes transformation.
+ *
+ * @since 1.16.1
  */
 interface HotPathConstantHardener {
   /**

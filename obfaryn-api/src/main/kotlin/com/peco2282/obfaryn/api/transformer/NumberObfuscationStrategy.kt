@@ -112,6 +112,8 @@ interface NumberObfuscationStrategy {
    * This is advisory metadata only. The host reads it to decide whether to warn that high-value
    * numeric constants (salts, keys) can be recovered from the output by folding; it never changes how
    * a constant is transformed, and a wrong value only makes that one diagnostic over- or under-fire.
+   *
+   * @since 1.16.1
    */
   val foldResistant: Boolean get() = false
 }
