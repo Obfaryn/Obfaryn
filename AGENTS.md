@@ -61,6 +61,8 @@ Preserve Java 8 bytecode compatibility for library and CLI modules; the Gradle p
 
 Follow `.editorconfig`: UTF-8, LF endings, final newlines, and two-space indentation for `.kt` and `.kts` files. Batch scripts use CRLF. Use `UpperCamelCase` for types, `lowerCamelCase` for functions and properties, and packages under `com.peco2282.obfaryn`. Match surrounding code; no dedicated formatter or lint task is configured.
 
+When you add a new public API member to a contract module (`obfaryn-api`, `obfaryn-annotations`, `obfaryn-transformer`, `obfaryn-bytecode` — the frozen "External provider stability contract" in [`docs/assembly.md`](docs/assembly.md)), give it a KDoc `@since <version>` tag naming the release it first ships in (the upcoming `gradle.properties` `releaseVersion`). Tag the source declaration (class, function, property); a `@JvmOverloads`/defaulted-parameter overload that appears in a later release gets its own `@since` note. Existing members are not all tagged — `@since` was backfilled only where the introducing release was determinable from `obfaryn abi-diff` between published tags, so a missing `@since` does not mean "since 1.0.0"; do not guess one retroactively.
+
 ## Testing Guidelines
 
 Use JUnit Jupiter; plugin integration tests also use Gradle TestKit. Name test classes/files `*Test` and use descriptive test methods. Add regression tests for transformation changes, checking both bytecode validity and runtime behavior where relevant. Use temporary directories for generated JARs. No numeric coverage threshold is configured.
