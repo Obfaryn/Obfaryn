@@ -12,6 +12,23 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Fixed
+
+- Renaming virtual methods could produce an archive that threw `AbstractMethodError` when a lambda or
+  method reference targeted a functional interface whose single abstract method collided by name with
+  a narrowing override in a subinterface (e.g. a generic `accept(T)` erased to `accept(Object)` plus a
+  declared `accept(String)`). The method declarations were renamed while the lambda's `invokedynamic`
+  name — which carries no descriptor to disambiguate — kept the original, so linkage failed. Such
+  colliding functional-interface families now keep their original names.
+- The virtualization pass's call-graph resolution searched interface default methods before the
+  superclass chain, the reverse of JVM method resolution; a method a superclass actually provides
+  could be dropped from the reachable-method closure when an interface default shared its name. The
+  superclass chain is now searched first.
+- A virtualized `bastore` into a `boolean[]` stored `value != 0` instead of the JVM's `value & 1`, so
+  an even non-zero value stored into a `boolean[]` read back as `true` rather than `false`. (Not
+  reachable from `javac`/`kotlinc` output, which only stores 0/1 there; a fidelity fix for other
+  inputs.)
+
 ## [1.17.1]
 
 ### Fixed

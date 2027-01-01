@@ -58,16 +58,25 @@ fun Map<String, ClassNode>.methodCallClosure(
   // no declaring class in this map (and in scope) provides it.
   fun resolve(owner: String, name: String, desc: String): MethodRef? {
     val seen = HashSet<String>()
-    val stack = ArrayDeque<String>()
-    stack.addLast(owner.replace('.', '/'))
-    while (stack.isNotEmpty()) {
-      val current = stack.removeLast()
-      if (!seen.add(current)) continue
+    // Phase 1: the superclass chain. A method declared in a superclass takes precedence over an
+    // interface default (JVM resolution, JEP §5.4.3.3), so the whole class chain is searched before
+    // any interface. Interfaces met along the way are collected for phase 2.
+    val interfaceRoots = ArrayDeque<String>()
+    var current: String? = owner.replace('.', '/')
+    while (current != null && seen.add(current)) {
       val ref = MethodRef(current, name, desc)
       if (ref in methods) return ref
-      val node = this[current] ?: continue
-      node.superName?.let(stack::addLast)
-      node.interfaces?.forEach(stack::addLast)
+      val node = this[current]
+      node?.interfaces?.forEach(interfaceRoots::addLast)
+      current = node?.superName
+    }
+    // Phase 2: the superinterface chain, breadth-first.
+    while (interfaceRoots.isNotEmpty()) {
+      val iface = interfaceRoots.removeFirst()
+      if (!seen.add(iface)) continue
+      val ref = MethodRef(iface, name, desc)
+      if (ref in methods) return ref
+      this[iface]?.interfaces?.forEach(interfaceRoots::addLast)
     }
     return null
   }

@@ -87,6 +87,27 @@ internal class VirtualMethodFamilies(
         }
       }
     }
+
+    // LambdaMetafactory bridges share one name with the SAM, and an invokedynamic carries only the
+    // SAM's (owner, name), never its descriptor. When two distinct SAM-bearing families collide on a
+    // single (owner, name) — e.g. a generic interface's erased SAM `accept(Object)` and a narrowing
+    // override `accept(String)` declared in a subinterface — the lambda site cannot be renamed
+    // unambiguously. Renaming the declarations anyway while the indy name keeps the old value links a
+    // lambda whose SAM no longer exists under that name, throwing AbstractMethodError. Keep the
+    // ORIGINAL name for every family reachable through such an ambiguous (owner, name).
+    val ambiguous = samNames.filterValues { it.size > 1 }
+    if (ambiguous.isNotEmpty()) {
+      val poisoned = ambiguous.values.flatten().toSet()
+      declarations.entries.removeIf { it.value in poisoned }
+      inheritedReferences.entries.removeIf { it.value in poisoned }
+      for (set in dynamicNames.values) set.removeAll(poisoned)
+      for (set in samNames.values) set.removeAll(poisoned)
+      // Drop the ambiguous keys outright so dynamicName() returns null (keep the original indy name)
+      // even if a non-SAM overload also shared that (owner, name).
+      for (key in ambiguous.keys) { dynamicNames.remove(key); samNames.remove(key) }
+      dynamicNames.entries.removeIf { it.value.isEmpty() }
+      samNames.entries.removeIf { it.value.isEmpty() }
+    }
   }
 
   // Prefer a SAM-bearing family's name (the method a lambda actually implements); only fall back to

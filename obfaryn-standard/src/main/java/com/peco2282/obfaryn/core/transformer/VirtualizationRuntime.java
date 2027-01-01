@@ -367,7 +367,7 @@ public final class VirtualizationRuntime {
           ((Object[]) value)[b] = arrayValue; break;
         case 100:
           a = stack[--sp]; b = stack[--sp]; value = referenceStack[--sp]; referenceStack[sp] = null;
-          if (value instanceof boolean[]) ((boolean[]) value)[b] = a != 0; else ((byte[]) value)[b] = (byte) a; break;
+          if (value instanceof boolean[]) ((boolean[]) value)[b] = (a & 1) != 0; else ((byte[]) value)[b] = (byte) a; break;
         case 101:
           a = stack[--sp]; b = stack[--sp]; value = referenceStack[--sp]; referenceStack[sp] = null;
           ((char[]) value)[b] = (char) a; break;

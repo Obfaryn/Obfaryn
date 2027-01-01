@@ -1,5 +1,6 @@
 package com.peco2282.obfaryn.core
 
+import com.peco2282.obfaryn.api.protection.ControlFlowMode
 import com.peco2282.obfaryn.core.fixtures.JavaJarFixture
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
@@ -124,6 +125,26 @@ class KeyBindingRichFixtureDifferentialTest {
     Obfuscator(ObfuscationConfig(
       integrityPrivateKey = secret, integrityPublicKey = public, integrityKeyBinding = IntegrityKeyBinding.KEY,
       chainedKeys = ChainedKeys.LINEAR, excludeRenaming = listOf("app/Harness", "contract/Workload"),
+      seed = 7, verifyOutput = true)).obfuscate(input, output)
+    assertRunsLikeOriginal(input, output)
+  }
+
+  @Test fun keyBindingComposesWithControlFlowAndNumberObfuscation() {
+    // Composition coverage: integrityKeyBinding=KEY together with control-flow flattening (DISPATCH)
+    // and number obfuscation must still decode the rich fixture byte-for-byte. The prior key-binding
+    // tests drove KEY only alongside string encryption, so the three frame-recomputing body passes
+    // (strings order 20, control-flow order 35, numbers) had never run together with key-seed baking
+    // on one archive. (This also pins the behavior an audit finding suspected could VerifyError via a
+    // frame-stripped carrier; in practice the key-seed carrier is a straight-line synthetic `(III)I`
+    // method that the control-flow pass skips as having no control-flow edges, so no frame is lost.)
+    val input = fixture()
+    val (secret, public) = keys()
+    val output = dir.resolve("key-flattened.jar")
+    Obfuscator(ObfuscationConfig(
+      integrityPrivateKey = secret, integrityPublicKey = public, integrityKeyBinding = IntegrityKeyBinding.KEY,
+      controlFlowMode = ControlFlowMode.DISPATCH,
+      stringEncryption = true, numberObfuscation = true,
+      renameClasses = false, renameMethods = false, renameFields = false,
       seed = 7, verifyOutput = true)).obfuscate(input, output)
     assertRunsLikeOriginal(input, output)
   }
