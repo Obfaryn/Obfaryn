@@ -29,6 +29,7 @@ class IntegrityKeyBindingSource(
   val helperName: String,
 ) : KeySeedSource {
   private val carriers = linkedMapOf<String, ClassNode>()
+  private val archived = mutableSetOf<String>()
 
   /** Internal names of the carrier classes registered so far; excluded from the build digest. */
   val carrierClasses: Set<String> get() = carriers.keys
@@ -50,21 +51,25 @@ class IntegrityKeyBindingSource(
    * Follows the registered carriers to the nodes that are written. A renaming pass puts a remapped copy
    * of every class in place of the original, usually under another name; a carrier still registered under
    * its old identity would be digested instead of excluded, and its constant would be baked into a node
-   * that is never written. Each class in [classes] that calls this source's `keySeed()` becomes the
-   * carrier; [originalName] maps a current class name to its name before renaming. A carrier that has
-   * not been added to the archive yet (an extension may inject one later) stays registered as is.
+   * that is never written. [originalName] maps the current name of a class in [classes] to its name
+   * before renaming. Any other class that calls this source's `keySeed()` becomes a carrier too. A
+   * carrier that is not in the archive yet (an extension may inject one later) stays registered as is.
    */
   fun rebind(classes: Collection<ClassNode>, originalName: (String) -> String) {
-    for (node in classes) {
-      if (node.methods.none { method -> method.instructions.any(::isSeedCall) }) continue
-      originalName(node.name).let { if (it != node.name) carriers.remove(it) }
-      carriers[node.name] = node
-    }
+    val current = classes.associateBy { originalName(it.name) }
+    val nodes = carriers.map { (name, node) -> current[name] ?: node } +
+      classes.filter { node -> node.methods.any { method -> method.instructions.any(::isSeedCall) } }
+    carriers.clear()
+    nodes.associateByTo(carriers) { it.name }
+    classes.mapTo(hashSetOf()) { it.name }.filterTo(archived) { it in carriers }
   }
 
   /** Entry names the runtime digest must skip: this helper and every carrier class. */
   fun excludedEntryNames(): List<String> =
     (listOf(helperName) + carriers.keys).map { "$it.class" }
+
+  /** Entry names of the carriers [rebind] found in the archive; each must still be there to be baked. */
+  fun archivedEntryNames(): List<String> = archived.map { "$it.class" }
 
   /**
    * Adds the `secret ^ dBuild` constant beside every carrier's seed call. Call once, after the digest

@@ -11,6 +11,7 @@ import org.objectweb.asm.tree.ClassNode
 import org.objectweb.asm.tree.InsnList
 import org.objectweb.asm.tree.InsnNode
 import org.objectweb.asm.tree.LdcInsnNode
+import org.objectweb.asm.tree.MethodInsnNode
 import org.objectweb.asm.tree.MethodNode
 import java.net.URLClassLoader
 import java.nio.file.Files
@@ -109,7 +110,15 @@ class IntegrityKeyBindingTest {
     val config = config(IntegrityKeyBinding.KEY, rename = true)
     val output = dir.resolve("key-renamed.jar")
     val result = Obfuscator(config).obfuscate(input(), output)
-    assertTrue(result.classesRenamed > 0) { "the generated carrier must really be renamed" }
+    val carrier = JarFile(output.toFile()).use { jar ->
+      jar.entries().toList().filter { it.name.endsWith(".class") }
+        .map { entry -> ClassNode().also { ClassReader(jar.getInputStream(entry).readBytes()).accept(it, 0) } }
+        .single { node -> node.methods.any { method ->
+          method.instructions.any { it is MethodInsnNode && it.name == "keySeed" && it.desc == "()I" } } }.name
+    }
+    assertTrue(Files.readAllLines(result.mapping!!).any { it.startsWith("obf/S") && it.endsWith(" -> $carrier") }) {
+      "the key carrier itself must be renamed, but it is $carrier"
+    }
     assertEquals(message, message(output))
     val repeated = dir.resolve("key-renamed-repeat.jar")
     Obfuscator(config).obfuscate(input(), repeated)
@@ -122,13 +131,18 @@ class IntegrityKeyBindingTest {
   }
 
   /** Output that could only decode to garbage must not be published as a success. */
-  @Test fun bakeFailsWhenACarrierLostItsSeedCall() {
+  @Test fun bakeFailsWhenTheWrittenCarrierLostItsSeedCall() {
+    fun method() = MethodNode(Opcodes.ACC_STATIC, "mix", "(I)I", null, null)
+    fun carrier(name: String, method: MethodNode) = ClassNode().apply { this.name = name; methods.add(method) }
+    val emitted = method()
     val source = IntegrityKeyBindingSource(1, "obfaryn/integrity/V1")
-    val method = MethodNode(Opcodes.ACC_STATIC, "mix", "(I)I", null, null)
-    source.emitSeedCorrection(ClassNode().apply { name = "obf/Carrier"; methods.add(method) }, method)
+    source.emitSeedCorrection(carrier("obf/Carrier", emitted), emitted)
+    source.rebind(listOf(carrier("a", emitted))) { "obf/Carrier" }
+    assertEquals(setOf("a"), source.carrierClasses)
     source.bake(2)
-    assertEquals(1 xor 2, (method.instructions.first as LdcInsnNode).cst)
-    method.instructions.clear()
+    assertEquals(1 xor 2, (emitted.instructions.first as LdcInsnNode).cst)
+    // A renamed copy without the call: the original, which still has it, must not vouch for the copy.
+    source.rebind(listOf(carrier("b", method()))) { "a" }
     assertThrows(IllegalStateException::class.java) { source.bake(2) }
   }
 

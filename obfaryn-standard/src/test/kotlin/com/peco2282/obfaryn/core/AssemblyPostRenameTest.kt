@@ -263,7 +263,9 @@ class AssemblyPostRenameTest {
       integrityPublicKey = public, integrityKeyBinding = IntegrityKeyBinding.KEY)
     val output = assemble(dir, bound("api"), bound("app"), rename.copy(stripKotlinMetadata = true))
     assertRuns(output)
-    assertTrue(output.mapping.lineSequence().any { it.startsWith("obf/S") }) { output.mapping }
+    val carrier = nodes(output.app).single { node -> node.methods.any { method ->
+      method.instructions.any { it is MethodInsnNode && it.name == "keySeed" && it.desc == "()I" } } }.name
+    assertTrue(output.mapping.lineSequence().any { it.startsWith("obf/S") && it.trim().endsWith(" -> $carrier") }) { output.mapping }
   }
 
   @Test fun aFailingSealRestoresPreviousOutputs(@TempDir dir: Path) {

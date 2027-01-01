@@ -152,8 +152,11 @@ class IntegrityProtection(privateKey: Path, publicKey: Path) {
   fun bakeKeySeed(output: Path, keyBinding: IntegrityKeyBindingSource, reproducible: Boolean) {
     val excluded = keyBinding.excludedEntryNames().toSet() + setOf(MANIFEST, SIGNATURE)
     val dBuild = JarFile(output.toFile()).use { jar ->
-      val names = jar.entries().toList().filterNot { it.isDirectory }.map { it.name }
-        .filterNot { it in excluded }.sorted()
+      val written = jar.entries().toList().filterNot { it.isDirectory }.map { it.name }
+      keyBinding.archivedEntryNames().firstOrNull { it !in written }?.let {
+        error("Integrity key binding: carrier $it is missing from the written archive")
+      }
+      val names = written.filterNot { it in excluded }.sorted()
       var accumulator = 0
       val digest = MessageDigest.getInstance("SHA-256")
       for (entryName in names) {
