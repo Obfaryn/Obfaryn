@@ -2845,7 +2845,6 @@
       "protectedNodes": [
         "<code class=\"lang-kotlin\">@HotPath</code>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-key-chain-mixer/accumulator-at.html#paragraph-0": {
@@ -3501,7 +3500,6 @@
       "source": "1.16.1",
       "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-api/com.peco2282.obfaryn.api.transformer/-number-obfuscation-strategy/generate-double.html#paragraph-0": {
@@ -18966,7 +18964,6 @@
       "source": "Snapshot of the accumulated store.",
       "sourceHash": "49cbc270e84cabc6762ccd1996ecbeff23c792cbf6cb2e6727ce58df77945d9b",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-constant-blob-builder/index.html#paragraph-2": {
@@ -19089,7 +19086,6 @@
       "source": "1.16.1",
       "sourceHash": "0254d38a4ea19673fb1bb9f3f12b6ae5534f132414ec76bf7bfa6120ee3ed798",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-control-flow-transformer/index.html#paragraph-0": {
@@ -19211,7 +19207,6 @@
         "<code class=\"lang-kotlin\">toString()</code>",
         "<a href=\"transform.html\">context</a>"
       ],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-transformer/com.peco2282.obfaryn.transformer/-data-class-to-string-transformer/index.html#paragraph-2": {
