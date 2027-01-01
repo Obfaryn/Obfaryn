@@ -12,6 +12,8 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+## [1.17.1]
+
 ### Fixed
 
 - `integrityKeyBinding=KEY` together with renaming (the default) produced an archive whose encrypted
