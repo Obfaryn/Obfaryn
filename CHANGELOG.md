@@ -14,6 +14,15 @@ changes made after the latest such tag.
 
 ### Fixed
 
+- Gradle plugin: the `obfuscateJar` and `smokeTestObfuscatedJar` tasks read the project's runtime and
+  compile classpaths but did not declare them as task inputs, so a sibling project's JAR that is on
+  the classpath but not needed to compile the project itself (e.g. a `runtimeOnly` project dependency)
+  was not guaranteed to be built first. `obfuscateJar` could then read a missing or stale dependency
+  JAR — degrading hierarchy and frame resolution — and `smokeTestObfuscatedJar` could fork a JVM with
+  the sibling JAR missing and fail with `NoClassDefFoundError`. The dependency configurations are now
+  declared as inputs (and the smoke-test classpath wired as the resolvable configuration), so their
+  producing tasks run first. (Configuration-cache compatibility of these tasks is a separate, still
+  open item.)
 - `abi-diff --consumer` missed a broken reference made through an inherited member: when a consumer
   called a method (or read a field) it inherited from a supertype, the bytecode names the subclass as
   the owner, so the literal owner match never found the removed member declared in the supertype and

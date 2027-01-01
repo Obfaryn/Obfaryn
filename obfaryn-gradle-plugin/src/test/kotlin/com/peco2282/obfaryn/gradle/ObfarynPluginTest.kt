@@ -687,4 +687,39 @@ class ObfarynPluginTest {
     assertEquals(org.gradle.testkit.runner.TaskOutcome.SKIPPED,
       result.task(":smokeTestObfuscatedJar")?.outcome, result.output)
   }
+
+  @Test fun obfuscateJarBuildsSiblingRuntimeOnlyDependencyFirst() {
+    // PV-d0a2b6c08c5f: a `runtimeOnly` sibling project is on the runtime classpath the engine reads
+    // but is not needed to compile or jar the root, so nothing forces :lib:jar to build before
+    // obfuscateJar unless the dependency configuration is a declared task input. Without that wiring
+    // obfuscateJar reads a missing/stale sibling JAR; with it, :lib:jar runs first.
+    Files.writeString(dir.resolve("settings.gradle.kts"),
+      "rootProject.name = \"sample\"\ninclude(\":lib\")")
+    Files.writeString(dir.resolve("build.gradle.kts"), """
+      plugins { java; id("com.peco2282.obfaryn") }
+      dependencies { runtimeOnly(project(":lib")) }
+      obfaryn {
+        platform = "generic"
+        seed = 4L
+        rename { classes = true; methods = true; fields = true }
+      }
+    """.trimIndent())
+    val app = dir.resolve("src/main/java/example/App.java")
+    Files.createDirectories(app.parent)
+    Files.writeString(app, "package example; public class App { public static String message() { return \"hi\"; } }")
+
+    val lib = dir.resolve("lib")
+    Files.writeString(lib.resolve("build.gradle.kts").also { Files.createDirectories(it.parent) }, "plugins { java }")
+    val helper = lib.resolve("src/main/java/lib/Helper.java")
+    Files.createDirectories(helper.parent)
+    Files.writeString(helper, "package lib; public class Helper { public static int v() { return 1; } }")
+
+    val result = GradleRunner.create().withProjectDir(dir.toFile()).withPluginClasspath()
+      .withArguments("obfuscateJar", "--stacktrace").build()
+    assertTrue(result.output.contains("BUILD SUCCESSFUL"), result.output)
+    // The sibling JAR the runtime classpath points at was built before obfuscateJar read it.
+    assertEquals(org.gradle.testkit.runner.TaskOutcome.SUCCESS,
+      result.task(":lib:jar")?.outcome, result.output)
+    assertTrue(Files.exists(dir.resolve("build/libs/sample-obfuscated.jar")), result.output)
+  }
 }

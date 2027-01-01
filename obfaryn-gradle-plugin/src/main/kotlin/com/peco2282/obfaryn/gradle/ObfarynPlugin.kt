@@ -582,11 +582,21 @@ class ObfarynPlugin : Plugin<Project> {
           extension.output.mapping?.let(project::file)
             ?: outputFile.get().parentFile.resolve(outputFile.get().name.removeSuffix(".jar") + ".mapping.txt")
         }
+        // The engine resolves class hierarchy and frames against the project's dependencies, so the
+        // dependency configurations are declared as task inputs rather than only resolved inside the
+        // action. That fingerprints them and — because a resolvable Configuration carries the build
+        // dependencies of its artifacts — forces a sibling project's JAR (e.g. a `runtimeOnly`
+        // dependency the source JAR itself never pulls in) to be built before this task reads it.
+        val dependencyConfigurations = project.files(
+          listOf("runtimeClasspath", "compileClasspath").mapNotNull(project.configurations::findByName))
+        val extraClasspath = project.files(project.provider { extension.classpath.map(project::file) })
         val obfuscateJar = project.tasks.register("obfuscateJar") { task ->
           task.group = "build"
           task.description = "Obfuscates the output of ${source.name}"
           task.dependsOn(source)
           task.inputs.files(platformClasspath).withPropertyName("obfarynPlatform").withNormalizer(ClasspathNormalizer::class.java)
+          task.inputs.files(dependencyConfigurations).withPropertyName("obfarynDependencyClasspath").withNormalizer(ClasspathNormalizer::class.java)
+          task.inputs.files(extraClasspath).withPropertyName("obfarynExtraClasspath").withNormalizer(ClasspathNormalizer::class.java)
           task.inputs.file(source.archiveFile)
           task.outputs.files(outputFile, mappingFile)
           // Custom strategies and mutable Random instances cannot be fingerprinted reliably.
@@ -598,10 +608,10 @@ class ObfarynPlugin : Plugin<Project> {
             val paths = listOf(input, output, mapping).map { it.toAbsolutePath().normalize() }
             require(paths.distinct().size == paths.size) { "Input JAR, output JAR and mapping must use different paths" }
             // Annotation-selected virtualization is only visible after the input JAR is read, so the
-            // dependency classpath must be available even when virtualizeMethods is empty.
-            val dependencyClasspath = (listOf("runtimeClasspath", "compileClasspath")
-              .mapNotNull(project.configurations::findByName).flatMap { it.files }.map { it.toPath() } +
-              extension.classpath.map { project.file(it).toPath() }).distinct().sortedBy { it.toString() }
+            // dependency classpath must be available even when virtualizeMethods is empty. Resolved
+            // from the same collections declared as inputs above, whose producing tasks have now run.
+            val dependencyClasspath = (dependencyConfigurations.files + extraClasspath.files)
+              .map { it.toPath() }.distinct().sortedBy { it.toString() }
             val config = extension.toObfuscationConfig(project, dependencyClasspath)
             val result = withExtensionClassLoader(
               platformClasspath.files.map { it.toURI().toURL() }, ObfarynPlugin::class.java.classLoader) {
@@ -626,14 +636,16 @@ class ObfarynPlugin : Plugin<Project> {
           task.description = "Runs the obfuscated JAR in a forked JVM (verifies loaded classes and runs smokeTest.mainClass)."
           task.dependsOn(obfuscateJar)
           // Keep the original project JAR off the classpath so the run cannot fall back to the
-          // un-obfuscated classes; use the obfuscated JAR plus resolved external dependencies.
-          val original = project.provider { source.archiveFile.get().asFile }
+          // un-obfuscated classes; use the obfuscated JAR plus resolved external dependencies. The
+          // runtime classpath is wired as the resolvable Configuration (minus the original JAR) rather
+          // than a plain provider of its files: a plain `Provider<Set<File>>` carries no build
+          // dependencies, so a sibling project's JAR on the runtime classpath might not be built before
+          // the fork starts and the run would fail with NoClassDefFoundError. `FileCollection.minus`
+          // preserves the Configuration's build dependencies.
+          val runtimeClasspath = project.configurations.findByName("runtimeClasspath")
           task.classpath(
             project.files(outputFile),
-            project.provider {
-              (project.configurations.findByName("runtimeClasspath")?.files ?: emptySet())
-                .filterNot { it == original.get() }
-            },
+            runtimeClasspath?.minus(project.files(source.archiveFile)) ?: project.files(),
             project.provider { extension.smokeTest.additionalClasspath.map(project::file) },
           )
           task.mainClass.set(project.provider { extension.smokeTest.mainClass ?: "" })
