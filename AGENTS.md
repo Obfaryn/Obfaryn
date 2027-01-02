@@ -92,4 +92,6 @@ Separate implementation work from remaining release/runtime validation. Local JD
 
 Recent commits use descriptive imperative subjects such as `Add ...`, `Remove ...`, and `Refactor: ...`. Keep commits focused. In pull requests, explain the behavior change, affected modules, and validation commands/results; link related issues when applicable. Update both `README.md` and `README.ja.md` for documented user-facing changes.
 
+In commit messages and PR/issue text, wrap Javadoc/KDoc tags and any other `@name` token in backticks — write `` `@since` ``, `` `@Virtualize` ``, `` `@HotPath` ``, not a bare `@since`. GitHub renders a bare `@word` as a mention of the user with that handle (so `@since` links to an unrelated account and shows its display casing), which is never intended here.
+
 Include reusable verification scripts and durable developer/user documentation. Leave local handoffs such as `NEXT_SESSION_PROMPT.md`, dated one-off validation notes, build outputs, mappings, detailed reports and temporary logs out of commits unless explicitly requested. Preserve those local files instead of deleting them.
