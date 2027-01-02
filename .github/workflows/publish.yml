@@ -116,6 +116,7 @@ jobs:
   # closes that gap for both the workflow_run and the manual workflow_dispatch entry points. The
   # baseline is resolved automatically and skips yanked releases (scripts/yanked-releases.txt).
   api-compatibility:
+    if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) }}
     needs: prepare
     runs-on: ubuntu-latest
     steps:
@@ -135,6 +136,7 @@ jobs:
   # Self-hosted repositories: published for every release tag (no monthly quota). The two brand
   # hosts are independent upload targets, so publish to each with its own URL via the matrix.
   self-hosted:
+    if: ${{ github.event_name == 'workflow_run' || (github.event_name == 'workflow_dispatch' && github.actor == github.repository_owner) }}
     needs: [prepare, api-compatibility]
     runs-on: ubuntu-latest
     strategy:
