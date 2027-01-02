@@ -186,6 +186,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@1c69ac87f9c5ce976ebcc5b7c5d8e7e85dba8d46 # v6
+        with:
+          cache-disabled: true
       - name: Publish to Central Portal
         env:
           CENTRAL_USERNAME: ${{ secrets.CENTRAL_USERNAME }}
