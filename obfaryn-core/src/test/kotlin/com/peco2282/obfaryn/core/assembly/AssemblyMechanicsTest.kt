@@ -57,7 +57,7 @@ class AssemblyMechanicsTest {
   @Test fun splitterVerificationFailureNamesClassAndSuspectExtensionPass(@TempDir dir: Path) {
     val bad = invalidClassNode("app/Bad")
     val union = ObfuscationContext(linkedMapOf("app/Bad" to bad), linkedMapOf())
-    val splitter = ArtifactSplitter(union, mapOf("app/Bad" to "app"), emptyMap(), emptyMap())
+    val splitter = ArtifactSplitter(union, mapOf("app/Bad" to setOf("app")), emptyMap(), emptyMap())
     val error = assertThrows(IllegalStateException::class.java) {
       val app = context(classNode("app/Bad")).also { splitter.restore("app", it) }
       JarWriter().write(app, dir.resolve("app.jar"), reproducible = true, verifyOutput = true,
@@ -80,16 +80,50 @@ class AssemblyMechanicsTest {
     assertFalse(ProgramUnion.MODULE_INFO in union.context.classes) { "module-info must not enter the union" }
     assertTrue(union.context.resources.isEmpty()) { "the union carries no resources" }
     assertSame(foo, union.context.classes["api/Foo"]) { "nodes are shared, not copied" }
-    assertEquals(mapOf("api/Foo" to "api", "app/Bar" to "app"), union.origins)
+    assertEquals(mapOf("api/Foo" to setOf("api"), "app/Bar" to setOf("app")), union.origins)
   }
 
-  @Test fun unionRejectsDuplicateClassAcrossArtifacts() {
+  @Test fun unionRejectsConflictingDuplicateClassAcrossArtifacts() {
+    // Same internal name, DIFFERENT content (different super class) — a genuine conflict, not a shaded
+    // duplicate — must still fail.
     val a = context(classNode("shared/Helper"))
-    val b = context(classNode("shared/Helper"))
+    val b = context(classNode("shared/Helper", superName = "shared/Base"))
     val failure = assertThrows(IllegalArgumentException::class.java) {
       ProgramUnion.build(listOf("a" to a, "b" to b))
     }
-    assertTrue(failure.message!!.contains("shared/Helper"))
+    assertTrue(failure.message!!.contains("shared/Helper"), failure.message)
+    assertTrue(failure.message!!.contains("different content"), failure.message)
+  }
+
+  @Test fun unionDedupsByteIdenticalDuplicateAndRecordsAllOwners() {
+    // A shaded/bundled duplicate: both artifacts ship a byte-identical copy of the same class.
+    val a = context(classNode("shared/Lib"), classNode("a/Only"))
+    val b = context(classNode("shared/Lib"), classNode("b/Only"))
+    val aLib = a.findClass("shared/Lib")
+    val union = ProgramUnion.build(listOf("a" to a, "b" to b))
+
+    assertEquals(setOf("shared/Lib", "a/Only", "b/Only"), union.context.classes.keys)
+    assertSame(aLib, union.context.classes["shared/Lib"]) { "the first copy is kept; the duplicate is not a second node" }
+    assertEquals(setOf("a", "b"), union.origins["shared/Lib"]) { "a shared class records every owning artifact" }
+    assertEquals(setOf("a"), union.origins["a/Only"])
+    assertEquals(setOf("b"), union.origins["b/Only"])
+  }
+
+  @Test fun splitterWritesSharedDuplicateIntoEveryOwningArtifact() {
+    // The union after a rename: the shared class got one new name; each artifact-local class got its own.
+    val renamedLib = classNode("x/s")
+    val renamedAOnly = classNode("x/a")
+    val renamedBOnly = classNode("x/b")
+    val union = ObfuscationContext(
+      linkedMapOf("x/s" to renamedLib, "x/a" to renamedAOnly, "x/b" to renamedBOnly), linkedMapOf())
+    union.originalClassNames["x/s"] = "shared/Lib"
+    union.originalClassNames["x/a"] = "a/Only"
+    union.originalClassNames["x/b"] = "b/Only"
+    val origins = mapOf("shared/Lib" to setOf("a", "b"), "a/Only" to setOf("a"), "b/Only" to setOf("b"))
+    val splitter = ArtifactSplitter(union, origins, emptyMap(), emptyMap())
+
+    assertEquals(setOf("x/s", "x/a"), splitter.classesFor("a").keys) { "a gets the shared class and its own" }
+    assertEquals(setOf("x/s", "x/b"), splitter.classesFor("b").keys) { "b gets the shared class and its own" }
   }
 
   @Test fun pathValidationRejectsDuplicateOutputsAndOverwrittenInputs(@TempDir dir: Path) {
@@ -125,7 +159,7 @@ class AssemblyMechanicsTest {
       linkedMapOf("shaded/a" to renamedFoo, "shaded/b" to renamedBar), linkedMapOf())
     union.originalClassNames["shaded/a"] = "api/Foo"
     union.originalClassNames["shaded/b"] = "app/Bar"
-    val origins = mapOf("api/Foo" to "api", "app/Bar" to "app")
+    val origins = mapOf("api/Foo" to setOf("api"), "app/Bar" to setOf("app"))
     val classMapping = mapOf("api/Foo" to "shaded/a", "app/Bar" to "shaded/b")
     val packageMapping = mapOf("api" to "shaded")
     val splitter = ArtifactSplitter(union, origins, classMapping, packageMapping)

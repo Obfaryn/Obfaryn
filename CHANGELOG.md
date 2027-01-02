@@ -12,6 +12,16 @@ changes made after the latest such tag.
 
 ## [Unreleased]
 
+### Added
+
+- Cross-artifact `assemble` now accepts a class that more than one artifact ships, provided the copies
+  are byte-identical — the shaded/bundled-duplicate case, where several artifacts each bundle the same
+  compiled class. The duplicate enters the shared rename universe once (so it gets one consistent new
+  name everywhere it is referenced) and the renamed class is written back into every artifact that
+  shipped it. A class defined under the same internal name with *different* content (for example a body
+  pass transformed one copy, or two generated helpers collide) is still rejected as a genuine conflict.
+  Previously any duplicate internal name failed the assembly outright.
+
 ### Fixed
 
 - Gradle plugin: the `obfuscateJar` and `smokeTestObfuscatedJar` tasks read the project's runtime and

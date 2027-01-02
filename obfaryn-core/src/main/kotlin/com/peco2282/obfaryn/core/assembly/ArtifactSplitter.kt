@@ -15,13 +15,15 @@ import org.objectweb.asm.tree.ClassNode
  * class and package mappings so its `exports`/`opens` follow classes that moved.
  *
  * @param union the renamed union context.
- * @param origins original internal class name to artifact id, from [ProgramUnion.origins].
+ * @param origins original internal class name to the artifact ids that defined it, from
+ *   [ProgramUnion.origins]. A byte-identical duplicate maps to every artifact that shipped it, so it
+ *   is written back into each of them.
  * @param classMapping the renamer's global original-to-new class mapping.
  * @param packageMapping the renamer's global original-to-new package mapping.
  */
 class ArtifactSplitter(
   private val union: ObfuscationContext,
-  private val origins: Map<String, String>,
+  private val origins: Map<String, Set<String>>,
   private val classMapping: Map<String, String>,
   private val packageMapping: Map<String, String>,
 ) {
@@ -33,7 +35,7 @@ class ArtifactSplitter(
   /** The renamed classes belonging to [artifactId], keyed by their new internal name. */
   fun classesFor(artifactId: String): Map<String, ClassNode> =
     union.classes.filterKeys { newName ->
-      origins[union.originalClassNames[newName] ?: newName] == artifactId
+      origins[union.originalClassNames[newName] ?: newName]?.contains(artifactId) == true
     }
 
   /**
