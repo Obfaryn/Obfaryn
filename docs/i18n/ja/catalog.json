@@ -10968,8 +10968,8 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-artifact-splitter/-artifact-splitter.html#paragraph-1": {
-      "source": "original internal class name to artifact id, from ZXQOBFARYN0QXZ.",
-      "sourceHash": "3716e1354029616869e741a0f46fcf8472a3863e90fcb4c5d69b07615bf8c9cf",
+      "source": "original internal class name to the artifact ids that defined it, from ZXQOBFARYN0QXZ. A byte-identical duplicate maps to every artifact that shipped it, so it is written back into each of them.",
+      "sourceHash": "0735053618b99aa89ff108e33f0166b79c7e289cafb072480589680920038fad",
       "protectedNodes": [
         "<a href=\"../-program-union/origins.html\">ProgramUnion.origins</a>"
       ],
@@ -11023,8 +11023,8 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-artifact-splitter/index.html#paragraph-3": {
-      "source": "original internal class name to artifact id, from ZXQOBFARYN0QXZ.",
-      "sourceHash": "3716e1354029616869e741a0f46fcf8472a3863e90fcb4c5d69b07615bf8c9cf",
+      "source": "original internal class name to the artifact ids that defined it, from ZXQOBFARYN0QXZ. A byte-identical duplicate maps to every artifact that shipped it, so it is written back into each of them.",
+      "sourceHash": "0735053618b99aa89ff108e33f0166b79c7e289cafb072480589680920038fad",
       "protectedNodes": [
         "<a href=\"../-program-union/origins.html\">ProgramUnion.origins</a>"
       ],
@@ -11235,9 +11235,16 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/-companion/build.html#paragraph-1": {
-      "source": "if two artifacts define a class with the same internal name. Body passes can generate helper classes, so this also rejects cross-artifact helper-name collisions; give colliding artifacts disjoint helper namespaces to avoid it.",
-      "sourceHash": "7636f9d7471d0a8f9b04e739f12e4a6b8f499706c6f5b8711d9cd8bf5d2310a5",
+      "source": "A class name defined by more than one artifact is accepted only when the definitions are byte-identical — the shaded/bundled-duplicate case, where several artifacts each ship the same compiled class. Such a duplicate enters the naming universe once (so the renamer gives it one consistent new name across every artifact that references it) and is recorded against all the artifacts that defined it, so the split writes the renamed class back into each of them.",
+      "sourceHash": "6aa83cb1711e4d7cc0095978701a2699e39a706c341c95bb093c9be1080924a6",
       "protectedNodes": [],
+      "highRisk": false
+    },
+    "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/-companion/build.html#paragraph-2": {
+      "source": "if two artifacts define a class with the same internal name but <em>different</em> content — a genuine conflict (for example a body pass transformed one copy, or two generated helpers collide). Give the colliding artifacts disjoint helper namespaces, or keep the conflicting class out of one of them, to avoid it.",
+      "sourceHash": "0a2f7f67c43a0d0e1db4162fb81be934c38c51c4be1adfeb98875bc619fdf939",
+      "protectedNodes": [],
+      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/-companion/index.html#paragraph-0": {
@@ -11255,8 +11262,8 @@
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/index.html#paragraph-1": {
-      "source": "ZXQOBFARYN0QXZ presents every artifact's classes as one ZXQOBFARYN1QXZ sharing the original <span data-unresolved-link=\"@\">ClassNode</span> instances (never copies), so the renamer sees one program and rewrites references across artifact boundaries. It carries no resources: resource paths collide between artifacts and are kept local to each one. ZXQOBFARYN2QXZ maps every original internal class name to the id of the artifact that defined it, and is the sole basis for splitting the renamed result back out.",
-      "sourceHash": "0a8a787c1b0b2d2e9fd448c7f4101ef7349e38a4963645fe6e963d8302950dc6",
+      "source": "ZXQOBFARYN0QXZ presents every artifact's classes as one ZXQOBFARYN1QXZ sharing the original <span data-unresolved-link=\"@\">ClassNode</span> instances (never copies), so the renamer sees one program and rewrites references across artifact boundaries. It carries no resources: resource paths collide between artifacts and are kept local to each one. ZXQOBFARYN2QXZ maps every original internal class name to the ids of the artifacts that defined it, and is the sole basis for splitting the renamed result back out. A name maps to more than one id only when several artifacts shipped a byte-identical copy of it (a shaded or bundled duplicate); the split then emits the renamed class back into every one of them.",
+      "sourceHash": "c7f28479b6f94d95b7128f067b1d83c30636d143c13972dd3108c379526de48e",
       "protectedNodes": [
         "<a href=\"context.html\">context</a>",
         "<a href=\"../../com.peco2282.obfaryn.core.context/-obfuscation-context/index.html\">ObfuscationContext</a>",
