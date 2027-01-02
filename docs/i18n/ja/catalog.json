@@ -11244,7 +11244,6 @@
       "source": "if two artifacts define a class with the same internal name but <em>different</em> content — a genuine conflict (for example a body pass transformed one copy, or two generated helpers collide). Give the colliding artifacts disjoint helper namespaces, or keep the conflicting class out of one of them, to avoid it.",
       "sourceHash": "0a2f7f67c43a0d0e1db4162fb81be934c38c51c4be1adfeb98875bc619fdf939",
       "protectedNodes": [],
-      "unresolvedLinks": [],
       "highRisk": false
     },
     "obfaryn-core/com.peco2282.obfaryn.core.assembly/-program-union/-companion/index.html#paragraph-0": {
